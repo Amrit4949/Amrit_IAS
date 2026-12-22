@@ -169,8 +169,15 @@ class LogicTest {
         assertEquals(4, WakeStats.streak(h, at(5, 20, 3, 0)))
         assertEquals(0, WakeStats.streak(h, at(5, 21, 9, 0)))
         assertEquals(4, WakeStats.bestStreak(h))
-        val missed = h + WakeEvent(at(5, 18, 15, 0), "Nap", "Missed, silenced automatically", 600)
-        assertEquals(1, WakeStats.streak(missed, at(5, 19, 9, 0)))
+        // The first alarm of the day decides: one missed in the afternoon takes nothing away,
+        fun missed(day: Int, hour: Int) = WakeEvent(at(5, day, hour, 0), "Notes", "Missed, silenced automatically", 600)
+        assertEquals(4, WakeStats.streak(h + missed(18, 15), at(5, 19, 9, 0)))
+        assertEquals(4, WakeStats.bestStreak(h + missed(18, 15)))
+        // one slept through at four does, even when the one at five was beaten,
+        assertEquals(1, WakeStats.streak(h + missed(18, 4), at(5, 19, 9, 0)))
+        assertEquals(2, WakeStats.bestStreak(h + missed(18, 4)))
+        // and it does so on the same day.
+        assertEquals(0, WakeStats.streak(h + missed(20, 5), at(5, 20, 9, 0)))
         val r = WakeStats.rhythm(h)!!
         assertEquals(5 * 60, r.usual)
         assertEquals(6, r.within)
@@ -235,7 +242,7 @@ class LogicTest {
         assertEquals("Every day", days(1, 2, 3, 4, 5, 6, 7))
         assertEquals("No missions", Say.missions(emptyList()))
         assertEquals("Maths", Say.missions(listOf(MATHS)))
-        assertEquals("Typing and barcode", Say.missions(listOf(TYPING, CODE)))
+        assertEquals("Typing, barcode", Say.missions(listOf(TYPING, CODE)))
         assertEquals("2 missions", Say.missions(listOf(MATHS, MATHS)))
         assertEquals("3 missions", Say.missions(listOf(MATHS, TYPING, CODE)))
     }

@@ -132,10 +132,14 @@ NOISE = re.compile(
 
 def keep_log(part):
     """What the phone wrote down about the app. It forgets that at every restart."""
-    lines = [l for l in sh("logcat -d -v time").splitlines()
-             if re.search("arise|jaago|E/AndroidRuntime|FATAL", l, re.I) and not NOISE.search(l)]
+    everything = sh("logcat -d -v time").splitlines()
+    lines = [l for l in everything if re.search("arise|jaago|E/AndroidRuntime|FATAL", l, re.I) and not NOISE.search(l)]
+    # Android complains by itself about every picture that took too long, but only by number.
+    ours = {n for l in everything for n in re.findall(rf"Start proc (\d+):{APP}/", l)} | set(sh(f"pidof {APP}").split())
+    slow = [l for l in everything if re.search(r"Davey!|Skipped \d+ frames", l) and set(re.findall(r"\(\s*(\d+)\)", l)) & ours]
     with open(out / "log.txt", "a", encoding="utf-8") as f:
         f.write(f"--- {part}\n" + "\n".join(l[:260] for l in lines[-260:]) + "\n")
+        f.write(f"--- slow pictures, {part}\n" + "\n".join(l[:900] for l in slow[-40:]) + "\n")
 
 
 def started(at):
@@ -617,7 +621,8 @@ def write_down(words):
 
 def pages():
     say("--- every page once")
-    sh(f"am start -W -n {APP}/.MainActivity")
+    with Film("opens", 7):
+        sh(f"am start -W -n {APP}/.MainActivity")
     check("Home", look("Rings in", 20))
     time.sleep(1.5)
     shoot("home")
@@ -704,8 +709,10 @@ def every_day():
     lock()
     check("the ten-second test opens over the lock screen", until(lambda: RING in top(), 20) and locked())
     check("it makes a noise", until(noise, 5))
+    check("it says that it is a test", look("This is a test", 8))
     shoot("test_rings")
     check("it stops by itself", until(lambda: not noise(), 20))
+    check("it says that it works", look("Good", 6))
     shoot("it_works")
     check("and leaves", until(lambda: RING not in top(), 25))
     check("the phone opens again", unlock())
@@ -762,9 +769,17 @@ def without_camera():
     check("the question stays until it is answered", look("While using the app", 3))
     if asked:
         tap("While using the app")
-    scan()
+        # Before it allows anything on a locked phone, Android wants to know who is there.
+        if look("Enter PIN", 8):
+            say("Android asks for the PIN first")
+            shoot("asks_for_pin")
+            sh(f"input text {PIN}")
+            key("KEYCODE_ENTER")
+    check("the camera opens now", see(*SCAN))
+    check("it still rings", noise())
+    check("the real barcode is read", see("Start the day", wait=40))
     up("good_evening")
-    check("the phone opens again", unlock())
+    check("the phone opens again", not locked() or unlock())
     sh(f"am start -W -n {APP}/.MainActivity")
     check("everything is ready now", look("Ready", 15) and not look("to fix", 0))
     key("KEYCODE_HOME")

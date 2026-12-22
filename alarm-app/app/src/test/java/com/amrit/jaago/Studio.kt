@@ -63,6 +63,9 @@ abstract class Studio(private val file: String) {
     /** Three buttons at the bottom instead of the gesture bar. */
     var buttons = false
 
+    /** How tall the status bar is. Phones with a large camera hole have more. */
+    var head = 36
+
     private var shot = 0
 
     fun time(hour: Int, minute: Int, day: Int = 18) = phone.clock(at(5, day, hour, minute))
@@ -87,7 +90,7 @@ abstract class Studio(private val file: String) {
         val px = rule.activity.resources.displayMetrics.density
         val foot = if (buttons) 48 else 24
         val insets = WindowInsetsCompat.Builder()
-            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (36 * px).toInt(), 0, 0))
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (head * px).toInt(), 0, 0))
             .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, (foot * px).toInt()))
             .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, if (keyboard) (316 * px).toInt() else 0))
             .setVisible(WindowInsetsCompat.Type.ime(), keyboard)

@@ -79,22 +79,22 @@ object WakeStats {
     }
 
     /**
-     * Consecutive days, counting back from today or yesterday, on which at least
-     * one alarm was beaten. A missed alarm on a day breaks it.
+     * The days with an alarm that came to an end, and whether the morning was won.
+     * The first alarm of the day decides: one that is missed in the afternoon, or
+     * while somebody who is already up stands under the shower, takes nothing away.
      */
+    private fun won(history: List<WakeEvent>): Map<Int, Boolean> =
+        history.filter { it.woke || it.missed }.groupBy { dayKey(it.atMillis) }
+            .mapValues { (_, day) -> day.minByOrNull { it.atMillis }!!.woke }
+
+    /** Mornings won in a row, counting back from today. */
     fun streak(history: List<WakeEvent>, now: Long = Now.millis()): Int {
-        if (history.isEmpty()) return 0
-        val byDay = HashMap<Int, MutableList<WakeEvent>>()
-        for (e in history) byDay.getOrPut(dayKey(e.atMillis)) { mutableListOf() }.add(e)
-        fun beaten(day: Int): Boolean {
-            val events = byDay[day] ?: return false
-            return events.any { it.outcome.startsWith("Woke") } && events.none { it.outcome.startsWith("Missed") }
-        }
+        val days = won(history)
         var day = dayKey(now)
-        // Today may not have had its alarm yet; start from yesterday in that case.
-        if (!beaten(day)) day = previousDay(day)
+        // Before today's alarm the streak of yesterday still stands.
+        if (day !in days) day = previousDay(day)
         var count = 0
-        while (beaten(day)) {
+        while (days[day] == true) {
             count++
             day = previousDay(day)
         }
@@ -102,24 +102,13 @@ object WakeStats {
     }
 
     fun bestStreak(history: List<WakeEvent>): Int {
-        if (history.isEmpty()) return 0
-        val days = history
-            .filter { it.outcome.startsWith("Woke") }
-            .map { dayKey(it.atMillis) }
-            .toSortedSet()
-        val missed = history.filter { it.outcome.startsWith("Missed") }.map { dayKey(it.atMillis) }.toSet()
         var best = 0
         var run = 0
-        var prev = -1
-        for (d in days) {
-            if (d in missed) {
-                run = 0
-                prev = -1
-                continue
-            }
-            run = if (prev != -1 && previousDay(d) == prev) run + 1 else 1
+        var before = -1
+        for ((day, woke) in won(history).toSortedMap()) {
+            run = if (!woke) 0 else if (previousDay(day) == before) run + 1 else 1
             best = maxOf(best, run)
-            prev = d
+            before = day
         }
         return best
     }

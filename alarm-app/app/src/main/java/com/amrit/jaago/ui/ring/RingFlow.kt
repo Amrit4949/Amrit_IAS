@@ -61,6 +61,7 @@ import com.amrit.jaago.ui.WakeStats
 import com.amrit.jaago.ui.kit.BigButton
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OneLine
 import com.amrit.jaago.ui.kit.Page
 import com.amrit.jaago.ui.kit.ProgressTrail
 import com.amrit.jaago.ui.kit.Say
@@ -246,6 +247,8 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
     val h = page.height.value
     val short = (800f - h).coerceIn(0f, 180f)
     val ring = Look.Ring.raised(short * .55f)
+    // Below a tall status bar the greeting stands lower, and so does the time under it.
+    val morning = Look.Morning.lifted(800f - h).let { it.copy(top = it.top + page.top.value, landShift = page.top.value) }
     val photo = s?.photo
     return when (s?.phase) {
         null, Phase.LANDING -> Stage(Light.FIRST + pull, clock, ring, quick = true, photo = photo)
@@ -258,9 +261,9 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
             },
             photo = photo
         )
-        Phase.MORNING -> Stage(Light.MORNING, clock, Look.Morning.lifted(800f - h), photo = photo)
+        Phase.MORNING -> Stage(Light.MORNING, clock, morning, photo = photo)
         Phase.SNOOZED -> Stage(.45f, Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24), ring, kind = "next", photo = photo)
-        Phase.TESTED -> Stage(3.4f, clock, Look.Morning.lifted(800f - h), photo = photo)
+        Phase.TESTED -> Stage(3.4f, clock, morning, photo = photo)
     }
 }
 
@@ -322,7 +325,7 @@ private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, i
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
     val before = sun.sunrise - minute
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
-        Text(Say.greeting(minute, AlarmStore.userName), style = Type.Title, color = ink, maxLines = 2)
+        OneLine(Say.greeting(minute, AlarmStore.userName), Type.Title, ink)
         Spacer(Modifier.height(3.dp))
         Text(
             if (before in 1..180) "Up ${Say.minutes(before)} before the sun" else Say.date(now),
@@ -334,7 +337,7 @@ private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, i
         val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             if (seconds != null) Stat(Say.took(seconds), "to get up")
-            Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
+            if (streak > 0) Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
             Stat(Say.clock(sun.sunrise, is24), "sunrise")
         }
         Spacer(Modifier.height(26.dp))

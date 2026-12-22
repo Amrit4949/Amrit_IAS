@@ -121,7 +121,8 @@ fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
     var back by remember { mutableIntStateOf(0) }
     var chosen by remember { mutableStateOf<Pair<Long, Morning>?>(null) }
 
-    val shown = remember(back, now / 86_400_000L) {
+    val month = Say.calendar(now).let { it.get(Calendar.YEAR) * 12 + it.get(Calendar.MONTH) }
+    val shown = remember(back, month) {
         Say.calendar(now).apply {
             set(Calendar.DAY_OF_MONTH, 1)
             set(Calendar.HOUR_OF_DAY, 12)

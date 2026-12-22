@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -99,6 +100,10 @@ object Perms {
     }
 
     fun openOverlay(context: Context) {
+        // Since Android 11 this opens the list of all apps, without a word of help.
+        if (Build.VERSION.SDK_INT >= 30) {
+            Toast.makeText(context, "Find Arise in the list and switch it on", Toast.LENGTH_LONG).show()
+        }
         val ok = launch(context, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri(context)))
         if (!ok && !launch(context, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))) {
             openAppDetails(context)

@@ -9,16 +9,15 @@ import com.amrit.jaago.model.SoundProfile
 import java.util.Calendar
 
 /**
- * One-off alarms a few minutes out, for naps and for proving the alarm reaches
- * a locked screen. Rounded up to the next whole minute, so the stored hour and
- * minute are exactly when it rings and re-arming after a reboot is exact.
+ * One-off alarms a few minutes out, for naps. They ring on a whole minute, so the
+ * stored hour and minute are exactly when it rings and setting it again after a
+ * restart is exact. A nap is never longer than what was asked for.
  */
 object QuickAlarms {
 
     fun targetFor(minutesFromNow: Int, now: Long = Now.millis()): Calendar =
         Calendar.getInstance().apply {
             timeInMillis = now + minutesFromNow * 60_000L
-            if (get(Calendar.SECOND) > 0 || get(Calendar.MILLISECOND) > 0) add(Calendar.MINUTE, 1)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }

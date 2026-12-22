@@ -229,7 +229,7 @@ class AlarmService : Service() {
             secondsTaken = ((Now.millis() - ringing.since) / 1000L).toInt().coerceAtLeast(0),
             firstRingMillis = if (first > 0L) first else ringing.since
         )
-        // An alarm that was only tried by hand is not a morning.
+        // Neither a nap nor an alarm that was only tried by hand is a morning.
         if (first > 0L) AlarmStore.logEvent(event)
         return event
     }

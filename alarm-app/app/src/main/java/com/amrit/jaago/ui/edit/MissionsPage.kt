@@ -347,8 +347,9 @@ private fun BoxScope.SetupSheet(setup: Setup?, app: AppState, alarm: Alarm, onCh
                 SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
                     onChange(draft.copy(strictTyping = it))
                 }
+                // What was chosen here is kept, so nothing is lost on the way back.
                 OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
-                    onClose()
+                    keep()
                     app.open(Screen.PASSAGES)
                 })
             }

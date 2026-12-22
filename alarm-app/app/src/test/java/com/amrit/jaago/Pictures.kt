@@ -238,6 +238,14 @@ val RINGS: Map<String, Shot> = linkedMapOf(
         ring(hour = 7, minute = 1, wake = 48) { phase = Phase.MORNING }
         flow()
     },
+    // A long name on a phone with a tall status bar still leaves the time its room.
+    shot("morning_long") {
+        head = 52
+        AlarmStore.userName = "Chandrasekhar"
+        AlarmStore.logEvent(woke(at(5, 19, 13, 0), 380))
+        ring(hour = 13, minute = 6, wake = 380) { phase = Phase.MORNING }
+        flow()
+    },
     shot("snoozed") { ring { phase = Phase.SNOOZED }; flow() },
     shot("tested") { ring(only().copy(id = Alarm.TEST_ID)) { phase = Phase.TESTED }; flow() }
 )

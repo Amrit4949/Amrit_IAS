@@ -29,7 +29,8 @@ class AlarmReceiver : BroadcastReceiver() {
             // Its own time has come: a new morning with all its snoozes, even if the
             // phone was switched off in the middle of the last one.
             AlarmStore.resetSnoozes(alarmId)
-            AlarmStore.setFirstRingAt(alarmId, Now.millis())
+            // A nap is no morning: it is not written down.
+            if (!alarm.isQuick) AlarmStore.setFirstRingAt(alarmId, Now.millis())
         }
 
         try {

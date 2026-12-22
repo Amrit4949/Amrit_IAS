@@ -167,13 +167,13 @@ object Say {
         is ChallengeSpec.Barcode -> 45
     }
 
-    /** What an alarm asks for, where there is little room: "Maths and barcode", "3 missions". */
+    /** What an alarm asks for, where there is little room: "Maths, barcode", "3 missions". */
     fun missions(list: List<ChallengeSpec>): String {
         val kinds = list.map { if (it is ChallengeSpec.Typing) "Typing" else name(it) }
         return when {
             kinds.isEmpty() -> "No missions"
             kinds.size == 1 -> kinds[0]
-            kinds.size == 2 && kinds[0] != kinds[1] -> kinds[0] + " and " + kinds[1].lowercase(Locale.ENGLISH)
+            kinds.size == 2 && kinds[0] != kinds[1] -> kinds[0] + ", " + kinds[1].lowercase(Locale.ENGLISH)
             else -> "${kinds.size} missions"
         }
     }

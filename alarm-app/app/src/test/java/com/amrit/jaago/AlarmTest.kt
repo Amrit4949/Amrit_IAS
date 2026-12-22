@@ -19,6 +19,7 @@ import com.amrit.jaago.model.AlarmJson
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Now
+import com.amrit.jaago.ui.QuickAlarms
 import com.amrit.jaago.ui.ring.RingSession
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
@@ -184,6 +185,23 @@ class AlarmTest {
         service.withIntent(start(AlarmService.ACTION_RING, a.id)).startCommand(0, 3)
         service.withIntent(start(AlarmService.ACTION_DISMISS, a.id)).startCommand(0, 4)
         assertNotNull("Good morning wants to say how long it took", AlarmService.lastWake.value)
+        assertTrue(AlarmStore.history.value.toString(), AlarmStore.history.value.isEmpty())
+    }
+
+    @Test fun `a nap is not a morning`() {
+        val nap = QuickAlarms.create(context, 20, label = "Nap, 20 min")
+        AlarmReceiver().onReceive(
+            context, Intent(context, AlarmReceiver::class.java).putExtra(AlarmScheduler.EXTRA_ALARM_ID, nap.id)
+        )
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_RING, nap.id)).create().startCommand(0, 1)
+        assertEquals(nap.id, AlarmService.ringing.value!!.alarm.id)
+        service.withIntent(start(AlarmService.ACTION_DISMISS, nap.id)).startCommand(0, 2)
+        assertNull("It is gone once it has rung", AlarmStore.get(nap.id))
+        // Neither is one the phone slept through.
+        val late = QuickAlarms.create(context, 20, label = "Nap, 20 min")
+        AlarmStore.setArmedAt(late.id, now - 5 * 3_600_000L)
+        AlarmScheduler.catchUp(context)
+        assertNull(AlarmStore.get(late.id))
         assertTrue(AlarmStore.history.value.toString(), AlarmStore.history.value.isEmpty())
     }
 

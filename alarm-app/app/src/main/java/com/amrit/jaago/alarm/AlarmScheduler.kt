@@ -256,14 +256,14 @@ object AlarmScheduler {
                 AlarmStore.setOverride(alarm.id, now + LATE_DELAY_MS)
                 if (!interrupted) {
                     endMorning(alarm.id)
-                    AlarmStore.setFirstRingAt(alarm.id, now + LATE_DELAY_MS)
+                    if (!alarm.isQuick) AlarmStore.setFirstRingAt(alarm.id, now + LATE_DELAY_MS)
                 }
             } else {
                 val onlyTried = interrupted && AlarmStore.firstRingAt(alarm.id) == 0L
                 AlarmStore.clearOverride(alarm.id)
                 endMorning(alarm.id)
                 if (!onlyTried) {
-                    AlarmStore.logEvent(
+                    if (!alarm.isQuick) AlarmStore.logEvent(
                         WakeEvent(due, alarm.label.ifBlank { alarm.clockFull(false) }, "Missed, the phone was off", 0)
                     )
                     AlarmNotifications.missed(context, alarm, "The phone was switched off at that time.")
