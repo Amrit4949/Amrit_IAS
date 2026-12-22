@@ -286,7 +286,9 @@ class AlarmTest {
         // "Only this time": Android takes it back when the app is out of sight.
         shadowOf(context as Application).denyPermissions(Manifest.permission.CAMERA)
         assertEquals(listOf("Camera"), NightCheck.run(context).map { it.title })
-        assertEquals(emptyList<String>(), ReadyCheck.run(context, a.copy(challenges = listOf(MATHS)), now + 60_000L).filter { !it.ok }.map { it.title })
+        // Without a code nobody needs the camera.
+        val sums = a.copy(challenges = listOf(MATHS))
+        assertEquals(emptyList<String>(), ReadyCheck.run(context, sums, AlarmScheduler.nextUp()!!.second).filter { !it.ok }.map { it.title })
     }
 
     @Test fun `with everything in order the check is quiet`() {
