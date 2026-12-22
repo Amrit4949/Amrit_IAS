@@ -87,7 +87,8 @@ internal fun ScanStep(
         leave = leave
     ) {
         val left = SEARCH_SECONDS - session.searched
-        if (left <= 0 || broken || !leave.granted) Box(
+        if (mood == ScanMood.FOUND) Unit
+        else if (left <= 0 || broken || !leave.granted) Box(
             Modifier.heightIn(min = 48.dp).tap("Use another mission") { onTouch(); session.replaceCode() }.padding(horizontal = 18.dp),
             contentAlignment = Alignment.Center
         ) {

@@ -103,11 +103,15 @@ jobs:
           retention-days: 14
 
   # The finished file on a real Android 15: over the old version, on a locked
-  # screen, and after a restart that nobody has unlocked yet.
+  # screen, after a restart that nobody has unlocked yet, and page by page.
   phone:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        story: [nights, days]
 
     steps:
       - name: Checkout
@@ -156,8 +160,8 @@ jobs:
             -gpu swiftshader_indirect -camera-back virtualscene -timezone Asia/Kolkata > alarm-app/out/emulator.log 2>&1 &
           timeout 120 adb wait-for-device || (cat alarm-app/out/emulator.log; exit 1)
 
-      - name: Live with it for two nights
-        run: python3 alarm-app/phone/try_it.py alarm-app/out/Arise.apk alarm-app/out/before.apk alarm-app/out/phone
+      - name: Live with it
+        run: python3 alarm-app/phone/try_it.py ${{ matrix.story }} alarm-app/out/Arise.apk alarm-app/out/before.apk alarm-app/out/phone
 
       - name: Print what the phone showed
         if: always()

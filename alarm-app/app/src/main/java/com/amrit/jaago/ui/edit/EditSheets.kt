@@ -241,7 +241,12 @@ private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
                 Modifier.size(44.dp).tap(if (on) "Stop" else "Listen", dip = .9f) { toggle(s) }
                     .background(if (on) Hue.Sun else Hue.High, CircleShape),
                 contentAlignment = Alignment.Center
-            ) { Sym(if (on) R.drawable.ic_stop_fill else R.drawable.ic_play_arrow_fill, 24.dp, if (on) Hue.OnSun else Hue.Snow) }
+            ) {
+                Sym(
+                    if (on) R.drawable.ic_stop_fill else R.drawable.ic_play_arrow_fill, 24.dp,
+                    if (on) Hue.OnSun else Hue.Snow, if (on) "Stop ${s.title}" else "Listen to ${s.title}"
+                )
+            }
         }
     }
     Spacer(Modifier.height(14.dp))

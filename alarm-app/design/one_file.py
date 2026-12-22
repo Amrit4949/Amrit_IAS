@@ -60,8 +60,9 @@ folder; the GitHub workflow at the end lies at the top of the repository.
 `gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze, sums
 and typing, and photographs every screen on a make-believe phone into `app/build/shots`.
 Look at the pictures before giving anyone an APK. `phone/try_it.py` installs the finished
-release APK on an Android 15 emulator and lives through two nights with it: locked, asleep,
-snoozed, and restarted before the first unlock.
+release APK on an Android 15 emulator and lives with it: two nights (locked, asleep,
+snoozed, and restarted before the first unlock) and the days between (every page, a nap,
+the first start on a new phone).
 
 ## What comes next
 

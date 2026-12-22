@@ -94,11 +94,16 @@ class RingActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Pressed home while it is still ringing: come straight back. This works
-        // when "Display over other apps" is granted; otherwise the service's own
-        // retry loop and the notification take over within a few seconds.
+        if (isFinishing || isChangingConfigurations) return
         val ringing = AlarmService.ringing.value
-        if (!isFinishing && ringing != null && AlarmService.canPopUp(this)) {
+        if (ringing == null) {
+            // The noise is over and the phone was put away on "Good morning". Nobody
+            // wants to find that page on top of the lock screen an hour later.
+            finish()
+        } else if (AlarmService.canPopUp(this)) {
+            // Pressed home while it is still ringing: come straight back. This works
+            // when "Display over other apps" is granted; otherwise the service's own
+            // retry loop and the notification take over within a few seconds.
             runCatching { startActivity(AlarmService.ringIntent(this, ringing.alarm.id)) }
         }
     }

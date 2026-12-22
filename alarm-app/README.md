@@ -92,11 +92,14 @@ check, sums and typing. They also open every screen on a make-believe phone and 
 it into `app/build/shots`. Look at those pictures before an APK is handed over. In GitHub
 Actions they are the **Arise-screens** download.
 
-`phone/try_it.py` then takes the finished APK to an Android 15 emulator, installs it over
-the version from before the redesign, and lives through two nights with it: ringing on a
-locked and sleeping phone, a snooze, a sum, a typed paragraph, a real barcode in front of
-the camera, a restart that nobody unlocks, and every page once. GitHub Actions runs it for
-every push.
+`phone/try_it.py` then takes the finished APK to an Android 15 emulator and installs it over
+the version from before the redesign. It has two stories, and GitHub Actions runs both for
+every push:
+
+- `nights`: ringing on a locked and sleeping phone, a snooze, a sum, a typed paragraph, a real
+  barcode in front of the camera, and a restart that nobody unlocks.
+- `days`: every page once, a new alarm, the ten-second test, a nap, and the first start on a
+  phone that has never seen the app.
 
 What no test here can tell: how loud a real speaker is, and how one maker's phone treats
 apps in the background. That needs a night with the phone itself.

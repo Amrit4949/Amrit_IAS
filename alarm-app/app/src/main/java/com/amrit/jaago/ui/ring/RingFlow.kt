@@ -3,6 +3,7 @@ package com.amrit.jaago.ui.ring
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
@@ -199,7 +200,10 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
             }
         }
 
-        if (s.phase == Phase.MISSIONS) {
+        AnimatedVisibility(
+            s.phase == Phase.MISSIONS,
+            enter = EnterTransition.None, exit = if (still) ExitTransition.None else fadeOut(tween(170)), label = "trail"
+        ) {
             // A bright sky behind it turns the road dark; over the camera it stays light.
             val road by animateColorAsState(if (scanning) Hue.Snow else scene.inkColour(), label = "road")
             ProgressTrail(
