@@ -3,5 +3,6 @@
 /art/*.npz
 /art/__pycache__/
 /out/
+/mo/
 /boards/
 /ui/node_modules/

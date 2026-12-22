@@ -1,0 +1,91 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="ui.css"><script src="lib.js"></script>
+<style>
+body{margin:0;overflow:hidden}
+.u{left:0;top:0;width:360px;height:800px}.u>*{position:absolute}
+.prog i{position:absolute;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:rgba(8,20,28,.42);color:var(--snow)}
+.prog i.d{background:var(--leaf);color:#0B2A17}.prog i.n{background:var(--snow);color:#10212A}.prog i.s{background:rgba(255,192,98,.25);color:var(--sun)}
+.prog b{position:absolute;top:16px;width:42.670px;height:0;border-top:2.5px dotted rgba(247,241,230,.45)}
+.days{left:24px;right:24px;display:flex;justify-content:space-between}.days i{width:40px;height:40px;border-radius:50%;background:#142A34;color:var(--s50);display:grid;place-items:center;font-style:normal;font-size:15.5px;font-weight:640}.days i.on{background:var(--snow);color:#10212A}
+.opt{left:24px;right:20px;display:flex;align-items:center;gap:14px;height:52px}.opt .ic{color:var(--sun);font-size:25px;width:26px}.opt b{font-weight:600;font-size:16px;display:block;line-height:1.2}.opt span{font-size:13.5px;color:var(--s50);font-weight:480}.opt>div{flex:1}.opt .go{color:var(--s50);font-size:22px;width:auto}
+.key{border-radius:22px;background:#152C37;display:grid;place-items:center;font-size:30px;font-weight:600}.key.go{background:var(--sun);color:var(--sunk)}.key.dim{background:#0F222B;color:var(--s70)}
+.tgt{display:flex;gap:14px;align-items:flex-start;padding:5px 0 11px;font-size:16px;font-weight:580;line-height:1.25}.tgt span{display:block;font-size:14px;color:var(--s50);font-weight:480}.tgt .ic{font-size:24px;color:var(--s50)}
+.big{font-size:30px;font-weight:660;letter-spacing:-.03em;line-height:1}.lab{font-size:14px;color:var(--s70);margin-top:4px}
+.pillb{left:20px;right:20px;top:706px;height:58px;border-radius:29px;background:rgba(26,49,60,.86);display:flex;align-items:center;justify-content:center;gap:9px;font-size:16.5px;font-weight:600}
+#num{padding:8px 0;transform-origin:50% 50%}
+#finger{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.30);border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#ans{left:24px;right:24px;top:462px;height:50px;display:flex;align-items:center;font-size:40px;font-weight:640;letter-spacing:-.02em}
+</style>
+<div class="scr" id="v">
+ <div id="skies" class="u" style="overflow:hidden"></div><svg id="tw" class="u" width="360" height="800" viewBox="0 0 360 800"></svg>
+ <div class="num lit" id="num">5:00</div>
+ <div id="lands" class="u"></div>
+ <div id="fade" style="left:0;right:0;bottom:0;height:410px"></div>
+ <div id="flat" class="u"></div><div id="glow" class="u"></div>
+
+ <div class="u" id="Uhome">
+  <div class="hd e" style="left:24px;right:14px;top:48px"><div><b>Tomorrow</b><span>Wednesday, 19 May</span></div><i class="ic ib" style="color:var(--s70)">tune</i></div>
+  <div class="rings e" style="left:24px;right:20px;top:418px"><div><b>Rings in 6 h 12 min</b><span>28 minutes before sunrise</span></div><div class="ready"><i class="ic f">check_circle</i>Ready</div></div>
+  <div class="trail e" style="top:494px"><div class="st"><i class="ic f">lightbulb</i>Light on</div><div class="st"><i class="ic">calculate</i>Maths</div><div class="st"><i class="ic">barcode_scanner</i>Barcode</div><div class="st sun"><i class="ic f">light_mode</i>Awake</div></div>
+  <div class="e" style="left:24px;right:20px;top:586px"><div class="row"><div class="t">6:30<small>am</small></div><div class="m">Sunday revision<span>Every Sunday</span></div><div class="tg"></div></div><div class="row off"><div class="t">1:45<small>pm</small></div><div class="m">Power nap<span>25 minutes</span></div><div class="tg o"></div></div></div>
+  <div class="nav e"><div class="on"><i class="ic f">alarm</i>Wake</div><div><i class="ic">bedtime</i></div><div><i class="ic">wb_twilight</i></div></div><div class="add e"><i class="ic">add</i></div>
+ </div>
+
+ <div class="u" id="Uset">
+  <div id="sethd" style="left:12px;right:20px;top:44px;display:flex;justify-content:space-between;align-items:center"><i class="ic ib">close</i><span style="font-size:15.5px;font-weight:620"><span>am</span><span style="opacity:.55;margin-left:14px">pm</span></span><div class="pill" id="save">Save</div></div>
+  <div id="rul" class="u"></div><div id="cap" style="left:0;right:0;top:498px;text-align:center;font-size:21px;font-weight:620;letter-spacing:-.015em"></div>
+  <div class="u" id="low"><div class="days" style="top:494px"><i>S</i><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i class="on">S</i></div>
+  <div class="trail" style="top:552px"><div class="st"><i class="ic f">lightbulb</i>Light on</div><div class="st"><i class="ic">calculate</i>Maths</div><div class="st"><i class="ic">barcode_scanner</i>Barcode</div><div class="st"><i class="ic" style="background:#0C1B24;box-shadow:inset 0 0 0 2px rgba(247,241,230,.40)">add</i>Mission</div></div>
+  <div class="opt" style="top:636px"><i class="ic f">notifications_active</i><div><b>Temple bells, then siren</b><span>Soft for 1 minute, then full volume</span></div><i class="ic go">chevron_right</i></div>
+  <div class="opt" style="top:690px"><i class="ic">snooze</i><div><b>Snooze once, 5 minutes</b><span>Costs one extra question</span></div><i class="ic go">chevron_right</i></div>
+  <div class="opt" style="top:744px;height:46px"><i class="ic f">landscape</i><div><b>Himalaya</b></div><div style="flex:none;width:64px;height:38px;border-radius:12px;background:url(../art/him_sky_civil.png) 50% 42%/120px;position:relative;overflow:hidden"><div style="position:absolute;inset:0;background:url(../art/him_land_civil.png) 50% 42%/120px"></div></div></div></div>
+ </div>
+
+ <div class="u" id="Usaved"><div class="rings" style="left:24px;right:20px;top:418px"><div><b>Rings in 6 h 12 min</b><span>Sleep well.</span></div></div></div>
+
+ <div class="u" id="Uring"><div id="dev" style="left:24px;top:50px;right:24px"><div style="font-family:Tiro;font-size:27px;line-height:1.25;letter-spacing:0">उत्तिष्ठत जाग्रत</div><div style="font-size:16px;font-weight:520;color:var(--s70)">Arise, awake. It’s Wednesday.</div></div>
+  <svg id="sunh" class="u" width="360" height="800" viewBox="0 0 360 800"></svg>
+  <div id="pl" style="left:0;right:0;top:652px;text-align:center;font-size:22px;font-weight:640;letter-spacing:-.02em">Pull the sun up</div>
+  <div class="pillb" id="snz"><i class="ic">snooze</i>Snooze 5 min <span style="color:var(--s50);font-weight:500">+1 question</span></div></div>
+
+ <div class="u" id="Ulight"><svg id="dial" style="left:0;top:0;overflow:visible" width="360" height="800" viewBox="0 0 360 800"></svg>
+  <div id="lux" style="left:0;right:0;top:254px;text-align:center;line-height:1"><span class="num" id="lxn" style="font-size:78px;font-weight:640;letter-spacing:-.04em">2</span><div style="font-size:16px;font-weight:600;margin-top:16px">of 120 lux</div></div>
+  <div id="ltx" style="left:24px;right:24px;top:506px;text-align:center"><h1>Switch on the light</h1><div class="sub" style="margin-top:9px">Reach the switch and let the phone see it.<br>The sun fills as the room brightens.</div></div>
+  <div class="pillb" id="lpl"><i class="ic">bolt</i>Power cut? Do 20 squats</div></div>
+
+ <div class="u" id="Umath"><div id="mh" style="left:24px;right:24px;top:362px;display:flex;justify-content:space-between;font-size:15px;font-weight:560;color:var(--s70)"><span>Question 3 of 3</span><span>Hard</span></div>
+  <div class="num" id="mq" style="left:24px;top:396px;color:var(--snow);line-height:.9">47×8−129</div><div id="ans"></div>
+  <div style="left:20px;right:20px;bottom:26px;height:248px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="kp"></div></div>
+
+ <div class="u" id="Uscan" style="background:#0A0F12"><svg style="left:0;top:0" width="360" height="800" viewBox="0 0 360 800"><defs>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C6A68"/><stop offset=".5" stop-color="#3A4748"/><stop offset="1" stop-color="#182226"/></linearGradient>
+    <filter id="b1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter><filter id="b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.45"/></filter>
+    <radialGradient id="lamp" cx=".22" cy=".10" r=".75"><stop offset="0" stop-color="#FFE3B0" stop-opacity=".85"/><stop offset=".35" stop-color="#FFC98A" stop-opacity=".30"/><stop offset="1" stop-color="#FFC98A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ct" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9F3EF"/><stop offset=".7" stop-color="#CFE0DB"/><stop offset="1" stop-color="#9FB5B1"/></linearGradient></defs>
+    <rect width="360" height="800" fill="url(#w)"/><g filter="url(#b1)"><g stroke="#2E3A3C" stroke-width="5" opacity=".65"><path d="M0 120H360M0 270H360M0 420H360M80 0V480M200 0V480M320 0V480"/></g>
+      <rect x="-20" y="560" width="400" height="34" fill="#C9C2B4"/><rect x="-20" y="594" width="400" height="230" fill="#20292B"/>
+      <rect x="6" y="380" width="58" height="184" rx="18" fill="#2E7B8B"/><rect x="18" y="346" width="34" height="40" rx="8" fill="#E8E3D6"/>
+      <rect x="292" y="330" width="70" height="236" rx="20" fill="#C86A4A"/><rect x="306" y="292" width="42" height="44" rx="9" fill="#2A2F33"/></g>
+    <rect width="360" height="800" fill="url(#lamp)"/>
+    <g id="pack"><g transform="rotate(-5 180 420)" filter="url(#b2)"><path d="M52 318H308V532H52Z" fill="url(#ct)"/><path d="M52 318H308V356H52Z" fill="#157A78"/><text x="70" y="345" font-size="21" font-weight="720" fill="#F2FBF8" font-family="GSF" style="font-variation-settings:'ROND' 100">Mint paste 150 g</text>
+      <rect x="96" y="378" width="172" height="128" rx="6" fill="#fff"/><g id="bars" fill="#101517"></g><text x="182" y="498" text-anchor="middle" font-size="14.500" font-weight="560" fill="#101517" font-family="GSF" letter-spacing="1.200">8 901030 865275</text></g></g><path id="msk" d="" fill="#071015" fill-rule="evenodd" opacity=".56"/>
+    <g id="brk"></g><g id="ln"></g></svg>
+  <div id="sct" style="left:24px;right:24px;top:128px;text-align:center"><h1 style="font-size:31px">Scan the toothpaste</h1><div class="sub" style="margin-top:8px;color:rgba(247,241,230,.86)">On your bathroom shelf</div></div>
+  <div id="sck" style="left:142px;top:389px;width:76px;height:76px;border-radius:50%;background:var(--leaf);color:#0B2A17;display:grid;place-items:center"><i class="ic" style="font-size:46px;font-weight:600">check</i></div>
+  <div id="scf" class="u"><div style="left:146px;top:620px;width:68px;height:68px;border-radius:50%;background:rgba(12,24,30,.78);display:grid;place-items:center"><i class="ic f" style="font-size:30px">flashlight_on</i></div><div style="left:0;right:0;top:716px;text-align:center;font-size:15px;font-weight:560;color:rgba(247,241,230,.8)">Lost the pack? Use another mission</div></div></div>
+
+ <div class="prog" id="Uprog" style="left:0;top:52px;width:360px;height:34px"><b style="left:66px"></b><b style="left:158.670px"></b><b style="left:251.340px"></b><i class="ic" style="left:24px"></i><i class="ic" style="left:116.670px"></i><i class="ic" style="left:209.330px"></i><i class="ic f s" style="left:302px">light_mode</i></div>
+
+ <div class="u" id="Umorn"><div id="gm" style="left:24px;top:52px;color:#0F3044"><h1>Good morning</h1></div>
+  <div id="sts" style="left:24px;right:20px;top:426px;display:flex;justify-content:space-between"><div><div class="big" id="c1">6 min</div><div class="lab">to get up</div></div><div><div class="big" id="c2">14</div><div class="lab">mornings in a row</div></div><div><div class="big">5 h 40</div><div class="lab">slept</div></div></div>
+  <div class="g" style="left:24px;top:512px;font-size:18px;font-weight:660;letter-spacing:-.01em">Today, as you planned last night</div>
+  <div class="tgt g" style="left:24px;top:541px"><i class="ic">radio_button_unchecked</i><div>Polity: Fundamental Rights<span>2 h, before breakfast</span></div></div>
+  <div class="tgt g" style="left:24px;top:596px"><i class="ic">radio_button_unchecked</i><div>GS-2: write two answers<span>40 min</span></div></div>
+  <div class="tgt g" style="left:24px;top:651px"><i class="ic">radio_button_unchecked</i><div>Current affairs notes<span>45 min</span></div></div>
+  <div class="btn g" style="left:20px;right:20px;bottom:30px"><i class="ic f">play_arrow</i>Start first session</div></div>
+
+ <div id="sbw" class="u" style="height:36px"></div><div class="home" id="hb"></div>
+ <div id="black" class="u" style="background:#02060A"></div>
+ <div id="thin" class="num" style="left:0;right:0;top:270px;text-align:center;color:#D99A58;line-height:1"></div>
+ <div id="finger"></div>
+</div>
+<script src="motion.js"></script>

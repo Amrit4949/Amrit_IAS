@@ -1,7 +1,7 @@
 # Arise redesign: design plan
 
 Status: **waiting for approval. Nothing here is built into the app yet.**
-The pictures in `plan/` are mock-ups, not screenshots of the real app.
+The pictures and the clip in `plan/` are mock-ups, not the real app.
 
 ## The idea
 
@@ -19,6 +19,8 @@ each solved mission lifts the sun and the numerals, until it is morning.
   width axis (`wdth` 25 to 151) stretches them to the screen width. Sanskrit line:
   Tiro Devanagari Sanskrit (OFL 1.1). Icons: Material Symbols Rounded.
 - A switch that is on shows a sun, off shows a moon.
+- Numerals and header text flip from cream to dark ink at once, about 14 minutes before
+  sunrise. Never fade them slowly through grey: they disappear against the sky.
 - Time is set by sliding a sun along a ruler at the horizon. Tapping the time lets you type it.
 - Every real screen is rendered and looked at before an APK is handed over.
 
@@ -47,3 +49,8 @@ Screens and boards (needs Playwright with Chromium), from `ui/`:
     node shots.js s1.html ../out 3        # also s2 to s5
     node bshots.js boards.html ../boards 2
     python export.py ../boards ../plan
+
+Clip (`plan/arise-in-motion.mp4`, 28.9 s, 867 frames), from `ui/`, then join with ffmpeg:
+
+    mkdir -p ../mo && node mshots.js ../mo 2.4 0 867
+    ffmpeg -framerate 30 -i ../mo/f%04d.jpg -c:v libx264 -crf 20 -pix_fmt yuv420p ../plan/arise-in-motion.mp4
