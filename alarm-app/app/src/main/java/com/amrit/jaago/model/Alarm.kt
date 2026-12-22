@@ -3,6 +3,7 @@ package com.amrit.jaago.model
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
+import java.util.Locale
 
 /** The noise that gets made. All of them except SYSTEM are generated on the fly. */
 enum class SoundProfile(
@@ -107,19 +108,38 @@ data class Alarm(
     val challenges: List<ChallengeSpec> = emptyList(),
     val autoSilenceMinutes: Int = 15,
     val strictTyping: Boolean = false,
-    /** A scene id from Wallpapers, "auto", or "photo:<file>" for the user's own image. */
+    /** "auto" for the painted landscape, or "photo:<file>" for the user's own picture. */
     val wallpaper: String = "auto",
     /** Seconds over which the sound climbs from quiet to full. 0 means straight in. */
     val rampSeconds: Int = 0
 ) {
     val snoozeEnabled: Boolean get() = snoozeMinutes > 0 && maxSnoozes > 0
 
-    fun timeText(): String = String.format("%02d:%02d", hour, minute)
+    val minuteOfDay: Int get() = hour * 60 + minute
+
+    /** The user's own picture, or null when the painted landscape is used. */
+    val photo: String? get() = wallpaper.takeIf { it.startsWith(PHOTO_PREFIX) }
+
+    /**
+     * What has to be solved this time. Every snooze already used costs one more
+     * maths question: added to the maths mission if there is one, otherwise a
+     * short maths mission of its own at the start.
+     */
+    fun missionsAfter(snoozesUsed: Int): List<ChallengeSpec> {
+        if (snoozesUsed <= 0) return challenges
+        val index = challenges.indexOfFirst { it is ChallengeSpec.Maths }
+        if (index < 0) return listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, snoozesUsed)) + challenges
+        return challenges.mapIndexed { i, c ->
+            if (i == index && c is ChallengeSpec.Maths) c.copy(count = c.count + snoozesUsed) else c
+        }
+    }
+
+    fun timeText(): String = String.format(Locale.ENGLISH, "%02d:%02d", hour, minute)
 
     /** "5:30" in 12 hour mode, "05:30" in 24 hour mode. */
     fun clockMain(is24: Boolean): String =
-        if (is24) String.format("%02d:%02d", hour, minute)
-        else String.format("%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
+        if (is24) String.format(Locale.ENGLISH, "%02d:%02d", hour, minute)
+        else String.format(Locale.ENGLISH, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
 
     /** "am" / "pm", or empty in 24 hour mode. */
     fun clockSuffix(is24: Boolean): String = if (is24) "" else if (hour < 12) "am" else "pm"
@@ -137,6 +157,10 @@ data class Alarm(
 
     companion object {
         const val MAX_MISSIONS = 5
+        const val PHOTO_PREFIX = "photo:"
+
+        /** The ten-second test ring. Never stored in the list of alarms. */
+        const val TEST_ID = 0
 
         /** Sunday first, the way the week is laid out on screen. */
         val DISPLAY_ORDER = listOf(
@@ -177,11 +201,23 @@ data class Alarm(
 
 /** A line in the wake-up log, so you can see how long it actually takes you to get up. */
 data class WakeEvent(
+    /** When this ring started. */
     val atMillis: Long,
     val label: String,
     val outcome: String,
-    val secondsTaken: Int
-)
+    val secondsTaken: Int,
+    /** When the alarm first rang that morning, before any snooze. */
+    val firstRingMillis: Long = atMillis
+) {
+    val woke: Boolean get() = outcome.startsWith("Woke")
+    val missed: Boolean get() = outcome.startsWith("Missed")
+
+    /** The moment the noise was beaten. */
+    val upMillis: Long get() = atMillis + secondsTaken * 1000L
+
+    /** From the first ring to standing up, snoozes included. */
+    val secondsToGetUp: Int get() = ((upMillis - firstRingMillis) / 1000L).toInt().coerceAtLeast(0)
+}
 
 // ---------------------------------------------------------------------------
 // JSON (hand written on purpose: no annotation processor, nothing to go stale)
@@ -290,11 +326,13 @@ object AlarmJson {
         .put("label", e.label)
         .put("outcome", e.outcome)
         .put("seconds", e.secondsTaken)
+        .put("first", e.firstRingMillis)
 
     fun eventFromJson(o: JSONObject): WakeEvent = WakeEvent(
         atMillis = o.optLong("at"),
         label = o.optString("label", ""),
         outcome = o.optString("outcome", ""),
-        secondsTaken = o.optInt("seconds", 0)
+        secondsTaken = o.optInt("seconds", 0),
+        firstRingMillis = o.optLong("first", o.optLong("at"))
     )
 }

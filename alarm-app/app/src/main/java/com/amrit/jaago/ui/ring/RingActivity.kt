@@ -8,12 +8,14 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.mutableStateOf
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.ui.theme.JaagoTheme
+import com.amrit.jaago.ui.kit.Frame
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.rememberStill
 
 /**
  * Shows over the lock screen without unlocking, turns the screen on, ignores the
@@ -21,8 +23,6 @@ import com.amrit.jaago.ui.theme.JaagoTheme
  * you walk away from it.
  */
 class RingActivity : ComponentActivity() {
-
-    private val fallbackAlarmId = mutableStateOf(-1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,14 +32,11 @@ class RingActivity : ComponentActivity() {
         )
         AlarmStore.init(this)
         applyWindowFlags()
-        fallbackAlarmId.value = intent?.getIntExtra(AlarmService.EXTRA_ALARM_ID, -1) ?: -1
-
         setContent {
-            JaagoTheme {
-                RingScreen(
-                    fallbackAlarmId = fallbackAlarmId.value,
-                    onFinished = { finish() }
-                )
+            Frame {
+                CompositionLocalProvider(LocalStill provides rememberStill()) {
+                    RingFlow(onFinished = { finish() })
+                }
             }
         }
     }
@@ -62,10 +59,8 @@ class RingActivity : ComponentActivity() {
         // Lift an insecure (swipe) keyguard out of the way so the challenge is
         // usable at once. A PIN or fingerprint lock stays in place: the alarm
         // simply shows on top of it.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-            if (!km.isKeyguardSecure) runCatching { km.requestDismissKeyguard(this, null) }
-        }
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (!km.isKeyguardSecure) runCatching { km.requestDismissKeyguard(this, null) }
     }
 
     override fun onResume() {
@@ -102,9 +97,9 @@ class RingActivity : ComponentActivity() {
         // Pressed home while it is still ringing: come straight back. This works
         // when "Display over other apps" is granted; otherwise the service's own
         // retry loop and the notification take over within a few seconds.
-        val stillRinging = AlarmService.ringingAlarmId.value
-        if (!isFinishing && stillRinging != null && AlarmService.canPopUp(this)) {
-            runCatching { startActivity(AlarmService.ringIntent(this, stillRinging)) }
+        val ringing = AlarmService.ringing.value
+        if (!isFinishing && ringing != null && AlarmService.canPopUp(this)) {
+            runCatching { startActivity(AlarmService.ringIntent(this, ringing.alarm.id)) }
         }
     }
 

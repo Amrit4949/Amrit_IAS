@@ -6,9 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import com.amrit.jaago.MainActivity
+import com.amrit.jaago.check.NightCheck
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.WakeEvent
 import java.util.Calendar
 
 object AlarmScheduler {
@@ -95,11 +98,23 @@ object AlarmScheduler {
         return if (alarm.enabled) nextTrigger(alarm, from) else null
     }
 
+    /** The alarm that will ring first, and when. */
+    fun nextUp(from: Long = System.currentTimeMillis()): Pair<Alarm, Long>? =
+        AlarmStore.all()
+            .mapNotNull { alarm -> effectiveNext(alarm, from)?.let { alarm to it } }
+            .minByOrNull { it.second }
+
     /**
      * Arms the alarm. A snooze or test that is still pending is kept, so editing
      * an alarm, rebooting, or the process restarting never throws one away.
      */
     fun schedule(context: Context, alarm: Alarm): Long {
+        val at = arm(context, alarm)
+        NightCheck.plan(context)
+        return at
+    }
+
+    private fun arm(context: Context, alarm: Alarm): Long {
         val now = System.currentTimeMillis()
         if (!alarm.enabled) {
             cancel(context, alarm.id)
@@ -114,6 +129,7 @@ object AlarmScheduler {
         AlarmStore.clearOverride(alarm.id)
         val at = nextTrigger(alarm, now)
         armAt(context, alarm.id, at, snoozed = false, test = false)
+        AlarmStore.setArmedAt(alarm.id, at)
         return at
     }
 
@@ -136,6 +152,29 @@ object AlarmScheduler {
         return at
     }
 
+    /**
+     * Rings for ten seconds, a few seconds from now, with the sound and volume of
+     * [like]. Takes the same road as a real alarm and never shows up in the list.
+     */
+    fun scheduleShortTest(context: Context, like: Alarm?, delayMs: Long = 4_000L): Long {
+        val at = System.currentTimeMillis() + delayMs
+        val clock = Calendar.getInstance().apply { timeInMillis = at }
+        AlarmStore.setTestAlarm(
+            (like ?: Alarm(id = Alarm.TEST_ID, hour = 0, minute = 0)).copy(
+                hour = clock.get(Calendar.HOUR_OF_DAY),
+                minute = clock.get(Calendar.MINUTE),
+                label = "Test",
+                days = emptySet(),
+                challenges = emptyList(),
+                snoozeMinutes = 0,
+                rampSeconds = 0,
+                enabled = true
+            )
+        )
+        armAt(context, Alarm.TEST_ID, at, snoozed = false, test = true)
+        return at
+    }
+
     private fun armAt(context: Context, alarmId: Int, at: Long, snoozed: Boolean, test: Boolean) {
         val am = manager(context)
         val operation = firePendingIntent(context, alarmId, snoozed, test)
@@ -154,51 +193,91 @@ object AlarmScheduler {
 
     fun cancel(context: Context, alarmId: Int) {
         manager(context).cancel(firePendingIntent(context, alarmId, snoozed = false, test = false))
+        AlarmStore.clearArmedAt(alarmId)
+    }
+
+    /** Takes an alarm away for good. */
+    fun remove(context: Context, alarmId: Int) {
+        cancel(context, alarmId)
+        AlarmStore.delete(alarmId)
+        NightCheck.plan(context)
     }
 
     /** Re-arms every alarm. Used after boot, an app update and clock changes. */
     fun rescheduleAll(context: Context) {
+        if (AlarmStore.noteBoot(bootCount(context))) catchUp(context)
         val now = System.currentTimeMillis()
         AlarmStore.all().forEach { alarm ->
             val override = AlarmStore.overrideAt(alarm.id)
             when {
                 override > now -> armAt(context, alarm.id, override, snoozed = true, test = false)
-                alarm.enabled -> schedule(context, alarm)
+                alarm.enabled -> arm(context, alarm)
                 else -> {
                     cancel(context, alarm.id)
                     AlarmStore.clearOverride(alarm.id)
                 }
             }
         }
+        NightCheck.plan(context)
     }
 
-    /** "in 7h 20m", compact, for small pills. */
-    fun countdownText(at: Long, from: Long = System.currentTimeMillis()): String {
-        var minutes = ((at - from).coerceAtLeast(0L) + 59_999L) / 60_000L
-        val days = minutes / (24 * 60)
-        minutes %= (24 * 60)
-        val hours = minutes / 60
-        val mins = minutes % 60
-        return when {
-            days > 0 -> "in ${days}d ${hours}h"
-            hours > 0 -> "in ${hours}h ${mins}m"
-            else -> "in ${mins}m"
+    private fun bootCount(context: Context): Int = runCatching {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT)
+    }.getOrDefault(0)
+
+    /**
+     * Runs once after the phone was switched off and on. An alarm that was
+     * interrupted, or whose time passed while the phone was off, rings now if that
+     * is less than an hour ago. Anything older is written down as missed.
+     */
+    fun catchUp(context: Context, now: Long = System.currentTimeMillis()) {
+        AlarmStore.all().forEach { alarm ->
+            val snooze = AlarmStore.overrideAt(alarm.id)
+            val due = when {
+                AlarmStore.ringingId == alarm.id -> AlarmStore.ringingSince
+                snooze in 1..now -> snooze
+                alarm.enabled -> AlarmStore.armedAt(alarm.id)
+                else -> 0L
+            }
+            if (due <= 0L || due > now) return@forEach
+            AlarmStore.clearArmedAt(alarm.id)
+            // A one-time alarm has had its day either way.
+            if (alarm.days.isEmpty() && alarm.enabled) AlarmStore.upsert(alarm.copy(enabled = false))
+            if (now - due <= LATE_LIMIT_MS) {
+                AlarmStore.setOverride(alarm.id, now + LATE_DELAY_MS)
+            } else {
+                AlarmStore.clearOverride(alarm.id)
+                AlarmStore.logEvent(
+                    WakeEvent(due, alarm.label.ifBlank { alarm.clockFull(false) }, "Missed, the phone was off", 0)
+                )
+                AlarmNotifications.missed(context, alarm, "The phone was switched off at that time.")
+                if (alarm.isQuick) AlarmStore.delete(alarm.id)
+            }
         }
+        AlarmStore.clearRinging()
     }
 
-    /** "Rings in 22 hr 37 min", the way Alarmy phrases it. */
-    fun ringsInText(at: Long, from: Long = System.currentTimeMillis()): String {
-        val totalSeconds = ((at - from).coerceAtLeast(0L)) / 1000L
-        if (totalSeconds < 60) return "Rings in less than a minute"
-        var minutes = (totalSeconds + 59) / 60
-        val days = minutes / (24 * 60)
-        minutes %= (24 * 60)
-        val hours = minutes / 60
-        val mins = minutes % 60
-        val parts = mutableListOf<String>()
-        if (days > 0) parts.add(if (days == 1L) "1 day" else "$days days")
-        if (hours > 0) parts.add("$hours hr")
-        if (mins > 0 && days == 0L) parts.add("$mins min")
-        return "Rings in " + parts.joinToString(" ")
+    private const val LATE_LIMIT_MS = 60 * 60_000L
+    private const val LATE_DELAY_MS = 4_000L
+
+    /** "Rings in 6 h 12 min". */
+    fun ringsInText(at: Long, from: Long = System.currentTimeMillis()): String =
+        "Rings in " + lengthText(at - from)
+
+    /** "6 h 12 min", "2 days 3 h", "less than a minute". */
+    fun lengthText(millis: Long): String {
+        val seconds = millis.coerceAtLeast(0L) / 1000L
+        if (seconds < 60) return "less than a minute"
+        val total = (seconds + 59) / 60
+        val days = total / (24 * 60)
+        val hours = (total % (24 * 60)) / 60
+        val mins = total % 60
+        return when {
+            days > 0 && hours > 0 -> (if (days == 1L) "1 day" else "$days days") + " $hours h"
+            days > 0 -> if (days == 1L) "1 day" else "$days days"
+            hours > 0 && mins > 0 -> "$hours h $mins min"
+            hours > 0 -> "$hours h"
+            else -> "$mins min"
+        }
     }
 }

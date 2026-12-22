@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Jaago" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#080A16</item>
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorAccent">@color/sun</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <style name="Theme.Jaago.Ring" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#080A16</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
+    <style name="Theme.Jaago.Ring">
         <item name="android:windowShowWallpaper">false</item>
         <item name="android:windowIsTranslucent">false</item>
     </style>

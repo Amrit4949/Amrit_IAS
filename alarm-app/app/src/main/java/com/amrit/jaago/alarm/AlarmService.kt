@@ -13,7 +13,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
-import android.text.format.DateFormat
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -21,11 +20,23 @@ import androidx.core.content.ContextCompat
 import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.WakeEvent
 import com.amrit.jaago.ui.ring.RingActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+/** The alarm that is making noise, and what it takes to end it. */
+data class Ringing(
+    val alarm: Alarm,
+    val since: Long,
+    val missions: List<ChallengeSpec>,
+    val snoozesUsed: Int
+) {
+    val isTest: Boolean get() = alarm.id == Alarm.TEST_ID
+    val canSnooze: Boolean get() = !isTest && alarm.snoozeEnabled && snoozesUsed < alarm.maxSnoozes
+}
 
 /**
  * Keeps making noise until the missions are done, and keeps putting the alarm
@@ -46,17 +57,18 @@ class AlarmService : Service() {
     private var player: AlarmPlayer? = null
     private var cpuLock: PowerManager.WakeLock? = null
     private val handler = Handler(Looper.getMainLooper())
-    private var currentAlarm: Alarm? = null
+    private var current: Ringing? = null
 
     private val autoSilenceTask = Runnable { autoSilence() }
 
     private val reRaiseTask = object : Runnable {
         override fun run() {
-            val alarm = currentAlarm ?: return
+            val ringing = current ?: return
+            player?.holdVolume()
             if (!RingActivity.isShowing) {
                 wakeScreen()
-                launchRingScreen(alarm.id)
-                notifyAgain(alarm)
+                launchRingScreen(ringing.alarm.id)
+                notifyAgain(ringing)
             }
             handler.postDelayed(this, RE_RAISE_INTERVAL_MS)
         }
@@ -71,11 +83,20 @@ class AlarmService : Service() {
             ACTION_DISMISS -> handleDismiss()
             ACTION_DUCK -> {
                 val p = player
-                if (p == null || currentAlarm == null) stopSelf() else p.setDucked(intent.getBooleanExtra(EXTRA_DUCKED, false))
+                if (p == null || current == null) stopSelf() else p.setDucked(intent.getBooleanExtra(EXTRA_DUCKED, false))
             }
-            else -> if (currentAlarm == null) stopEverything()
+            // Android brought the service back after the process was killed mid-ring.
+            else -> if (current == null) resumeOrStop()
         }
-        return START_NOT_STICKY
+        return if (current != null) START_STICKY else START_NOT_STICKY
+    }
+
+    private fun resumeOrStop() {
+        AlarmStore.init(this)
+        val alarm = AlarmStore.get(AlarmStore.ringingId)
+        val age = System.currentTimeMillis() - AlarmStore.ringingSince
+        val limit = (alarm?.autoSilenceMinutes?.takeIf { it > 0 } ?: 20) * 60_000L
+        if (alarm != null && age in 0..limit) startRinging(alarm.id) else stopEverything()
     }
 
     private fun startRinging(alarmId: Int) {
@@ -86,7 +107,7 @@ class AlarmService : Service() {
             return
         }
 
-        if (currentAlarm?.id == alarm.id && player != null) {
+        if (current?.alarm?.id == alarm.id && player != null) {
             // Already ringing for this alarm; just make sure it is on screen.
             launchRingScreen(alarm.id)
             return
@@ -96,12 +117,19 @@ class AlarmService : Service() {
         player?.stop()
         player = null
 
-        currentAlarm = alarm
-        _ringingAlarmId.value = alarm.id
-        _ringingSince.value = System.currentTimeMillis()
+        val now = System.currentTimeMillis()
+        val used = if (alarm.id == Alarm.TEST_ID) 0 else AlarmStore.snoozesUsed(alarm.id)
+        val ringing = Ringing(alarm, now, alarm.missionsAfter(used), used)
+        current = ringing
+        _ringing.value = ringing
 
         // Must happen within a few seconds of the service starting.
-        startForegroundCompat(alarm)
+        startForegroundCompat(ringing)
+
+        if (!ringing.isTest) {
+            AlarmStore.markRinging(alarm.id, now)
+            if (used == 0 || AlarmStore.firstRingAt(alarm.id) == 0L) AlarmStore.setFirstRingAt(alarm.id, now)
+        }
 
         acquireCpuLock(alarm)
         wakeScreen()
@@ -109,8 +137,9 @@ class AlarmService : Service() {
         launchRingScreen(alarm.id)
 
         handler.removeCallbacks(autoSilenceTask)
-        if (alarm.autoSilenceMinutes > 0) {
-            handler.postDelayed(autoSilenceTask, alarm.autoSilenceMinutes * 60_000L)
+        when {
+            ringing.isTest -> handler.postDelayed(autoSilenceTask, TEST_LENGTH_MS)
+            alarm.autoSilenceMinutes > 0 -> handler.postDelayed(autoSilenceTask, alarm.autoSilenceMinutes * 60_000L)
         }
         handler.removeCallbacks(reRaiseTask)
         handler.postDelayed(reRaiseTask, FIRST_RE_RAISE_MS)
@@ -145,114 +174,119 @@ class AlarmService : Service() {
     }
 
     private fun handleSnooze() {
-        val alarm = currentAlarm ?: return stopEverything()
-        val used = AlarmStore.snoozesUsed(alarm.id)
-        if (!alarm.snoozeEnabled || used >= alarm.maxSnoozes) {
+        val ringing = current ?: return stopEverything()
+        val alarm = ringing.alarm
+        if (!ringing.canSnooze) {
             Log.w(TAG, "Snooze refused for alarm ${alarm.id}")
             return
         }
         AlarmStore.noteSnoozeUsed(alarm.id)
         AlarmScheduler.scheduleSnooze(this, alarm, alarm.snoozeMinutes)
-        logEvent(alarm, "Snoozed for ${alarm.snoozeMinutes} min")
+        logEvent(ringing, "Snoozed for ${alarm.snoozeMinutes} min")
         stopEverything()
     }
 
     private fun handleDismiss() {
-        val alarm = currentAlarm
-        if (alarm != null) {
+        val ringing = current
+        if (ringing != null && !ringing.isTest) {
+            val alarm = ringing.alarm
+            _lastWake.value = logEvent(ringing, "Woke up")
             AlarmStore.resetSnoozes(alarm.id)
-            logEvent(alarm, "Woke up")
+            AlarmStore.clearFirstRing(alarm.id)
             if (alarm.isQuick) AlarmStore.delete(alarm.id)
         }
         stopEverything()
     }
 
     private fun autoSilence() {
-        val alarm = currentAlarm ?: return
-        AlarmStore.resetSnoozes(alarm.id)
-        logEvent(alarm, "Missed, silenced automatically")
-        postMissedNotice(alarm)
-        if (alarm.isQuick) AlarmStore.delete(alarm.id)
+        val ringing = current ?: return
+        if (!ringing.isTest) {
+            val alarm = ringing.alarm
+            logEvent(ringing, "Missed, silenced automatically")
+            AlarmStore.resetSnoozes(alarm.id)
+            AlarmStore.clearFirstRing(alarm.id)
+            AlarmNotifications.missed(
+                this, alarm, "It rang for ${alarm.autoSilenceMinutes} minutes and nobody solved it."
+            )
+            if (alarm.isQuick) AlarmStore.delete(alarm.id)
+        }
         stopEverything()
     }
 
-    private fun logEvent(alarm: Alarm, outcome: String) {
-        val started = _ringingSince.value
-        val seconds = if (started > 0) ((System.currentTimeMillis() - started) / 1000L).toInt() else 0
-        AlarmStore.logEvent(
-            WakeEvent(
-                atMillis = if (started > 0) started else System.currentTimeMillis(),
-                label = alarm.label.ifBlank { alarm.clockFull(is24()) },
-                outcome = outcome,
-                secondsTaken = seconds
-            )
+    private fun logEvent(ringing: Ringing, outcome: String): WakeEvent {
+        val event = WakeEvent(
+            atMillis = ringing.since,
+            label = ringing.alarm.label.ifBlank { ringing.alarm.clockFull(AlarmNotifications.is24(this)) },
+            outcome = outcome,
+            secondsTaken = ((System.currentTimeMillis() - ringing.since) / 1000L).toInt().coerceAtLeast(0),
+            firstRingMillis = AlarmStore.firstRingAt(ringing.alarm.id).takeIf { it > 0L } ?: ringing.since
         )
+        AlarmStore.logEvent(event)
+        return event
     }
 
     private fun stopEverything() {
-        handler.removeCallbacks(autoSilenceTask)
-        handler.removeCallbacks(reRaiseTask)
-        player?.stop()
-        player = null
-        currentAlarm = null
-        _ringingAlarmId.value = null
-        _ringingSince.value = 0L
-        releaseCpuLock()
+        if (AlarmStore.isReady) AlarmStore.clearRinging()
+        silence()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
-    override fun onDestroy() {
+    private fun silence() {
         handler.removeCallbacks(autoSilenceTask)
         handler.removeCallbacks(reRaiseTask)
         player?.stop()
         player = null
-        _ringingAlarmId.value = null
-        _ringingSince.value = 0L
+        current = null
+        _ringing.value = null
         releaseCpuLock()
+    }
+
+    override fun onDestroy() {
+        // The "still ringing" mark stays when Android, not the user, ends us.
+        silence()
         super.onDestroy()
     }
 
-    private fun is24(): Boolean = runCatching { DateFormat.is24HourFormat(this) }.getOrDefault(false)
-
     // --- notification -------------------------------------------------------
 
-    private fun startForegroundCompat(alarm: Alarm) {
+    private fun startForegroundCompat(ringing: Ringing) {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         } else {
             0
         }
         try {
-            ServiceCompat.startForeground(this, AlarmNotifications.NOTIF_RING, buildNotification(alarm), type)
+            ServiceCompat.startForeground(this, AlarmNotifications.NOTIF_RING, buildNotification(ringing), type)
         } catch (t: Throwable) {
             Log.e(TAG, "startForeground failed", t)
         }
     }
 
-    private fun notifyAgain(alarm: Alarm) {
+    private fun notifyAgain(ringing: Ringing) {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         try {
-            nm.notify(AlarmNotifications.NOTIF_RING, buildNotification(alarm))
+            nm.notify(AlarmNotifications.NOTIF_RING, buildNotification(ringing))
         } catch (t: Throwable) {
             Log.w(TAG, "Could not re-post the alarm notification", t)
         }
     }
 
-    private fun buildNotification(alarm: Alarm): Notification {
-        val openChallenges = PendingIntent.getActivity(
+    private fun buildNotification(ringing: Ringing): Notification {
+        val alarm = ringing.alarm
+        val openScreen = PendingIntent.getActivity(
             this,
             9000 + alarm.id,
             ringIntent(this, alarm.id),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val time = alarm.clockFull(is24())
+        val time = alarm.clockFull(AlarmNotifications.is24(this))
         val title = if (alarm.label.isBlank()) "Alarm  $time" else "$time  ${alarm.label}"
-        val text = if (alarm.challenges.isEmpty()) {
-            "Tap to stop the alarm"
-        } else {
-            "Tap to solve: " + alarm.challenges.joinToString("  then  ") { it.describe() }
+        val text = when {
+            ringing.isTest -> "A ten-second test. It stops by itself."
+            ringing.missions.isEmpty() -> "Tap to stop the alarm"
+            else -> "Tap to solve: " + ringing.missions.joinToString(", then ") { it.describe() }
         }
 
         val builder = NotificationCompat.Builder(this, AlarmNotifications.CHANNEL_ALARM)
@@ -263,22 +297,22 @@ class AlarmService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setColor(0xFFFF4D6D.toInt())
+            .setColor(AlarmNotifications.SUN_COLOUR)
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(false)
             .setShowWhen(true)
-            .setWhen(_ringingSince.value.takeIf { it > 0 } ?: System.currentTimeMillis())
+            .setWhen(ringing.since)
             .setUsesChronometer(true)
-            .setContentIntent(openChallenges)
-            .setFullScreenIntent(openChallenges, true)
+            .setContentIntent(openScreen)
+            .setFullScreenIntent(openScreen, true)
 
-        if (alarm.challenges.isEmpty()) {
+        if (ringing.missions.isEmpty()) {
             builder.addAction(0, "Stop", servicePendingIntent(this, ACTION_DISMISS, alarm.id, 7200))
         } else {
-            builder.addAction(0, "Solve to stop", openChallenges)
+            builder.addAction(0, "Solve to stop", openScreen)
         }
-        if (alarm.snoozeEnabled && AlarmStore.snoozesUsed(alarm.id) < alarm.maxSnoozes) {
+        if (ringing.canSnooze) {
             builder.addAction(
                 0,
                 "Snooze ${alarm.snoozeMinutes} min",
@@ -286,17 +320,6 @@ class AlarmService : Service() {
             )
         }
         return builder.build()
-    }
-
-    private fun postMissedNotice(alarm: Alarm) {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notice = NotificationCompat.Builder(this, AlarmNotifications.CHANNEL_INFO)
-            .setSmallIcon(R.drawable.ic_stat_alarm)
-            .setContentTitle("Missed alarm: ${alarm.clockFull(is24())}")
-            .setContentText("It rang for ${alarm.autoSilenceMinutes} minutes and nobody solved it.")
-            .setAutoCancel(true)
-            .build()
-        runCatching { nm.notify(AlarmNotifications.NOTIF_MISSED, notice) }
     }
 
     // --- CPU wake lock -------------------------------------------------------
@@ -321,6 +344,7 @@ class AlarmService : Service() {
         private const val FIRST_RE_RAISE_MS = 2_500L
         private const val RE_RAISE_INTERVAL_MS = 6_000L
         private const val SCREEN_WAKE_MS = 12_000L
+        const val TEST_LENGTH_MS = 10_000L
 
         const val ACTION_RING = "com.amrit.jaago.action.RING"
         const val ACTION_SNOOZE = "com.amrit.jaago.action.SNOOZE"
@@ -329,13 +353,15 @@ class AlarmService : Service() {
         const val EXTRA_ALARM_ID = "com.amrit.jaago.extra.ALARM_ID"
         const val EXTRA_DUCKED = "com.amrit.jaago.extra.DUCKED"
 
-        private val _ringingAlarmId = MutableStateFlow<Int?>(null)
+        private val _ringing = MutableStateFlow<Ringing?>(null)
 
         /** The alarm making noise right now, if any. */
-        val ringingAlarmId: StateFlow<Int?> = _ringingAlarmId.asStateFlow()
+        val ringing: StateFlow<Ringing?> = _ringing.asStateFlow()
 
-        private val _ringingSince = MutableStateFlow(0L)
-        val ringingSince: StateFlow<Long> = _ringingSince.asStateFlow()
+        private val _lastWake = MutableStateFlow<WakeEvent?>(null)
+
+        /** The last alarm that was beaten while this process was alive. */
+        val lastWake: StateFlow<WakeEvent?> = _lastWake.asStateFlow()
 
         /** True when Android will let the service open the alarm screen by itself. */
         fun canPopUp(context: Context): Boolean = Settings.canDrawOverlays(context)
@@ -393,5 +419,9 @@ class AlarmService : Service() {
             }
             runCatching { context.startService(intent) }
         }
+
+        /** Lets previews and screenshots show the ringing screen without any noise. */
+        @androidx.annotation.VisibleForTesting
+        fun pretend(ringing: Ringing?) { _ringing.value = ringing }
     }
 }

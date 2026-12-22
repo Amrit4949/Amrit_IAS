@@ -3,5 +3,7 @@
     <string name="channel_ring_name">Ringing alarm</string>
     <string name="channel_ring_desc">The full screen alarm that wakes you up</string>
     <string name="channel_info_name">Alarm status</string>
-    <string name="channel_info_desc">Upcoming alarms and missed alarms</string>
+    <string name="channel_info_desc">Missed alarms</string>
+    <string name="channel_check_name">Night check</string>
+    <string name="channel_check_desc">Tells you in the evening if something would stop your alarm</string>
 </resources>

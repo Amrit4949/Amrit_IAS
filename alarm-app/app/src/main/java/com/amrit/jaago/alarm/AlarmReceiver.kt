@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 
 /** Fired by AlarmManager. Starts the ringing service, then re-arms. */
@@ -20,8 +21,9 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
 
-        // Whatever one-off time brought us here has now been used.
+        // Whatever time brought us here has now been used.
         AlarmStore.clearOverride(alarmId)
+        AlarmStore.clearArmedAt(alarmId)
 
         try {
             AlarmService.ring(context, alarmId)
@@ -32,6 +34,8 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         when {
+            // The ten-second test is not a stored alarm.
+            alarmId == Alarm.TEST_ID -> Unit
             // A snooze or a test borrowed this alarm's trigger. Put the real
             // schedule back: the next day for a repeating alarm, or the still
             // pending time of a one-shot that has not rung for real yet.

@@ -101,8 +101,10 @@ object MathChallenge {
             val a = r.nextInt(12, 40)
             val b = r.nextInt(8, 35)
             val c = r.nextInt(3, 10)
-            val d = r.nextInt(20, 150)
-            Question("($a + $b) x $c - $d", (a + b) * c - d)
+            // Never below zero: the keypad has no minus sign.
+            val whole = (a + b) * c
+            val d = r.nextInt(20, minOf(150, whole - 4))
+            Question("($a + $b) x $c - $d", whole - d)
         }
         2 -> {
             val n = r.nextInt(13, 40)
@@ -142,7 +144,8 @@ object MathChallenge {
             val b = r.nextInt(5, 20)
             val c = r.nextInt(6, 25)
             val d = r.nextInt(4, 15)
-            Question("$a x $b - $c x $d", a * b - c * d)
+            if (a * b >= c * d) Question("$a x $b - $c x $d", a * b - c * d)
+            else Question("$c x $d - $a x $b", c * d - a * b)
         }
         else -> {
             val p1 = listOf(10, 20, 25, 40, 50).random(r)

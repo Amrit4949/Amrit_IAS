@@ -2,6 +2,8 @@ package com.amrit.jaago.challenge
 
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.TypingDifficulty
+import java.text.Normalizer
+import java.util.Locale
 import kotlin.random.Random
 
 /**
@@ -55,7 +57,48 @@ object TypingChallenge {
             difficulty == TypingDifficulty.VERY_HARD -> VERY_HARD
             else -> HARD
         }
-        return pool[random.nextInt(pool.size)]
+        return tidy(pool[random.nextInt(pool.size)])
+    }
+
+    /** [count] paragraphs, different ones as long as there are enough. */
+    fun draw(difficulty: TypingDifficulty, count: Int, random: Random = Random.Default): List<String> {
+        val drawn = ArrayList<String>()
+        var tries = 0
+        while (drawn.size < count) {
+            val next = pick(difficulty, random)
+            if (next !in drawn || ++tries > 40) drawn += next
+        }
+        return drawn
+    }
+
+    /**
+     * Notes copied from a book or a web page are full of marks that no phone
+     * keyboard has: curly quotes, long dashes, bullets, arrows. Turned into what
+     * can be typed, or the paragraph could never be finished.
+     */
+    fun tidy(text: String): String {
+        val out = StringBuilder(text.length)
+        for (c in Normalizer.normalize(text, Normalizer.Form.NFC)) {
+            when (c) {
+                '\u2018', '\u2019', '\u201A', '\u201B', '\u2032', '\u00B4', '`' -> out.append('\'')
+                '\u201C', '\u201D', '\u201E', '\u201F', '\u2033', '\u00AB', '\u00BB' -> out.append('"')
+                in '\u2010'..'\u2015', '\u2212', '\u2022', '\u25CF', '\u25AA', '\u25E6', '\u2023', '\u2043', '\u00B7' -> out.append('-')
+                '\u2026' -> out.append("...")
+                '\u2192', '\u21D2', '\u27A4', '\u25BA' -> out.append('>')
+                '\u20B9' -> out.append("Rs ")
+                '\u00D7' -> out.append('x')
+                // Joiners matter in Devanagari and other Indian scripts.
+                '\u200C', '\u200D' -> out.append(c)
+                else -> when (Character.getType(c)) {
+                    Character.CONTROL.toInt(), Character.SPACE_SEPARATOR.toInt(),
+                    Character.LINE_SEPARATOR.toInt(), Character.PARAGRAPH_SEPARATOR.toInt() -> out.append(' ')
+                    Character.FORMAT.toInt(), Character.SURROGATE.toInt(), Character.PRIVATE_USE.toInt(),
+                    Character.UNASSIGNED.toInt(), Character.OTHER_SYMBOL.toInt() -> Unit
+                    else -> out.append(c)
+                }
+            }
+        }
+        return out.toString().trim().replace(whitespace, " ")
     }
 
     fun sample(difficulty: TypingDifficulty): String =
@@ -74,16 +117,27 @@ object TypingChallenge {
     private val whitespace = Regex("\\s+")
 
     fun normalise(text: String, strictCase: Boolean): String {
-        val collapsed = text.trim().replace(whitespace, " ")
-        return if (strictCase) collapsed else collapsed.lowercase()
+        val collapsed = tidy(text)
+        return if (strictCase) collapsed else collapsed.lowercase(Locale.ENGLISH)
     }
 
     fun isComplete(typed: String, target: String, strictCase: Boolean): Boolean =
         normalise(typed, strictCase) == normalise(target, strictCase)
 
     /** Character level check used to colour the text as it is typed. */
-    fun charMatches(typed: Char, target: Char, strictCase: Boolean): Boolean =
-        if (strictCase) typed == target else typed.lowercaseChar() == target.lowercaseChar()
+    fun charMatches(typed: Char, target: Char, strictCase: Boolean): Boolean {
+        val t = plain(typed)
+        return if (strictCase) t == target else t.lowercaseChar() == target.lowercaseChar()
+    }
+
+    /** Some keyboards turn quotes and dashes into the printed kind while you type. */
+    private fun plain(c: Char): Char = when (c) {
+        '\u2018', '\u2019', '\u00B4', '`' -> '\''
+        '\u201C', '\u201D' -> '"'
+        '\u2013', '\u2014', '\u2212' -> '-'
+        '\u00A0', '\n', '\t' -> ' '
+        else -> c
+    }
 
     /** How many leading characters are still correct. Drives the progress bar. */
     fun correctPrefixLength(typed: String, target: String, strictCase: Boolean): Int {

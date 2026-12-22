@@ -1,7 +1,12 @@
 package com.amrit.jaago.model
 
+import com.amrit.jaago.challenge.TypingChallenge
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.UserManager
+import android.util.Log
+import com.amrit.jaago.sky.Place
+import com.amrit.jaago.sky.Places
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,19 +17,25 @@ import org.json.JSONObject
  * Everything is kept in one SharedPreferences file as JSON. There are at most a
  * few dozen alarms, so a database would only add build complexity.
  *
+ * The file lives in device-protected storage. That is the part of the phone that
+ * can be read after a restart, before anybody has typed the PIN, so an alarm set
+ * for 5:00 still rings when the phone restarted itself at 3:00. Versions before
+ * the redesign kept the file in the ordinary storage; it is copied over once.
+ *
  * init() is called from JaagoApp.onCreate(), which Android always runs before any
  * activity, service or broadcast receiver in this process.
  */
 object AlarmStore {
 
     private const val FILE = "jaago_store"
+    private const val KEY_MOVED = "moved_to_device_storage"
     private const val KEY_ALARMS = "alarms"
     private const val KEY_NEXT_ID = "next_id"
     private const val KEY_HISTORY = "history"
     private const val KEY_PASSAGES = "custom_passages"
     private const val KEY_USE_CUSTOM = "use_custom_passages"
     private const val SNOOZE_PREFIX = "snoozes_"
-    private const val HISTORY_LIMIT = 60
+    private const val HISTORY_LIMIT = 400
 
     private lateinit var prefs: SharedPreferences
 
@@ -37,15 +48,143 @@ object AlarmStore {
     private val _customPassages = MutableStateFlow<List<String>>(emptyList())
     val customPassages: StateFlow<List<String>> = _customPassages.asStateFlow()
 
+    private val _changes = MutableStateFlow(0)
+
+    /** Goes up when a one-off time (a snooze or a test) is set or dropped. */
+    val changes: StateFlow<Int> = _changes.asStateFlow()
+
     val isReady: Boolean get() = this::prefs.isInitialized
 
+    /** False only when the phone restarted right after an update and was not unlocked yet. */
+    val hasMoved: Boolean get() = isReady && prefs.getBoolean(KEY_MOVED, false)
+
+    @Synchronized
     fun init(context: Context) {
-        if (isReady) return
-        prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (hasMoved) return
+        val app = context.applicationContext ?: context
+        val device = app.createDeviceProtectedStorageContext()
+            .getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (!device.getBoolean(KEY_MOVED, false) && isUnlocked(app)) {
+            copyOldStore(app, device)
+        }
+        prefs = device
         _alarms.value = readAlarms()
         _history.value = readHistory()
         _customPassages.value = readPassages()
+        _place.value = Places.byName(prefs.getString(KEY_PLACE, null))
     }
+
+    fun isUnlocked(context: Context): Boolean =
+        (context.getSystemService(Context.USER_SERVICE) as? UserManager)?.isUserUnlocked ?: true
+
+    /**
+     * Copies, never deletes: the old file stays behind untouched. The alarms and
+     * the "moved" mark are written in one commit, so a half finished copy cannot
+     * be mistaken for a finished one.
+     */
+    private fun copyOldStore(app: Context, target: SharedPreferences) {
+        val old = app.getSharedPreferences(FILE, Context.MODE_PRIVATE).all
+        val edit = target.edit()
+        old.forEach { (key, value) ->
+            when (value) {
+                is String -> edit.putString(key, value)
+                is Int -> edit.putInt(key, value)
+                is Long -> edit.putLong(key, value)
+                is Boolean -> edit.putBoolean(key, value)
+                is Float -> edit.putFloat(key, value)
+                is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+            }
+        }
+        edit.putBoolean(KEY_MOVED, true)
+        if (!edit.commit()) Log.e("AriseStore", "Could not copy the alarms to device storage")
+    }
+
+    // ----- where the sun rises -----
+
+    private const val KEY_PLACE = "place"
+    private val _place = MutableStateFlow(Places.default)
+
+    /** The city whose sunrise is used. Chosen by hand; the app never asks for location. */
+    val place: StateFlow<Place> = _place.asStateFlow()
+
+    fun setPlace(place: Place) {
+        if (isReady) prefs.edit().putString(KEY_PLACE, place.name).apply()
+        _place.value = place
+    }
+
+    // ----- the moment each alarm was last armed for -----
+    //
+    // Lets the boot receiver notice that an alarm came and went while the phone
+    // was switched off.
+
+    private const val ARMED_PREFIX = "armed_at_"
+
+    fun armedAt(alarmId: Int): Long = prefs.getLong(ARMED_PREFIX + alarmId, 0L)
+
+    fun setArmedAt(alarmId: Int, at: Long) {
+        if (armedAt(alarmId) != at) prefs.edit().putLong(ARMED_PREFIX + alarmId, at).apply()
+    }
+
+    fun clearArmedAt(alarmId: Int) {
+        prefs.edit().remove(ARMED_PREFIX + alarmId).apply()
+    }
+
+    // ----- a ring that is still going on -----
+    //
+    // Written when an alarm starts to ring and removed when it is solved, snoozed
+    // or gives up. If the process dies or somebody restarts the phone to get out
+    // of the missions, it is still here afterwards and the alarm rings again.
+
+    val ringingId: Int get() = prefs.getInt("ringing_id", -1)
+    val ringingSince: Long get() = prefs.getLong("ringing_since", 0L)
+
+    fun markRinging(alarmId: Int, since: Long) {
+        prefs.edit().putInt("ringing_id", alarmId).putLong("ringing_since", since).commit()
+    }
+
+    fun clearRinging() {
+        prefs.edit().remove("ringing_id").remove("ringing_since").apply()
+    }
+
+    /** When this alarm first rang this morning, before any snooze. 0 when it has not. */
+    fun firstRingAt(alarmId: Int): Long = prefs.getLong("first_ring_$alarmId", 0L)
+
+    fun setFirstRingAt(alarmId: Int, at: Long) {
+        prefs.edit().putLong("first_ring_$alarmId", at).apply()
+    }
+
+    fun clearFirstRing(alarmId: Int) {
+        prefs.edit().remove("first_ring_$alarmId").apply()
+    }
+
+    /** True exactly once after the phone was switched off and on again. */
+    fun noteBoot(bootCount: Int): Boolean {
+        val seen = prefs.getInt("boot_count", -1)
+        if (seen == bootCount) return false
+        prefs.edit().putInt("boot_count", bootCount).commit()
+        return seen != -1
+    }
+
+    // ----- night check -----
+
+    /** The alarm time the last night-check warning was about, so it is said once. */
+    var warnedFor: Long
+        get() = if (isReady) prefs.getLong("night_warned_for", 0L) else 0L
+        set(value) { if (isReady) prefs.edit().putLong("night_warned_for", value).apply() }
+
+    /** When the phone was last looked over in the evening. */
+    var lastCheck: Long
+        get() = if (isReady) prefs.getLong("night_last_check", 0L) else 0L
+        set(value) { if (isReady) prefs.edit().putLong("night_last_check", value).apply() }
+
+    var nightCheck: Boolean
+        get() = !isReady || prefs.getBoolean("night_check", true)
+        set(value) { if (isReady) prefs.edit().putBoolean("night_check", value).apply() }
+
+    /** Set once the first-run walk through the phone's permissions has been seen. */
+    var welcomed: Boolean
+        get() = isReady && (prefs.getBoolean("welcomed", false) || prefs.getBoolean("setup_dismissed", false))
+        set(value) { if (isReady) prefs.edit().putBoolean("welcomed", value).apply() }
 
     // ----- alarms -----
 
@@ -72,7 +211,16 @@ object AlarmStore {
 
     fun all(): List<Alarm> = _alarms.value
 
-    fun get(id: Int): Alarm? = _alarms.value.firstOrNull { it.id == id }
+    fun get(id: Int): Alarm? =
+        if (id == Alarm.TEST_ID) testAlarm() else _alarms.value.firstOrNull { it.id == id }
+
+    private fun testAlarm(): Alarm? = prefs.getString("test_alarm", null)?.let { raw ->
+        runCatching { AlarmJson.alarmFromJson(JSONObject(raw)) }.getOrNull()
+    }
+
+    fun setTestAlarm(alarm: Alarm) {
+        prefs.edit().putString("test_alarm", AlarmJson.alarmToJson(alarm.copy(id = Alarm.TEST_ID)).toString()).commit()
+    }
 
     fun upsert(alarm: Alarm) {
         val current = _alarms.value.toMutableList()
@@ -83,7 +231,8 @@ object AlarmStore {
 
     fun delete(id: Int) {
         writeAlarms(_alarms.value.filterNot { it.id == id })
-        prefs.edit().remove(SNOOZE_PREFIX + id).remove(OVERRIDE_PREFIX + id).apply()
+        prefs.edit().remove(SNOOZE_PREFIX + id).remove(OVERRIDE_PREFIX + id).remove(ARMED_PREFIX + id)
+            .remove("first_ring_$id").apply()
     }
 
     fun newId(): Int {
@@ -116,10 +265,13 @@ object AlarmStore {
 
     fun setOverride(alarmId: Int, at: Long) {
         prefs.edit().putLong(OVERRIDE_PREFIX + alarmId, at).apply()
+        _changes.value++
     }
 
     fun clearOverride(alarmId: Int) {
+        if (overrideAt(alarmId) == 0L) return
         prefs.edit().remove(OVERRIDE_PREFIX + alarmId).apply()
+        _changes.value++
     }
 
     // ----- personalisation -----
@@ -130,13 +282,7 @@ object AlarmStore {
             if (isReady) prefs.edit().putString("user_name", value.trim().take(24)).apply()
         }
 
-    // ----- setup gate -----
-
-    var setupDismissed: Boolean
-        get() = isReady && prefs.getBoolean("setup_dismissed", false)
-        set(value) {
-            if (isReady) prefs.edit().putBoolean("setup_dismissed", value).apply()
-        }
+    // ----- phone setup -----
 
     /** The manufacturer auto-start screen cannot be read back, so the user ticks it. */
     var oemStepConfirmed: Boolean
@@ -188,7 +334,7 @@ object AlarmStore {
     }
 
     fun addPassage(text: String) {
-        val cleaned = text.trim()
+        val cleaned = TypingChallenge.tidy(text)
         if (cleaned.length < 20) return
         val list = _customPassages.value + cleaned
         savePassages(list)

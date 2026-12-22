@@ -1,45 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- soft glow behind the sun -->
-    <path android:pathData="M54,62 m-30,0 a30,30 0 1,1 60,0 a30,30 0 1,1 -60,0">
+    <path android:pathData="M34.56,50.40a19.44,19.44 0 1,0 38.88,0a19.44,19.44 0 1,0 -38.88,0Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="radial"
-                android:centerX="54" android:centerY="62" android:gradientRadius="30">
-                <item android:offset="0" android:color="#66FF8A5B"/>
-                <item android:offset="1" android:color="#00FF8A5B"/>
+            <gradient android:type="linear" android:startX="54.0" android:startY="30.96" android:endX="54.0" android:endY="69.84">
+                <item android:offset="0" android:color="#FFFFFBEF" />
+                <item android:offset="1" android:color="#FFFFD48A" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- the sun, upper half -->
-    <path android:pathData="M34,62 A20,20 0 0 1 74,62 Z">
+    <path android:pathData="M0.00,108.00L0.00,91.44L15.12,78.48L30.96,62.64L37.44,68.40L56.88,46.80L77.04,68.40L82.80,63.36L92.88,72.72L108.00,85.68L108.00,108.00Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear"
-                android:startX="54" android:startY="42"
-                android:endX="54" android:endY="62">
-                <item android:offset="0" android:color="#FFD36B"/>
-                <item android:offset="1" android:color="#FF5F62"/>
+            <gradient android:type="linear" android:startX="15" android:startY="46" android:endX="93" android:endY="93">
+                <item android:offset="0" android:color="#FF17384B" />
+                <item android:offset="1" android:color="#FF0A1C27" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- rays -->
-    <path android:pathData="M54,35 L54,28"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M72.4,43.6 L77.5,38.5"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M35.6,43.6 L30.5,38.5"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M79,54 L86,52"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M29,54 L22,52"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <!-- horizon and its echoes -->
-    <path android:pathData="M24,62 L84,62"
-        android:strokeColor="#FFE3B3" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M34,70.5 L74,70.5"
-        android:strokeColor="#99FFC96B" android:strokeWidth="3.2" android:strokeLineCap="round"/>
-    <path android:pathData="M43,78.5 L65,78.5"
-        android:strokeColor="#55FFC96B" android:strokeWidth="3" android:strokeLineCap="round"/>
+    <path android:fillColor="#FFFFF6E4" android:pathData="M56.88,46.80L68.76,59.54L63.72,63.72L59.76,59.40L55.80,65.52L51.12,60.12L46.22,62.50L44.06,61.06Z" />
 </vector>

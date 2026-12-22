@@ -2,6 +2,7 @@ package com.amrit.jaago.alarm
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
@@ -15,6 +16,7 @@ import android.os.VibratorManager
 import android.provider.Settings
 import android.util.Log
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.SoundProfile
 
 /**
@@ -30,6 +32,7 @@ class AlarmPlayer(private val context: Context) {
     @Volatile private var running = false
 
     private var previousAlarmVolume: Int? = null
+    private var targetVolume: Int? = null
     @Volatile private var level = 1f
 
     /**
@@ -45,8 +48,12 @@ class AlarmPlayer(private val context: Context) {
     ) {
         stop()
         running = true
+        synthIsFallback = false
         level = 1f
-        if (volumePercent != null) setAlarmVolume(volumePercent)
+        if (volumePercent != null) {
+            setAlarmVolume(volumePercent)
+            takeFocus()
+        }
         if (profile == SoundProfile.SYSTEM) startRingtone(rampSeconds) else startSynth(profile, extraLoud, rampSeconds)
         if (vibrate) startVibration()
     }
@@ -87,6 +94,26 @@ class AlarmPlayer(private val context: Context) {
         mediaPlayer = null
         stopVibration()
         restoreAlarmVolume()
+        giveFocusBack()
+    }
+
+    // --- quieten music and videos that were left running ----------------------
+
+    private var focus: AudioFocusRequest? = null
+
+    private fun takeFocus() {
+        runCatching {
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(ALARM_AUDIO)
+                .build()
+            audioManager().requestAudioFocus(request)
+            focus = request
+        }
+    }
+
+    private fun giveFocusBack() {
+        focus?.let { request -> runCatching { audioManager().abandonAudioFocusRequest(request) } }
+        focus = null
     }
 
     // --- generated tone -------------------------------------------------------
@@ -100,12 +127,7 @@ class AlarmPlayer(private val context: Context) {
         val bufferBytes = if (minBuffer > 0) minBuffer * 4 else ToneSynth.SAMPLE_RATE
         val audioTrack = try {
             AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
+                .setAudioAttributes(ALARM_AUDIO)
                 .setAudioFormat(
                     AudioFormat.Builder()
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -118,7 +140,7 @@ class AlarmPlayer(private val context: Context) {
                 .build()
         } catch (t: Throwable) {
             Log.e(TAG, "AudioTrack unavailable, falling back to the system ringtone", t)
-            startRingtone(rampSeconds)
+            if (!synthIsFallback) startRingtone(rampSeconds)
             return
         }
 
@@ -150,19 +172,29 @@ class AlarmPlayer(private val context: Context) {
 
     // --- the merciful option --------------------------------------------------
 
+    /** Set once the phone's own tone has failed, so the two never call each other in circles. */
+    private var synthIsFallback = false
+
     /** The system tone cannot be shaped per sample, so a gentle start steps its volume up. */
     private fun startRingtone(rampSeconds: Int) {
-        val uri: Uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE)
-            ?: Settings.System.DEFAULT_ALARM_ALERT_URI
+        // Before the first unlock after a restart the chosen ringtone file cannot
+        // be read, but Android keeps a copy of it behind this address.
+        val beforeUnlock = !AlarmStore.isUnlocked(context)
+        val uri: Uri = if (beforeUnlock) {
+            Settings.System.DEFAULT_ALARM_ALERT_URI
+        } else {
+            runCatching { RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM) }.getOrNull()
+                ?: runCatching { RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE) }.getOrNull()
+                ?: Settings.System.DEFAULT_ALARM_ALERT_URI
+        }
         try {
             mediaPlayer = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
+                setAudioAttributes(ALARM_AUDIO)
+                setOnErrorListener { _, what, extra ->
+                    Log.e(TAG, "The phone's alarm tone stopped working ($what, $extra)")
+                    rampHandler.post { fallBackToSynth() }
+                    true
+                }
                 setDataSource(context, uri)
                 isLooping = true
                 prepare()
@@ -183,7 +215,17 @@ class AlarmPlayer(private val context: Context) {
             }
         } catch (t: Throwable) {
             Log.e(TAG, "Could not play the system alarm tone", t)
+            fallBackToSynth()
         }
+    }
+
+    /** An alarm must never be silent: a tone that will not play is replaced by the klaxon. */
+    private fun fallBackToSynth() {
+        if (!running || synthIsFallback) return
+        synthIsFallback = true
+        mediaPlayer?.let { mp -> runCatching { mp.release() } }
+        mediaPlayer = null
+        startSynth(SoundProfile.KLAXON, extraLoud = true, rampSeconds = 0)
     }
 
     // --- volume ---------------------------------------------------------------
@@ -197,6 +239,7 @@ class AlarmPlayer(private val context: Context) {
             val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
             val target = ((max * percent.coerceIn(10, 100)) / 100f).toInt().coerceIn(1, max)
             previousAlarmVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
+            targetVolume = target
             if (previousAlarmVolume != target) {
                 am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
             }
@@ -205,7 +248,19 @@ class AlarmPlayer(private val context: Context) {
         }
     }
 
+    /** Puts the volume back up if somebody slid it down while the alarm rings. */
+    fun holdVolume() {
+        val target = targetVolume ?: return
+        runCatching {
+            val am = audioManager()
+            if (am.getStreamVolume(AudioManager.STREAM_ALARM) < target) {
+                am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
+            }
+        }
+    }
+
     private fun restoreAlarmVolume() {
+        targetVolume = null
         val previous = previousAlarmVolume ?: return
         previousAlarmVolume = null
         try {
@@ -236,11 +291,7 @@ class AlarmPlayer(private val context: Context) {
         val amplitudes = intArrayOf(0, 255, 0, 255, 0, 255, 0)
         try {
             val effect = VibrationEffect.createWaveform(timings, amplitudes, 0)
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-            vib.vibrate(effect, attrs)
+            vib.vibrate(effect, ALARM_AUDIO)
         } catch (t: Throwable) {
             Log.w(TAG, "Could not start vibration", t)
         }
@@ -253,5 +304,10 @@ class AlarmPlayer(private val context: Context) {
     companion object {
         private const val TAG = "ArisePlayer"
         private const val DUCK_LEVEL = 0.22f
+
+        private val ALARM_AUDIO: AudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
     }
 }
