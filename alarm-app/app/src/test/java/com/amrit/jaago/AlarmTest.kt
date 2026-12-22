@@ -169,6 +169,17 @@ class AlarmTest {
         assertEquals(0, AlarmStore.snoozesUsed(a.id))
     }
 
+    @Test fun `snooze on a notification that outlived its process goes on ringing`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS))
+        AlarmStore.upsert(a)
+        AlarmStore.markRinging(a.id, now - 30_000L)
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_SNOOZE, a.id)).create().startCommand(0, 1)
+        assertEquals(a.id, AlarmService.ringing.value!!.alarm.id)
+        assertEquals(0, AlarmStore.snoozesUsed(a.id))
+        service.withIntent(start(AlarmService.ACTION_DISMISS, a.id)).startCommand(0, 2)
+        assertNull(AlarmService.ringing.value)
+    }
+
     private fun start(action: String, id: Int) = Intent(context, AlarmService::class.java).apply {
         this.action = action
         putExtra(AlarmService.EXTRA_ALARM_ID, id)

@@ -175,7 +175,8 @@ class AlarmService : Service() {
     }
 
     private fun handleSnooze() {
-        val ringing = current ?: return stopEverything()
+        // Pressed on a notification that outlived its process: carry on ringing.
+        val ringing = current ?: return resumeOrStop()
         val alarm = ringing.alarm
         if (!ringing.canSnooze) {
             Log.w(TAG, "Snooze refused for alarm ${alarm.id}")

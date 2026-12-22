@@ -570,6 +570,45 @@ def pages():
     key("KEYCODE_HOME")
 
 
+def hold(words):
+    n = look(words)
+    if check(f"there is “{words}” to hold", n):
+        x, y = n.middle
+        swipe(x, y, x, y, 900)
+        time.sleep(1)
+
+
+def every_day():
+    say("--- the small things of every day")
+    sh(f"am start -W -n {APP}/.MainActivity")
+    tap("Ready")
+    check("everything is ready", look("Ready for", 8))
+    shoot("ready")
+    tap("Ring a 10-second test")
+    lock()
+    check("the ten-second test opens over the lock screen", until(lambda: RING in top(), 20))
+    check("it makes a noise", until(noise, 5))
+    shoot("test_rings")
+    check("it stops by itself", until(lambda: not noise(), 20))
+    check("and leaves", until(lambda: RING not in top(), 25))
+    unlock()
+    tap("Back")
+    usual = next_alarm()
+    tap("New alarm")
+    tap("20 min")
+    nap = next_alarm()
+    check("a nap of twenty minutes", nap and abs(nap.timestamp() - now() - 1200) < 90, nap)
+    shoot("nap")
+    tap(f"{nap:%-I:%M} {'am' if nap.hour < 12 else 'pm'} alarm")
+    check("switched off, the usual alarm is next again", until(lambda: next_alarm() == usual, 5), next_alarm())
+    hold("Sunday revision")
+    shoot("menu")
+    tap("Delete")
+    check("an alarm can be deleted", until(lambda: look("Sunday revision", 0) is None, 5))
+    shoot("deleted")
+    key("KEYCODE_HOME")
+
+
 def health():
     crashes = [l for l in sh("logcat -d -b crash").splitlines() if APP in l]
     check("no crash", not crashes, "\n".join(crashes[:12]))
@@ -586,7 +625,7 @@ def main():
     sh("settings put system screen_off_timeout 600000")
     sh("logcat -G 8M")
     clock(NIGHTS[0])
-    for part in (before, update, evening, first_night, second_night, pages, health):
+    for part in (before, update, evening, first_night, second_night, pages, every_day, health):
         try:
             part()
         except Exception as e:  # one broken part must not hide what the others find
