@@ -709,6 +709,14 @@ def every_day():
     shoot("it_works")
     check("and leaves", until(lambda: RING not in top(), 25))
     check("the phone opens again", unlock())
+    tap("Ring a 10-second test")
+    sh("am start -W -a android.settings.SETTINGS")
+    check("it jumps in front of another app", until(lambda: RING in top(), 20))
+    check("that makes a noise too", until(noise, 5))
+    check("and stops", until(lambda: not noise(), 20))
+    tap("Good")
+    check("the other app is back", until(lambda: "settings" in top(), 8), top())
+    sh(f"am start -W -n {APP}/.MainActivity")
     tap("Back")
     usual = next_alarm()
     tap("New alarm")
@@ -808,6 +816,13 @@ def new_phone():
     check("the first alarm is set", until(lambda: next_alarm() == morning(1, 5, 30), 8), next_alarm())
     check("and ready", look("Ready", 8))
     shoot("first_alarm")
+    key("KEYCODE_HOME")
+    time.sleep(1.5)
+    swipe(540, 1900, 540, 500, 300)
+    check("its icon is among the apps", look("Arise", 8))
+    time.sleep(1)
+    shoot("icon")
+    key("KEYCODE_HOME")
 
 
 def health():
