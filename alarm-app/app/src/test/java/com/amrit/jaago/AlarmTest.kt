@@ -1,6 +1,8 @@
 package com.amrit.jaago
 
+import android.Manifest
 import android.app.AlarmManager
+import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -124,6 +126,7 @@ class AlarmTest {
         AlarmStore.setArmedAt(fresh.id, now - 10 * 60_000L)
         AlarmScheduler.catchUp(context)
         assertTrue(AlarmStore.overrideAt(fresh.id) in now..now + 60_000L)
+        assertTrue("It counts as a morning", AlarmStore.firstRingAt(fresh.id) > 0L)
 
         val stale = alarm(6, 0).copy(days = Alarm.DAY_ORDER.toSet())
         AlarmStore.upsert(stale)
@@ -167,6 +170,53 @@ class AlarmTest {
         assertNull(AlarmService.ringing.value)
         assertTrue(AlarmStore.history.value.first().woke)
         assertEquals(0, AlarmStore.snoozesUsed(a.id))
+    }
+
+    @Test fun `trying an alarm by hand is not a morning`() {
+        val a = alarm(5, 0, "Polity").copy(challenges = listOf(MATHS), snoozeMinutes = 5, maxSnoozes = 2)
+        AlarmStore.upsert(a)
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_RING, a.id)).create().startCommand(0, 1)
+        service.withIntent(start(AlarmService.ACTION_SNOOZE, a.id)).startCommand(0, 2)
+        AlarmReceiver().onReceive(
+            context, Intent(context, AlarmReceiver::class.java).putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
+                .putExtra(AlarmScheduler.EXTRA_SNOOZED, true)
+        )
+        service.withIntent(start(AlarmService.ACTION_RING, a.id)).startCommand(0, 3)
+        service.withIntent(start(AlarmService.ACTION_DISMISS, a.id)).startCommand(0, 4)
+        assertNotNull("Good morning wants to say how long it took", AlarmService.lastWake.value)
+        assertTrue(AlarmStore.history.value.toString(), AlarmStore.history.value.isEmpty())
+    }
+
+    @Test fun `a ten-second test never replaces a real ring`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS))
+        AlarmStore.upsert(a)
+        AlarmScheduler.scheduleShortTest(context, a)
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_RING, a.id)).create().startCommand(0, 1)
+        service.withIntent(start(AlarmService.ACTION_RING, Alarm.TEST_ID)).startCommand(0, 2)
+        assertEquals(a.id, AlarmService.ringing.value!!.alarm.id)
+        // Another real alarm does.
+        val b = alarm(5, 5).copy(challenges = listOf(TYPING))
+        AlarmStore.upsert(b)
+        service.withIntent(start(AlarmService.ACTION_RING, b.id)).startCommand(0, 3)
+        assertEquals(b.id, AlarmService.ringing.value!!.alarm.id)
+        service.withIntent(start(AlarmService.ACTION_DISMISS, b.id)).startCommand(0, 4)
+        assertNull(AlarmService.ringing.value)
+    }
+
+    @Test fun `the snoozes of yesterday do not count today`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS), days = Alarm.DAY_ORDER.toSet(), snoozeMinutes = 5, maxSnoozes = 1)
+        AlarmStore.upsert(a)
+        // Snoozed, and then the phone was off until the evening.
+        AlarmStore.noteSnoozeUsed(a.id)
+        AlarmStore.setFirstRingAt(a.id, now - 13 * 3_600_000L)
+        val fires = Intent(context, AlarmReceiver::class.java).putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
+        AlarmReceiver().onReceive(context, fires)
+        assertEquals(0, AlarmStore.snoozesUsed(a.id))
+        assertEquals(now, AlarmStore.firstRingAt(a.id))
+        // The one of this morning does.
+        AlarmStore.noteSnoozeUsed(a.id)
+        AlarmReceiver().onReceive(context, fires.putExtra(AlarmScheduler.EXTRA_SNOOZED, true))
+        assertEquals(1, AlarmStore.snoozesUsed(a.id))
     }
 
     @Test fun `snooze on a notification that outlived its process goes on ringing`() {
@@ -225,6 +275,18 @@ class AlarmTest {
         assertEquals(told, shade.allNotifications.size)
         AlarmStore.nightCheck = false
         assertTrue(NightCheck.run(context).isEmpty())
+    }
+
+    @Test fun `a code needs the camera, and the check of the evening knows it`() {
+        phone.allow()
+        val a = soon(6 * 60).copy(challenges = listOf(MATHS, CODE))
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        assertEquals(emptyList<String>(), NightCheck.run(context).map { it.title })
+        // "Only this time": Android takes it back when the app is out of sight.
+        shadowOf(context as Application).denyPermissions(Manifest.permission.CAMERA)
+        assertEquals(listOf("Camera"), NightCheck.run(context).map { it.title })
+        assertEquals(emptyList<String>(), ReadyCheck.run(context, a.copy(challenges = listOf(MATHS)), now + 60_000L).filter { !it.ok }.map { it.title })
     }
 
     @Test fun `with everything in order the check is quiet`() {

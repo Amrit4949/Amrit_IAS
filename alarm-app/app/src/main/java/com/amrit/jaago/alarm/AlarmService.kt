@@ -114,7 +114,15 @@ class AlarmService : Service() {
             return
         }
 
-        // A different alarm arriving mid-ring takes over from the first.
+        current?.let { first ->
+            // A test must not end a real alarm after ten seconds.
+            if (alarm.id == Alarm.TEST_ID && !first.isTest) return
+            // A different alarm arriving mid-ring takes over from the first.
+            if (!first.isTest) {
+                AlarmStore.resetSnoozes(first.alarm.id)
+                AlarmStore.clearFirstRing(first.alarm.id)
+            }
+        }
         player?.stop()
         player = null
 
@@ -127,10 +135,7 @@ class AlarmService : Service() {
         // Must happen within a few seconds of the service starting.
         startForegroundCompat(ringing)
 
-        if (!ringing.isTest) {
-            AlarmStore.markRinging(alarm.id, now)
-            if (used == 0 || AlarmStore.firstRingAt(alarm.id) == 0L) AlarmStore.setFirstRingAt(alarm.id, now)
-        }
+        if (!ringing.isTest) AlarmStore.markRinging(alarm.id, now)
 
         acquireCpuLock(alarm)
         wakeScreen()
@@ -216,14 +221,16 @@ class AlarmService : Service() {
     }
 
     private fun logEvent(ringing: Ringing, outcome: String): WakeEvent {
+        val first = AlarmStore.firstRingAt(ringing.alarm.id)
         val event = WakeEvent(
             atMillis = ringing.since,
             label = ringing.alarm.label.ifBlank { ringing.alarm.clockFull(AlarmNotifications.is24(this)) },
             outcome = outcome,
             secondsTaken = ((Now.millis() - ringing.since) / 1000L).toInt().coerceAtLeast(0),
-            firstRingMillis = AlarmStore.firstRingAt(ringing.alarm.id).takeIf { it > 0L } ?: ringing.since
+            firstRingMillis = if (first > 0L) first else ringing.since
         )
-        AlarmStore.logEvent(event)
+        // An alarm that was only tried by hand is not a morning.
+        if (first > 0L) AlarmStore.logEvent(event)
         return event
     }
 

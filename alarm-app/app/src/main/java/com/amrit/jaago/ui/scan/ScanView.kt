@@ -111,7 +111,7 @@ fun ScanView(
         ) {
             Text(
                 if (broken) "The camera would not open. Another app may be using it."
-                else "Arise needs the camera to read the code. Nothing it sees leaves your phone.",
+                else "Arise needs the camera to read the code. Choose “While using the app”. Nothing it sees leaves your phone.",
                 style = Type.of(16.0, 520, 1.4, align = TextAlign.Center), color = Hue.Snow
             )
             Spacer(Modifier.height(18.dp))

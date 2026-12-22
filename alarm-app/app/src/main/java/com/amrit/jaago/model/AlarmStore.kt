@@ -157,7 +157,10 @@ object AlarmStore {
         prefs.edit().remove("ringing_id").remove("ringing_since").apply()
     }
 
-    /** When this alarm first rang this morning, before any snooze. 0 when it has not. */
+    /**
+     * When this alarm's own time came this morning, before any snooze. 0 when it has
+     * not, or when somebody only tries the alarm by hand.
+     */
     fun firstRingAt(alarmId: Int): Long = prefs.getLong("first_ring_$alarmId", 0L)
 
     fun setFirstRingAt(alarmId: Int, at: Long) {

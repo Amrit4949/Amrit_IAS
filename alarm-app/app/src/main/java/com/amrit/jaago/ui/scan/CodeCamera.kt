@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -46,19 +48,33 @@ class CameraLeave(granted: Boolean) {
     var granted by mutableStateOf(granted)
         internal set
     internal var ask: () -> Unit = {}
-    fun request() = ask()
+
+    fun request() {
+        asking = true
+        ask()
+    }
+
+    companion object {
+        /**
+         * Android's own question may be on top. The ringing screen reads this, so it
+         * does not jump in front of the question before somebody could answer it.
+         */
+        @Volatile
+        var asking = false
+    }
 }
 
 @Composable
 fun rememberCameraLeave(): CameraLeave {
     val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
     val pretend = LocalPretendCamera.current
-    val leave = remember {
-        CameraLeave(
-            pretend != null || ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED
-        )
-    }
+    fun allowed() = pretend != null ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    val leave = remember { CameraLeave(allowed()) }
+    // It may have been switched on in the phone's settings meanwhile.
+    LaunchedEffect(owner) { owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { leave.granted = allowed() } }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { leave.granted = it }
     leave.ask = { runCatching { launcher.launch(Manifest.permission.CAMERA) } }
     return leave

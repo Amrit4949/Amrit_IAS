@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.ui.kit.Frame
+import com.amrit.jaago.ui.scan.CameraLeave
 import com.amrit.jaago.ui.scene.LocalStill
 import com.amrit.jaago.ui.scene.rememberStill
 
@@ -66,10 +67,12 @@ class RingActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         isShowing = true
+        CameraLeave.asking = false
     }
 
     override fun onPause() {
-        isShowing = false
+        // With Android's question about the camera on top it is still there, behind it.
+        isShowing = CameraLeave.asking
         super.onPause()
     }
 
@@ -94,6 +97,8 @@ class RingActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        isShowing = false
+        CameraLeave.asking = false
         if (isFinishing || isChangingConfigurations) return
         val ringing = AlarmService.ringing.value
         if (ringing == null) {

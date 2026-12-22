@@ -120,6 +120,7 @@ object AlarmScheduler {
         if (!alarm.enabled) {
             cancel(context, alarm.id)
             AlarmStore.clearOverride(alarm.id)
+            if (AlarmStore.ringingId != alarm.id) endMorning(alarm.id)
             return 0L
         }
         val override = AlarmStore.overrideAt(alarm.id)
@@ -222,6 +223,12 @@ object AlarmScheduler {
         NightCheck.plan(context)
     }
 
+    /** Forgets a morning that was never finished: its snoozes and when it began. */
+    private fun endMorning(alarmId: Int) {
+        AlarmStore.resetSnoozes(alarmId)
+        AlarmStore.clearFirstRing(alarmId)
+    }
+
     private fun bootCount(context: Context): Int = runCatching {
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT)
     }.getOrDefault(0)
@@ -234,9 +241,10 @@ object AlarmScheduler {
     fun catchUp(context: Context, now: Long = Now.millis()) {
         AlarmStore.all().forEach { alarm ->
             val snooze = AlarmStore.overrideAt(alarm.id)
+            val interrupted = AlarmStore.ringingId == alarm.id || snooze in 1..now
             val due = when {
                 AlarmStore.ringingId == alarm.id -> AlarmStore.ringingSince
-                snooze in 1..now -> snooze
+                interrupted -> snooze
                 alarm.enabled -> AlarmStore.armedAt(alarm.id)
                 else -> 0L
             }
@@ -246,12 +254,20 @@ object AlarmScheduler {
             if (alarm.days.isEmpty() && alarm.enabled) AlarmStore.upsert(alarm.copy(enabled = false))
             if (now - due <= LATE_LIMIT_MS) {
                 AlarmStore.setOverride(alarm.id, now + LATE_DELAY_MS)
+                if (!interrupted) {
+                    endMorning(alarm.id)
+                    AlarmStore.setFirstRingAt(alarm.id, now + LATE_DELAY_MS)
+                }
             } else {
+                val onlyTried = interrupted && AlarmStore.firstRingAt(alarm.id) == 0L
                 AlarmStore.clearOverride(alarm.id)
-                AlarmStore.logEvent(
-                    WakeEvent(due, alarm.label.ifBlank { alarm.clockFull(false) }, "Missed, the phone was off", 0)
-                )
-                AlarmNotifications.missed(context, alarm, "The phone was switched off at that time.")
+                endMorning(alarm.id)
+                if (!onlyTried) {
+                    AlarmStore.logEvent(
+                        WakeEvent(due, alarm.label.ifBlank { alarm.clockFull(false) }, "Missed, the phone was off", 0)
+                    )
+                    AlarmNotifications.missed(context, alarm, "The phone was switched off at that time.")
+                }
                 if (alarm.isQuick) AlarmStore.delete(alarm.id)
             }
         }

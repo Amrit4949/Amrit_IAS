@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 
 /** Fired by AlarmManager. Starts the ringing service, then re-arms. */
 class AlarmReceiver : BroadcastReceiver() {
@@ -24,6 +25,12 @@ class AlarmReceiver : BroadcastReceiver() {
         // Whatever time brought us here has now been used.
         AlarmStore.clearOverride(alarmId)
         AlarmStore.clearArmedAt(alarmId)
+        if (!wasSnooze && !wasTest) {
+            // Its own time has come: a new morning with all its snoozes, even if the
+            // phone was switched off in the middle of the last one.
+            AlarmStore.resetSnoozes(alarmId)
+            AlarmStore.setFirstRingAt(alarmId, Now.millis())
+        }
 
         try {
             AlarmService.ring(context, alarmId)

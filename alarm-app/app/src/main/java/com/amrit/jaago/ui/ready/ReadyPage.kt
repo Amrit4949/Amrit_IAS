@@ -1,8 +1,11 @@
 package com.amrit.jaago.ui.ready
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,12 +102,17 @@ fun ReadyPage(app: AppState, scene: SceneState, active: Boolean) {
         }
     }
     val wrong = checks.count { !it.ok }
+    // Refused twice, Android does not ask again. Its settings are the only way then.
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) Perms.openAppDetails(context)
+    }
 
     fun fix(check: Check) {
         when (check.fix) {
             Fix.LOCK_SCREEN, Fix.AUTO_START -> app.open(Screen.SETUP)
             Fix.EXACT -> Perms.openExact(context)
             Fix.VOLUME -> next?.first?.let { app.edit(it, false) }
+            Fix.CAMERA -> camera.launch(Manifest.permission.CAMERA)
             Fix.DO_NOT_DISTURB -> openDoNotDisturb(context)
             Fix.NONE -> Unit
         }

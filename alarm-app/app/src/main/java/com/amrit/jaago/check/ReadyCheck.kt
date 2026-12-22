@@ -1,23 +1,27 @@
 package com.amrit.jaago.check
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import com.amrit.jaago.R
 import com.amrit.jaago.alarm.AlarmScheduler
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.ui.Perms
 import kotlin.math.ceil
 
 /** Where a tap on a failed check leads. */
-enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, DO_NOT_DISTURB, AUTO_START }
+enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, CAMERA, DO_NOT_DISTURB, AUTO_START }
 
 /** One line of the evening check. [detail] is the state in plain words. */
 data class Check(
@@ -33,10 +37,11 @@ data class Check(
 /** Everything that could keep tomorrow's alarm from waking you, looked at one by one. */
 object ReadyCheck {
 
-    fun run(context: Context, alarm: Alarm, ringsAt: Long, now: Long = Now.millis()): List<Check> = listOf(
+    fun run(context: Context, alarm: Alarm, ringsAt: Long, now: Long = Now.millis()): List<Check> = listOfNotNull(
         lockScreen(context),
         exact(context, ringsAt),
         volume(context, alarm),
+        camera(context, alarm),
         battery(context, alarm, ringsAt, now),
         doNotDisturb(context),
         restart()
@@ -94,6 +99,21 @@ object ReadyCheck {
             },
             !fixed && !quiet, Fix.VOLUME,
             "Its volume is set to only ${alarm.volumePercent}%."
+        )
+    }
+
+    /**
+     * Only for an alarm with a code to scan. Somebody who answered "Only this time"
+     * when saving it has to be told: Android takes that back within minutes.
+     */
+    private fun camera(context: Context, alarm: Alarm): Check? {
+        if (alarm.challenges.none { it is ChallengeSpec.Barcode }) return null
+        val ok = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        return Check(
+            R.drawable.ic_barcode_scanner, "Camera",
+            if (ok) "Can read your code" else "Not allowed. Choose “While using the app”",
+            ok, Fix.CAMERA,
+            "The camera is not allowed, so your code cannot be scanned."
         )
     }
 

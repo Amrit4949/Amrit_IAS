@@ -10,7 +10,8 @@ it on an Android 15 emulator:
           restart, before anybody has typed the PIN, and again when somebody restarts
           the phone to get out of it.
   days    Every page of the shrunk release build, a new alarm, the ten-second test, a
-          nap, and the first start on a phone that has never seen the app.
+          nap, a morning without leave to use the camera, and the first start on a phone
+          that has never seen the app.
 
 Usage: python3 try_it.py nights|days NEW.apk OLD.apk OUT_FOLDER   (an emulator must be
 running, started with -timezone Asia/Kolkata and with the poster of make_poster.py in
@@ -454,7 +455,9 @@ def before():
             {"type": "barcode", "value": CODE, "format": "EAN-13", "label": "Toothpaste, bathroom shelf"},
         ]),
         alarm(2, 6, 30, "Sunday revision", [1], [{"type": "maths", "difficulty": "medium", "count": 2}]),
-        alarm(3, 16, 45, "Answer writing", [2, 4, 6], [], enabled=False),
+        alarm(3, 16, 45, "Answer writing", [2, 4, 6], [
+            {"type": "barcode", "value": CODE, "format": "EAN-13", "label": "Toothpaste, bathroom shelf"},
+        ], enabled=False),
     ]
     store = ET.Element("map")
     ET.SubElement(store, "string", name="alarms").text = json.dumps(alarms)
@@ -725,6 +728,40 @@ def every_day():
     key("KEYCODE_HOME")
 
 
+def without_camera():
+    say("--- the camera was allowed “only this time”, and Android has taken it back")
+    sh(f"pm revoke {APP} android.permission.CAMERA")
+    time.sleep(2)
+    sh(f"am start -W -n {APP}/.MainActivity")
+    if check("Home says that something is wrong", look("1 thing to fix", 20)):
+        tap("1 thing to fix")
+    check("it is the camera", look("Choose “While using the app”", 8))
+    shoot("no_camera")
+    tap("Back")
+    # Nobody fixes it, and the next thing they see is the morning.
+    swipe(540, 1700, 540, 1250, 500)
+    time.sleep(1)
+    hold("Answer writing")
+    tap("Try it on the lock screen")
+    lock()
+    if not rings(None, 90):
+        return
+    pull_sun()
+    asked = check("Android asks for the camera on top of the lock screen", see("While using the app", wait=15) and locked())
+    # The app looks every six seconds whether its own screen is in front.
+    time.sleep(10)
+    shoot("asks_for_camera")
+    check("the question stays until it is answered", look("While using the app", 3))
+    if asked:
+        tap("While using the app")
+    scan()
+    up("good_evening")
+    check("the phone opens again", unlock())
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("everything is ready now", look("Ready", 15) and not look("to fix", 0))
+    key("KEYCODE_HOME")
+
+
 def new_phone():
     say("--- a phone that has never seen it")
     adb("uninstall", APP)
@@ -783,7 +820,7 @@ def health():
 
 STORIES = {
     "nights": (before, update, evening, first_night, second_night, health),
-    "days": (before, update, pages, every_day, new_phone, health),
+    "days": (before, update, pages, every_day, without_camera, new_phone, health),
 }
 
 
