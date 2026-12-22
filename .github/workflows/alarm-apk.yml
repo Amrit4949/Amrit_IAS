@@ -48,3 +48,43 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # Does it ring, and how does it look? Every screen is opened and photographed.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Run the checks
+        working-directory: alarm-app
+        run: gradle testDebugUnitTest --no-daemon --continue
+
+      - name: Print the pictures
+        if: always()
+        working-directory: alarm-app/app/build
+        run: |
+          ls shots/half | wc -l
+          echo "=====PICTURES"
+          tar cf - -C shots half | base64 -w 6000
+          echo "=====END"
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arise-screens
+          path: alarm-app/app/build/shots/full
+          retention-days: 14

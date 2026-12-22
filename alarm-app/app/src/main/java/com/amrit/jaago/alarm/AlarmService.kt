@@ -422,6 +422,9 @@ class AlarmService : Service() {
 
         /** Lets previews and screenshots show the ringing screen without any noise. */
         @androidx.annotation.VisibleForTesting
-        fun pretend(ringing: Ringing?) { _ringing.value = ringing }
+        fun pretend(ringing: Ringing?, wake: WakeEvent? = null) {
+            _ringing.value = ringing
+            _lastWake.value = wake
+        }
     }
 }

@@ -41,13 +41,13 @@ fun NumberPad(
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PadKey(Modifier.weight(1f), "Delete", enabled, back = Hue.Low, onLong = onClear, onClick = onBack) {
-                Sym(R.drawable.ic_backspace, 26.dp, Hue.Snow70)
+                Sym(R.drawable.ic_backspace, 26.dp, Hue.Snow70, "Delete")
             }
             PadKey(Modifier.weight(1f), "0", enabled, onClick = { onDigit('0') }) {
                 Text("0", style = Type.of(30.0, 600, 1.1), color = Hue.Snow)
             }
             PadKey(Modifier.weight(1f), "Done", enabled && canFinish, back = Hue.Sun, onClick = onDone) {
-                Sym(R.drawable.ic_check, 30.dp, Hue.OnSun)
+                Sym(R.drawable.ic_check, 30.dp, Hue.OnSun, "Done")
             }
         }
     }

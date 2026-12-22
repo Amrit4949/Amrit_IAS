@@ -14,7 +14,7 @@ android {
         // Rises with every CI build, so Android always treats a new APK as an update.
         val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = 100 + runNumber
-        versionName = "1.3.$runNumber"
+        versionName = "2.0.$runNumber"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -72,6 +72,19 @@ android {
         kotlinCompilerExtensionVersion = "1.5.8"
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.maxHeapSize = "2g"
+                it.maxParallelForks = 3
+                // Where the photographs of the screens go.
+                it.systemProperty("arise.shots", layout.buildDirectory.dir("shots").get().asFile.path)
+                it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+            }
+        }
+    }
+
     packaging {
         resources {
             excludes.add("/META-INF/{AL2.0,LGPL2.1}")
@@ -99,5 +112,10 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraX")
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
 
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation(platform("androidx.compose:compose-bom:2024.01.00"))
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core-ktx:1.5.0")
+    testImplementation("androidx.test.ext:junit-ktx:1.1.5")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 }

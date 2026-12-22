@@ -83,7 +83,8 @@ internal fun ScanStep(
                 if (sameCode(value, spec.value)) mood = ScanMood.FOUND
                 else if (mood == ScanMood.LOOKING) mood = ScanMood.WRONG
             }
-        }
+        },
+        leave = leave
     ) {
         val left = SEARCH_SECONDS - session.searched
         if (left <= 0 || broken || !leave.granted) Box(

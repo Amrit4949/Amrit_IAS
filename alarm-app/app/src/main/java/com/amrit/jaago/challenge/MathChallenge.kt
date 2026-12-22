@@ -78,9 +78,10 @@ object MathChallenge {
         }
         else -> {
             val mean = r.nextInt(20, 61)
-            val d1 = r.nextInt(-9, 10)
-            val d2 = r.nextInt(-9, 10)
-            val d3 = r.nextInt(-9, 10)
+            // Small enough that the fourth number stays above zero.
+            val d1 = r.nextInt(-6, 7)
+            val d2 = r.nextInt(-6, 7)
+            val d3 = r.nextInt(-6, 7)
             val n1 = mean + d1
             val n2 = mean + d2
             val n3 = mean + d3

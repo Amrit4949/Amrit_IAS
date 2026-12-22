@@ -69,11 +69,11 @@ fun ScanView(
     mood: ScanMood,
     onFailure: () -> Unit,
     onCode: (value: String, format: String) -> Unit,
+    leave: CameraLeave = rememberCameraLeave(),
     foot: @Composable BoxScope.() -> Unit
 ) {
     val page = LocalPage.current
     val context = LocalContext.current
-    val leave = rememberCameraLeave()
     val torch = remember { Torch() }
     var broken by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf(false) }

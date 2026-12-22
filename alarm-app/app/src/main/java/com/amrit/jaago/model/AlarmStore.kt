@@ -1,10 +1,10 @@
 package com.amrit.jaago.model
 
-import com.amrit.jaago.challenge.TypingChallenge
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.UserManager
 import android.util.Log
+import com.amrit.jaago.challenge.TypingChallenge
 import com.amrit.jaago.sky.Place
 import com.amrit.jaago.sky.Places
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +37,8 @@ object AlarmStore {
     private const val SNOOZE_PREFIX = "snoozes_"
     private const val HISTORY_LIMIT = 400
 
-    private lateinit var prefs: SharedPreferences
+    private var opened: SharedPreferences? = null
+    private val prefs: SharedPreferences get() = checkNotNull(opened) { "AlarmStore.init() has not run yet" }
 
     private val _alarms = MutableStateFlow<List<Alarm>>(emptyList())
     val alarms: StateFlow<List<Alarm>> = _alarms.asStateFlow()
@@ -53,7 +54,7 @@ object AlarmStore {
     /** Goes up when a one-off time (a snooze or a test) is set or dropped. */
     val changes: StateFlow<Int> = _changes.asStateFlow()
 
-    val isReady: Boolean get() = this::prefs.isInitialized
+    val isReady: Boolean get() = opened != null
 
     /** False only when the phone restarted right after an update and was not unlocked yet. */
     val hasMoved: Boolean get() = isReady && prefs.getBoolean(KEY_MOVED, false)
@@ -67,11 +68,21 @@ object AlarmStore {
         if (!device.getBoolean(KEY_MOVED, false) && isUnlocked(app)) {
             copyOldStore(app, device)
         }
-        prefs = device
+        opened = device
         _alarms.value = readAlarms()
         _history.value = readHistory()
         _customPassages.value = readPassages()
         _place.value = Places.byName(prefs.getString(KEY_PLACE, null))
+    }
+
+    /** Tests start every case with a fresh phone. */
+    @androidx.annotation.VisibleForTesting
+    fun forget() {
+        opened = null
+        _alarms.value = emptyList()
+        _history.value = emptyList()
+        _customPassages.value = emptyList()
+        _place.value = Places.default
     }
 
     fun isUnlocked(context: Context): Boolean =

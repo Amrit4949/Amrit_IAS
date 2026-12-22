@@ -105,7 +105,8 @@ object Say {
 
     fun greeting(minute: Int, name: String): String {
         val part = when (minute / 60) {
-            in 4..11 -> "Good morning"
+            // Whoever gets up at three is up for the day.
+            in 2..11 -> "Good morning"
             in 12..16 -> "Good afternoon"
             else -> "Good evening"
         }
