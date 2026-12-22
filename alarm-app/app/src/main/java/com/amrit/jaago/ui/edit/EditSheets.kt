@@ -97,7 +97,7 @@ internal fun BoxScope.EditSheets(
         },
         sub = {
             when (it) {
-                Panel.SNOOZE -> "Every snooze adds one question to your missions."
+                Panel.SNOOZE -> "Every snooze adds one more question."
                 Panel.GIVE_UP -> "It stops by itself after this long and is written down as missed."
                 Panel.LEAVE -> if (app.isNew) "This alarm is not saved yet." else "They are not saved yet."
                 else -> null
@@ -252,7 +252,7 @@ private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
     SunSlider((alarm.volumePercent - 10) / 90f, "Volume", 9) { v ->
         onChange(alarm.copy(volumePercent = 10 + (v * 9).roundToInt() * 10))
     }
-    Text("Your phone is set to this while it rings, and put back after.", style = Type.Small, color = Hue.Snow50)
+    Text("Set while it rings, then put back.", style = Type.Small, color = Hue.Snow50)
     Spacer(Modifier.height(18.dp))
     Text("Gets loud slowly", style = Type.Row, color = Hue.Snow)
     Spacer(Modifier.height(9.dp))

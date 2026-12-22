@@ -124,6 +124,8 @@ val PAGES: Map<String, Shot> = linkedMapOf(
         time(20, 10)
         app(Screen.HOME, Screen.SETUP)
         shoot()
+        // On a short phone the line starts out under the big button.
+        scrollDown()
         press("App was denied access")
         shoot("denied")
     },

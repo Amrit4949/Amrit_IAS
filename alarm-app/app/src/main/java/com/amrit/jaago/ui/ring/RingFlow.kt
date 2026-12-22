@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.alarm.AlarmService
@@ -174,7 +175,7 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
         ) { spot ->
             Box(Modifier.fillMaxSize()) {
                 when (spot.phase) {
-                    Phase.LANDING -> Landing(s, scene, pull, now, page) {
+                    Phase.LANDING -> Landing(s, pull, now, page) {
                         AlarmService.snooze(context)
                         s.phase = Phase.SNOOZED
                     }
@@ -247,7 +248,8 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
         Phase.MISSIONS -> Stage(
             Light.CIVIL + s.step / s.missions.size.coerceAtLeast(1).toFloat(), clock,
             when (s.mission) {
-                is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h))
+                // Above the keyboard of a short phone there is no room left for the time.
+                is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h)).let { if (h < 700f) it.copy(risen = 0f) else it }
                 else -> Look.Mission.lifted((362f - top).coerceIn(-80f, 190f))
             },
             photo = photo
@@ -261,15 +263,18 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
 // -------------------------------------------------------------------- landing
 
 @Composable
-private fun BoxScope.Landing(s: RingSession, scene: SceneState, pull: Float, now: Long, page: Page, onSnooze: () -> Unit) {
+private fun BoxScope.Landing(s: RingSession, pull: Float, now: Long, page: Page, onSnooze: () -> Unit) {
     val calm by animateFloatAsState((1f - pull * 2.4f).coerceIn(0f, 1f), label = "calm")
     val rest = sunRest(s, page)
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 45.dp + page.top)) {
         Text("उत्तिष्ठत जाग्रत", style = Type.Sanskrit, color = Hue.Snow, maxLines = 1)
-        Text("Arise, awake. It’s ${Say.weekday(now)}.", style = Type.of(16.0, 520, 1.3), color = Hue.Snow70)
-        if (s.alarm.label.isNotBlank() && !s.ringing.isTest) {
-            Spacer(Modifier.height(4.dp))
-            Text(s.alarm.label, style = Type.of(16.0, 640, 1.3), color = Hue.Snow, maxLines = 2)
+        val named = s.alarm.label.isNotBlank() && !s.ringing.isTest
+        // The numerals of a short phone leave room for one line only.
+        val short = page.height < 700.dp
+        if (!named || !short) Text("Arise, awake. It’s ${Say.weekday(now)}.", style = Type.of(16.0, 520, 1.3), color = Hue.Snow70)
+        if (named) {
+            if (!short) Spacer(Modifier.height(4.dp))
+            Text(s.alarm.label, style = Type.of(16.0, 640, 1.3), color = Hue.Snow, maxLines = if (short) 1 else 2, overflow = TextOverflow.Ellipsis)
         }
     }
     Text(

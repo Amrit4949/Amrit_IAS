@@ -93,23 +93,23 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
     val oem = Perms.oem()
 
     val needs = listOfNotNull(
-        Need(R.drawable.ic_notifications_active_fill, "Notifications", "Without them Android hides the alarm.", state.notifications, "Allow notifications") {
+        Need(R.drawable.ic_notifications_active_fill, "Notifications", "So Android cannot hide it.", state.notifications, "Allow notifications") {
             if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else Perms.openNotificationSettings(context)
         },
-        Need(R.drawable.ic_mobile_fill, "Full screen", "Opens by itself when locked.", state.fullScreen, "Allow full screen") {
+        Need(R.drawable.ic_mobile_fill, "Full screen", "Opens even when locked.", state.fullScreen, "Allow full screen") {
             Perms.openFullScreen(context)
         },
-        Need(R.drawable.ic_alarm_on_fill, "Exact alarms", "Rings on the minute, always.", state.exact, "Allow exact alarms") {
+        Need(R.drawable.ic_alarm_on_fill, "Exact alarms", "Rings on the minute.", state.exact, "Allow exact alarms") {
             Perms.openExact(context)
         },
-        Need(R.drawable.ic_bolt_fill, "Show over other apps", "Jumps in front of open apps.", state.overlay, "Allow showing over apps") {
+        Need(R.drawable.ic_bolt_fill, "Show over other apps", "Jumps in front of them.", state.overlay, "Allow showing over apps") {
             Perms.openOverlay(context)
         },
-        Need(R.drawable.ic_battery_charging_full_fill, "Unrestricted battery", "Battery saving cannot stop it.", state.battery, "Allow full battery use") {
+        Need(R.drawable.ic_battery_charging_full_fill, "Unrestricted battery", "Never put to sleep.", state.battery, "Allow full battery use") {
             Perms.openBattery(context)
         },
         oem?.let {
-            Need(R.drawable.ic_restart_alt, "Auto-start", "${it.label} has a switch of its own.", state.oemConfirmed, "Open the switch") {
+            Need(R.drawable.ic_restart_alt, "Auto-start", "${it.label} has its own switch.", state.oemConfirmed, "Open the switch") {
                 maker = true
             }
         }
@@ -131,15 +131,15 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                if (next == null) "Your phone lets Arise ring, open and stay awake."
-                else "Phones quiet down apps to save battery. An alarm must not be one of them. This takes a minute, once.",
+                if (next == null) "Your phone lets Arise through."
+                else "Phones put apps to sleep to save battery. An alarm has to stay awake.",
                 style = Type.Note, color = Hue.Snow70
             )
             Spacer(Modifier.height(20.dp))
             needs.forEach { need ->
                 NeedRow(need, isNext = need === next)
                 if (need.title == "Show over other apps" && !need.done && Build.VERSION.SDK_INT >= 33) Text(
-                    "Does the phone say “App was denied access”?",
+                    "“App was denied access”? Tap here",
                     Modifier.tap("Show how to allow it") { denied = true }.padding(start = 50.dp, top = 2.dp, bottom = 12.dp),
                     style = Type.of(14.0, 600, 1.3), color = Hue.Sun
                 )

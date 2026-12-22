@@ -1,39 +1,112 @@
-# Arise — complete project in one file
+# Arise: the complete project in one file
 
-Everything needed to rebuild the Android alarm app **Arise** (package `com.amrit.jaago`).
-Paste this into any AI tool to continue the work. Each section below is one file; the
-heading is its path relative to the `alarm-app/` folder (the GitHub workflow is relative
-to the repository root).
+Everything written as text that is needed to rebuild the Android alarm app **Arise**
+(package `com.amrit.jaago`, version 2). Give this file to any AI tool to go on with the
+work. Each section below is one file. The heading is its path inside the `alarm-app/`
+folder; the GitHub workflow at the end lies at the top of the repository.
 
-## Project brief
+## What to know first
 
-- Android alarm clock in Kotlin + Jetpack Compose (Compose BOM 2024.01.00, Material3 1.1.x,
-  Kotlin 1.9.22, AGP 8.2.2, minSdk 26, targetSdk 34). No internet permission.
-- Alarms persist as JSON in SharedPreferences (`model/AlarmStore.kt`), no database.
-- Scheduling: `AlarmManager.setAlarmClock` -> `AlarmReceiver` -> foreground `AlarmService`,
-  which generates the tone live with `AudioTrack` (`ToneSynth.kt`) and opens `RingActivity`
-  over the lock screen (direct launch with "Display over other apps", full screen intent,
-  and a heads-up notification, retried every 6 s).
-- Dismiss missions: barcode/QR (CameraX + ML Kit), maths (easy/medium/hard), typing
-  (hard/very hard, paste blocked). Up to 5 per alarm, run in order. Sound ducks while you work.
-- Wallpapers (`ui/Wallpapers.kt`): eight procedurally drawn animated scenes, Auto by hour,
-  or the user's photo copied into app storage. Chosen per alarm.
-- Home: greeting, date, "Rings in", sleep-by hint, wake streak, quote of the day.
-- Signing: every build uses `app/jaago.keystore` (PKCS12, alias `jaago`, password
-  `jaago-public-key`). It is NOT included in this file; generate your own with
-  `keytool -genkeypair -keystore jaago.keystore -storetype PKCS12 -alias jaago -keyalg RSA
-  -keysize 2048 -validity 10000 -storepass jaago-public-key -keypass jaago-public-key
-  -dname "CN=Arise"` or remove the signingConfig block. Changing the key means users must
-  uninstall before installing.
-- Build: `cd alarm-app && gradle assembleDebug` (needs JDK 17 + Android SDK 34), or push
-  and download the artifact from the GitHub Actions workflow included at the end.
-- Known limits: Android cannot block the home button; the app keeps re-raising the alarm
-  screen instead. On Android 13+ sideloaded apps must lift "restricted settings" from
-  App info before "Display over other apps" can be granted (the setup screen explains it).
+- An Android alarm clock in Kotlin and Jetpack Compose (BOM 2024.01.00, Material 3 1.1.2,
+  Kotlin 1.9.22, AGP 8.2.2, Gradle 8.5, JDK 17, minSdk 26, targetSdk 34). It has no
+  permission to go online.
+- **The idea: the time rises with the sun.** One painted Himalayan landscape fills the top
+  of every screen, in the real light of the city the user picked. The next alarm stands in
+  the sky as huge numerals, half behind the mountains. While it rings, every finished
+  mission lifts the sun.
+- **Alarms** are kept as JSON in device-protected SharedPreferences (`model/AlarmStore.kt`),
+  so they can be read before the first unlock after a restart.
+- **Ringing:** `AlarmManager.setAlarmClock` -> `AlarmReceiver` -> the foreground
+  `AlarmService`, which works out the sound with `AudioTrack` (`ToneSynth.kt`,
+  `AlarmPlayer.kt`) and opens `RingActivity` over the lock screen in three ways: directly
+  (needs "Display over other apps"), with a full-screen notification, and with a heads-up
+  notification. It tries again every few seconds.
+- **After a restart:** `BootReceiver` listens to `LOCKED_BOOT_COMPLETED`. Until the first
+  unlock a barcode mission becomes three hard sums and an own photo becomes the painting.
+- **Missions:** barcode or QR (CameraX and ML Kit), maths (easy, medium, hard), typing
+  (hard, very hard, no pasting). Up to five for each alarm. Every snooze adds a question.
+- **The night check** (`check/`) looks for whatever could stop the next alarm when the
+  phone is plugged in and about eight hours before the alarm.
 
-## File index
+## Rules of the design
+
+- `ui/kit/Frame.kt` makes every phone 360 units wide, so measures in `dp` are parts of the
+  design and not of the device.
+- Sun marigold `#FFC062` with `#2A1803` on it, text `#F7F1E6`, ground `#0A1820`, done
+  `#A5D6AE`, warning `#FF9477`. No glass cards, no shadows, no other accent.
+- `ui/scene/Scene.kt` lays the sky, the numerals and the land over each other and blends
+  the paintings by the light: 0 night, 1 first light, 2 before sunrise, 3 sunrise,
+  4 morning, 5 day, 6 dusk.
+- A switch that is on is a sun, one that is off is a moon. Time is set by sliding a sun
+  along a ruler. Sheets are part of the page (`ui/kit/Sheet.kt`), never dialog windows.
+- The app's words are plain English. The clock that everything reads is `model/Now.kt`.
+
+## How to check a change
+
+`gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze, sums
+and typing, and photographs every screen on a make-believe phone into `app/build/shots`.
+Look at the pictures before giving anyone an APK.
+
+## What comes next
+
+1. Done: new look, new ringing screen, alarms that survive a restart, night check.
+2. Nine new missions: light, quiz, memory, targets, steps, shake, squats, photo spot, find it.
+3. Two-stage sound, voice and torch, a fuller good morning, "Still up?", wind-down sounds,
+   bedside clock.
+4. Sky calendar, five more landscapes, widgets, lock-screen card, skip or move one day.
+
+## What is not in this file
+
+Pictures, fonts and the signing key are not text. They are in the repository at the paths
+listed under "Files that are not text".
+
+- `app/jaago.keystore` signs every build (PKCS12, alias `jaago`, password
+  `jaago-public-key`). Without it, make your own with `keytool -genkeypair -keystore
+  jaago.keystore -storetype PKCS12 -alias jaago -keyalg RSA -keysize 2048 -validity 10000
+  -storepass jaago-public-key -keypass jaago-public-key -dname "CN=Arise"`. A different
+  key means the old app has to be uninstalled first.
+- Fonts: Google Sans Flex and Tiro Devanagari Sanskrit, both SIL OFL 1.1, cut down to the
+  characters in use.
+- The paintings are rendered by the Python programs in `design/art/`.
+
+## Known limits
+
+- Android does not let an app block the home button. The alarm screen comes back instead.
+- On Android 13 and later, an app that was not installed from a store must first be given
+  "Allow restricted settings" on its App info page before "Display over other apps" can be
+  switched on. The setup screen explains it.
+
+
+## Files that are not text
+
+- `app/jaago.keystore` (3 KB)
+- `app/src/main/assets/licenses/GoogleSansFlex-OFL.txt` (4 KB)
+- `app/src/main/assets/licenses/MaterialSymbols-Apache-2.0.txt` (11 KB)
+- `app/src/main/assets/licenses/TiroDevanagariSanskrit-OFL.txt` (4 KB)
+- `app/src/main/res/drawable-nodpi/him_land_civil.webp` (120 KB)
+- `app/src/main/res/drawable-nodpi/him_land_day.webp` (162 KB)
+- `app/src/main/res/drawable-nodpi/him_land_dusk.webp` (121 KB)
+- `app/src/main/res/drawable-nodpi/him_land_first.webp` (129 KB)
+- `app/src/main/res/drawable-nodpi/him_land_morning.webp` (128 KB)
+- `app/src/main/res/drawable-nodpi/him_land_night.webp` (169 KB)
+- `app/src/main/res/drawable-nodpi/him_land_sunrise.webp` (116 KB)
+- `app/src/main/res/drawable-nodpi/him_sky_civil.webp` (22 KB)
+- `app/src/main/res/drawable-nodpi/him_sky_day.webp` (15 KB)
+- `app/src/main/res/drawable-nodpi/him_sky_dusk.webp` (19 KB)
+- `app/src/main/res/drawable-nodpi/him_sky_first.webp` (15 KB)
+- `app/src/main/res/drawable-nodpi/him_sky_morning.webp` (28 KB)
+- `app/src/main/res/drawable-nodpi/him_sky_night.webp` (5 KB)
+- `app/src/main/res/drawable-nodpi/him_sky_sunrise.webp` (22 KB)
+- `app/src/main/res/font/arise_num.ttf` (36 KB)
+- `app/src/main/res/font/arise_sanskrit.ttf` (9 KB)
+- `app/src/main/res/font/arise_text.ttf` (183 KB)
+
+## Files in this document
 
 - `README.md`
+- `settings.gradle.kts`
+- `build.gradle.kts`
+- `gradle.properties`
 - `app/build.gradle.kts`
 - `app/proguard-rules.pro`
 - `app/src/main/AndroidManifest.xml`
@@ -48,184 +121,236 @@ to the repository root).
 - `app/src/main/java/com/amrit/jaago/alarm/ToneSynth.kt`
 - `app/src/main/java/com/amrit/jaago/challenge/MathChallenge.kt`
 - `app/src/main/java/com/amrit/jaago/challenge/TypingChallenge.kt`
+- `app/src/main/java/com/amrit/jaago/check/NightCheck.kt`
+- `app/src/main/java/com/amrit/jaago/check/ReadyCheck.kt`
 - `app/src/main/java/com/amrit/jaago/model/Alarm.kt`
 - `app/src/main/java/com/amrit/jaago/model/AlarmStore.kt`
-- `app/src/main/java/com/amrit/jaago/ui/AlarmEditScreen.kt`
-- `app/src/main/java/com/amrit/jaago/ui/AlarmListScreen.kt`
-- `app/src/main/java/com/amrit/jaago/ui/BarcodeScanner.kt`
-- `app/src/main/java/com/amrit/jaago/ui/BarcodeSetupScreen.kt`
+- `app/src/main/java/com/amrit/jaago/model/Now.kt`
+- `app/src/main/java/com/amrit/jaago/sky/Light.kt`
+- `app/src/main/java/com/amrit/jaago/sky/Places.kt`
+- `app/src/main/java/com/amrit/jaago/sky/SunTimes.kt`
+- `app/src/main/java/com/amrit/jaago/ui/App.kt`
 - `app/src/main/java/com/amrit/jaago/ui/Common.kt`
-- `app/src/main/java/com/amrit/jaago/ui/HistoryScreen.kt`
-- `app/src/main/java/com/amrit/jaago/ui/MissionLook.kt`
-- `app/src/main/java/com/amrit/jaago/ui/PassagesScreen.kt`
 - `app/src/main/java/com/amrit/jaago/ui/Permissions.kt`
-- `app/src/main/java/com/amrit/jaago/ui/QuickAlarmSheet.kt`
 - `app/src/main/java/com/amrit/jaago/ui/QuickAlarms.kt`
-- `app/src/main/java/com/amrit/jaago/ui/Quotes.kt`
-- `app/src/main/java/com/amrit/jaago/ui/SettingsScreen.kt`
-- `app/src/main/java/com/amrit/jaago/ui/SetupGate.kt`
+- `app/src/main/java/com/amrit/jaago/ui/SystemBars.kt`
 - `app/src/main/java/com/amrit/jaago/ui/WakeStats.kt`
-- `app/src/main/java/com/amrit/jaago/ui/WallpaperSheet.kt`
-- `app/src/main/java/com/amrit/jaago/ui/Wallpapers.kt`
-- `app/src/main/java/com/amrit/jaago/ui/Waveform.kt`
-- `app/src/main/java/com/amrit/jaago/ui/WheelTimePicker.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/EditPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/EditSheets.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/MissionsPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/ScanPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/Tiles.kt`
+- `app/src/main/java/com/amrit/jaago/ui/home/HomePage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Controls.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Fades.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Frame.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Hue.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Pad.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Ruler.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Say.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Sheet.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Touch.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/Type.kt`
+- `app/src/main/java/com/amrit/jaago/ui/mornings/MorningsPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ready/ReadyPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ready/SetupPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/MathsStep.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/RingActivity.kt`
-- `app/src/main/java/com/amrit/jaago/ui/ring/RingScreen.kt`
-- `app/src/main/java/com/amrit/jaago/ui/ring/Steps.kt`
-- `app/src/main/java/com/amrit/jaago/ui/theme/Design.kt`
-- `app/src/main/java/com/amrit/jaago/ui/theme/Theme.kt`
-- `app/src/main/res/drawable/ic_alarm.xml`
-- `app/src/main/res/drawable/ic_bell.xml`
-- `app/src/main/res/drawable/ic_calc.xml`
-- `app/src/main/res/drawable/ic_keyboard.xml`
-- `app/src/main/res/drawable/ic_launcher_background.xml`
-- `app/src/main/res/drawable/ic_launcher_foreground.xml`
-- `app/src/main/res/drawable/ic_launcher_monochrome.xml`
-- `app/src/main/res/drawable/ic_log.xml`
-- `app/src/main/res/drawable/ic_qr.xml`
-- `app/src/main/res/drawable/ic_stat_alarm.xml`
-- `app/src/main/res/drawable/ic_tune.xml`
-- `app/src/main/res/drawable/ic_wave.xml`
+- `app/src/main/java/com/amrit/jaago/ui/ring/RingFlow.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/RingSession.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/ScanStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/SunPull.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/TypeStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scan/CodeCamera.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scan/ScanView.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scene/Numerals.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scene/Paintings.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scene/Phases.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scene/Photos.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scene/Scene.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scene/Thumb.kt`
+- `app/src/main/java/com/amrit/jaago/ui/settings/PassagesPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/settings/SettingsPage.kt`
+- `app/src/test/java/com/amrit/jaago/AlarmTest.kt`
+- `app/src/test/java/com/amrit/jaago/Honest.kt`
+- `app/src/test/java/com/amrit/jaago/LogicTest.kt`
+- `app/src/test/java/com/amrit/jaago/OpenTest.kt`
+- `app/src/test/java/com/amrit/jaago/Phone.kt`
+- `app/src/test/java/com/amrit/jaago/Pictures.kt`
+- `app/src/test/java/com/amrit/jaago/Studio.kt`
+- `app/src/test/resources/robolectric.properties`
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`
 - `app/src/main/res/values-v31/themes.xml`
+- `app/src/main/res/values/colors.xml`
 - `app/src/main/res/values/strings.xml`
 - `app/src/main/res/values/themes.xml`
 - `app/src/main/res/xml/backup_rules.xml`
 - `app/src/main/res/xml/data_extraction_rules.xml`
-- `build.gradle.kts`
-- `gradle.properties`
-- `settings.gradle.kts`
+- `app/src/main/res/drawable/` (72 icons, one line each)
 - `.github/workflows/alarm-apk.yml`
-
 
 ---
 
 ## `README.md`
 
-````markdown
-# Arise — an alarm clock you have to earn
+```markdown
+# Arise: an alarm clock you have to earn
 
 A standalone Android app (in this folder, independent of the VideoHub project at the
-repository root). It rings loudly and refuses to stop until you have done something
-that needs a working brain and, if you want, a walk to another room.
+repository root). It rings loudly and does not stop until you have done something that
+needs a working brain and, if you want, a walk to another room.
 
-Named for Vivekananda's line: *Arise, awake, and stop not till the goal is reached.*
+*Uttiṣṭhata jāgrata*: arise, awake (Katha Upanishad 1.3.14).
+
 The app id is still `com.amrit.jaago`, so a build installs over the earlier "Jaago"
-versions as an update.
+versions as an update and keeps the alarms.
 
-## How to get the APK
+## The idea of version 2
 
-1. Push to `main` or to any `ccr-*` branch, or open the repository's **Actions** tab
-   on GitHub and run **Build Jaago Alarm APK** manually.
-2. When the run finishes, open it and download the **Jaago-Alarm-APK** artifact.
-3. Unzip it, copy `Jaago-Alarm-debug.apk` to the phone, tap it and allow installation
-   from unknown sources when Android asks.
+**The time rises with the sun.** Every screen stands in one painted Himalayan landscape
+whose light is the real light of your city. The next alarm stands in the sky as huge
+numerals, half behind the mountains. When it rings it is dark; you pull the sun up, and
+every mission you finish brings more light, until it is quiet and morning.
 
-Every build is signed with the same key (`app/jaago.keystore`), so a new APK
-installs straight over the old one and keeps your alarms. No Play Store, no
-account, no internet permission at all.
+What the design was meant to be, with the pictures that were approved, is in
+[`design/`](design/README.md).
 
-That key is in this public repository on purpose, so builds need no setup. The
-consequence: anyone could sign an APK that your phone would accept as a Jaago
-update. Only install Jaago APKs built from this repository.
-
-Builds made before the permanent key existed were each signed with a random
-one-off key. Moving from one of those to a current build needs a one-time
-uninstall.
-
-## Dismiss challenges
-
-Pick any combination when you set the alarm. They run in this order.
-
-| Challenge | What it does |
+| Screen | What it does |
 |---|---|
-| **Barcode / QR** | Scan any printed code while setting the alarm. Only that exact code stops it. Park the object in the bathroom or kitchen and you are out of bed before you are awake. If the code is genuinely lost, a deliberately painful escape appears after three minutes: five hard sums plus a long passage. |
-| **Maths** | Easy, medium or hard, and you choose how many in a row. Medium and hard use the arithmetic that turns up in competitive papers: percentages, averages, ratios, simple interest, series, two digit multiplication. A wrong answer replaces the question and makes you wait, so guessing is slower than thinking. |
-| **Typing** | Hard (one long sentence) or very hard (a dense 250 to 330 character passage). Pasting is blocked, autocorrect is off, and every character is checked and coloured as you type. The built in passages are polity, economy and geography revision; you can add your own in Settings. |
+| Wake | The next alarm in the sky, how long until then, whether it is ready to ring, and your other alarms. The switch is a sun when on and a moon when off. |
+| Set alarm | Slide the sun along the ruler. The sky shows how light it will be at that time. Tap the numerals to type instead. |
+| How will you wake? | Pick missions and drag them into order. |
+| Ready | The evening check: lock screen, exact alarms, volume, battery, Do Not Disturb, restart. |
+| Mornings | A calendar coloured like the sky you got up under, your streak, and how close to the alarm you get up. |
+| Settings | City for the sunrise, your name, night check, phone setup, a ten-second test, your own paragraphs. |
 
-With no challenge selected it behaves as an ordinary alarm that stops on a long press.
+## Missions
+
+Up to five for each alarm, in any order.
+
+| Mission | What it does |
+|---|---|
+| **Barcode** | Scan any barcode or QR code while setting the alarm. Only that exact code stops it. Keep the thing in the bathroom or kitchen and you are out of bed before you are awake. If it is lost, another way opens after three minutes: five hard sums and a very hard paragraph. |
+| **Maths** | Easy, medium or hard, and as many in a row as you choose. Medium and hard use what turns up in competitive papers: percentages, averages, ratios, simple interest, series. A wrong answer costs three seconds and brings a new question, so thinking is faster than guessing. |
+| **Type it out** | One long sentence, or a dense paragraph. No pasting, no autocorrect, every letter is checked. The built-in passages are polity, economy and geography; you can add your own notes. |
+
+Every snooze adds one question.
 
 ## The sound
 
-Nothing is played from a file. Every tone is generated sample by sample while it
-rings, which is why it is louder and uglier than a ringtone at the same volume:
+Nothing is played from a file. Every tone is worked out sample by sample while it rings:
+dissonant screech, rising siren, pulse stab, klaxon, air horn, or the phone's own alarm
+tone. The alarm volume is set to what you chose and put back afterwards, and the volume
+keys do nothing while it rings. It gets quieter while you work on a mission and comes
+back at full after 25 idle seconds (75 while you look for a code).
 
-- **Dissonant screech** — two square waves 57 Hz apart, so you hear a rough beating
-  instead of a note, with a tritone on top. The nastiest option.
-- **Rising siren** — a square wave sweeping 600 Hz to 1900 Hz and back.
-- **Pulse stab** — 3 kHz pulses twelve a second, in the band the ear is most
-  sensitive to.
-- **Klaxon** — hard two note industrial honk.
-- **Air horn** — three detuned saw waves pushed into clipping.
-- **Phone's own alarm tone** — the merciful option.
+## How it reaches you
 
-It comes up to full level over 1.3 seconds rather than instantly, which protects the
-speaker and your ears without giving you time to go back to sleep. "Force maximum
-volume" sets the alarm stream to full while it rings and puts it back afterwards.
+Android stops apps from opening screens in the background, and phone makers add their own
+blocks. Three ways are used at once and tried again every few seconds: opening the screen
+directly (needs *Display over other apps*), the full-screen notification, and a
+notification with a *Solve to stop* button.
 
-## How the alarm reaches your screen
+**After a restart it rings before the phone is unlocked.** The alarms are kept in
+device-protected storage and set again as soon as the phone is up. Until the first unlock
+the camera and your own photo cannot be used, so a barcode mission becomes three hard
+sums. An alarm that came while the phone was off rings when it is switched on, if that is
+within an hour.
 
-Android blocks apps from opening screens from the background, and phone makers
-add their own blocks on top. Jaago uses three routes at once and retries all of
-them every few seconds until the alarm screen is in front of you:
+**The night check** looks at the phone when it is plugged in, and again about eight hours
+before the alarm. It only speaks up when something would stop the alarm.
 
-1. **Direct launch.** Allowed only when you grant *Display over other apps*. This
-   is what makes the alarm pop up by itself, locked or unlocked.
-2. **Full screen intent.** Android itself opens the alarm on a locked or sleeping
-   phone. Needs *Notifications* and, on Android 14+, *Full screen on the lock screen*.
-3. **Heads-up notification** with a *Solve to stop* button, for when the phone is
-   unlocked and in use.
+## Privacy
 
-A wake lock switches the screen on, the alarm shows over the lock screen without
-unlocking it, and the back and volume keys are ignored. Snoozes and tests are
-stored, so a reboot or the app being killed never loses one.
+No account, no adverts, and no permission to go online. The sunrise is worked out on the
+phone from the city you pick; the app never asks for your location.
 
-On first launch a setup screen walks through each permission, with direct links
-into the settings of Xiaomi, OPPO/Realme/OnePlus, vivo/iQOO, Huawei and Samsung
-phones for their auto-start and pop-up switches. **Settings → Lock screen test**
-sets a real alarm one minute out so you can lock the phone and watch it work.
+## Getting the APK
 
-## Wallpapers
+1. Push to `main` or to a `ccr-*` branch, or run **Build Jaago Alarm APK** by hand in the
+   repository's **Actions** tab.
+2. Open the finished run and download **Jaago-Alarm-APK**.
+3. Unzip it, copy `Jaago-Alarm-debug.apk` to the phone and tap it.
 
-Each alarm has a wallpaper: what fills the screen when it rings, and what the home
-screen hero sits on. The built in scenes are drawn live by the app, so nothing is
-downloaded or stored and every one of them moves:
+Every build is signed with the same key (`app/jaago.keystore`), so a new APK installs over
+the old one. That key is in this public repository on purpose, so builds need no setup.
+The consequence: anyone could sign an APK that your phone would accept as an update. Only
+install APKs built from this repository.
 
-Dawn, Mesh, Ocean, Sakura, Ember, Aurora, Nebula, Midnight.
+## Checks and pictures
 
-**Auto** follows the hour (dawn tones early, cool by day, embers at night), and
-**Your photo** takes an image from the gallery, shrinks it and keeps a copy inside
-the app so it needs no lasting permission on the original.
+    cd alarm-app
+    gradle assembleDebug        # needs JDK 17 and the Android SDK, platform 34
+    gradle testDebugUnitTest    # no phone needed
 
-## Also on the home screen
+The tests cover the scheduler, the move from the old storage, restarts, snooze, the night
+check, sums and typing. They also open every screen on a make-believe phone and photograph
+it into `app/build/shots`. Look at those pictures before an APK is handed over. In GitHub
+Actions they are the **Arise-screens** download.
 
-- a greeting by time of day, with your name if you add it in Settings
-- a quote of the day, and a fresh one on every alarm screen
-- your wake streak: consecutive days on which you beat the alarm
-- "Sleep by 10:30 pm for 7 hours" for the next alarm
-- **Gentle wake-up** per alarm: the sound climbs from quiet to full over 30 s to
-  5 min instead of starting at full blast
+## Where things are
 
-## While it rings
-
-The ring screen opens on the time with **Dismiss** and **Snooze**. Dismiss starts
-the missions. While you are working on one the noise drops so you can think; leave
-it alone for 25 seconds (75 for a barcode, while you walk) and it comes back at
-full volume.
-
-## Building locally
-
-Needs JDK 17 and the Android SDK (platform 34).
-
-```
-cd alarm-app
-./gradlew assembleDebug      # or: gradle assembleDebug
+| Folder in `app/src/main/java/com/amrit/jaago` | |
+|---|---|
+| `model/` | Alarms, missions, the wake-up log, storage |
+| `alarm/` | Scheduler, receivers, the ringing service, the sound |
+| `check/` | What could stop tomorrow's alarm, and the evening check |
+| `sky/` | Sunrise, cities, and the light at any minute |
+| `challenge/` | Sums and paragraphs |
+| `ui/scene/` | The landscape, the numerals, the light |
+| `ui/kit/` | Type, colours, switches, sheets, the ruler |
+| `ui/home` `edit` `ready` `mornings` `settings` `scan` | The pages |
+| `ui/ring/` | From the first noise to the quiet morning |
 ```
 
-The APK lands in `app/build/outputs/apk/debug/`.
-````
+---
 
+## `settings.gradle.kts`
+
+```kotlin
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "JaagoAlarm"
+include(":app")
+```
+
+---
+
+## `build.gradle.kts`
+
+```kotlin
+plugins {
+    id("com.android.application") version "8.2.2" apply false
+    id("org.jetbrains.kotlin.android") version "1.9.22" apply false
+}
+```
+
+---
+
+## `gradle.properties`
+
+```properties
+org.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+kotlin.code.style=official
+org.gradle.parallel=true
+org.gradle.caching=true
+```
 
 ---
 
@@ -248,7 +373,7 @@ android {
         // Rises with every CI build, so Android always treats a new APK as an update.
         val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = 100 + runNumber
-        versionName = "1.3.$runNumber"
+        versionName = "2.0.$runNumber"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -306,6 +431,21 @@ android {
         kotlinCompilerExtensionVersion = "1.5.8"
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.maxHeapSize = "2g"
+                it.maxParallelForks = 3
+                // Screens of one class must not wait for what another class left behind.
+                it.setForkEvery(1L)
+                // Where the photographs of the screens go.
+                it.systemProperty("arise.shots", layout.buildDirectory.dir("shots").get().asFile.path)
+                it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+            }
+        }
+    }
+
     packaging {
         resources {
             excludes.add("/META-INF/{AL2.0,LGPL2.1}")
@@ -333,10 +473,14 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraX")
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
 
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation(platform("androidx.compose:compose-bom:2024.01.00"))
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core-ktx:1.5.0")
+    testImplementation("androidx.test.ext:junit-ktx:1.1.5")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 }
 ```
-
 
 ---
 
@@ -347,7 +491,6 @@ dependencies {
 -keep class com.google.mlkit.** { *; }
 -keep class com.amrit.jaago.model.** { *; }
 ```
-
 
 ---
 
@@ -389,6 +532,12 @@ dependencies {
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
+    <!-- The barcode library brings these along to send usage statistics to its
+         maker. Arise never goes online: without them Android itself refuses every
+         connection the app could try to make. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+
     <queries>
         <package android:name="com.miui.securitycenter" />
         <package android:name="com.coloros.safecenter" />
@@ -418,6 +567,8 @@ dependencies {
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:configChanges="uiMode|fontScale|density|locale|layoutDirection|screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation"
             android:theme="@style/Theme.Jaago"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -441,7 +592,8 @@ dependencies {
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:configChanges="uiMode|fontScale|density|locale|layoutDirection|screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation"
+            android:directBootAware="true"
             android:theme="@style/Theme.Jaago.Ring"
             android:windowSoftInputMode="adjustResize" />
 
@@ -449,18 +601,45 @@ dependencies {
             android:name=".alarm.AlarmService"
             android:enabled="true"
             android:exported="false"
+            android:directBootAware="true"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- directBootAware: these work after a restart, before the first unlock. -->
         <receiver
             android:name=".alarm.AlarmReceiver"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="false"
+            android:directBootAware="true" />
+
+        <receiver
+            android:name=".check.NightCheckReceiver"
+            android:exported="false"
+            android:directBootAware="true" />
+
+        <service
+            android:name=".check.NightCheckJob"
+            android:exported="false"
+            android:directBootAware="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- The barcode library's statistics uploader. Switched off, see above. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
+        <service
+            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+            tools:node="remove" />
+        <receiver
+            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+            tools:node="remove" />
 
         <receiver
             android:name=".alarm.BootReceiver"
             android:enabled="true"
-            android:exported="true">
+            android:exported="true"
+            android:directBootAware="true">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -472,7 +651,6 @@ dependencies {
 
 </manifest>
 ```
-
 
 ---
 
@@ -489,7 +667,9 @@ import com.amrit.jaago.model.AlarmStore
 class JaagoApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Runs before any activity, service or receiver in this process.
+        // Runs before any activity, service or receiver in this process, and also
+        // before the first unlock after a restart, so nothing here may touch the
+        // ordinary, credential-protected storage.
         AlarmStore.init(this)
         AlarmNotifications.createChannels(this)
         // Cheap insurance: if anything ever cleared the system alarm table, put it back.
@@ -498,7 +678,6 @@ class JaagoApp : Application() {
 }
 ```
 
-
 ---
 
 ## `app/src/main/java/com/amrit/jaago/MainActivity.kt`
@@ -506,49 +685,33 @@ class JaagoApp : Application() {
 ```kotlin
 package com.amrit.jaago
 
+import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import com.amrit.jaago.alarm.AlarmScheduler
-import com.amrit.jaago.model.Alarm
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.ViewModel
 import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.model.ChallengeSpec
-import com.amrit.jaago.model.MathDifficulty
-import com.amrit.jaago.model.SoundProfile
-import com.amrit.jaago.ui.AlarmEditScreen
-import com.amrit.jaago.ui.AlarmFab
-import com.amrit.jaago.ui.AlarmListScreen
-import com.amrit.jaago.ui.BarcodeSetupScreen
-import com.amrit.jaago.ui.HistoryScreen
-import com.amrit.jaago.ui.PassagesScreen
+import com.amrit.jaago.ui.App
+import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Perms
-import com.amrit.jaago.ui.QuickAlarmSheet
-import com.amrit.jaago.ui.SettingsScreen
-import com.amrit.jaago.ui.SetupGateScreen
+import com.amrit.jaago.ui.Screen
 import com.amrit.jaago.ui.SoundPreview
-import com.amrit.jaago.ui.theme.BottomNavBar
-import com.amrit.jaago.ui.theme.HomeTab
-import com.amrit.jaago.ui.theme.JaagoTheme
+import com.amrit.jaago.ui.kit.Frame
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.rememberStill
 
 class MainActivity : ComponentActivity() {
+
+    /** Keeps the page and a half-made alarm when Android rebuilds the window. */
+    class Keeper : ViewModel() {
+        var app: AppState? = null
+    }
+
+    private val keeper: Keeper by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -557,183 +720,42 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         AlarmStore.init(this)
+
+        val app = keeper.app ?: AppState(Screen.HOME).also {
+            keeper.app = it
+            if (!AlarmStore.welcomed && !Perms.read(this).criticalOk) it.open(Screen.SETUP)
+            follow(intent, it)
+        }
         setContent {
-            JaagoTheme {
-                JaagoRoot()
+            Frame {
+                CompositionLocalProvider(LocalStill provides rememberStill()) { App(app) }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        keeper.app?.let { follow(intent, it) }
+    }
+
+    /** The night check opens its own page. */
+    private fun follow(intent: Intent?, app: AppState) {
+        if (intent?.getStringExtra(EXTRA_PAGE) != PAGE_READY) return
+        intent.removeExtra(EXTRA_PAGE)
+        if (app.screen != Screen.EDIT) app.open(Screen.READY)
     }
 
     override fun onStop() {
         super.onStop()
         SoundPreview.stop()
     }
-}
 
-private enum class Route { GATE, HOME, EDIT, SCAN, PASSAGES }
-
-@Composable
-private fun JaagoRoot() {
-    val context = LocalContext.current
-    var route by remember {
-        mutableStateOf(
-            if (!AlarmStore.setupDismissed && !Perms.read(context).criticalOk) Route.GATE else Route.HOME
-        )
-    }
-    var tab by remember { mutableStateOf(HomeTab.ALARMS) }
-    var quickOpen by remember { mutableStateOf(false) }
-    // The alarm being edited lives up here, so a trip to the scanner and back
-    // keeps everything. scanIndex says which mission the scan replaces.
-    var draft by remember { mutableStateOf<Alarm?>(null) }
-    var draftIsNew by remember { mutableStateOf(true) }
-    var scanIndex by remember { mutableStateOf<Int?>(null) }
-
-    BackHandler(enabled = route != Route.HOME || tab != HomeTab.ALARMS) {
-        when (route) {
-            Route.SCAN -> route = Route.EDIT
-            Route.PASSAGES -> route = Route.HOME
-            Route.EDIT -> {
-                SoundPreview.stop()
-                draft = null
-                route = Route.HOME
-            }
-            Route.GATE -> route = Route.HOME
-            Route.HOME -> tab = HomeTab.ALARMS
-        }
-    }
-
-    fun startNewAlarm() {
-        val template = AlarmStore.template()
-        draft = Alarm(
-            id = AlarmStore.newId(),
-            hour = 5,
-            minute = 30,
-            days = template?.days ?: Alarm.WEEKDAYS,
-            sound = template?.sound ?: SoundProfile.SCREECH,
-            vibrate = template?.vibrate ?: true,
-            volumePercent = template?.volumePercent ?: 100,
-            extraLoud = template?.extraLoud ?: true,
-            snoozeMinutes = template?.snoozeMinutes ?: 0,
-            maxSnoozes = template?.maxSnoozes ?: 3,
-            autoSilenceMinutes = template?.autoSilenceMinutes ?: 15,
-            strictTyping = template?.strictTyping ?: false,
-            challenges = template?.challenges?.filterNot { it is ChallengeSpec.Barcode }
-                ?: listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3))
-        )
-        draftIsNew = true
-        route = Route.EDIT
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        Crossfade(targetState = route, modifier = Modifier.fillMaxSize()) { current ->
-            when (current) {
-                Route.GATE -> SetupGateScreen(onDone = { route = Route.HOME })
-
-                Route.HOME -> Column(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                        Crossfade(targetState = tab, modifier = Modifier.fillMaxSize()) { currentTab ->
-                            when (currentTab) {
-                                HomeTab.ALARMS -> AlarmListScreen(
-                                    onEdit = { alarm ->
-                                        draft = alarm
-                                        draftIsNew = false
-                                        route = Route.EDIT
-                                    },
-                                    onOpenSetup = { tab = HomeTab.SETUP },
-                                    onAdd = { startNewAlarm() }
-                                )
-                                HomeTab.LOG -> HistoryScreen()
-                                HomeTab.SETUP -> SettingsScreen(onOpenPassages = { route = Route.PASSAGES })
-                            }
-                        }
-                    }
-                    BottomNavBar(current = tab, onSelect = { tab = it })
-                }
-
-                Route.EDIT -> {
-                    val editing = draft
-                    if (editing == null) {
-                        LaunchedEffect(Unit) { route = Route.HOME }
-                    } else {
-                        AlarmEditScreen(
-                            alarm = editing,
-                            isNew = draftIsNew,
-                            onChange = { draft = it },
-                            onScanBarcode = { index ->
-                                scanIndex = index
-                                route = Route.SCAN
-                            },
-                            onSave = {
-                                SoundPreview.stop()
-                                val saved = it.copy(enabled = true, isQuick = false)
-                                AlarmStore.upsert(saved)
-                                AlarmStore.saveTemplate(saved)
-                                val at = AlarmScheduler.schedule(context, saved)
-                                if (at > 0) {
-                                    Toast.makeText(
-                                        context,
-                                        AlarmScheduler.ringsInText(at),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                                draft = null
-                                route = Route.HOME
-                            },
-                            onDelete = {
-                                SoundPreview.stop()
-                                AlarmScheduler.cancel(context, it.id)
-                                AlarmStore.delete(it.id)
-                                draft = null
-                                route = Route.HOME
-                            },
-                            onCancel = {
-                                SoundPreview.stop()
-                                draft = null
-                                route = Route.HOME
-                            }
-                        )
-                    }
-                }
-
-                Route.SCAN -> BarcodeSetupScreen(
-                    onSaved = { value, format, label ->
-                        draft = draft?.let { alarm ->
-                            val spec = ChallengeSpec.Barcode(value, format, label)
-                            val list = alarm.challenges.toMutableList()
-                            val i = scanIndex
-                            if (i != null && i in list.indices) {
-                                list[i] = spec
-                            } else if (list.size < Alarm.MAX_MISSIONS) {
-                                list.add(spec)
-                            }
-                            alarm.copy(challenges = list)
-                        }
-                        scanIndex = null
-                        route = Route.EDIT
-                    },
-                    onCancel = {
-                        scanIndex = null
-                        route = Route.EDIT
-                    }
-                )
-
-                Route.PASSAGES -> PassagesScreen(onBack = { route = Route.HOME })
-            }
-        }
-
-        if (route == Route.HOME && tab == HomeTab.ALARMS) {
-            AlarmFab(
-                onAlarm = { startNewAlarm() },
-                onQuick = { quickOpen = true },
-                bottomPadding = 92.dp
-            )
-        }
-
-        QuickAlarmSheet(visible = quickOpen, onDismiss = { quickOpen = false })
+    companion object {
+        const val EXTRA_PAGE = "com.amrit.jaago.extra.PAGE"
+        const val PAGE_READY = "ready"
     }
 }
 ```
-
 
 ---
 
@@ -745,9 +767,14 @@ package com.amrit.jaago.alarm
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import androidx.core.app.NotificationCompat
+import com.amrit.jaago.MainActivity
 import com.amrit.jaago.R
+import com.amrit.jaago.model.Alarm
 
 object AlarmNotifications {
 
@@ -761,8 +788,13 @@ object AlarmNotifications {
     const val CHANNEL_INFO = "jaago_info"
     private const val OLD_CHANNEL_RING = "jaago_ring"
 
+    const val CHANNEL_CHECK = "arise_night_check"
+
     const val NOTIF_RING = 1001
     const val NOTIF_MISSED = 1002
+    const val NOTIF_CHECK = 1003
+
+    const val SUN_COLOUR = 0xFFFFC062.toInt()
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -797,12 +829,68 @@ object AlarmNotifications {
             setSound(null, null)
         }
 
+        // Speaks up in the evening, and only when something would stop the alarm.
+        val check = NotificationChannel(
+            CHANNEL_CHECK,
+            context.getString(R.string.channel_check_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = context.getString(R.string.channel_check_desc)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+
         nm.createNotificationChannel(alarm)
         nm.createNotificationChannel(info)
+        nm.createNotificationChannel(check)
     }
+
+    private fun open(context: Context, page: String?, code: Int): PendingIntent = PendingIntent.getActivity(
+        context,
+        code,
+        Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra(MainActivity.EXTRA_PAGE, page),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    fun missed(context: Context, alarm: Alarm, why: String) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notice = NotificationCompat.Builder(context, CHANNEL_INFO)
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setColor(SUN_COLOUR)
+            .setContentTitle("Missed alarm: ${alarm.clockFull(is24(context))}")
+            .setContentText(why)
+            .setContentIntent(open(context, null, 61))
+            .setAutoCancel(true)
+            .build()
+        runCatching { nm.notify(NOTIF_MISSED, notice) }
+    }
+
+    fun warnTonight(context: Context, title: String, text: String) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notice = NotificationCompat.Builder(context, CHANNEL_CHECK)
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setColor(SUN_COLOUR)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open(context, MainActivity.PAGE_READY, 62))
+            .setAutoCancel(true)
+            .build()
+        runCatching { nm.notify(NOTIF_CHECK, notice) }
+    }
+
+    fun clearWarning(context: Context) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        runCatching { nm.cancel(NOTIF_CHECK) }
+    }
+
+    fun is24(context: Context): Boolean =
+        runCatching { android.text.format.DateFormat.is24HourFormat(context) }.getOrDefault(false)
 }
 ```
-
 
 ---
 
@@ -813,6 +901,7 @@ package com.amrit.jaago.alarm
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
@@ -826,6 +915,7 @@ import android.os.VibratorManager
 import android.provider.Settings
 import android.util.Log
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.SoundProfile
 
 /**
@@ -841,6 +931,7 @@ class AlarmPlayer(private val context: Context) {
     @Volatile private var running = false
 
     private var previousAlarmVolume: Int? = null
+    private var targetVolume: Int? = null
     @Volatile private var level = 1f
 
     /**
@@ -856,8 +947,12 @@ class AlarmPlayer(private val context: Context) {
     ) {
         stop()
         running = true
+        synthIsFallback = false
         level = 1f
-        if (volumePercent != null) setAlarmVolume(volumePercent)
+        if (volumePercent != null) {
+            setAlarmVolume(volumePercent)
+            takeFocus()
+        }
         if (profile == SoundProfile.SYSTEM) startRingtone(rampSeconds) else startSynth(profile, extraLoud, rampSeconds)
         if (vibrate) startVibration()
     }
@@ -898,6 +993,26 @@ class AlarmPlayer(private val context: Context) {
         mediaPlayer = null
         stopVibration()
         restoreAlarmVolume()
+        giveFocusBack()
+    }
+
+    // --- quieten music and videos that were left running ----------------------
+
+    private var focus: AudioFocusRequest? = null
+
+    private fun takeFocus() {
+        runCatching {
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(ALARM_AUDIO)
+                .build()
+            audioManager().requestAudioFocus(request)
+            focus = request
+        }
+    }
+
+    private fun giveFocusBack() {
+        focus?.let { request -> runCatching { audioManager().abandonAudioFocusRequest(request) } }
+        focus = null
     }
 
     // --- generated tone -------------------------------------------------------
@@ -911,12 +1026,7 @@ class AlarmPlayer(private val context: Context) {
         val bufferBytes = if (minBuffer > 0) minBuffer * 4 else ToneSynth.SAMPLE_RATE
         val audioTrack = try {
             AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
+                .setAudioAttributes(ALARM_AUDIO)
                 .setAudioFormat(
                     AudioFormat.Builder()
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -929,7 +1039,7 @@ class AlarmPlayer(private val context: Context) {
                 .build()
         } catch (t: Throwable) {
             Log.e(TAG, "AudioTrack unavailable, falling back to the system ringtone", t)
-            startRingtone(rampSeconds)
+            if (!synthIsFallback) startRingtone(rampSeconds)
             return
         }
 
@@ -961,19 +1071,29 @@ class AlarmPlayer(private val context: Context) {
 
     // --- the merciful option --------------------------------------------------
 
+    /** Set once the phone's own tone has failed, so the two never call each other in circles. */
+    private var synthIsFallback = false
+
     /** The system tone cannot be shaped per sample, so a gentle start steps its volume up. */
     private fun startRingtone(rampSeconds: Int) {
-        val uri: Uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE)
-            ?: Settings.System.DEFAULT_ALARM_ALERT_URI
+        // Before the first unlock after a restart the chosen ringtone file cannot
+        // be read, but Android keeps a copy of it behind this address.
+        val beforeUnlock = !AlarmStore.isUnlocked(context)
+        val uri: Uri = if (beforeUnlock) {
+            Settings.System.DEFAULT_ALARM_ALERT_URI
+        } else {
+            runCatching { RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM) }.getOrNull()
+                ?: runCatching { RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE) }.getOrNull()
+                ?: Settings.System.DEFAULT_ALARM_ALERT_URI
+        }
         try {
             mediaPlayer = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
+                setAudioAttributes(ALARM_AUDIO)
+                setOnErrorListener { _, what, extra ->
+                    Log.e(TAG, "The phone's alarm tone stopped working ($what, $extra)")
+                    rampHandler.post { fallBackToSynth() }
+                    true
+                }
                 setDataSource(context, uri)
                 isLooping = true
                 prepare()
@@ -994,7 +1114,17 @@ class AlarmPlayer(private val context: Context) {
             }
         } catch (t: Throwable) {
             Log.e(TAG, "Could not play the system alarm tone", t)
+            fallBackToSynth()
         }
+    }
+
+    /** An alarm must never be silent: a tone that will not play is replaced by the klaxon. */
+    private fun fallBackToSynth() {
+        if (!running || synthIsFallback) return
+        synthIsFallback = true
+        mediaPlayer?.let { mp -> runCatching { mp.release() } }
+        mediaPlayer = null
+        startSynth(SoundProfile.KLAXON, extraLoud = true, rampSeconds = 0)
     }
 
     // --- volume ---------------------------------------------------------------
@@ -1008,6 +1138,7 @@ class AlarmPlayer(private val context: Context) {
             val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
             val target = ((max * percent.coerceIn(10, 100)) / 100f).toInt().coerceIn(1, max)
             previousAlarmVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
+            targetVolume = target
             if (previousAlarmVolume != target) {
                 am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
             }
@@ -1016,7 +1147,19 @@ class AlarmPlayer(private val context: Context) {
         }
     }
 
+    /** Puts the volume back up if somebody slid it down while the alarm rings. */
+    fun holdVolume() {
+        val target = targetVolume ?: return
+        runCatching {
+            val am = audioManager()
+            if (am.getStreamVolume(AudioManager.STREAM_ALARM) < target) {
+                am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
+            }
+        }
+    }
+
     private fun restoreAlarmVolume() {
+        targetVolume = null
         val previous = previousAlarmVolume ?: return
         previousAlarmVolume = null
         try {
@@ -1047,11 +1190,7 @@ class AlarmPlayer(private val context: Context) {
         val amplitudes = intArrayOf(0, 255, 0, 255, 0, 255, 0)
         try {
             val effect = VibrationEffect.createWaveform(timings, amplitudes, 0)
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-            vib.vibrate(effect, attrs)
+            vib.vibrate(effect, ALARM_AUDIO)
         } catch (t: Throwable) {
             Log.w(TAG, "Could not start vibration", t)
         }
@@ -1064,10 +1203,14 @@ class AlarmPlayer(private val context: Context) {
     companion object {
         private const val TAG = "ArisePlayer"
         private const val DUCK_LEVEL = 0.22f
+
+        private val ALARM_AUDIO: AudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
     }
 }
 ```
-
 
 ---
 
@@ -1080,6 +1223,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 
 /** Fired by AlarmManager. Starts the ringing service, then re-arms. */
@@ -1096,8 +1240,9 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
 
-        // Whatever one-off time brought us here has now been used.
+        // Whatever time brought us here has now been used.
         AlarmStore.clearOverride(alarmId)
+        AlarmStore.clearArmedAt(alarmId)
 
         try {
             AlarmService.ring(context, alarmId)
@@ -1108,6 +1253,8 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         when {
+            // The ten-second test is not a stored alarm.
+            alarmId == Alarm.TEST_ID -> Unit
             // A snooze or a test borrowed this alarm's trigger. Put the real
             // schedule back: the next day for a repeating alarm, or the still
             // pending time of a one-shot that has not rung for real yet.
@@ -1128,7 +1275,6 @@ class AlarmReceiver : BroadcastReceiver() {
 }
 ```
 
-
 ---
 
 ## `app/src/main/java/com/amrit/jaago/alarm/AlarmScheduler.kt`
@@ -1142,9 +1288,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import com.amrit.jaago.MainActivity
+import com.amrit.jaago.check.NightCheck
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.WakeEvent
 import java.util.Calendar
 
 object AlarmScheduler {
@@ -1199,7 +1349,7 @@ object AlarmScheduler {
         }
 
     /** The next moment this alarm should go off by its own schedule. */
-    fun nextTrigger(alarm: Alarm, from: Long = System.currentTimeMillis()): Long {
+    fun nextTrigger(alarm: Alarm, from: Long = Now.millis()): Long {
         val base = Calendar.getInstance().apply {
             timeInMillis = from
             set(Calendar.HOUR_OF_DAY, alarm.hour)
@@ -1225,18 +1375,30 @@ object AlarmScheduler {
     }
 
     /** When this alarm will actually ring next: a pending snooze or test wins. */
-    fun effectiveNext(alarm: Alarm, from: Long = System.currentTimeMillis()): Long? {
+    fun effectiveNext(alarm: Alarm, from: Long = Now.millis()): Long? {
         val override = AlarmStore.overrideAt(alarm.id)
         if (override > from) return override
         return if (alarm.enabled) nextTrigger(alarm, from) else null
     }
+
+    /** The alarm that will ring first, and when. */
+    fun nextUp(from: Long = Now.millis()): Pair<Alarm, Long>? =
+        AlarmStore.all()
+            .mapNotNull { alarm -> effectiveNext(alarm, from)?.let { alarm to it } }
+            .minByOrNull { it.second }
 
     /**
      * Arms the alarm. A snooze or test that is still pending is kept, so editing
      * an alarm, rebooting, or the process restarting never throws one away.
      */
     fun schedule(context: Context, alarm: Alarm): Long {
-        val now = System.currentTimeMillis()
+        val at = arm(context, alarm)
+        NightCheck.plan(context)
+        return at
+    }
+
+    private fun arm(context: Context, alarm: Alarm): Long {
+        val now = Now.millis()
         if (!alarm.enabled) {
             cancel(context, alarm.id)
             AlarmStore.clearOverride(alarm.id)
@@ -1250,11 +1412,12 @@ object AlarmScheduler {
         AlarmStore.clearOverride(alarm.id)
         val at = nextTrigger(alarm, now)
         armAt(context, alarm.id, at, snoozed = false, test = false)
+        AlarmStore.setArmedAt(alarm.id, at)
         return at
     }
 
     fun scheduleSnooze(context: Context, alarm: Alarm, minutes: Int): Long {
-        val at = System.currentTimeMillis() + minutes * 60_000L
+        val at = Now.millis() + minutes * 60_000L
         AlarmStore.setOverride(alarm.id, at)
         armAt(context, alarm.id, at, snoozed = true, test = false)
         return at
@@ -1266,9 +1429,32 @@ object AlarmScheduler {
      * that it will appear on a locked screen.
      */
     fun scheduleTest(context: Context, alarm: Alarm, delayMs: Long = 60_000L): Long {
-        val at = System.currentTimeMillis() + delayMs
+        val at = Now.millis() + delayMs
         AlarmStore.setOverride(alarm.id, at)
         armAt(context, alarm.id, at, snoozed = true, test = true)
+        return at
+    }
+
+    /**
+     * Rings for ten seconds, a few seconds from now, with the sound and volume of
+     * [like]. Takes the same road as a real alarm and never shows up in the list.
+     */
+    fun scheduleShortTest(context: Context, like: Alarm?, delayMs: Long = 4_000L): Long {
+        val at = Now.millis() + delayMs
+        val clock = Calendar.getInstance().apply { timeInMillis = at }
+        AlarmStore.setTestAlarm(
+            (like ?: Alarm(id = Alarm.TEST_ID, hour = 0, minute = 0)).copy(
+                hour = clock.get(Calendar.HOUR_OF_DAY),
+                minute = clock.get(Calendar.MINUTE),
+                label = "Test",
+                days = emptySet(),
+                challenges = emptyList(),
+                snoozeMinutes = 0,
+                rampSeconds = 0,
+                enabled = true
+            )
+        )
+        armAt(context, Alarm.TEST_ID, at, snoozed = false, test = true)
         return at
     }
 
@@ -1290,56 +1476,95 @@ object AlarmScheduler {
 
     fun cancel(context: Context, alarmId: Int) {
         manager(context).cancel(firePendingIntent(context, alarmId, snoozed = false, test = false))
+        AlarmStore.clearArmedAt(alarmId)
+    }
+
+    /** Takes an alarm away for good. */
+    fun remove(context: Context, alarmId: Int) {
+        cancel(context, alarmId)
+        AlarmStore.delete(alarmId)
+        NightCheck.plan(context)
     }
 
     /** Re-arms every alarm. Used after boot, an app update and clock changes. */
     fun rescheduleAll(context: Context) {
-        val now = System.currentTimeMillis()
+        if (AlarmStore.noteBoot(bootCount(context))) catchUp(context)
+        val now = Now.millis()
         AlarmStore.all().forEach { alarm ->
             val override = AlarmStore.overrideAt(alarm.id)
             when {
                 override > now -> armAt(context, alarm.id, override, snoozed = true, test = false)
-                alarm.enabled -> schedule(context, alarm)
+                alarm.enabled -> arm(context, alarm)
                 else -> {
                     cancel(context, alarm.id)
                     AlarmStore.clearOverride(alarm.id)
                 }
             }
         }
+        NightCheck.plan(context)
     }
 
-    /** "in 7h 20m", compact, for small pills. */
-    fun countdownText(at: Long, from: Long = System.currentTimeMillis()): String {
-        var minutes = ((at - from).coerceAtLeast(0L) + 59_999L) / 60_000L
-        val days = minutes / (24 * 60)
-        minutes %= (24 * 60)
-        val hours = minutes / 60
-        val mins = minutes % 60
-        return when {
-            days > 0 -> "in ${days}d ${hours}h"
-            hours > 0 -> "in ${hours}h ${mins}m"
-            else -> "in ${mins}m"
+    private fun bootCount(context: Context): Int = runCatching {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT)
+    }.getOrDefault(0)
+
+    /**
+     * Runs once after the phone was switched off and on. An alarm that was
+     * interrupted, or whose time passed while the phone was off, rings now if that
+     * is less than an hour ago. Anything older is written down as missed.
+     */
+    fun catchUp(context: Context, now: Long = Now.millis()) {
+        AlarmStore.all().forEach { alarm ->
+            val snooze = AlarmStore.overrideAt(alarm.id)
+            val due = when {
+                AlarmStore.ringingId == alarm.id -> AlarmStore.ringingSince
+                snooze in 1..now -> snooze
+                alarm.enabled -> AlarmStore.armedAt(alarm.id)
+                else -> 0L
+            }
+            if (due <= 0L || due > now) return@forEach
+            AlarmStore.clearArmedAt(alarm.id)
+            // A one-time alarm has had its day either way.
+            if (alarm.days.isEmpty() && alarm.enabled) AlarmStore.upsert(alarm.copy(enabled = false))
+            if (now - due <= LATE_LIMIT_MS) {
+                AlarmStore.setOverride(alarm.id, now + LATE_DELAY_MS)
+            } else {
+                AlarmStore.clearOverride(alarm.id)
+                AlarmStore.logEvent(
+                    WakeEvent(due, alarm.label.ifBlank { alarm.clockFull(false) }, "Missed, the phone was off", 0)
+                )
+                AlarmNotifications.missed(context, alarm, "The phone was switched off at that time.")
+                if (alarm.isQuick) AlarmStore.delete(alarm.id)
+            }
         }
+        AlarmStore.clearRinging()
     }
 
-    /** "Rings in 22 hr 37 min", the way Alarmy phrases it. */
-    fun ringsInText(at: Long, from: Long = System.currentTimeMillis()): String {
-        val totalSeconds = ((at - from).coerceAtLeast(0L)) / 1000L
-        if (totalSeconds < 60) return "Rings in less than a minute"
-        var minutes = (totalSeconds + 59) / 60
-        val days = minutes / (24 * 60)
-        minutes %= (24 * 60)
-        val hours = minutes / 60
-        val mins = minutes % 60
-        val parts = mutableListOf<String>()
-        if (days > 0) parts.add(if (days == 1L) "1 day" else "$days days")
-        if (hours > 0) parts.add("$hours hr")
-        if (mins > 0 && days == 0L) parts.add("$mins min")
-        return "Rings in " + parts.joinToString(" ")
+    private const val LATE_LIMIT_MS = 60 * 60_000L
+    private const val LATE_DELAY_MS = 4_000L
+
+    /** "Rings in 6 h 12 min". */
+    fun ringsInText(at: Long, from: Long = Now.millis()): String =
+        "Rings in " + lengthText(at - from)
+
+    /** "6 h 12 min", "2 days 3 h", "less than a minute". */
+    fun lengthText(millis: Long): String {
+        val seconds = millis.coerceAtLeast(0L) / 1000L
+        if (seconds < 60) return "less than a minute"
+        val total = (seconds + 59) / 60
+        val days = total / (24 * 60)
+        val hours = (total % (24 * 60)) / 60
+        val mins = total % 60
+        return when {
+            days > 0 && hours > 0 -> (if (days == 1L) "1 day" else "$days days") + " $hours h"
+            days > 0 -> if (days == 1L) "1 day" else "$days days"
+            hours > 0 && mins > 0 -> "$hours h $mins min"
+            hours > 0 -> "$hours h"
+            else -> "$mins min"
+        }
     }
 }
 ```
-
 
 ---
 
@@ -1361,7 +1586,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
-import android.text.format.DateFormat
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -1369,11 +1593,24 @@ import androidx.core.content.ContextCompat
 import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.WakeEvent
 import com.amrit.jaago.ui.ring.RingActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+/** The alarm that is making noise, and what it takes to end it. */
+data class Ringing(
+    val alarm: Alarm,
+    val since: Long,
+    val missions: List<ChallengeSpec>,
+    val snoozesUsed: Int
+) {
+    val isTest: Boolean get() = alarm.id == Alarm.TEST_ID
+    val canSnooze: Boolean get() = !isTest && alarm.snoozeEnabled && snoozesUsed < alarm.maxSnoozes
+}
 
 /**
  * Keeps making noise until the missions are done, and keeps putting the alarm
@@ -1394,17 +1631,18 @@ class AlarmService : Service() {
     private var player: AlarmPlayer? = null
     private var cpuLock: PowerManager.WakeLock? = null
     private val handler = Handler(Looper.getMainLooper())
-    private var currentAlarm: Alarm? = null
+    private var current: Ringing? = null
 
     private val autoSilenceTask = Runnable { autoSilence() }
 
     private val reRaiseTask = object : Runnable {
         override fun run() {
-            val alarm = currentAlarm ?: return
+            val ringing = current ?: return
+            player?.holdVolume()
             if (!RingActivity.isShowing) {
                 wakeScreen()
-                launchRingScreen(alarm.id)
-                notifyAgain(alarm)
+                launchRingScreen(ringing.alarm.id)
+                notifyAgain(ringing)
             }
             handler.postDelayed(this, RE_RAISE_INTERVAL_MS)
         }
@@ -1419,11 +1657,20 @@ class AlarmService : Service() {
             ACTION_DISMISS -> handleDismiss()
             ACTION_DUCK -> {
                 val p = player
-                if (p == null || currentAlarm == null) stopSelf() else p.setDucked(intent.getBooleanExtra(EXTRA_DUCKED, false))
+                if (p == null || current == null) stopSelf() else p.setDucked(intent.getBooleanExtra(EXTRA_DUCKED, false))
             }
-            else -> if (currentAlarm == null) stopEverything()
+            // Android brought the service back after the process was killed mid-ring.
+            else -> if (current == null) resumeOrStop()
         }
-        return START_NOT_STICKY
+        return if (current != null) START_STICKY else START_NOT_STICKY
+    }
+
+    private fun resumeOrStop() {
+        AlarmStore.init(this)
+        val alarm = AlarmStore.get(AlarmStore.ringingId)
+        val age = Now.millis() - AlarmStore.ringingSince
+        val limit = (alarm?.autoSilenceMinutes?.takeIf { it > 0 } ?: 20) * 60_000L
+        if (alarm != null && age in 0..limit) startRinging(alarm.id) else stopEverything()
     }
 
     private fun startRinging(alarmId: Int) {
@@ -1434,7 +1681,7 @@ class AlarmService : Service() {
             return
         }
 
-        if (currentAlarm?.id == alarm.id && player != null) {
+        if (current?.alarm?.id == alarm.id && player != null) {
             // Already ringing for this alarm; just make sure it is on screen.
             launchRingScreen(alarm.id)
             return
@@ -1444,12 +1691,19 @@ class AlarmService : Service() {
         player?.stop()
         player = null
 
-        currentAlarm = alarm
-        _ringingAlarmId.value = alarm.id
-        _ringingSince.value = System.currentTimeMillis()
+        val now = Now.millis()
+        val used = if (alarm.id == Alarm.TEST_ID) 0 else AlarmStore.snoozesUsed(alarm.id)
+        val ringing = Ringing(alarm, now, alarm.missionsAfter(used), used)
+        current = ringing
+        _ringing.value = ringing
 
         // Must happen within a few seconds of the service starting.
-        startForegroundCompat(alarm)
+        startForegroundCompat(ringing)
+
+        if (!ringing.isTest) {
+            AlarmStore.markRinging(alarm.id, now)
+            if (used == 0 || AlarmStore.firstRingAt(alarm.id) == 0L) AlarmStore.setFirstRingAt(alarm.id, now)
+        }
 
         acquireCpuLock(alarm)
         wakeScreen()
@@ -1457,8 +1711,9 @@ class AlarmService : Service() {
         launchRingScreen(alarm.id)
 
         handler.removeCallbacks(autoSilenceTask)
-        if (alarm.autoSilenceMinutes > 0) {
-            handler.postDelayed(autoSilenceTask, alarm.autoSilenceMinutes * 60_000L)
+        when {
+            ringing.isTest -> handler.postDelayed(autoSilenceTask, TEST_LENGTH_MS)
+            alarm.autoSilenceMinutes > 0 -> handler.postDelayed(autoSilenceTask, alarm.autoSilenceMinutes * 60_000L)
         }
         handler.removeCallbacks(reRaiseTask)
         handler.postDelayed(reRaiseTask, FIRST_RE_RAISE_MS)
@@ -1493,114 +1748,119 @@ class AlarmService : Service() {
     }
 
     private fun handleSnooze() {
-        val alarm = currentAlarm ?: return stopEverything()
-        val used = AlarmStore.snoozesUsed(alarm.id)
-        if (!alarm.snoozeEnabled || used >= alarm.maxSnoozes) {
+        val ringing = current ?: return stopEverything()
+        val alarm = ringing.alarm
+        if (!ringing.canSnooze) {
             Log.w(TAG, "Snooze refused for alarm ${alarm.id}")
             return
         }
         AlarmStore.noteSnoozeUsed(alarm.id)
         AlarmScheduler.scheduleSnooze(this, alarm, alarm.snoozeMinutes)
-        logEvent(alarm, "Snoozed for ${alarm.snoozeMinutes} min")
+        logEvent(ringing, "Snoozed for ${alarm.snoozeMinutes} min")
         stopEverything()
     }
 
     private fun handleDismiss() {
-        val alarm = currentAlarm
-        if (alarm != null) {
+        val ringing = current
+        if (ringing != null && !ringing.isTest) {
+            val alarm = ringing.alarm
+            _lastWake.value = logEvent(ringing, "Woke up")
             AlarmStore.resetSnoozes(alarm.id)
-            logEvent(alarm, "Woke up")
+            AlarmStore.clearFirstRing(alarm.id)
             if (alarm.isQuick) AlarmStore.delete(alarm.id)
         }
         stopEverything()
     }
 
     private fun autoSilence() {
-        val alarm = currentAlarm ?: return
-        AlarmStore.resetSnoozes(alarm.id)
-        logEvent(alarm, "Missed, silenced automatically")
-        postMissedNotice(alarm)
-        if (alarm.isQuick) AlarmStore.delete(alarm.id)
+        val ringing = current ?: return
+        if (!ringing.isTest) {
+            val alarm = ringing.alarm
+            logEvent(ringing, "Missed, silenced automatically")
+            AlarmStore.resetSnoozes(alarm.id)
+            AlarmStore.clearFirstRing(alarm.id)
+            AlarmNotifications.missed(
+                this, alarm, "It rang for ${alarm.autoSilenceMinutes} minutes and nobody solved it."
+            )
+            if (alarm.isQuick) AlarmStore.delete(alarm.id)
+        }
         stopEverything()
     }
 
-    private fun logEvent(alarm: Alarm, outcome: String) {
-        val started = _ringingSince.value
-        val seconds = if (started > 0) ((System.currentTimeMillis() - started) / 1000L).toInt() else 0
-        AlarmStore.logEvent(
-            WakeEvent(
-                atMillis = if (started > 0) started else System.currentTimeMillis(),
-                label = alarm.label.ifBlank { alarm.clockFull(is24()) },
-                outcome = outcome,
-                secondsTaken = seconds
-            )
+    private fun logEvent(ringing: Ringing, outcome: String): WakeEvent {
+        val event = WakeEvent(
+            atMillis = ringing.since,
+            label = ringing.alarm.label.ifBlank { ringing.alarm.clockFull(AlarmNotifications.is24(this)) },
+            outcome = outcome,
+            secondsTaken = ((Now.millis() - ringing.since) / 1000L).toInt().coerceAtLeast(0),
+            firstRingMillis = AlarmStore.firstRingAt(ringing.alarm.id).takeIf { it > 0L } ?: ringing.since
         )
+        AlarmStore.logEvent(event)
+        return event
     }
 
     private fun stopEverything() {
-        handler.removeCallbacks(autoSilenceTask)
-        handler.removeCallbacks(reRaiseTask)
-        player?.stop()
-        player = null
-        currentAlarm = null
-        _ringingAlarmId.value = null
-        _ringingSince.value = 0L
-        releaseCpuLock()
+        if (AlarmStore.isReady) AlarmStore.clearRinging()
+        silence()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
-    override fun onDestroy() {
+    private fun silence() {
         handler.removeCallbacks(autoSilenceTask)
         handler.removeCallbacks(reRaiseTask)
         player?.stop()
         player = null
-        _ringingAlarmId.value = null
-        _ringingSince.value = 0L
+        current = null
+        _ringing.value = null
         releaseCpuLock()
+    }
+
+    override fun onDestroy() {
+        // The "still ringing" mark stays when Android, not the user, ends us.
+        silence()
         super.onDestroy()
     }
 
-    private fun is24(): Boolean = runCatching { DateFormat.is24HourFormat(this) }.getOrDefault(false)
-
     // --- notification -------------------------------------------------------
 
-    private fun startForegroundCompat(alarm: Alarm) {
+    private fun startForegroundCompat(ringing: Ringing) {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         } else {
             0
         }
         try {
-            ServiceCompat.startForeground(this, AlarmNotifications.NOTIF_RING, buildNotification(alarm), type)
+            ServiceCompat.startForeground(this, AlarmNotifications.NOTIF_RING, buildNotification(ringing), type)
         } catch (t: Throwable) {
             Log.e(TAG, "startForeground failed", t)
         }
     }
 
-    private fun notifyAgain(alarm: Alarm) {
+    private fun notifyAgain(ringing: Ringing) {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         try {
-            nm.notify(AlarmNotifications.NOTIF_RING, buildNotification(alarm))
+            nm.notify(AlarmNotifications.NOTIF_RING, buildNotification(ringing))
         } catch (t: Throwable) {
             Log.w(TAG, "Could not re-post the alarm notification", t)
         }
     }
 
-    private fun buildNotification(alarm: Alarm): Notification {
-        val openChallenges = PendingIntent.getActivity(
+    private fun buildNotification(ringing: Ringing): Notification {
+        val alarm = ringing.alarm
+        val openScreen = PendingIntent.getActivity(
             this,
             9000 + alarm.id,
             ringIntent(this, alarm.id),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val time = alarm.clockFull(is24())
+        val time = alarm.clockFull(AlarmNotifications.is24(this))
         val title = if (alarm.label.isBlank()) "Alarm  $time" else "$time  ${alarm.label}"
-        val text = if (alarm.challenges.isEmpty()) {
-            "Tap to stop the alarm"
-        } else {
-            "Tap to solve: " + alarm.challenges.joinToString("  then  ") { it.describe() }
+        val text = when {
+            ringing.isTest -> "A ten-second test. It stops by itself."
+            ringing.missions.isEmpty() -> "Tap to stop the alarm"
+            else -> "Tap to solve: " + ringing.missions.joinToString(", then ") { it.describe() }
         }
 
         val builder = NotificationCompat.Builder(this, AlarmNotifications.CHANNEL_ALARM)
@@ -1611,22 +1871,22 @@ class AlarmService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setColor(0xFFFF4D6D.toInt())
+            .setColor(AlarmNotifications.SUN_COLOUR)
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(false)
             .setShowWhen(true)
-            .setWhen(_ringingSince.value.takeIf { it > 0 } ?: System.currentTimeMillis())
+            .setWhen(ringing.since)
             .setUsesChronometer(true)
-            .setContentIntent(openChallenges)
-            .setFullScreenIntent(openChallenges, true)
+            .setContentIntent(openScreen)
+            .setFullScreenIntent(openScreen, true)
 
-        if (alarm.challenges.isEmpty()) {
+        if (ringing.missions.isEmpty()) {
             builder.addAction(0, "Stop", servicePendingIntent(this, ACTION_DISMISS, alarm.id, 7200))
         } else {
-            builder.addAction(0, "Solve to stop", openChallenges)
+            builder.addAction(0, "Solve to stop", openScreen)
         }
-        if (alarm.snoozeEnabled && AlarmStore.snoozesUsed(alarm.id) < alarm.maxSnoozes) {
+        if (ringing.canSnooze) {
             builder.addAction(
                 0,
                 "Snooze ${alarm.snoozeMinutes} min",
@@ -1634,17 +1894,6 @@ class AlarmService : Service() {
             )
         }
         return builder.build()
-    }
-
-    private fun postMissedNotice(alarm: Alarm) {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notice = NotificationCompat.Builder(this, AlarmNotifications.CHANNEL_INFO)
-            .setSmallIcon(R.drawable.ic_stat_alarm)
-            .setContentTitle("Missed alarm: ${alarm.clockFull(is24())}")
-            .setContentText("It rang for ${alarm.autoSilenceMinutes} minutes and nobody solved it.")
-            .setAutoCancel(true)
-            .build()
-        runCatching { nm.notify(AlarmNotifications.NOTIF_MISSED, notice) }
     }
 
     // --- CPU wake lock -------------------------------------------------------
@@ -1669,6 +1918,7 @@ class AlarmService : Service() {
         private const val FIRST_RE_RAISE_MS = 2_500L
         private const val RE_RAISE_INTERVAL_MS = 6_000L
         private const val SCREEN_WAKE_MS = 12_000L
+        const val TEST_LENGTH_MS = 10_000L
 
         const val ACTION_RING = "com.amrit.jaago.action.RING"
         const val ACTION_SNOOZE = "com.amrit.jaago.action.SNOOZE"
@@ -1677,13 +1927,15 @@ class AlarmService : Service() {
         const val EXTRA_ALARM_ID = "com.amrit.jaago.extra.ALARM_ID"
         const val EXTRA_DUCKED = "com.amrit.jaago.extra.DUCKED"
 
-        private val _ringingAlarmId = MutableStateFlow<Int?>(null)
+        private val _ringing = MutableStateFlow<Ringing?>(null)
 
         /** The alarm making noise right now, if any. */
-        val ringingAlarmId: StateFlow<Int?> = _ringingAlarmId.asStateFlow()
+        val ringing: StateFlow<Ringing?> = _ringing.asStateFlow()
 
-        private val _ringingSince = MutableStateFlow(0L)
-        val ringingSince: StateFlow<Long> = _ringingSince.asStateFlow()
+        private val _lastWake = MutableStateFlow<WakeEvent?>(null)
+
+        /** The last alarm that was beaten while this process was alive. */
+        val lastWake: StateFlow<WakeEvent?> = _lastWake.asStateFlow()
 
         /** True when Android will let the service open the alarm screen by itself. */
         fun canPopUp(context: Context): Boolean = Settings.canDrawOverlays(context)
@@ -1741,10 +1993,16 @@ class AlarmService : Service() {
             }
             runCatching { context.startService(intent) }
         }
+
+        /** Lets previews and screenshots show the ringing screen without any noise. */
+        @androidx.annotation.VisibleForTesting
+        fun pretend(ringing: Ringing?, wake: WakeEvent? = null) {
+            _ringing.value = ringing
+            _lastWake.value = wake
+        }
     }
 }
 ```
-
 
 ---
 
@@ -1761,11 +2019,16 @@ import com.amrit.jaago.model.AlarmStore
 /**
  * AlarmManager forgets everything on reboot, and also when the clock or the time
  * zone changes, so every alarm is armed again here.
+ *
+ * LOCKED_BOOT_COMPLETED arrives as soon as the phone is up, before anybody has
+ * typed the PIN. BOOT_COMPLETED only comes after the first unlock, which is too
+ * late when the phone restarts itself at three in the morning.
  */
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
@@ -1778,7 +2041,6 @@ class BootReceiver : BroadcastReceiver() {
     }
 }
 ```
-
 
 ---
 
@@ -1915,7 +2177,6 @@ class ToneSynth(
 }
 ```
 
-
 ---
 
 ## `app/src/main/java/com/amrit/jaago/challenge/MathChallenge.kt`
@@ -2001,9 +2262,10 @@ object MathChallenge {
         }
         else -> {
             val mean = r.nextInt(20, 61)
-            val d1 = r.nextInt(-9, 10)
-            val d2 = r.nextInt(-9, 10)
-            val d3 = r.nextInt(-9, 10)
+            // Small enough that the fourth number stays above zero.
+            val d1 = r.nextInt(-6, 7)
+            val d2 = r.nextInt(-6, 7)
+            val d3 = r.nextInt(-6, 7)
             val n1 = mean + d1
             val n2 = mean + d2
             val n3 = mean + d3
@@ -2024,8 +2286,10 @@ object MathChallenge {
             val a = r.nextInt(12, 40)
             val b = r.nextInt(8, 35)
             val c = r.nextInt(3, 10)
-            val d = r.nextInt(20, 150)
-            Question("($a + $b) x $c - $d", (a + b) * c - d)
+            // Never below zero: the keypad has no minus sign.
+            val whole = (a + b) * c
+            val d = r.nextInt(20, minOf(150, whole - 4))
+            Question("($a + $b) x $c - $d", whole - d)
         }
         2 -> {
             val n = r.nextInt(13, 40)
@@ -2065,7 +2329,8 @@ object MathChallenge {
             val b = r.nextInt(5, 20)
             val c = r.nextInt(6, 25)
             val d = r.nextInt(4, 15)
-            Question("$a x $b - $c x $d", a * b - c * d)
+            if (a * b >= c * d) Question("$a x $b - $c x $d", a * b - c * d)
+            else Question("$c x $d - $a x $b", c * d - a * b)
         }
         else -> {
             val p1 = listOf(10, 20, 25, 40, 50).random(r)
@@ -2085,7 +2350,6 @@ object MathChallenge {
 }
 ```
 
-
 ---
 
 ## `app/src/main/java/com/amrit/jaago/challenge/TypingChallenge.kt`
@@ -2095,6 +2359,8 @@ package com.amrit.jaago.challenge
 
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.TypingDifficulty
+import java.text.Normalizer
+import java.util.Locale
 import kotlin.random.Random
 
 /**
@@ -2148,7 +2414,48 @@ object TypingChallenge {
             difficulty == TypingDifficulty.VERY_HARD -> VERY_HARD
             else -> HARD
         }
-        return pool[random.nextInt(pool.size)]
+        return tidy(pool[random.nextInt(pool.size)])
+    }
+
+    /** [count] paragraphs, different ones as long as there are enough. */
+    fun draw(difficulty: TypingDifficulty, count: Int, random: Random = Random.Default): List<String> {
+        val drawn = ArrayList<String>()
+        var tries = 0
+        while (drawn.size < count) {
+            val next = pick(difficulty, random)
+            if (next !in drawn || ++tries > 40) drawn += next
+        }
+        return drawn
+    }
+
+    /**
+     * Notes copied from a book or a web page are full of marks that no phone
+     * keyboard has: curly quotes, long dashes, bullets, arrows. Turned into what
+     * can be typed, or the paragraph could never be finished.
+     */
+    fun tidy(text: String): String {
+        val out = StringBuilder(text.length)
+        for (c in Normalizer.normalize(text, Normalizer.Form.NFC)) {
+            when (c) {
+                '\u2018', '\u2019', '\u201A', '\u201B', '\u2032', '\u00B4', '`' -> out.append('\'')
+                '\u201C', '\u201D', '\u201E', '\u201F', '\u2033', '\u00AB', '\u00BB' -> out.append('"')
+                in '\u2010'..'\u2015', '\u2212', '\u2022', '\u25CF', '\u25AA', '\u25E6', '\u2023', '\u2043', '\u00B7' -> out.append('-')
+                '\u2026' -> out.append("...")
+                '\u2192', '\u21D2', '\u27A4', '\u25BA' -> out.append('>')
+                '\u20B9' -> out.append("Rs ")
+                '\u00D7' -> out.append('x')
+                // Joiners matter in Devanagari and other Indian scripts.
+                '\u200C', '\u200D' -> out.append(c)
+                else -> when (Character.getType(c)) {
+                    Character.CONTROL.toInt(), Character.SPACE_SEPARATOR.toInt(),
+                    Character.LINE_SEPARATOR.toInt(), Character.PARAGRAPH_SEPARATOR.toInt() -> out.append(' ')
+                    Character.FORMAT.toInt(), Character.SURROGATE.toInt(), Character.PRIVATE_USE.toInt(),
+                    Character.UNASSIGNED.toInt(), Character.OTHER_SYMBOL.toInt() -> Unit
+                    else -> out.append(c)
+                }
+            }
+        }
+        return out.toString().trim().replace(whitespace, " ")
     }
 
     fun sample(difficulty: TypingDifficulty): String =
@@ -2167,16 +2474,27 @@ object TypingChallenge {
     private val whitespace = Regex("\\s+")
 
     fun normalise(text: String, strictCase: Boolean): String {
-        val collapsed = text.trim().replace(whitespace, " ")
-        return if (strictCase) collapsed else collapsed.lowercase()
+        val collapsed = tidy(text)
+        return if (strictCase) collapsed else collapsed.lowercase(Locale.ENGLISH)
     }
 
     fun isComplete(typed: String, target: String, strictCase: Boolean): Boolean =
         normalise(typed, strictCase) == normalise(target, strictCase)
 
     /** Character level check used to colour the text as it is typed. */
-    fun charMatches(typed: Char, target: Char, strictCase: Boolean): Boolean =
-        if (strictCase) typed == target else typed.lowercaseChar() == target.lowercaseChar()
+    fun charMatches(typed: Char, target: Char, strictCase: Boolean): Boolean {
+        val t = plain(typed)
+        return if (strictCase) t == target else t.lowercaseChar() == target.lowercaseChar()
+    }
+
+    /** Some keyboards turn quotes and dashes into the printed kind while you type. */
+    private fun plain(c: Char): Char = when (c) {
+        '\u2018', '\u2019', '\u00B4', '`' -> '\''
+        '\u201C', '\u201D' -> '"'
+        '\u2013', '\u2014', '\u2212' -> '-'
+        '\u00A0', '\n', '\t' -> ' '
+        else -> c
+    }
 
     /** How many leading characters are still correct. Drives the progress bar. */
     fun correctPrefixLength(typed: String, target: String, strictCase: Boolean): Int {
@@ -2196,6 +2514,292 @@ object TypingChallenge {
 }
 ```
 
+---
+
+## `app/src/main/java/com/amrit/jaago/check/NightCheck.kt`
+
+```kotlin
+package com.amrit.jaago.check
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobParameters
+import android.app.job.JobScheduler
+import android.app.job.JobService
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import com.amrit.jaago.alarm.AlarmNotifications
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
+
+/**
+ * Looks at the phone in the evening, while there is still time to fix something.
+ * It runs when the phone is plugged in, and once more about eight hours before the
+ * alarm for people who do not charge at night. It only speaks when something is wrong.
+ */
+object NightCheck {
+
+    private const val JOB_ID = 7001
+    private const val EIGHT_HOURS = 8 * 3_600_000L
+    private const val TONIGHT = 14 * 3_600_000L
+
+    /** Called whenever the alarms change. Cheap, and safe before the first unlock. */
+    fun plan(context: Context) {
+        runCatching { planJob(context) }
+        runCatching { planAlarm(context) }
+    }
+
+    private fun wanted(): Boolean = AlarmStore.nightCheck && AlarmScheduler.nextUp() != null
+
+    private fun planJob(context: Context) {
+        val jobs = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+        if (!wanted()) {
+            jobs.cancel(JOB_ID)
+            return
+        }
+        if (jobs.getPendingJob(JOB_ID) != null) return
+        jobs.schedule(
+            JobInfo.Builder(JOB_ID, ComponentName(context, NightCheckJob::class.java))
+                .setRequiresCharging(true)
+                .setPeriodic(4 * 3_600_000L)
+                .setPersisted(true)
+                .build()
+        )
+    }
+
+    private fun planAlarm(context: Context) {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val operation = PendingIntent.getBroadcast(
+            context, 7002, Intent(context, NightCheckReceiver::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val next = AlarmScheduler.nextUp()?.second
+        val at = (next ?: 0L) - EIGHT_HOURS
+        if (!AlarmStore.nightCheck || next == null || at <= Now.millis()) {
+            am.cancel(operation)
+            return
+        }
+        // Inexact on purpose: this one does not have to be on the minute.
+        am.setWindow(AlarmManager.RTC_WAKEUP, at, 20 * 60_000L, operation)
+    }
+
+    /** Checks tonight's alarm. Returns what is wrong, if anything. */
+    fun run(context: Context, now: Long = Now.millis()): List<Check> {
+        AlarmStore.init(context)
+        if (!AlarmStore.nightCheck) return emptyList()
+        val (alarm, at) = AlarmScheduler.nextUp(now) ?: return emptyList()
+        if (at - now > TONIGHT) return emptyList()
+        val wrong = ReadyCheck.run(context, alarm, at, now).filter { !it.ok }
+        AlarmStore.lastCheck = now
+        if (wrong.isEmpty()) {
+            AlarmNotifications.clearWarning(context)
+        } else if (AlarmStore.warnedFor != at) {
+            AlarmStore.warnedFor = at
+            val time = alarm.clockFull(AlarmNotifications.is24(context))
+            AlarmNotifications.warnTonight(
+                context,
+                "Your $time alarm needs you",
+                wrong.first().warning +
+                    if (wrong.size > 1) " And ${wrong.size - 1} more to fix." else ""
+            )
+        }
+        return wrong
+    }
+}
+
+/** Runs when the phone is charging. */
+class NightCheckJob : JobService() {
+    override fun onStartJob(params: JobParameters?): Boolean {
+        runCatching {
+            NightCheck.run(this)
+            // While we are here: put every alarm back in case the system lost one.
+            AlarmScheduler.rescheduleAll(this)
+        }
+        return false
+    }
+
+    override fun onStopJob(params: JobParameters?): Boolean = false
+}
+
+/** Runs about eight hours before the alarm. */
+class NightCheckReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        runCatching { NightCheck.run(context) }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/check/ReadyCheck.kt`
+
+```kotlin
+package com.amrit.jaago.check
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
+import android.os.BatteryManager
+import android.os.Build
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.ui.Perms
+import kotlin.math.ceil
+
+/** Where a tap on a failed check leads. */
+enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, DO_NOT_DISTURB, AUTO_START }
+
+/** One line of the evening check. [detail] is the state in plain words. */
+data class Check(
+    val icon: Int,
+    val title: String,
+    val detail: String,
+    val ok: Boolean,
+    val fix: Fix = Fix.NONE,
+    /** What to say in a notification, when this is the thing that is wrong. */
+    val warning: String = detail
+)
+
+/** Everything that could keep tomorrow's alarm from waking you, looked at one by one. */
+object ReadyCheck {
+
+    fun run(context: Context, alarm: Alarm, ringsAt: Long, now: Long = Now.millis()): List<Check> = listOf(
+        lockScreen(context),
+        exact(context, ringsAt),
+        volume(context, alarm),
+        battery(context, alarm, ringsAt, now),
+        doNotDisturb(context),
+        restart(context)
+    )
+
+    private fun lockScreen(context: Context): Check {
+        val p = Perms.read(context)
+        val ok = p.notifications && p.overlay && p.fullScreen
+        return Check(
+            R.drawable.ic_mobile_fill, "Lock screen",
+            when {
+                ok -> "Opens by itself when it rings"
+                !p.notifications -> "Notifications are switched off"
+                !p.overlay -> "“Display over other apps” is off"
+                else -> "Full screen is switched off"
+            },
+            ok, Fix.LOCK_SCREEN,
+            "It may ring without showing up on the screen."
+        )
+    }
+
+    private fun exact(context: Context, ringsAt: Long): Check {
+        val allowed = AlarmScheduler.canScheduleExact(context)
+        val system = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        var next = runCatching { system.nextAlarmClock?.triggerTime }.getOrNull()
+        if (allowed && (next == null || next > ringsAt)) {
+            // Android lost it. Put it back and look again.
+            AlarmScheduler.rescheduleAll(context)
+            next = runCatching { system.nextAlarmClock?.triggerTime }.getOrNull()
+        }
+        val armed = next != null && next <= ringsAt
+        return Check(
+            R.drawable.ic_alarm_on_fill, "Exact alarms",
+            when {
+                !allowed -> "Off, so it can ring late"
+                !armed -> "Android has not stored the alarm"
+                else -> "Rings on the minute"
+            },
+            allowed && armed, Fix.EXACT,
+            "Android may ring it late. Allow exact alarms."
+        )
+    }
+
+    private fun volume(context: Context, alarm: Alarm): Check {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val fixed = runCatching { am.isVolumeFixed }.getOrDefault(false)
+        val quiet = alarm.volumePercent < 40
+        return Check(
+            R.drawable.ic_volume_up_fill, "Volume",
+            when {
+                fixed -> "This phone does not let apps raise it"
+                quiet -> "Only ${alarm.volumePercent}% when it rings"
+                alarm.volumePercent >= 100 -> "Goes to full when it rings"
+                else -> "Goes to ${alarm.volumePercent}% when it rings"
+            },
+            !fixed && !quiet, Fix.VOLUME,
+            "Its volume is set to only ${alarm.volumePercent}%."
+        )
+    }
+
+    /** What an idle phone may use up overnight, with some to spare. */
+    fun batteryNeeded(hours: Double): Int = ceil(5 + hours * 1.5).toInt().coerceAtMost(60)
+
+    private fun battery(context: Context, alarm: Alarm, ringsAt: Long, now: Long): Check {
+        val status = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val percent = if (level >= 0 && scale > 0) level * 100 / scale else 100
+        val charging = (status?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+        val enough = charging || percent >= batteryNeeded((ringsAt - now) / 3_600_000.0)
+        return Check(
+            if (enough) R.drawable.ic_battery_charging_full_fill else R.drawable.ic_battery_alert_fill,
+            "Battery $percent%",
+            when {
+                charging -> "Charging"
+                enough -> if (alarm.hour < 12) "Enough until morning" else "Enough until it rings"
+                else -> "May run out before it rings. Plug in"
+            },
+            enough, Fix.NONE,
+            "The battery is at $percent% and may run out first. Plug the phone in."
+        )
+    }
+
+    private fun doNotDisturb(context: Context): Check {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val filter = runCatching { nm.currentInterruptionFilter }.getOrDefault(NotificationManager.INTERRUPTION_FILTER_ALL)
+        val alarmsAllowed = if (filter == NotificationManager.INTERRUPTION_FILTER_PRIORITY && Build.VERSION.SDK_INT >= 30) {
+            runCatching {
+                nm.consolidatedNotificationPolicy.priorityCategories and
+                    NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS != 0
+            }.getOrDefault(true)
+        } else {
+            true
+        }
+        val ok = filter != NotificationManager.INTERRUPTION_FILTER_NONE && alarmsAllowed
+        return Check(
+            R.drawable.ic_do_not_disturb_off_fill, "Do Not Disturb",
+            when {
+                filter == NotificationManager.INTERRUPTION_FILTER_NONE -> "Total silence is on. It mutes alarms too"
+                !alarmsAllowed -> "It is on and alarms are not let through"
+                else -> "Arise can ring through it"
+            },
+            ok, Fix.DO_NOT_DISTURB,
+            "Do Not Disturb is set to mute alarms too."
+        )
+    }
+
+    private fun restart(context: Context): Check {
+        val needsAutoStart = Perms.oem() != null && !AlarmStore.oemStepConfirmed
+        val ok = AlarmStore.hasMoved && !needsAutoStart
+        return Check(
+            R.drawable.ic_restart_alt, "Phone restart",
+            when {
+                !AlarmStore.hasMoved -> "Unlock the phone once first"
+                needsAutoStart -> "Allow auto-start, so it rings after one"
+                else -> "Still rings, even before you unlock"
+            },
+            ok, Fix.AUTO_START,
+            "Allow auto-start, or it will not ring if the phone restarts."
+        )
+    }
+}
+```
 
 ---
 
@@ -2207,6 +2811,7 @@ package com.amrit.jaago.model
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
+import java.util.Locale
 
 /** The noise that gets made. All of them except SYSTEM are generated on the fly. */
 enum class SoundProfile(
@@ -2214,12 +2819,12 @@ enum class SoundProfile(
     val title: String,
     val blurb: String
 ) {
-    SCREECH("screech", "Dissonant screech", "Two clashing tones beating against each other. The nastiest one."),
-    SIREN("siren", "Rising siren", "A square wave that climbs and drops. Air-raid energy."),
-    STAB("stab", "Pulse stab", "Hard 3 kHz pulses, right where the human ear is most sensitive."),
-    KLAXON("klaxon", "Klaxon", "Two-note industrial honk that will not blend into a dream."),
-    AIRHORN("airhorn", "Air horn", "Fat, overdriven, stadium-sized blast."),
-    SYSTEM("system", "Phone's own alarm tone", "Your normal ringtone. The merciful option.");
+    SCREECH("screech", "Dissonant screech", "Two clashing tones. The nastiest one."),
+    SIREN("siren", "Rising siren", "Climbs and drops like an air-raid siren."),
+    STAB("stab", "Pulse stab", "Hard pulses where the ear is most sensitive."),
+    KLAXON("klaxon", "Klaxon", "A two-note factory horn."),
+    AIRHORN("airhorn", "Air horn", "A fat blast, like at a stadium."),
+    SYSTEM("system", "The phone’s own tone", "Your normal ringtone. The merciful option.");
 
     companion object {
         fun from(id: String?): SoundProfile = values().firstOrNull { it.id == id } ?: SCREECH
@@ -2311,19 +2916,38 @@ data class Alarm(
     val challenges: List<ChallengeSpec> = emptyList(),
     val autoSilenceMinutes: Int = 15,
     val strictTyping: Boolean = false,
-    /** A scene id from Wallpapers, "auto", or "photo:<file>" for the user's own image. */
+    /** "auto" for the painted landscape, or "photo:<file>" for the user's own picture. */
     val wallpaper: String = "auto",
     /** Seconds over which the sound climbs from quiet to full. 0 means straight in. */
     val rampSeconds: Int = 0
 ) {
     val snoozeEnabled: Boolean get() = snoozeMinutes > 0 && maxSnoozes > 0
 
-    fun timeText(): String = String.format("%02d:%02d", hour, minute)
+    val minuteOfDay: Int get() = hour * 60 + minute
+
+    /** The user's own picture, or null when the painted landscape is used. */
+    val photo: String? get() = wallpaper.takeIf { it.startsWith(PHOTO_PREFIX) }
+
+    /**
+     * What has to be solved this time. Every snooze already used costs one more
+     * maths question: added to the maths mission if there is one, otherwise a
+     * short maths mission of its own at the start.
+     */
+    fun missionsAfter(snoozesUsed: Int): List<ChallengeSpec> {
+        if (snoozesUsed <= 0) return challenges
+        val index = challenges.indexOfFirst { it is ChallengeSpec.Maths }
+        if (index < 0) return listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, snoozesUsed)) + challenges
+        return challenges.mapIndexed { i, c ->
+            if (i == index && c is ChallengeSpec.Maths) c.copy(count = c.count + snoozesUsed) else c
+        }
+    }
+
+    fun timeText(): String = String.format(Locale.ENGLISH, "%02d:%02d", hour, minute)
 
     /** "5:30" in 12 hour mode, "05:30" in 24 hour mode. */
     fun clockMain(is24: Boolean): String =
-        if (is24) String.format("%02d:%02d", hour, minute)
-        else String.format("%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
+        if (is24) String.format(Locale.ENGLISH, "%02d:%02d", hour, minute)
+        else String.format(Locale.ENGLISH, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
 
     /** "am" / "pm", or empty in 24 hour mode. */
     fun clockSuffix(is24: Boolean): String = if (is24) "" else if (hour < 12) "am" else "pm"
@@ -2331,16 +2955,32 @@ data class Alarm(
     fun clockFull(is24: Boolean): String =
         clockMain(is24) + clockSuffix(is24).let { if (it.isEmpty()) "" else " $it" }
 
+    /** "Mon to Fri", "Every Sunday", "Mon, Wed, Fri": short enough for one line of a list. */
     fun daysText(): String {
-        if (days.isEmpty()) return "Once"
-        if (days.size == 7) return "Every day"
-        if (days == WEEKDAYS) return "Mon to Fri"
-        if (days == WEEKEND) return "Weekends"
-        return DAY_ORDER.filter { days.contains(it) }.joinToString(" ") { shortDayName(it) }
+        val on = DAY_ORDER.filter { it in days }
+        val names = on.map { shortDayName(it) }
+        // The first day of an unbroken run, also one that goes round the weekend.
+        val start = on.singleOrNull { DAY_ORDER[(DAY_ORDER.indexOf(it) + 6) % 7] !in days }
+        return when {
+            on.isEmpty() -> "Once"
+            on.size == 7 -> "Every day"
+            on.size == 1 -> "Every " + longDayName(on[0])
+            on.size == 2 -> names.joinToString(" and ")
+            on.size == 6 && start != Calendar.MONDAY && start != Calendar.TUESDAY ->
+                "Every day but " + shortDayName(DAY_ORDER.first { it !in days })
+            start != null -> shortDayName(start) + " to " + shortDayName(DAY_ORDER[(DAY_ORDER.indexOf(start) + on.size - 1) % 7])
+            on.size == 3 -> names.joinToString(", ")
+            on.size == 4 -> names.joinToString(" ")
+            else -> "All but " + DAY_ORDER.filter { it !in days }.joinToString(" and ") { shortDayName(it) }
+        }
     }
 
     companion object {
         const val MAX_MISSIONS = 5
+        const val PHOTO_PREFIX = "photo:"
+
+        /** The ten-second test ring. Never stored in the list of alarms. */
+        const val TEST_ID = 0
 
         /** Sunday first, the way the week is laid out on screen. */
         val DISPLAY_ORDER = listOf(
@@ -2376,16 +3016,38 @@ data class Alarm(
             Calendar.SATURDAY -> "Sat"
             else -> "Sun"
         }
+
+        fun longDayName(day: Int): String = when (day) {
+            Calendar.MONDAY -> "Monday"
+            Calendar.TUESDAY -> "Tuesday"
+            Calendar.WEDNESDAY -> "Wednesday"
+            Calendar.THURSDAY -> "Thursday"
+            Calendar.FRIDAY -> "Friday"
+            Calendar.SATURDAY -> "Saturday"
+            else -> "Sunday"
+        }
     }
 }
 
 /** A line in the wake-up log, so you can see how long it actually takes you to get up. */
 data class WakeEvent(
+    /** When this ring started. */
     val atMillis: Long,
     val label: String,
     val outcome: String,
-    val secondsTaken: Int
-)
+    val secondsTaken: Int,
+    /** When the alarm first rang that morning, before any snooze. */
+    val firstRingMillis: Long = atMillis
+) {
+    val woke: Boolean get() = outcome.startsWith("Woke")
+    val missed: Boolean get() = outcome.startsWith("Missed")
+
+    /** The moment the noise was beaten. */
+    val upMillis: Long get() = atMillis + secondsTaken * 1000L
+
+    /** From the first ring to standing up, snoozes included. */
+    val secondsToGetUp: Int get() = ((upMillis - firstRingMillis) / 1000L).toInt().coerceAtLeast(0)
+}
 
 // ---------------------------------------------------------------------------
 // JSON (hand written on purpose: no annotation processor, nothing to go stale)
@@ -2494,16 +3156,17 @@ object AlarmJson {
         .put("label", e.label)
         .put("outcome", e.outcome)
         .put("seconds", e.secondsTaken)
+        .put("first", e.firstRingMillis)
 
     fun eventFromJson(o: JSONObject): WakeEvent = WakeEvent(
         atMillis = o.optLong("at"),
         label = o.optString("label", ""),
         outcome = o.optString("outcome", ""),
-        secondsTaken = o.optInt("seconds", 0)
+        secondsTaken = o.optInt("seconds", 0),
+        firstRingMillis = o.optLong("first", o.optLong("at"))
     )
 }
 ```
-
 
 ---
 
@@ -2514,6 +3177,11 @@ package com.amrit.jaago.model
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.UserManager
+import android.util.Log
+import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.sky.Place
+import com.amrit.jaago.sky.Places
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -2524,21 +3192,28 @@ import org.json.JSONObject
  * Everything is kept in one SharedPreferences file as JSON. There are at most a
  * few dozen alarms, so a database would only add build complexity.
  *
+ * The file lives in device-protected storage. That is the part of the phone that
+ * can be read after a restart, before anybody has typed the PIN, so an alarm set
+ * for 5:00 still rings when the phone restarted itself at 3:00. Versions before
+ * the redesign kept the file in the ordinary storage; it is copied over once.
+ *
  * init() is called from JaagoApp.onCreate(), which Android always runs before any
  * activity, service or broadcast receiver in this process.
  */
 object AlarmStore {
 
     private const val FILE = "jaago_store"
+    private const val KEY_MOVED = "moved_to_device_storage"
     private const val KEY_ALARMS = "alarms"
     private const val KEY_NEXT_ID = "next_id"
     private const val KEY_HISTORY = "history"
     private const val KEY_PASSAGES = "custom_passages"
     private const val KEY_USE_CUSTOM = "use_custom_passages"
     private const val SNOOZE_PREFIX = "snoozes_"
-    private const val HISTORY_LIMIT = 60
+    private const val HISTORY_LIMIT = 400
 
-    private lateinit var prefs: SharedPreferences
+    private var opened: SharedPreferences? = null
+    private val prefs: SharedPreferences get() = checkNotNull(opened) { "AlarmStore.init() has not run yet" }
 
     private val _alarms = MutableStateFlow<List<Alarm>>(emptyList())
     val alarms: StateFlow<List<Alarm>> = _alarms.asStateFlow()
@@ -2549,15 +3224,153 @@ object AlarmStore {
     private val _customPassages = MutableStateFlow<List<String>>(emptyList())
     val customPassages: StateFlow<List<String>> = _customPassages.asStateFlow()
 
-    val isReady: Boolean get() = this::prefs.isInitialized
+    private val _changes = MutableStateFlow(0)
 
+    /** Goes up when a one-off time (a snooze or a test) is set or dropped. */
+    val changes: StateFlow<Int> = _changes.asStateFlow()
+
+    val isReady: Boolean get() = opened != null
+
+    /** False only when the phone restarted right after an update and was not unlocked yet. */
+    val hasMoved: Boolean get() = isReady && prefs.getBoolean(KEY_MOVED, false)
+
+    @Synchronized
     fun init(context: Context) {
-        if (isReady) return
-        prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (hasMoved) return
+        val app = context.applicationContext ?: context
+        val device = app.createDeviceProtectedStorageContext()
+            .getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (!device.getBoolean(KEY_MOVED, false) && isUnlocked(app)) {
+            copyOldStore(app, device)
+        }
+        opened = device
         _alarms.value = readAlarms()
         _history.value = readHistory()
         _customPassages.value = readPassages()
+        _place.value = Places.byName(prefs.getString(KEY_PLACE, null))
     }
+
+    /** Tests start every case with a fresh phone. */
+    @androidx.annotation.VisibleForTesting
+    fun forget() {
+        opened = null
+        _alarms.value = emptyList()
+        _history.value = emptyList()
+        _customPassages.value = emptyList()
+        _place.value = Places.default
+    }
+
+    fun isUnlocked(context: Context): Boolean =
+        (context.getSystemService(Context.USER_SERVICE) as? UserManager)?.isUserUnlocked ?: true
+
+    /**
+     * Copies, never deletes: the old file stays behind untouched. The alarms and
+     * the "moved" mark are written in one commit, so a half finished copy cannot
+     * be mistaken for a finished one.
+     */
+    private fun copyOldStore(app: Context, target: SharedPreferences) {
+        val old = app.getSharedPreferences(FILE, Context.MODE_PRIVATE).all
+        val edit = target.edit()
+        old.forEach { (key, value) ->
+            when (value) {
+                is String -> edit.putString(key, value)
+                is Int -> edit.putInt(key, value)
+                is Long -> edit.putLong(key, value)
+                is Boolean -> edit.putBoolean(key, value)
+                is Float -> edit.putFloat(key, value)
+                is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+            }
+        }
+        edit.putBoolean(KEY_MOVED, true)
+        if (!edit.commit()) Log.e("AriseStore", "Could not copy the alarms to device storage")
+    }
+
+    // ----- where the sun rises -----
+
+    private const val KEY_PLACE = "place"
+    private val _place = MutableStateFlow(Places.default)
+
+    /** The city whose sunrise is used. Chosen by hand; the app never asks for location. */
+    val place: StateFlow<Place> = _place.asStateFlow()
+
+    fun setPlace(place: Place) {
+        if (isReady) prefs.edit().putString(KEY_PLACE, place.name).apply()
+        _place.value = place
+    }
+
+    // ----- the moment each alarm was last armed for -----
+    //
+    // Lets the boot receiver notice that an alarm came and went while the phone
+    // was switched off.
+
+    private const val ARMED_PREFIX = "armed_at_"
+
+    fun armedAt(alarmId: Int): Long = prefs.getLong(ARMED_PREFIX + alarmId, 0L)
+
+    fun setArmedAt(alarmId: Int, at: Long) {
+        if (armedAt(alarmId) != at) prefs.edit().putLong(ARMED_PREFIX + alarmId, at).apply()
+    }
+
+    fun clearArmedAt(alarmId: Int) {
+        prefs.edit().remove(ARMED_PREFIX + alarmId).apply()
+    }
+
+    // ----- a ring that is still going on -----
+    //
+    // Written when an alarm starts to ring and removed when it is solved, snoozed
+    // or gives up. If the process dies or somebody restarts the phone to get out
+    // of the missions, it is still here afterwards and the alarm rings again.
+
+    val ringingId: Int get() = prefs.getInt("ringing_id", -1)
+    val ringingSince: Long get() = prefs.getLong("ringing_since", 0L)
+
+    fun markRinging(alarmId: Int, since: Long) {
+        prefs.edit().putInt("ringing_id", alarmId).putLong("ringing_since", since).commit()
+    }
+
+    fun clearRinging() {
+        prefs.edit().remove("ringing_id").remove("ringing_since").apply()
+    }
+
+    /** When this alarm first rang this morning, before any snooze. 0 when it has not. */
+    fun firstRingAt(alarmId: Int): Long = prefs.getLong("first_ring_$alarmId", 0L)
+
+    fun setFirstRingAt(alarmId: Int, at: Long) {
+        prefs.edit().putLong("first_ring_$alarmId", at).apply()
+    }
+
+    fun clearFirstRing(alarmId: Int) {
+        prefs.edit().remove("first_ring_$alarmId").apply()
+    }
+
+    /** True exactly once after the phone was switched off and on again. */
+    fun noteBoot(bootCount: Int): Boolean {
+        val seen = prefs.getInt("boot_count", -1)
+        if (seen == bootCount) return false
+        prefs.edit().putInt("boot_count", bootCount).commit()
+        return seen != -1
+    }
+
+    // ----- night check -----
+
+    /** The alarm time the last night-check warning was about, so it is said once. */
+    var warnedFor: Long
+        get() = if (isReady) prefs.getLong("night_warned_for", 0L) else 0L
+        set(value) { if (isReady) prefs.edit().putLong("night_warned_for", value).apply() }
+
+    /** When the phone was last looked over in the evening. */
+    var lastCheck: Long
+        get() = if (isReady) prefs.getLong("night_last_check", 0L) else 0L
+        set(value) { if (isReady) prefs.edit().putLong("night_last_check", value).apply() }
+
+    var nightCheck: Boolean
+        get() = !isReady || prefs.getBoolean("night_check", true)
+        set(value) { if (isReady) prefs.edit().putBoolean("night_check", value).apply() }
+
+    /** Set once the first-run walk through the phone's permissions has been seen. */
+    var welcomed: Boolean
+        get() = isReady && (prefs.getBoolean("welcomed", false) || prefs.getBoolean("setup_dismissed", false))
+        set(value) { if (isReady) prefs.edit().putBoolean("welcomed", value).apply() }
 
     // ----- alarms -----
 
@@ -2584,7 +3397,16 @@ object AlarmStore {
 
     fun all(): List<Alarm> = _alarms.value
 
-    fun get(id: Int): Alarm? = _alarms.value.firstOrNull { it.id == id }
+    fun get(id: Int): Alarm? =
+        if (id == Alarm.TEST_ID) testAlarm() else _alarms.value.firstOrNull { it.id == id }
+
+    private fun testAlarm(): Alarm? = prefs.getString("test_alarm", null)?.let { raw ->
+        runCatching { AlarmJson.alarmFromJson(JSONObject(raw)) }.getOrNull()
+    }
+
+    fun setTestAlarm(alarm: Alarm) {
+        prefs.edit().putString("test_alarm", AlarmJson.alarmToJson(alarm.copy(id = Alarm.TEST_ID)).toString()).commit()
+    }
 
     fun upsert(alarm: Alarm) {
         val current = _alarms.value.toMutableList()
@@ -2595,7 +3417,8 @@ object AlarmStore {
 
     fun delete(id: Int) {
         writeAlarms(_alarms.value.filterNot { it.id == id })
-        prefs.edit().remove(SNOOZE_PREFIX + id).remove(OVERRIDE_PREFIX + id).apply()
+        prefs.edit().remove(SNOOZE_PREFIX + id).remove(OVERRIDE_PREFIX + id).remove(ARMED_PREFIX + id)
+            .remove("first_ring_$id").apply()
     }
 
     fun newId(): Int {
@@ -2628,10 +3451,13 @@ object AlarmStore {
 
     fun setOverride(alarmId: Int, at: Long) {
         prefs.edit().putLong(OVERRIDE_PREFIX + alarmId, at).apply()
+        _changes.value++
     }
 
     fun clearOverride(alarmId: Int) {
+        if (overrideAt(alarmId) == 0L) return
         prefs.edit().remove(OVERRIDE_PREFIX + alarmId).apply()
+        _changes.value++
     }
 
     // ----- personalisation -----
@@ -2642,13 +3468,7 @@ object AlarmStore {
             if (isReady) prefs.edit().putString("user_name", value.trim().take(24)).apply()
         }
 
-    // ----- setup gate -----
-
-    var setupDismissed: Boolean
-        get() = isReady && prefs.getBoolean("setup_dismissed", false)
-        set(value) {
-            if (isReady) prefs.edit().putBoolean("setup_dismissed", value).apply()
-        }
+    // ----- phone setup -----
 
     /** The manufacturer auto-start screen cannot be read back, so the user ticks it. */
     var oemStepConfirmed: Boolean
@@ -2700,7 +3520,7 @@ object AlarmStore {
     }
 
     fun addPassage(text: String) {
-        val cleaned = text.trim()
+        val cleaned = TypingChallenge.tidy(text)
         if (cleaned.length < 20) return
         val list = _customPassages.value + cleaned
         savePassages(list)
@@ -2739,2053 +3559,481 @@ object AlarmStore {
 }
 ```
 
-
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/AlarmEditScreen.kt`
+## `app/src/main/java/com/amrit/jaago/model/Now.kt`
 
 ```kotlin
-package com.amrit.jaago.ui
+package com.amrit.jaago.model
 
-import android.text.format.DateFormat
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.R
-import com.amrit.jaago.alarm.AlarmScheduler
-import com.amrit.jaago.challenge.MathChallenge
-import com.amrit.jaago.challenge.TypingChallenge
-import com.amrit.jaago.model.Alarm
-import com.amrit.jaago.model.ChallengeSpec
-import com.amrit.jaago.model.MathDifficulty
-import com.amrit.jaago.model.SoundProfile
-import com.amrit.jaago.model.TypingDifficulty
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.Alarm2
-import com.amrit.jaago.ui.theme.Bad
-import com.amrit.jaago.ui.theme.BottomSheet
-import com.amrit.jaago.ui.theme.CloseButton
-import com.amrit.jaago.ui.theme.DayDots
-import com.amrit.jaago.ui.theme.GhostButton
-import com.amrit.jaago.ui.theme.GlassCard
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.IconBadge
-import com.amrit.jaago.ui.theme.Ink
-import com.amrit.jaago.ui.theme.JaagoSwitch
-import com.amrit.jaago.ui.theme.Maths1
-import com.amrit.jaago.ui.theme.Maths2
-import com.amrit.jaago.ui.theme.PageBackground
-import com.amrit.jaago.ui.theme.PillSelector
-import com.amrit.jaago.ui.theme.Scan1
-import com.amrit.jaago.ui.theme.Scan2
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.StepperPill
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import com.amrit.jaago.ui.theme.ToggleRow
-import com.amrit.jaago.ui.theme.Type1
-import com.amrit.jaago.ui.theme.Type2
-import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
+/** The clock the whole app reads. Tests and pictures can stop it. */
+object Now {
+    @Volatile
+    var fixed: Long? = null
 
-/** Which bottom sheet is open over the editor. */
-private sealed interface Sheet {
-    object None : Sheet
-    object Picker : Sheet
-    data class MathsCfg(val index: Int?, val spec: ChallengeSpec.Maths) : Sheet
-    data class TypingCfg(val index: Int?, val spec: ChallengeSpec.Typing) : Sheet
-    data class BarcodeCfg(val index: Int, val spec: ChallengeSpec.Barcode) : Sheet
-    object Sound : Sheet
-    object Snooze : Sheet
-    object Gentle : Sheet
-    object Wallpaper : Sheet
+    fun millis(): Long = fixed ?: System.currentTimeMillis()
 }
-
-@Composable
-fun AlarmEditScreen(
-    alarm: Alarm,
-    isNew: Boolean,
-    onChange: (Alarm) -> Unit,
-    onScanBarcode: (index: Int?) -> Unit,
-    onSave: (Alarm) -> Unit,
-    onDelete: (Alarm) -> Unit,
-    onCancel: () -> Unit
-) {
-    val context = LocalContext.current
-    val is24 = remember { DateFormat.is24HourFormat(context) }
-    var sheet by remember { mutableStateOf<Sheet>(Sheet.None) }
-    // Keeps the last sheet's content on screen while it slides away.
-    val lastSheet = remember { mutableStateOf<Sheet>(Sheet.None) }
-    SideEffect { if (sheet != Sheet.None) lastSheet.value = sheet }
-    val shownSheet = if (sheet != Sheet.None) sheet else lastSheet.value
-
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(20_000)
-            now = System.currentTimeMillis()
-        }
-    }
-
-    var playing by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(playing) {
-        if (playing != null) {
-            delay(7300)
-            playing = SoundPreview.playing()
-        }
-    }
-
-    fun setMissions(list: List<ChallengeSpec>) = onChange(alarm.copy(challenges = list))
-    fun addOrReplace(index: Int?, spec: ChallengeSpec) {
-        val list = alarm.challenges.toMutableList()
-        if (index != null && index in list.indices) list[index] = spec
-        else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
-        setMissions(list)
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        PageBackground(glow = Alarm1)
-        Column(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // ---------------- header ----------------
-                Row(
-                    modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CloseButton(onClick = onCancel)
-                    Text(
-                        if (isNew) "New alarm" else "Edit alarm",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextHi,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(Modifier.width(38.dp))
-                }
-                Text(
-                    AlarmScheduler.ringsInText(AlarmScheduler.nextTrigger(alarm, now), now),
-                    fontSize = 15.sp,
-                    color = TextMid,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                // ---------------- time ----------------
-                WheelTimePicker(
-                    hour = alarm.hour,
-                    minute = alarm.minute,
-                    is24 = is24,
-                    accent = Alarm1,
-                    onChange = { h, m -> onChange(alarm.copy(hour = h, minute = m)) }
-                )
-
-                // ---------------- repeat ----------------
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        alarm.daysText(),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextHi,
-                        modifier = Modifier.weight(1f)
-                    )
-                    val everyDay = alarm.days.size == 7
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable {
-                                onChange(alarm.copy(days = if (everyDay) emptySet() else Alarm.DAY_ORDER.toSet()))
-                            }
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TickBox(on = everyDay, color = Alarm1)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Every day", fontSize = 14.sp, color = TextHi)
-                    }
-                }
-                DayDots(
-                    days = alarm.days,
-                    accent = Alarm1,
-                    onToggle = { day ->
-                        val days = alarm.days.toMutableSet()
-                        if (!days.remove(day)) days.add(day)
-                        onChange(alarm.copy(days = days))
-                    }
-                )
-
-                // ---------------- missions ----------------
-                GlassCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "Wake-up missions",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextHi,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            "${alarm.challenges.size}/${Alarm.MAX_MISSIONS}",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextMid
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        alarm.challenges.forEachIndexed { index, spec ->
-                            MissionSlot(
-                                spec = spec,
-                                position = index + 1,
-                                onOpen = {
-                                    sheet = when (spec) {
-                                        is ChallengeSpec.Maths -> Sheet.MathsCfg(index, spec)
-                                        is ChallengeSpec.Typing -> Sheet.TypingCfg(index, spec)
-                                        is ChallengeSpec.Barcode -> Sheet.BarcodeCfg(index, spec)
-                                    }
-                                },
-                                onRemove = {
-                                    setMissions(alarm.challenges.filterIndexed { i, _ -> i != index })
-                                }
-                            )
-                        }
-                        val free = Alarm.MAX_MISSIONS - alarm.challenges.size
-                        if (free > 0) {
-                            AddSlot(active = true) { sheet = Sheet.Picker }
-                            repeat(free - 1) { AddSlot(active = false) { sheet = Sheet.Picker } }
-                        }
-                    }
-                    Text(
-                        if (alarm.challenges.isEmpty()) {
-                            "No mission: one tap stops it. Add one so getting up is the only way out."
-                        } else {
-                            "They run left to right. The noise drops while you work on one and comes back if you stop."
-                        },
-                        fontSize = 12.5.sp,
-                        color = if (alarm.challenges.isEmpty()) Bad else TextLo,
-                        lineHeight = 17.sp
-                    )
-                }
-
-                // ---------------- sound ----------------
-                SectionLabel("Alarm sound", modifier = Modifier.padding(start = 6.dp, top = 4.dp))
-                GlassCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PlayButton(playing = playing == alarm.sound.id) {
-                            SoundPreview.toggle(context, alarm.sound, alarm.extraLoud)
-                            playing = SoundPreview.playing()
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { sheet = Sheet.Sound }
-                                .padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                alarm.sound.title,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextHi,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Chevron()
-                        }
-                    }
-                    WaveformBars(
-                        profile = alarm.sound,
-                        from = Alarm1,
-                        to = Alarm2,
-                        playing = playing == alarm.sound.id,
-                        modifier = Modifier.fillMaxWidth().height(36.dp)
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_wave),
-                            contentDescription = "Volume",
-                            tint = TextMid,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Slider(
-                            value = alarm.volumePercent / 100f,
-                            onValueChange = {
-                                onChange(alarm.copy(volumePercent = (it * 100).roundToInt().coerceIn(10, 100)))
-                            },
-                            valueRange = 0.1f..1f,
-                            colors = SliderDefaults.colors(
-                                thumbColor = TextHi,
-                                activeTrackColor = Alarm1,
-                                inactiveTrackColor = Slate2
-                            ),
-                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
-                        )
-                        Text(
-                            "${alarm.volumePercent}%",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextHi,
-                            modifier = Modifier.width(44.dp),
-                            textAlign = TextAlign.End
-                        )
-                    }
-                    ToggleRow(
-                        title = "Vibrate",
-                        checked = alarm.vibrate,
-                        accent = Scan1,
-                        onCheckedChange = { onChange(alarm.copy(vibrate = it)) }
-                    )
-                    ToggleRow(
-                        title = "Extra loud",
-                        subtitle = "Pushes the tone harder into distortion. Louder, and nastier.",
-                        checked = alarm.extraLoud,
-                        accent = Scan1,
-                        onCheckedChange = { onChange(alarm.copy(extraLoud = it)) }
-                    )
-                    SettingRow(
-                        title = "Gentle wake-up",
-                        value = rampLabel(alarm.rampSeconds)
-                    ) { sheet = Sheet.Gentle }
-                }
-
-                // ---------------- the rest ----------------
-                SectionLabel("Custom settings", modifier = Modifier.padding(start = 6.dp, top = 4.dp))
-                GlassCard {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { sheet = Sheet.Wallpaper }
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Alarm wallpaper", fontSize = 15.sp, color = TextHi)
-                            Text(Wallpapers.titleOf(alarm.wallpaper), fontSize = 13.sp, color = TextMid)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(width = 54.dp, height = 74.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .border(1.dp, Hairline, RoundedCornerShape(12.dp))
-                        ) {
-                            WallpaperView(id = alarm.wallpaper, animated = false, modifier = Modifier.fillMaxSize())
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Chevron()
-                    }
-                    OutlinedTextField(
-                        value = alarm.label,
-                        onValueChange = { onChange(alarm.copy(label = it.take(40))) },
-                        label = { Text("Label") },
-                        placeholder = { Text("Prelims revision", color = TextLo) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        colors = fieldColors(Alarm1),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    SettingRow(
-                        title = "Snooze",
-                        value = if (alarm.snoozeMinutes > 0) "${alarm.snoozeMinutes} min, ${alarm.maxSnoozes} times" else "Off"
-                    ) { sheet = Sheet.Snooze }
-                    StepperPill(
-                        label = "Give up after",
-                        value = alarm.autoSilenceMinutes,
-                        range = 1..60,
-                        accent = Alarm1,
-                        suffix = "m",
-                        onChange = { onChange(alarm.copy(autoSilenceMinutes = it)) }
-                    )
-                }
-
-                if (!isNew) {
-                    GhostButton(
-                        text = "Delete this alarm",
-                        onClick = { onDelete(alarm) },
-                        color = Bad,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                Spacer(Modifier.height(24.dp))
-            }
-
-            // ---------------- sticky save ----------------
-            Column(modifier = Modifier.fillMaxWidth().background(Ink).navigationBarsPadding()) {
-                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Hairline))
-                GradientButton(
-                    text = "Save",
-                    onClick = { onSave(alarm) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                )
-            }
-        }
-
-        // ---------------- sheets ----------------
-        WallpaperSheet(
-            visible = sheet == Sheet.Wallpaper,
-            current = alarm.wallpaper,
-            onPick = {
-                onChange(alarm.copy(wallpaper = it))
-                sheet = Sheet.None
-            },
-            onDismiss = { sheet = Sheet.None }
-        )
-
-        BottomSheet(
-            visible = sheet != Sheet.None && sheet != Sheet.Wallpaper,
-            onDismiss = { sheet = Sheet.None },
-            title = when (shownSheet) {
-                Sheet.Picker -> "Add a mission"
-                is Sheet.MathsCfg -> "Maths"
-                is Sheet.TypingCfg -> "Typing"
-                is Sheet.BarcodeCfg -> "Barcode"
-                Sheet.Sound -> "Alarm sound"
-                Sheet.Snooze -> "Snooze"
-                Sheet.Gentle -> "Gentle wake-up"
-                Sheet.Wallpaper -> null
-                Sheet.None -> null
-            }
-        ) {
-            when (val s = shownSheet) {
-                Sheet.None -> Unit
-                Sheet.Wallpaper -> Unit
-
-                Sheet.Gentle -> {
-                    val options = listOf(0, 30, 60, 120, 300)
-                    Text(
-                        "Starts almost silent and climbs to full volume over this long. Kinder on a normal day; the missions still stand.",
-                        fontSize = 12.5.sp,
-                        color = TextLo,
-                        lineHeight = 17.sp
-                    )
-                    PillSelector(
-                        options = options.map { rampLabel(it) },
-                        selectedIndex = options.indexOf(alarm.rampSeconds).let { if (it < 0) 0 else it },
-                        accent = Alarm1,
-                        onSelect = { i -> onChange(alarm.copy(rampSeconds = options[i])) }
-                    )
-                    GradientButton(
-                        text = "Done",
-                        onClick = { sheet = Sheet.None },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Sheet.Picker -> MissionPicker(
-                    onMaths = { sheet = Sheet.MathsCfg(null, ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3)) },
-                    onTyping = { sheet = Sheet.TypingCfg(null, ChallengeSpec.Typing(TypingDifficulty.HARD, 1)) },
-                    onBarcode = {
-                        sheet = Sheet.None
-                        onScanBarcode(null)
-                    }
-                )
-
-                is Sheet.MathsCfg -> {
-                    val example = remember(s.spec.difficulty) { MathChallenge.generate(s.spec.difficulty).prompt }
-                    PillSelector(
-                        options = MathDifficulty.values().map { it.title },
-                        selectedIndex = MathDifficulty.values().indexOf(s.spec.difficulty),
-                        accent = Maths1,
-                        onSelect = { i -> sheet = s.copy(spec = s.spec.copy(difficulty = MathDifficulty.values()[i])) }
-                    )
-                    Text(MathChallenge.describe(s.spec.difficulty), fontSize = 13.sp, color = TextMid, lineHeight = 18.sp)
-                    PreviewBox(label = "For example", text = example, color = Maths1)
-                    StepperPill(
-                        label = "Questions in a row",
-                        value = s.spec.count,
-                        range = 1..10,
-                        accent = Maths1,
-                        onChange = { sheet = s.copy(spec = s.spec.copy(count = it)) }
-                    )
-                    GradientButton(
-                        text = if (s.index == null) "Add mission" else "Save mission",
-                        onClick = {
-                            addOrReplace(s.index, s.spec)
-                            sheet = Sheet.None
-                        },
-                        from = Maths1,
-                        to = Maths2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                is Sheet.TypingCfg -> {
-                    PillSelector(
-                        options = TypingDifficulty.values().map { it.title },
-                        selectedIndex = TypingDifficulty.values().indexOf(s.spec.difficulty),
-                        accent = Type1,
-                        onSelect = { i -> sheet = s.copy(spec = s.spec.copy(difficulty = TypingDifficulty.values()[i])) }
-                    )
-                    Text(TypingChallenge.describe(s.spec.difficulty), fontSize = 13.sp, color = TextMid, lineHeight = 18.sp)
-                    PreviewBox(
-                        label = "For example",
-                        text = TypingChallenge.sample(s.spec.difficulty).take(140) + "...",
-                        color = Type1
-                    )
-                    StepperPill(
-                        label = "Passages",
-                        value = s.spec.count,
-                        range = 1..5,
-                        accent = Type1,
-                        onChange = { sheet = s.copy(spec = s.spec.copy(count = it)) }
-                    )
-                    ToggleRow(
-                        title = "Capital letters must match",
-                        checked = alarm.strictTyping,
-                        accent = Type1,
-                        onCheckedChange = { onChange(alarm.copy(strictTyping = it)) }
-                    )
-                    GradientButton(
-                        text = if (s.index == null) "Add mission" else "Save mission",
-                        onClick = {
-                            addOrReplace(s.index, s.spec)
-                            sheet = Sheet.None
-                        },
-                        from = Type1,
-                        to = Type2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                is Sheet.BarcodeCfg -> {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(iconRes = R.drawable.ic_qr, from = Scan1, to = Scan2, solid = true)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(s.spec.format, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextHi)
-                            Text("Saved. Only this exact code stops the alarm.", fontSize = 12.5.sp, color = TextMid)
-                        }
-                    }
-                    OutlinedTextField(
-                        value = s.spec.label,
-                        onValueChange = { sheet = s.copy(spec = s.spec.copy(label = it.take(40))) },
-                        label = { Text("Where is it kept?") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        colors = fieldColors(Scan1),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    GhostButton(
-                        text = "Scan a different code",
-                        onClick = {
-                            sheet = Sheet.None
-                            onScanBarcode(s.index)
-                        },
-                        color = Scan1,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    GradientButton(
-                        text = "Save mission",
-                        onClick = {
-                            addOrReplace(s.index, s.spec)
-                            sheet = Sheet.None
-                        },
-                        from = Scan1,
-                        to = Scan2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Sheet.Sound -> {
-                    Text(
-                        "All of these are generated live by the app, so they are louder and harsher than a ringtone at the same volume.",
-                        fontSize = 12.5.sp,
-                        color = TextLo,
-                        lineHeight = 17.sp
-                    )
-                    SoundProfile.values().forEach { profile ->
-                        SoundRow(
-                            profile = profile,
-                            selected = alarm.sound == profile,
-                            playing = playing == profile.id,
-                            onPick = { onChange(alarm.copy(sound = profile)) },
-                            onHear = {
-                                SoundPreview.toggle(context, profile, alarm.extraLoud)
-                                playing = SoundPreview.playing()
-                            }
-                        )
-                    }
-                }
-
-                Sheet.Snooze -> {
-                    val minuteOptions = listOf(0, 3, 5, 10, 15)
-                    val timeOptions = listOf(1, 2, 3, 5)
-                    SectionLabel("Snooze length (minutes)")
-                    PillSelector(
-                        options = minuteOptions.map { if (it == 0) "Off" else "$it" },
-                        selectedIndex = minuteOptions.indexOf(alarm.snoozeMinutes).let { if (it < 0) 0 else it },
-                        accent = Alarm1,
-                        onSelect = { i -> onChange(alarm.copy(snoozeMinutes = minuteOptions[i])) }
-                    )
-                    if (alarm.snoozeMinutes > 0) {
-                        SectionLabel("How many times")
-                        PillSelector(
-                            options = timeOptions.map { "$it" },
-                            selectedIndex = timeOptions.indexOf(alarm.maxSnoozes).let { if (it < 0) 2 else it },
-                            accent = Alarm1,
-                            onSelect = { i -> onChange(alarm.copy(maxSnoozes = timeOptions[i])) }
-                        )
-                    }
-                    Text(
-                        "Off is the honest choice. Snooze is how you end up late.",
-                        fontSize = 12.5.sp,
-                        color = TextLo
-                    )
-                    GradientButton(
-                        text = "Done",
-                        onClick = { sheet = Sheet.None },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun MissionSlot(spec: ChallengeSpec, position: Int, onOpen: () -> Unit, onRemove: () -> Unit) {
-    val (icon, accent) = challengeLook(spec)
-    Box(modifier = Modifier.size(width = 100.dp, height = 104.dp)) {
-        Column(
-            modifier = Modifier
-                .padding(top = 8.dp, end = 8.dp)
-                .fillMaxSize()
-                .clip(RoundedCornerShape(18.dp))
-                .background(accent.copy(alpha = 0.16f), RoundedCornerShape(18.dp))
-                .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
-                .clickable { onOpen() }
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                painter = painterResource(id = icon),
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(30.dp)
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                spec.shortLabel(),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextHi,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text("$position", fontSize = 10.sp, color = TextLo)
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .size(26.dp)
-                .clip(CircleShape)
-                .background(Ink, CircleShape)
-                .border(1.dp, Hairline, CircleShape)
-                .clickable { onRemove() },
-            contentAlignment = Alignment.Center
-        ) {
-            androidx.compose.foundation.Canvas(modifier = Modifier.size(9.dp)) {
-                val w = size.minDimension * 0.2f
-                drawLine(TextHi, Offset(0f, 0f), Offset(size.width, size.height), w, StrokeCap.Round)
-                drawLine(TextHi, Offset(size.width, 0f), Offset(0f, size.height), w, StrokeCap.Round)
-            }
-        }
-    }
-}
-
-@Composable
-private fun AddSlot(active: Boolean, onClick: () -> Unit) {
-    Box(modifier = Modifier.size(width = 100.dp, height = 104.dp)) {
-        Box(
-            modifier = Modifier
-                .padding(top = 8.dp, end = 8.dp)
-                .fillMaxSize()
-                .clip(RoundedCornerShape(18.dp))
-                .background(if (active) Slate2 else Color.Transparent, RoundedCornerShape(18.dp))
-                .border(1.dp, if (active) TextLo else Hairline, RoundedCornerShape(18.dp))
-                .clickable { onClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Text("+", fontSize = 30.sp, fontWeight = FontWeight.Light, color = if (active) TextHi else TextLo)
-        }
-    }
-}
-
-@Composable
-private fun MissionPicker(onMaths: () -> Unit, onTyping: () -> Unit, onBarcode: () -> Unit) {
-    SectionLabel("Wake the brain")
-    PickerRow(R.drawable.ic_calc, Maths1, Maths2, "Maths", "Sums at the level you choose", onMaths)
-    PickerRow(R.drawable.ic_keyboard, Type1, Type2, "Typing", "Copy a long passage exactly", onTyping)
-    SectionLabel("Wake the body")
-    PickerRow(R.drawable.ic_qr, Scan1, Scan2, "Barcode or QR", "Walk to a code you saved and scan it", onBarcode)
-}
-
-@Composable
-private fun PickerRow(icon: Int, from: Color, to: Color, title: String, detail: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() }
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconBadge(iconRes = icon, from = from, to = to, boxSize = 52.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextHi)
-            Text(detail, fontSize = 12.5.sp, color = TextMid)
-        }
-        Chevron()
-    }
-}
-
-@Composable
-private fun SoundRow(
-    profile: SoundProfile,
-    selected: Boolean,
-    playing: Boolean,
-    onPick: () -> Unit,
-    onHear: () -> Unit
-) {
-    val shape = RoundedCornerShape(18.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(if (selected) Alarm1.copy(alpha = 0.10f) else Slate2, shape)
-            .border(1.dp, if (selected) Alarm1.copy(alpha = 0.6f) else Color.Transparent, shape)
-            .clickable { onPick() }
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PlayButton(playing = playing, onClick = onHear)
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    profile.title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (selected) Alarm1 else TextHi
-                )
-                Text(profile.blurb, fontSize = 12.sp, color = TextLo, lineHeight = 16.sp)
-            }
-            if (selected) {
-                Spacer(Modifier.width(8.dp))
-                TickBox(on = true, color = Alarm1)
-            }
-        }
-        WaveformBars(
-            profile = profile,
-            from = Alarm1,
-            to = Alarm2,
-            playing = playing,
-            modifier = Modifier.fillMaxWidth().height(30.dp)
-        )
-    }
-}
-
-@Composable
-private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .background(if (playing) Alarm1 else Slate, CircleShape)
-            .border(1.dp, if (playing) Alarm1 else Hairline, CircleShape)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        androidx.compose.foundation.Canvas(modifier = Modifier.size(16.dp)) {
-            if (playing) {
-                // stop square
-                drawRect(
-                    color = Color(0xFF17060B),
-                    topLeft = Offset(size.width * 0.12f, size.height * 0.12f),
-                    size = androidx.compose.ui.geometry.Size(size.width * 0.76f, size.height * 0.76f)
-                )
-            } else {
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(size.width * 0.2f, 0f)
-                    lineTo(size.width, size.height / 2f)
-                    lineTo(size.width * 0.2f, size.height)
-                    close()
-                }
-                drawPath(path, color = TextHi)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingRow(title: String, value: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(title, fontSize = 15.sp, color = TextHi, modifier = Modifier.weight(1f))
-        Text(value, fontSize = 14.sp, color = TextMid)
-        Spacer(Modifier.width(6.dp))
-        Chevron()
-    }
-}
-
-@Composable
-private fun PreviewBox(label: String, text: String, color: Color) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(Slate2, RoundedCornerShape(14.dp))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Text(label.uppercase(), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = color)
-        Text(text, fontSize = 14.sp, color = TextHi, lineHeight = 20.sp)
-    }
-}
-
-@Composable
-private fun TickBox(on: Boolean, color: Color) {
-    Box(
-        modifier = Modifier
-            .size(22.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (on) color else Color.Transparent, RoundedCornerShape(6.dp))
-            .border(1.5.dp, if (on) color else TextLo, RoundedCornerShape(6.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        if (on) {
-            androidx.compose.foundation.Canvas(modifier = Modifier.size(11.dp)) {
-                val w = size.minDimension * 0.2f
-                drawLine(Color(0xFF17060B), Offset(0f, size.height * 0.55f), Offset(size.width * 0.38f, size.height), w, StrokeCap.Round)
-                drawLine(Color(0xFF17060B), Offset(size.width * 0.38f, size.height), Offset(size.width, 0f), w, StrokeCap.Round)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Chevron() {
-    androidx.compose.foundation.Canvas(modifier = Modifier.size(12.dp)) {
-        val w = size.minDimension * 0.16f
-        drawLine(TextMid, Offset(size.width * 0.3f, 0f), Offset(size.width * 0.75f, size.height / 2f), w, StrokeCap.Round)
-        drawLine(TextMid, Offset(size.width * 0.75f, size.height / 2f), Offset(size.width * 0.3f, size.height), w, StrokeCap.Round)
-    }
-}
-
-private fun rampLabel(seconds: Int): String = when {
-    seconds <= 0 -> "Off"
-    seconds < 60 -> "$seconds s"
-    seconds % 60 == 0 -> "${seconds / 60} min"
-    else -> "${seconds / 60}m ${seconds % 60}s"
-}
-
-@Composable
-private fun fieldColors(accent: Color) = TextFieldDefaults.outlinedTextFieldColors(
-    focusedBorderColor = accent.copy(alpha = 0.7f),
-    unfocusedBorderColor = Hairline,
-    focusedLabelColor = accent,
-    unfocusedLabelColor = TextLo,
-    cursorColor = accent,
-    containerColor = Slate2
-)
 ```
 
+---
+
+## `app/src/main/java/com/amrit/jaago/sky/Light.kt`
+
+```kotlin
+package com.amrit.jaago.sky
+
+/**
+ * The colour of the sky as one number, so it can be slid and animated:
+ * 0 night, 1 first light, 2 before sunrise, 3 sunrise, 4 morning, 5 day, 6 dusk,
+ * and 7 is night again.
+ */
+object Light {
+
+    const val NIGHT = 0f
+    const val FIRST = 1f
+    const val CIVIL = 2f
+    const val SUNRISE = 3f
+    const val MORNING = 4f
+    const val DAY = 5f
+    const val DUSK = 6f
+
+    fun at(minute: Int, sun: SunTimes): Float {
+        val r = sun.sunrise
+        val s = sun.sunset
+        val m = minute.toFloat()
+        return when {
+            m < r - 66 -> NIGHT
+            m < r - 46 -> ramp(m, r - 66, r - 46, NIGHT)
+            m < r - 28 -> ramp(m, r - 46, r - 28, FIRST)
+            m < r -> ramp(m, r - 28, r, CIVIL)
+            m < r + 24 -> ramp(m, r, r + 24, SUNRISE)
+            m < r + 100 -> ramp(m, r + 24, r + 100, MORNING)
+            m < s - 64 -> DAY
+            m < s + 4 -> ramp(m, s - 64, s + 4, DAY)
+            m < s + 22 -> DUSK
+            m < s + 60 -> ramp(m, s + 22, s + 60, DUSK)
+            else -> NIGHT
+        }
+    }
+
+    private fun ramp(m: Float, from: Int, to: Int, base: Float): Float =
+        (base + (m - from) / (to - from)).let { if (it >= 7f) 0f else it }
+
+    /** Dark ink on a bright sky, cream on a dark one. Nothing in between. */
+    fun wantsDarkInk(light: Float): Boolean = light > 2.49f && light < 5.5f
+
+    fun stars(light: Float): Float = when {
+        light <= 0.7f -> 1f
+        light < 1.9f -> 1f - (light - 0.7f) / 1.2f
+        light < 6.3f -> 0f
+        else -> ((light - 6.3f) / 0.7f).coerceIn(0f, 1f)
+    }
+}
+```
 
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/AlarmListScreen.kt`
+## `app/src/main/java/com/amrit/jaago/sky/Places.kt`
+
+```kotlin
+package com.amrit.jaago.sky
+
+/** A city with a sunrise. */
+data class Place(val name: String, val region: String, val latitude: Double, val longitude: Double)
+
+object Places {
+
+    val all: List<Place> = listOf(
+        Place("Agartala", "Tripura", 23.83, 91.28),
+        Place("Agra", "Uttar Pradesh", 27.18, 78.02),
+        Place("Ahmedabad", "Gujarat", 23.03, 72.58),
+        Place("Aizawl", "Mizoram", 23.73, 92.72),
+        Place("Ajmer", "Rajasthan", 26.45, 74.64),
+        Place("Aligarh", "Uttar Pradesh", 27.88, 78.08),
+        Place("Amritsar", "Punjab", 31.63, 74.87),
+        Place("Ayodhya", "Uttar Pradesh", 26.80, 82.20),
+        Place("Azamgarh", "Uttar Pradesh", 26.07, 83.18),
+        Place("Bareilly", "Uttar Pradesh", 28.37, 79.43),
+        Place("Bengaluru", "Karnataka", 12.97, 77.59),
+        Place("Bhagalpur", "Bihar", 25.24, 86.97),
+        Place("Bhopal", "Madhya Pradesh", 23.26, 77.41),
+        Place("Bhubaneswar", "Odisha", 20.30, 85.82),
+        Place("Bilaspur", "Chhattisgarh", 22.08, 82.14),
+        Place("Chandigarh", "Chandigarh", 30.73, 76.78),
+        Place("Chennai", "Tamil Nadu", 13.08, 80.27),
+        Place("Coimbatore", "Tamil Nadu", 11.02, 76.96),
+        Place("Cuttack", "Odisha", 20.46, 85.88),
+        Place("Darbhanga", "Bihar", 26.15, 85.90),
+        Place("Daman", "Daman and Diu", 20.40, 72.83),
+        Place("Dehradun", "Uttarakhand", 30.32, 78.03),
+        Place("Delhi", "Delhi", 28.61, 77.21),
+        Place("Dhanbad", "Jharkhand", 23.80, 86.43),
+        Place("Dibrugarh", "Assam", 27.47, 94.91),
+        Place("Faridabad", "Haryana", 28.41, 77.31),
+        Place("Gangtok", "Sikkim", 27.33, 88.61),
+        Place("Gaya", "Bihar", 24.80, 85.00),
+        Place("Ghaziabad", "Uttar Pradesh", 28.67, 77.42),
+        Place("Gorakhpur", "Uttar Pradesh", 26.76, 83.37),
+        Place("Gurugram", "Haryana", 28.46, 77.03),
+        Place("Guwahati", "Assam", 26.14, 91.74),
+        Place("Gwalior", "Madhya Pradesh", 26.22, 78.18),
+        Place("Haridwar", "Uttarakhand", 29.95, 78.16),
+        Place("Hyderabad", "Telangana", 17.39, 78.49),
+        Place("Imphal", "Manipur", 24.82, 93.94),
+        Place("Indore", "Madhya Pradesh", 22.72, 75.86),
+        Place("Itanagar", "Arunachal Pradesh", 27.08, 93.61),
+        Place("Jabalpur", "Madhya Pradesh", 23.18, 79.95),
+        Place("Jaipur", "Rajasthan", 26.91, 75.79),
+        Place("Jammu", "Jammu and Kashmir", 32.73, 74.86),
+        Place("Jamshedpur", "Jharkhand", 22.80, 86.20),
+        Place("Jhansi", "Uttar Pradesh", 25.45, 78.57),
+        Place("Jodhpur", "Rajasthan", 26.24, 73.02),
+        Place("Kanpur", "Uttar Pradesh", 26.45, 80.33),
+        Place("Kavaratti", "Lakshadweep", 10.57, 72.64),
+        Place("Kochi", "Kerala", 9.93, 76.27),
+        Place("Kohima", "Nagaland", 25.67, 94.11),
+        Place("Kolkata", "West Bengal", 22.57, 88.36),
+        Place("Kota", "Rajasthan", 25.18, 75.84),
+        Place("Leh", "Ladakh", 34.15, 77.58),
+        Place("Lucknow", "Uttar Pradesh", 26.85, 80.95),
+        Place("Ludhiana", "Punjab", 30.90, 75.85),
+        Place("Madurai", "Tamil Nadu", 9.93, 78.12),
+        Place("Mangaluru", "Karnataka", 12.91, 74.86),
+        Place("Meerut", "Uttar Pradesh", 28.98, 77.71),
+        Place("Mumbai", "Maharashtra", 19.08, 72.88),
+        Place("Muzaffarpur", "Bihar", 26.12, 85.39),
+        Place("Mysuru", "Karnataka", 12.30, 76.64),
+        Place("Nagpur", "Maharashtra", 21.15, 79.09),
+        Place("Nashik", "Maharashtra", 20.00, 73.79),
+        Place("Noida", "Uttar Pradesh", 28.54, 77.39),
+        Place("Panaji", "Goa", 15.49, 73.83),
+        Place("Patna", "Bihar", 25.59, 85.14),
+        Place("Prayagraj", "Uttar Pradesh", 25.44, 81.85),
+        Place("Puducherry", "Puducherry", 11.94, 79.81),
+        Place("Pune", "Maharashtra", 18.52, 73.86),
+        Place("Raipur", "Chhattisgarh", 21.25, 81.63),
+        Place("Rajkot", "Gujarat", 22.30, 70.80),
+        Place("Ranchi", "Jharkhand", 23.34, 85.31),
+        Place("Shillong", "Meghalaya", 25.58, 91.89),
+        Place("Shimla", "Himachal Pradesh", 31.10, 77.17),
+        Place("Siliguri", "West Bengal", 26.73, 88.40),
+        Place("Sri Vijaya Puram", "Andaman and Nicobar", 11.67, 92.74),
+        Place("Srinagar", "Jammu and Kashmir", 34.08, 74.80),
+        Place("Surat", "Gujarat", 21.17, 72.83),
+        Place("Thiruvananthapuram", "Kerala", 8.52, 76.94),
+        Place("Tiruchirappalli", "Tamil Nadu", 10.79, 78.70),
+        Place("Udaipur", "Rajasthan", 24.59, 73.71),
+        Place("Vadodara", "Gujarat", 22.31, 73.18),
+        Place("Varanasi", "Uttar Pradesh", 25.32, 82.97),
+        Place("Vijayawada", "Andhra Pradesh", 16.51, 80.65),
+        Place("Visakhapatnam", "Andhra Pradesh", 17.69, 83.22)
+    )
+
+    val default: Place = all.first { it.name == "Delhi" }
+
+    fun byName(name: String?): Place = all.firstOrNull { it.name == name } ?: default
+
+    fun search(query: String): List<Place> {
+        val q = query.trim()
+        if (q.isEmpty()) return all
+        return all.filter { it.name.contains(q, ignoreCase = true) || it.region.contains(q, ignoreCase = true) }
+            .sortedBy { !it.name.startsWith(q, ignoreCase = true) }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/sky/SunTimes.kt`
+
+```kotlin
+package com.amrit.jaago.sky
+
+import java.util.Calendar
+import java.util.TimeZone
+import kotlin.math.acos
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.tan
+
+/** Sunrise and sunset as minutes after midnight, on the phone's clock. */
+data class SunTimes(val sunrise: Int, val sunset: Int) {
+
+    companion object {
+
+        /**
+         * The standard sunrise equation (NOAA). Good to about a minute for India,
+         * worked out on the phone: no internet and no location permission.
+         */
+        fun on(day: Calendar, place: Place): SunTimes {
+            val noon = day.clone() as Calendar
+            noon.set(Calendar.HOUR_OF_DAY, 12)
+            noon.set(Calendar.MINUTE, 0)
+            noon.set(Calendar.SECOND, 0)
+            noon.set(Calendar.MILLISECOND, 0)
+            val offsetMinutes = noon.timeZone.getOffset(noon.timeInMillis) / 60_000.0
+            val leap = noon.getActualMaximum(Calendar.DAY_OF_YEAR)
+            val g = 2 * Math.PI / leap * (noon.get(Calendar.DAY_OF_YEAR) - 1)
+
+            val equationOfTime = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) -
+                0.014615 * cos(2 * g) - 0.040849 * sin(2 * g))
+            val declination = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) -
+                0.006758 * cos(2 * g) + 0.000907 * sin(2 * g) -
+                0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
+
+            val lat = Math.toRadians(place.latitude)
+            // 90.833 degrees: the edge of the sun, bent upwards by the air.
+            val cosHour = (cos(Math.toRadians(90.833)) / (cos(lat) * cos(declination)) -
+                tan(lat) * tan(declination)).coerceIn(-1.0, 1.0)
+            val hourAngle = Math.toDegrees(acos(cosHour))
+            val solarNoon = 720 - 4 * place.longitude - equationOfTime + offsetMinutes
+            return SunTimes(
+                wrap((solarNoon - 4 * hourAngle).roundToInt()),
+                wrap((solarNoon + 4 * hourAngle).roundToInt())
+            )
+        }
+
+        fun at(millis: Long, place: Place, zone: TimeZone = TimeZone.getDefault()): SunTimes =
+            on(Calendar.getInstance(zone).apply { timeInMillis = millis }, place)
+
+        private fun wrap(minutes: Int): Int = minutes - 1440 * floor(minutes / 1440.0).toInt()
+    }
+}
+
+/** "28 minutes before sunrise": where a clock time sits in the day. */
+object SunPhrase {
+
+    fun of(minute: Int, sun: SunTimes): String {
+        val fromRise = signed(minute - sun.sunrise)
+        val fromSet = signed(minute - sun.sunset)
+        return when {
+            fromRise in -NEAR..NEAR -> relative(fromRise, "sunrise")
+            fromSet in -NEAR..NEAR -> relative(fromSet, "sunset")
+            minute in sun.sunrise..719 -> "In the morning"
+            minute in 720..779 -> "Around noon"
+            minute in 780..sun.sunset -> "In the afternoon"
+            minute < sun.sunrise -> "Deep in the night"
+            else -> "Late in the evening"
+        }
+    }
+
+    private fun relative(diff: Int, what: String): String {
+        if (diff == 0) return "Exactly at $what"
+        val m = kotlin.math.abs(diff)
+        val length = when {
+            m == 1 -> "1 minute"
+            m < 60 -> "$m minutes"
+            m % 60 == 0 -> "${m / 60} h"
+            else -> "${m / 60} h ${m % 60} min"
+        }
+        return "$length ${if (diff < 0) "before" else "after"} $what"
+    }
+
+    /** Shortest way round the clock, so 23:50 is close to 0:10. */
+    private fun signed(d: Int): Int {
+        var x = d % 1440
+        if (x > 720) x -= 1440
+        if (x < -720) x += 1440
+        return x
+    }
+
+    private const val NEAR = 150
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/App.kt`
 
 ```kotlin
 package com.amrit.jaago.ui
 
-import android.text.format.DateFormat
-import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.R
-import com.amrit.jaago.alarm.AlarmScheduler
-import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.Alarm2
-import com.amrit.jaago.ui.theme.Bad
-import com.amrit.jaago.ui.theme.GlassCard
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.IconBadge
-import com.amrit.jaago.ui.theme.JaagoSwitch
-import com.amrit.jaago.ui.theme.Maths1
-import com.amrit.jaago.ui.theme.PageBackground
-import com.amrit.jaago.ui.theme.Slate
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.StatPill
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import com.amrit.jaago.ui.theme.accentGradient
-import kotlinx.coroutines.delay
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.SoundProfile
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.edit.EditPage
+import com.amrit.jaago.ui.edit.MissionsPage
+import com.amrit.jaago.ui.edit.ScanPage
+import com.amrit.jaago.ui.home.HomePage
+import com.amrit.jaago.ui.home.homeStage
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.NoticeHost
+import com.amrit.jaago.ui.kit.Notices
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.mornings.MorningsPage
+import com.amrit.jaago.ui.ready.ReadyPage
+import com.amrit.jaago.ui.ready.SetupPage
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.Scene
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.settings.LicencesPage
+import com.amrit.jaago.ui.settings.PassagesPage
+import com.amrit.jaago.ui.settings.SettingsPage
 
-@Composable
-fun AlarmListScreen(onEdit: (Alarm) -> Unit, onOpenSetup: () -> Unit, onAdd: () -> Unit) {
-    val context = LocalContext.current
-    val is24 = remember { DateFormat.is24HourFormat(context) }
-    val alarms by AlarmStore.alarms.collectAsState()
-    val history by AlarmStore.history.collectAsState()
-    val perms = rememberPermState()
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+enum class Screen { SETUP, HOME, MORNINGS, EDIT, MISSIONS, SCAN, READY, SETTINGS, PASSAGES, LICENCES }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(15_000L)
-        }
+/** Where the user is, and the alarm being worked on. */
+@Stable
+class AppState(vararg start: Screen) {
+
+    private val stack = mutableStateListOf(*start)
+
+    val screen: Screen get() = stack.last()
+    val canGoBack: Boolean get() = stack.size > 1
+    val notices = Notices()
+
+    /** The alarm on the Set page. It lives here so that a trip to the scanner keeps it. */
+    var draft by mutableStateOf<Alarm?>(null)
+    var original: Alarm? = null
+        private set
+    var isNew by mutableStateOf(false)
+        private set
+
+    /** Which mission a scan replaces; null adds a new one. */
+    var scanSlot: Int? = null
+
+    fun open(screen: Screen) {
+        if (stack.last() != screen) stack.add(screen)
     }
 
-    val next = alarms
-        .mapNotNull { a -> AlarmScheduler.effectiveNext(a, now)?.let { a to it } }
-        .minByOrNull { it.second }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        PageBackground(glow = Alarm1)
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                HomeHero(
-                    next = next,
-                    is24 = is24,
-                    now = now,
-                    streak = WakeStats.streak(history)
-                )
-            }
-
-            if (!perms.criticalOk) {
-                item { SetupBanner(missing = 4 - perms.criticalDone, onClick = onOpenSetup) }
-            }
-
-            if (alarms.isEmpty()) {
-                item { EmptyState(onAdd = onAdd) }
-            } else {
-                items(alarms, key = { it.id }) { alarm ->
-                    AlarmCard(
-                        alarm = alarm,
-                        is24 = is24,
-                        now = now,
-                        onClick = { onEdit(alarm) },
-                        onToggle = { enabled ->
-                            val updated = alarm.copy(enabled = enabled)
-                            AlarmStore.upsert(updated)
-                            AlarmScheduler.schedule(context, updated)
-                        },
-                        onPreview = { AlarmService.ring(context, alarm.id) },
-                        onTest = {
-                            AlarmScheduler.scheduleTest(context, alarm)
-                            Toast.makeText(
-                                context,
-                                "Rings in 1 minute. Lock your phone and put it down.",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        },
-                        onDuplicate = {
-                            val copy = alarm.copy(id = AlarmStore.newId(), isQuick = false)
-                            AlarmStore.upsert(copy)
-                            AlarmScheduler.schedule(context, copy)
-                        },
-                        onDelete = {
-                            AlarmScheduler.cancel(context, alarm.id)
-                            AlarmStore.delete(alarm.id)
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * The top of the home screen: greeting, what is coming, a line of advice, and the
- * quote of the day, all over the wallpaper of the next alarm.
- */
-@Composable
-private fun HomeHero(next: Pair<Alarm, Long>?, is24: Boolean, now: Long, streak: Int) {
-    val shape = RoundedCornerShape(28.dp)
-    val wallpaper = next?.first?.wallpaper ?: Wallpapers.AUTO
-    val accent = Wallpapers.accentOf(wallpaper)
-    val quote = remember(now / 3_600_000L) { Quotes.ofDay(now) }
-    val dateLine = remember(now / 60_000L) {
-        java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.getDefault()).format(java.util.Date(now))
+    fun back() {
+        if (stack.size > 1) stack.removeAt(stack.lastIndex)
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .clip(shape)
-            .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
-    ) {
-        WallpaperView(id = wallpaper, animated = true, dim = 0.18f, modifier = Modifier.matchParentSize())
-        // Darken the lower half so the text sits on something.
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))
-                )
-        )
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        Quotes.greeting(now, AlarmStore.userName),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
-                    Text(dateLine, fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.65f))
-                }
-                if (streak > 0) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.Black.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
-                            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_bell),
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text("$streak day streak", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(26.dp))
-
-            if (next == null) {
-                Text(
-                    "No upcoming alarms",
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    lineHeight = 34.sp
-                )
-                Text(
-                    "Tap + to set one. Sleep well.",
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.75f)
-                )
-            } else {
-                val (alarm, at) = next
-                Text(
-                    AlarmScheduler.ringsInText(at, now),
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    lineHeight = 34.sp
-                )
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        alarm.clockMain(is24),
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = accent
-                    )
-                    if (!is24) {
-                        Text(
-                            " " + alarm.clockSuffix(is24),
-                            fontSize = 14.sp,
-                            color = accent,
-                            modifier = Modifier.padding(bottom = 3.dp)
-                        )
-                    }
-                    if (alarm.label.isNotBlank()) {
-                        Text(
-                            "   ${alarm.label}",
-                            fontSize = 14.sp,
-                            color = Color.White.copy(alpha = 0.8f),
-                            modifier = Modifier.padding(bottom = 3.dp)
-                        )
-                    }
-                }
-                val sleepBy = WakeStats.sleepByMillis(at)
-                if (sleepBy > now && at - now > 4 * 3_600_000L) {
-                    val probe = Alarm(
-                        id = 0,
-                        hour = java.util.Calendar.getInstance().apply { timeInMillis = sleepBy }.get(java.util.Calendar.HOUR_OF_DAY),
-                        minute = java.util.Calendar.getInstance().apply { timeInMillis = sleepBy }.get(java.util.Calendar.MINUTE)
-                    )
-                    Text(
-                        "Sleep by ${probe.clockFull(is24)} for 7 hours",
-                        fontSize = 13.sp,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.14f)))
-            Text(
-                "\u201c${quote.text}\u201d",
-                fontSize = 13.sp,
-                color = Color.White.copy(alpha = 0.9f),
-                lineHeight = 18.sp
-            )
-            Text(quote.by, fontSize = 11.5.sp, color = Color.White.copy(alpha = 0.6f))
-        }
-    }
-}
-
-@Composable
-private fun SetupBanner(missing: Int, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Bad.copy(alpha = 0.14f), shape)
-            .border(1.dp, Bad.copy(alpha = 0.5f), shape)
-            .clickable { onClick() }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                "Your alarm can't reach the screen yet",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextHi
-            )
-            Text(
-                "Allow $missing more permission" + (if (missing == 1) "" else "s") +
-                    " so it pops up by itself, even on the lock screen.",
-                fontSize = 12.5.sp,
-                color = TextMid,
-                lineHeight = 17.sp
-            )
-        }
-        Spacer(Modifier.width(10.dp))
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(Bad, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 9.dp)
-        ) {
-            Text("Fix", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A0004))
-        }
-    }
-}
-
-@Composable
-private fun AlarmCard(
-    alarm: Alarm,
-    is24: Boolean,
-    now: Long,
-    onClick: () -> Unit,
-    onToggle: (Boolean) -> Unit,
-    onPreview: () -> Unit,
-    onTest: () -> Unit,
-    onDuplicate: () -> Unit,
-    onDelete: () -> Unit
-) {
-    val on = alarm.enabled
-    val main = if (on) TextHi else TextLo
-    val tint = Wallpapers.accentOf(alarm.wallpaper)
-    val override = AlarmStore.overrideAt(alarm.id).takeIf { it > now }
-    var menuOpen by remember { mutableStateOf(false) }
-
-    GlassCard(onClick = onClick, padding = 18.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.weight(1f)) {
-                when {
-                    alarm.isQuick -> Text("Quick alarm", fontSize = 13.sp, color = TextMid)
-                    alarm.days.isEmpty() -> Text("One-time", fontSize = 13.sp, color = TextMid)
-                    else -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Alarm.DISPLAY_ORDER.forEach { day ->
-                            val active = alarm.days.contains(day)
-                            Text(
-                                Alarm.letterDayName(day),
-                                fontSize = 13.sp,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                                color = if (active && on) tint else if (active) TextMid else TextLo.copy(alpha = 0.55f)
-                            )
-                        }
-                    }
-                }
-            }
-            JaagoSwitch(checked = on, accent = Alarm1, onCheckedChange = onToggle)
-        }
-
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                alarm.clockMain(is24),
-                fontSize = 50.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = (-1.5).sp,
-                color = main
-            )
-            if (!is24) {
-                Text(
-                    " " + alarm.clockSuffix(is24),
-                    fontSize = 22.sp,
-                    color = if (on) TextMid else TextLo,
-                    modifier = Modifier.padding(bottom = 9.dp)
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Row(
-                modifier = Modifier.padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                alarm.challenges.forEach { spec ->
-                    val (icon, color) = challengeLook(spec)
-                    Icon(
-                        painter = painterResource(id = icon),
-                        contentDescription = null,
-                        tint = if (on) color else TextLo,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    alarm.label.ifBlank { if (alarm.challenges.isEmpty()) "No mission" else "No label" },
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (on) TextMid else TextLo
-                )
-                if (override != null) {
-                    Spacer(Modifier.height(6.dp))
-                    StatPill("Next ring " + AlarmScheduler.countdownText(override, now), Maths1)
-                }
-            }
-            Box {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .clickable { menuOpen = true },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Canvas(modifier = Modifier.size(width = 4.dp, height = 18.dp)) {
-                        val r = size.width / 2f
-                        for (i in 0..2) {
-                            drawCircle(
-                                color = TextMid,
-                                radius = r,
-                                center = androidx.compose.ui.geometry.Offset(r, r + i * (size.height - 2 * r) / 2f)
-                            )
-                        }
-                    }
-                }
-                DropdownMenu(
-                    expanded = menuOpen,
-                    onDismissRequest = { menuOpen = false },
-                    modifier = Modifier.background(Slate2)
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Preview now", color = TextHi) },
-                        onClick = { menuOpen = false; onPreview() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Test on lock screen (1 min)", color = TextHi) },
-                        onClick = { menuOpen = false; onTest() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Duplicate", color = TextHi) },
-                        onClick = { menuOpen = false; onDuplicate() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Delete", color = Bad) },
-                        onClick = { menuOpen = false; onDelete() }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmptyState(onAdd: () -> Unit) {
-    GlassCard(accent = Alarm1, lit = true) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(iconRes = R.drawable.ic_bell, from = Alarm1, to = Alarm2, solid = true, boxSize = 52.dp)
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text("No alarms yet", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextHi)
-                Text(
-                    "Pick a time, then decide how hard you want to work for silence.",
-                    fontSize = 13.sp,
-                    color = TextMid,
-                    lineHeight = 18.sp
-                )
-            }
-        }
-        GradientButton(
-            text = "Set your first alarm",
-            onClick = onAdd,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-// ---------------------------------------------------------------------------
-// The + button and its menu. Drawn at the root so its scrim covers everything.
-// ---------------------------------------------------------------------------
-
-@Composable
-fun AlarmFab(onAlarm: () -> Unit, onQuick: () -> Unit, bottomPadding: Dp) {
-    var open by remember { mutableStateOf(false) }
-    val angle by animateFloatAsState(if (open) 45f else 0f)
-    androidx.activity.compose.BackHandler(enabled = open) { open = false }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = open, enter = fadeIn(), exit = fadeOut()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.7f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { open = false }
-            )
-        }
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 18.dp, bottom = bottomPadding),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            AnimatedVisibility(
-                visible = open,
-                enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 }),
-                exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 4 })
-            ) {
-                Column(
-                    modifier = Modifier
-                        .width(230.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(Slate, RoundedCornerShape(22.dp))
-                        .border(1.dp, Hairline, RoundedCornerShape(22.dp))
-                        .padding(vertical = 6.dp)
-                ) {
-                    FabItem(R.drawable.ic_bell, Maths1, "Quick alarm", "Ring in a few minutes") {
-                        open = false
-                        onQuick()
-                    }
-                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Hairline))
-                    FabItem(R.drawable.ic_alarm, Alarm1, "Alarm", "With missions") {
-                        open = false
-                        onAlarm()
-                    }
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(accentGradient(Alarm1, Alarm2), CircleShape)
-                    .clickable { open = !open },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "+",
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.Light,
-                    color = Color(0xFF17060B),
-                    modifier = Modifier.rotate(angle)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FabItem(icon: Int, color: Color, title: String, detail: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(id = icon),
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(Modifier.width(14.dp))
-        Column {
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextHi)
-            Text(detail, fontSize = 12.sp, color = TextLo)
-        }
-    }
-}
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/BarcodeScanner.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import android.Manifest
-import android.content.pm.PackageManager
-import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.core.Camera
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.view.PreviewView
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
-import com.amrit.jaago.ui.theme.Bad
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Scan1
-import com.amrit.jaago.ui.theme.Scan2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.util.concurrent.Executors
-
-/** Shows [content] once the camera permission is granted, and asks for it if not. */
-@Composable
-fun WithCameraPermission(content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    var granted by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED
-        )
-    }
-    var asked by remember { mutableStateOf(false) }
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { result -> granted = result }
-
-    LaunchedEffect(Unit) {
-        if (!granted && !asked) {
-            asked = true
-            launcher.launch(Manifest.permission.CAMERA)
-        }
+    fun tab(screen: Screen) {
+        if (stack.size == 1 && stack[0] == screen) return
+        stack.clear()
+        stack.add(screen)
     }
 
-    if (granted) {
-        content()
-    } else {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                "Arise needs the camera to read your barcode.",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TextHi,
-                textAlign = TextAlign.Center
-            )
-            GradientButton(
-                text = "Allow camera",
-                onClick = { launcher.launch(Manifest.permission.CAMERA) },
-                from = Scan1,
-                to = Scan2,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text(
-                "If you refused before, open Settings, Apps, Arise, Permissions and turn the camera on.",
-                fontSize = 12.5.sp,
-                color = TextLo,
-                lineHeight = 17.sp,
-                textAlign = TextAlign.Center
-            )
-        }
+    fun edit(alarm: Alarm, isNew: Boolean) {
+        draft = alarm
+        original = alarm
+        this.isNew = isNew
+        open(Screen.EDIT)
     }
-}
 
-/**
- * Corner brackets, a dimmed surround and a line that sweeps the box, so it is
- * obvious where to hold the code.
- */
-@Composable
-fun ScanFrame(accent: Color, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition()
-    val sweep by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2300), RepeatMode.Reverse)
-    )
-    Canvas(modifier = modifier) {
-        val side = size.minDimension * 0.70f
-        val l = (size.width - side) / 2f
-        val t = (size.height - side) / 2f
-        val dim = Color.Black.copy(alpha = 0.42f)
-
-        // Spotlight the box by dimming the four bands around it.
-        drawRect(color = dim, topLeft = Offset(0f, 0f), size = Size(size.width, t))
-        drawRect(color = dim, topLeft = Offset(0f, t + side), size = Size(size.width, size.height - t - side))
-        drawRect(color = dim, topLeft = Offset(0f, t), size = Size(l, side))
-        drawRect(color = dim, topLeft = Offset(l + side, t), size = Size(size.width - l - side, side))
-
-        val arm = side * 0.2f
-        val w = side * 0.03f
-        val corners = listOf(
-            Triple(Offset(l, t), Offset(l + arm, t), Offset(l, t + arm)),
-            Triple(Offset(l + side, t), Offset(l + side - arm, t), Offset(l + side, t + arm)),
-            Triple(Offset(l, t + side), Offset(l + arm, t + side), Offset(l, t + side - arm)),
-            Triple(Offset(l + side, t + side), Offset(l + side - arm, t + side), Offset(l + side, t + side - arm))
-        )
-        corners.forEach { (origin, horizontal, vertical) ->
-            drawLine(accent, origin, horizontal, strokeWidth = w, cap = StrokeCap.Round)
-            drawLine(accent, origin, vertical, strokeWidth = w, cap = StrokeCap.Round)
-        }
-
-        val y = t + side * sweep
-        drawLine(
-            brush = Brush.horizontalGradient(
-                listOf(Color.Transparent, accent.copy(alpha = 0.85f), Color.Transparent)
+    /** A new alarm starts out like the last one that was saved. */
+    fun newAlarm() {
+        val t = AlarmStore.template()
+        edit(
+            Alarm(
+                id = AlarmStore.newId(),
+                hour = 5,
+                minute = 30,
+                days = t?.days ?: Alarm.WEEKDAYS,
+                sound = t?.sound ?: SoundProfile.SCREECH,
+                vibrate = t?.vibrate ?: true,
+                volumePercent = t?.volumePercent ?: 100,
+                extraLoud = t?.extraLoud ?: true,
+                snoozeMinutes = t?.snoozeMinutes ?: 0,
+                maxSnoozes = t?.maxSnoozes ?: 1,
+                autoSilenceMinutes = t?.autoSilenceMinutes ?: 15,
+                strictTyping = t?.strictTyping ?: false,
+                rampSeconds = t?.rampSeconds ?: 0,
+                wallpaper = t?.wallpaper ?: "auto",
+                challenges = t?.challenges ?: listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3))
             ),
-            start = Offset(l, y),
-            end = Offset(l + side, y),
-            strokeWidth = w * 0.7f,
-            cap = StrokeCap.Round
+            isNew = true
         )
     }
 }
 
-/**
- * Live camera preview that reports every barcode or QR code it sees.
- * [onBarcode] can fire many times a second, so the caller decides what to do with it.
- */
+/** The app: one landscape that never leaves, and the pages that come and go above it. */
 @Composable
-fun BarcodeScannerView(
-    modifier: Modifier = Modifier,
-    onBarcode: (value: String, format: String) -> Unit
-) {
+fun App(app: AppState) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val callback by rememberUpdatedState(onBarcode)
+    val page = LocalPage.current
+    val still = LocalStill.current
+    val is24 = rememberIs24()
+    val scene = remember { SceneState(firstStage(app.screen, is24), still) }
+    SystemBars(dark = scene.darkInk && app.screen in SKY_PAGES)
+    BackHandler(enabled = app.canGoBack) { app.back() }
 
-    val previewView = remember {
-        PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
+    CompositionLocalProvider(LocalNotices provides app.notices) {
+        Box(Modifier.fillMaxSize()) {
+            Scene(scene)
+            val rise = with(LocalDensity.current) { 26.dp.roundToPx() }
+            AnimatedContent(
+                targetState = app.screen,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    if (still) EnterTransition.None togetherWith ExitTransition.None
+                    else (fadeIn(tween(260, 60)) + slideInVertically(tween(440, easing = SceneState.Glide)) { rise }) togetherWith
+                        fadeOut(tween(130))
+                },
+                label = "page"
+            ) { screen ->
+                val active = screen == app.screen
+                Box(Modifier.fillMaxSize()) {
+                    when (screen) {
+                        Screen.SETUP -> SetupPage(app, scene, active)
+                        Screen.HOME -> HomePage(app, scene, active)
+                        Screen.MORNINGS -> MorningsPage(app, scene, active)
+                        Screen.EDIT -> EditPage(app, scene, active)
+                        Screen.MISSIONS -> MissionsPage(app)
+                        Screen.SCAN -> ScanPage(app)
+                        Screen.READY -> ReadyPage(app, scene, active)
+                        Screen.SETTINGS -> SettingsPage(app, scene, active)
+                        Screen.PASSAGES -> PassagesPage(app)
+                        Screen.LICENCES -> LicencesPage(app)
+                    }
+                }
+            }
+            NoticeHost(app.notices, page.bottom + 78.dp)
+        }
     }
-    val executor = remember { Executors.newSingleThreadExecutor() }
-    val scanner = remember {
-        BarcodeScanning.getClient(
-            BarcodeScannerOptions.Builder()
-                .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
-                .build()
+    LaunchedEffect(Unit) { AlarmStore.init(context) }
+}
+
+/** Pages whose top is open sky, where the status bar has to follow the light. */
+private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS)
+
+private fun firstStage(screen: Screen, is24: Boolean): Stage {
+    val now = Now.millis()
+    return when (screen) {
+        Screen.READY, Screen.SETTINGS, Screen.SETUP -> Stage(
+            Light.at(Say.minuteOf(now), SunTimes.at(now, AlarmStore.place.value)), Say.clock(now, is24), Look.Ready
         )
-    }
-    var camera by remember { mutableStateOf<Camera?>(null) }
-    var torchOn by remember { mutableStateOf(false) }
-    var failure by remember { mutableStateOf<String?>(null) }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            runCatching { ProcessCameraProvider.getInstance(context).get().unbindAll() }
-            runCatching { scanner.close() }
-            executor.shutdown()
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        try {
-            val provider = withContext(Dispatchers.IO) {
-                ProcessCameraProvider.getInstance(context).get()
-            }
-            val preview = Preview.Builder().build().also {
-                it.setSurfaceProvider(previewView.surfaceProvider)
-            }
-            val analysis = ImageAnalysis.Builder()
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .build()
-            analysis.setAnalyzer(executor) { imageProxy ->
-                val media = imageProxy.image
-                if (media == null) {
-                    imageProxy.close()
-                } else {
-                    val input = InputImage.fromMediaImage(media, imageProxy.imageInfo.rotationDegrees)
-                    scanner.process(input)
-                        .addOnSuccessListener { codes ->
-                            val hit = codes.firstOrNull { !it.rawValue.isNullOrBlank() }
-                            if (hit != null) {
-                                callback(hit.rawValue.orEmpty(), formatName(hit.format))
-                            }
-                        }
-                        .addOnFailureListener { t -> Log.w(TAG, "Scan failed", t) }
-                        .addOnCompleteListener { imageProxy.close() }
-                }
-            }
-            provider.unbindAll()
-            camera = provider.bindToLifecycle(
-                lifecycleOwner,
-                CameraSelector.DEFAULT_BACK_CAMERA,
-                preview,
-                analysis
-            )
-        } catch (t: Throwable) {
-            Log.e(TAG, "Could not open the camera", t)
-            failure = "The camera could not be opened."
-        }
-    }
-
-    Box(modifier = modifier) {
-        AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
-
-        // A torch matters here: you are scanning in a dark bedroom.
-        val hasTorch = camera?.cameraInfo?.hasFlashUnit() == true
-        if (hasTorch) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(14.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (torchOn) Scan1 else Color.Black.copy(alpha = 0.55f),
-                        CircleShape
-                    )
-                    .clickable {
-                        torchOn = !torchOn
-                        runCatching { camera?.cameraControl?.enableTorch(torchOn) }
-                    }
-                    .padding(horizontal = 14.dp, vertical = 9.dp)
-            ) {
-                Text(
-                    text = if (torchOn) "Torch on" else "Torch",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (torchOn) Color(0xFF04141A) else TextHi
-                )
-            }
-        }
-
-        failure?.let { message ->
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(20.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = message,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Bad,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
-
-fun formatName(format: Int): String = when (format) {
-    Barcode.FORMAT_QR_CODE -> "QR code"
-    Barcode.FORMAT_EAN_13 -> "EAN 13"
-    Barcode.FORMAT_EAN_8 -> "EAN 8"
-    Barcode.FORMAT_UPC_A -> "UPC A"
-    Barcode.FORMAT_UPC_E -> "UPC E"
-    Barcode.FORMAT_CODE_128 -> "Code 128"
-    Barcode.FORMAT_CODE_39 -> "Code 39"
-    Barcode.FORMAT_CODE_93 -> "Code 93"
-    Barcode.FORMAT_CODABAR -> "Codabar"
-    Barcode.FORMAT_ITF -> "ITF"
-    Barcode.FORMAT_DATA_MATRIX -> "Data Matrix"
-    Barcode.FORMAT_PDF417 -> "PDF417"
-    Barcode.FORMAT_AZTEC -> "Aztec"
-    else -> "Barcode"
-}
-
-private const val TAG = "AriseScanner"
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/BarcodeSetupScreen.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.R
-import com.amrit.jaago.ui.theme.GhostButton
-import com.amrit.jaago.ui.theme.GlassCard
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Good
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.IconBadge
-import com.amrit.jaago.ui.theme.PageBackground
-import com.amrit.jaago.ui.theme.Scan1
-import com.amrit.jaago.ui.theme.Scan2
-import com.amrit.jaago.ui.theme.ScreenHeader
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-
-/**
- * Scan the code once while setting the alarm. Only its text is stored, on this
- * phone, and the app has no internet permission to send it anywhere.
- */
-@Composable
-fun BarcodeSetupScreen(
-    onSaved: (value: String, format: String, label: String) -> Unit,
-    onCancel: () -> Unit
-) {
-    var detectedValue by remember { mutableStateOf<String?>(null) }
-    var detectedFormat by remember { mutableStateOf("") }
-    var label by remember { mutableStateOf("") }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        PageBackground(glow = Scan1)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            val value = detectedValue
-            ScreenHeader(
-                title = if (value == null) "Scan a code" else "Code captured",
-                subtitle = if (value == null) "Any barcode or QR will do" else "Give it a reminder label",
-                onBack = onCancel
-            )
-
-            if (value == null) {
-                GlassCard(accent = Scan1) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(iconRes = R.drawable.ic_qr, from = Scan1, to = Scan2)
-                        Spacer(Modifier.width(13.dp))
-                        Text(
-                            "A toothpaste tube, a book, a packet of biscuits, a printed QR sheet. Anything that will still be there tomorrow morning.",
-                            fontSize = 13.sp,
-                            color = TextMid,
-                            lineHeight = 18.sp
-                        )
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(400.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Slate, RoundedCornerShape(24.dp))
-                ) {
-                    WithCameraPermission {
-                        BarcodeScannerView(modifier = Modifier.fillMaxSize()) { scanned, format ->
-                            if (detectedValue == null) {
-                                detectedValue = scanned
-                                detectedFormat = format
-                            }
-                        }
-                        ScanFrame(accent = Scan1, modifier = Modifier.fillMaxSize())
-                    }
-                }
-            } else {
-                GlassCard(accent = Good, lit = true) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(iconRes = R.drawable.ic_qr, from = Good, to = Good, solid = true)
-                        Spacer(Modifier.width(13.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                detectedFormat,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Good
-                            )
-                            Text(maskValue(value), fontSize = 13.sp, color = TextMid)
-                        }
-                    }
-                    Text(
-                        "Only this exact code will unlock the alarm. Keep the object safe, and put it somewhere that makes you stand up.",
-                        fontSize = 12.5.sp,
-                        color = TextLo,
-                        lineHeight = 17.sp
-                    )
-                }
-
-                GlassCard {
-                    SectionLabel("Where will you keep it?")
-                    OutlinedTextField(
-                        value = label,
-                        onValueChange = { label = it.take(40) },
-                        label = { Text("For example, on the bathroom shelf") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        colors = TextFieldDefaults.outlinedTextFieldColors(
-                            focusedBorderColor = Scan1.copy(alpha = 0.7f),
-                            unfocusedBorderColor = Hairline,
-                            focusedLabelColor = Scan1,
-                            unfocusedLabelColor = TextLo,
-                            cursorColor = Scan1,
-                            containerColor = Slate2
-                        ),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        "This shows on the alarm screen at five in the morning, when you will not remember.",
-                        fontSize = 12.sp,
-                        color = TextLo,
-                        lineHeight = 17.sp
-                    )
-                }
-
-                GradientButton(
-                    text = "Use this code",
-                    onClick = { onSaved(value, detectedFormat, label) },
-                    from = Scan1,
-                    to = Scan2,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                GhostButton(
-                    text = "Scan something else",
-                    onClick = {
-                        detectedValue = null
-                        detectedFormat = ""
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            Spacer(Modifier.height(30.dp))
-        }
-    }
-}
-
-/** Enough of the code to recognise it, not enough to type it from memory. */
-private fun maskValue(value: String): String {
-    val trimmed = value.trim()
-    return when {
-        trimmed.length <= 4 -> "${trimmed.length} characters"
-        trimmed.length <= 10 ->
-            trimmed.take(2) + "*".repeat(trimmed.length - 4) + trimmed.takeLast(2)
-        else ->
-            trimmed.take(3) + "*".repeat(6) + trimmed.takeLast(3) + "   ${trimmed.length} characters"
+        else -> homeStage(now, is24)
     }
 }
 ```
-
 
 ---
 
@@ -4835,462 +4083,6 @@ object SoundPreview {
     }
 }
 ```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/HistoryScreen.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.R
-import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.Alarm2
-import com.amrit.jaago.ui.theme.Bad
-import com.amrit.jaago.ui.theme.GlassCard
-import com.amrit.jaago.ui.theme.Good
-import com.amrit.jaago.ui.theme.IconBadge
-import com.amrit.jaago.ui.theme.Maths1
-import com.amrit.jaago.ui.theme.PageBackground
-import com.amrit.jaago.ui.theme.ScreenHeader
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-@Composable
-fun HistoryScreen() {
-    val history by AlarmStore.history.collectAsState()
-    val dayFormat = remember { SimpleDateFormat("EEE d MMM", Locale.getDefault()) }
-    val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-
-    val beaten = history.count { it.outcome.startsWith("Woke") }
-    val missed = history.count { it.outcome.startsWith("Missed") }
-    val snoozed = history.count { it.outcome.startsWith("Snoozed") }
-    val averageSeconds = history
-        .filter { it.outcome.startsWith("Woke") && it.secondsTaken > 0 }
-        .map { it.secondsTaken }
-        .let { if (it.isEmpty()) 0 else it.sum() / it.size }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        PageBackground(glow = Good)
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                ScreenHeader(
-                    title = "Log",
-                    subtitle = if (history.isEmpty()) "Nothing yet" else "${history.size} alarms recorded",
-                    trailing = {
-                        if (history.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Slate2, RoundedCornerShape(12.dp))
-                                    .clickable { AlarmStore.clearHistory() }
-                                    .padding(horizontal = 13.dp, vertical = 8.dp)
-                            ) {
-                                Text("Clear", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextMid)
-                            }
-                        }
-                    }
-                )
-            }
-
-            if (history.isEmpty()) {
-                item {
-                    GlassCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconBadge(
-                                iconRes = R.drawable.ic_log,
-                                from = Alarm1,
-                                to = Alarm2,
-                                boxSize = 48.dp
-                            )
-                            Spacer(Modifier.width(14.dp))
-                            Column {
-                                Text(
-                                    "No history yet",
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextHi
-                                )
-                                Text(
-                                    "Every alarm you beat, snooze or miss lands here, with how long it took you to get up.",
-                                    fontSize = 13.sp,
-                                    color = TextMid,
-                                    lineHeight = 18.sp
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                item {
-                    val streak = WakeStats.streak(history)
-                    val best = WakeStats.bestStreak(history)
-                    GlassCard(accent = Alarm1, lit = streak > 0) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    if (streak > 0) "$streak day streak" else "No streak yet",
-                                    fontSize = 24.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextHi
-                                )
-                                Text(
-                                    if (streak > 0) "Days in a row you beat the alarm. Best so far: $best."
-                                    else "Beat tomorrow's alarm to start one.",
-                                    fontSize = 13.sp,
-                                    color = TextMid,
-                                    lineHeight = 18.sp
-                                )
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            IconBadge(iconRes = R.drawable.ic_bell, from = Alarm1, to = Alarm2, solid = streak > 0, boxSize = 52.dp)
-                        }
-                    }
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ScoreCard("Beaten", beaten.toString(), Good, Modifier.weight(1f))
-                        ScoreCard("Snoozed", snoozed.toString(), Maths1, Modifier.weight(1f))
-                        ScoreCard("Missed", missed.toString(), Bad, Modifier.weight(1f))
-                    }
-                }
-                if (averageSeconds > 0) {
-                    item {
-                        GlassCard(accent = Good, lit = true) {
-                            Text(
-                                "Average time to beat the challenge",
-                                fontSize = 13.sp,
-                                color = TextMid
-                            )
-                            Text(
-                                "${averageSeconds / 60}m ${averageSeconds % 60}s",
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextHi
-                            )
-                        }
-                    }
-                }
-                item {
-                    SectionLabel("Every alarm", modifier = Modifier.padding(start = 6.dp, top = 6.dp))
-                }
-                items(history) { event ->
-                    val woke = event.outcome.startsWith("Woke")
-                    val snooze = event.outcome.startsWith("Snoozed")
-                    val colour = if (woke) Good else if (snooze) Maths1 else Bad
-                    GlassCard(padding = 14.dp) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(colour, CircleShape)
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    timeFormat.format(Date(event.atMillis)) + "  " +
-                                        dayFormat.format(Date(event.atMillis)),
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = TextHi
-                                )
-                                Text(event.label, fontSize = 12.5.sp, color = TextLo)
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    event.outcome,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colour
-                                )
-                                if (event.secondsTaken > 0) {
-                                    Text(
-                                        "${event.secondsTaken / 60}m ${event.secondsTaken % 60}s",
-                                        fontSize = 11.5.sp,
-                                        color = TextLo
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ScoreCard(label: String, value: String, colour: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(colour.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
-            .padding(vertical = 14.dp, horizontal = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(value, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = colour)
-        Text(label, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = TextMid)
-    }
-}
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/MissionLook.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import androidx.compose.ui.graphics.Color
-import com.amrit.jaago.R
-import com.amrit.jaago.model.ChallengeSpec
-import com.amrit.jaago.ui.theme.Maths1
-import com.amrit.jaago.ui.theme.Maths2
-import com.amrit.jaago.ui.theme.Scan1
-import com.amrit.jaago.ui.theme.Scan2
-import com.amrit.jaago.ui.theme.Type1
-import com.amrit.jaago.ui.theme.Type2
-
-/** Icon and primary accent for a mission. */
-internal fun challengeLook(spec: ChallengeSpec): Pair<Int, Color> = when (spec) {
-    is ChallengeSpec.Barcode -> R.drawable.ic_qr to Scan1
-    is ChallengeSpec.Maths -> R.drawable.ic_calc to Maths1
-    is ChallengeSpec.Typing -> R.drawable.ic_keyboard to Type1
-}
-
-/** Both ends of a mission's gradient. */
-internal fun challengeGradient(spec: ChallengeSpec): Pair<Color, Color> = when (spec) {
-    is ChallengeSpec.Barcode -> Scan1 to Scan2
-    is ChallengeSpec.Maths -> Maths1 to Maths2
-    is ChallengeSpec.Typing -> Type1 to Type2
-}
-
-internal fun challengeTitle(spec: ChallengeSpec): String = when (spec) {
-    is ChallengeSpec.Barcode -> "Barcode"
-    is ChallengeSpec.Maths -> "Maths"
-    is ChallengeSpec.Typing -> "Typing"
-}
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/PassagesScreen.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.ui.theme.Bad
-import com.amrit.jaago.ui.theme.GlassCard
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.PageBackground
-import com.amrit.jaago.ui.theme.ScreenHeader
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import com.amrit.jaago.ui.theme.ToggleRow
-import com.amrit.jaago.ui.theme.Type1
-import com.amrit.jaago.ui.theme.Type2
-
-@Composable
-fun PassagesScreen(onBack: () -> Unit) {
-    val passages by AlarmStore.customPassages.collectAsState()
-    var draft by remember { mutableStateOf("") }
-    var useCustom by remember { mutableStateOf(AlarmStore.useCustomPassages) }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        PageBackground(glow = Type1)
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 40.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                ScreenHeader(
-                    title = "My passages",
-                    subtitle = "Type your own revision instead",
-                    onBack = onBack
-                )
-            }
-            item {
-                GlassCard(accent = Type1, lit = useCustom) {
-                    ToggleRow(
-                        title = "Use my passages",
-                        subtitle = if (passages.isEmpty()) {
-                            "Add at least one below first"
-                        } else {
-                            "${passages.size} saved. Typing challenges will draw from these."
-                        },
-                        checked = useCustom,
-                        accent = Type1,
-                        onCheckedChange = {
-                            useCustom = it
-                            AlarmStore.useCustomPassages = it
-                        }
-                    )
-                }
-            }
-            item {
-                GlassCard {
-                    SectionLabel("Add a passage")
-                    Text(
-                        "At least 20 characters. Stick to letters and punctuation you can reach on the keyboard at five in the morning.",
-                        fontSize = 12.5.sp,
-                        color = TextLo,
-                        lineHeight = 17.sp
-                    )
-                    OutlinedTextField(
-                        value = draft,
-                        onValueChange = { draft = it.take(600) },
-                        label = { Text("Paste or write a paragraph") },
-                        colors = TextFieldDefaults.outlinedTextFieldColors(
-                            focusedBorderColor = Type1.copy(alpha = 0.7f),
-                            unfocusedBorderColor = Hairline,
-                            focusedLabelColor = Type1,
-                            unfocusedLabelColor = TextLo,
-                            cursorColor = Type1,
-                            containerColor = Slate2
-                        ),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth().height(150.dp)
-                    )
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(
-                            "${draft.trim().length} characters",
-                            fontSize = 12.sp,
-                            color = if (draft.trim().length >= 20) TextMid else TextLo,
-                            modifier = Modifier.weight(1f)
-                        )
-                        GradientButton(
-                            text = "Save",
-                            onClick = {
-                                AlarmStore.addPassage(draft)
-                                draft = ""
-                            },
-                            from = Type1,
-                            to = Type2,
-                            enabled = draft.trim().length >= 20,
-                            height = 44.dp,
-                            modifier = Modifier.width(110.dp)
-                        )
-                    }
-                }
-            }
-            if (passages.isNotEmpty()) {
-                item {
-                    SectionLabel("Saved", modifier = Modifier.padding(start = 6.dp, top = 6.dp))
-                }
-                items(passages) { passage ->
-                    GlassCard(padding = 14.dp) {
-                        Text(passage, fontSize = 13.sp, color = TextMid, lineHeight = 19.sp)
-                        Row {
-                            Text(
-                                "${passage.length} characters",
-                                fontSize = 11.5.sp,
-                                color = TextLo,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Bad.copy(alpha = 0.15f), RoundedCornerShape(10.dp))
-                                    .clickable { AlarmStore.removePassage(passage) }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    "Remove",
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Bad
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            item { Spacer(Modifier.height(20.dp)) }
-        }
-    }
-}
-```
-
 
 ---
 
@@ -5533,218 +4325,6 @@ fun rememberPermState(): PermState {
 }
 ```
 
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/QuickAlarmSheet.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import android.text.format.DateFormat
-import android.widget.Toast
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.model.Alarm
-import com.amrit.jaago.model.SoundProfile
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.BottomSheet
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import com.amrit.jaago.ui.theme.ToggleRow
-import java.util.Calendar
-import kotlin.math.roundToInt
-
-/** Tap the presets to stack up time, like topping up a parking meter. */
-@Composable
-fun QuickAlarmSheet(visible: Boolean, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val is24 = remember { DateFormat.is24HourFormat(context) }
-    var minutes by remember { mutableStateOf(0) }
-    var sound by remember { mutableStateOf(SoundProfile.SCREECH) }
-    var volume by remember { mutableStateOf(100) }
-    var vibrate by remember { mutableStateOf(true) }
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
-
-    LaunchedEffect(visible) {
-        if (visible) {
-            minutes = 0
-            now = System.currentTimeMillis()
-        }
-    }
-
-    BottomSheet(visible = visible, onDismiss = onDismiss, title = "Quick alarm") {
-        val hours = minutes / 60
-        val mins = minutes % 60
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "+ " + (if (hours > 0) "${hours}h " else "") + "${mins}m",
-                fontSize = 52.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (minutes > 0) TextHi else TextLo
-            )
-            Spacer(Modifier.width(14.dp))
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Slate2, CircleShape)
-                    .clickable { minutes = 0 },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("↺", fontSize = 20.sp, color = TextMid)
-            }
-        }
-        val ringLine = if (minutes > 0) {
-            val target = QuickAlarms.targetFor(minutes, now)
-            val probe = Alarm(
-                id = 0,
-                hour = target.get(Calendar.HOUR_OF_DAY),
-                minute = target.get(Calendar.MINUTE)
-            )
-            "Rings at " + probe.clockFull(is24)
-        } else {
-            "Tap the buttons to add time"
-        }
-        Text(
-            ringLine,
-            fontSize = 15.sp,
-            color = TextMid,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        val presets = listOf(1 to "1 min", 5 to "5 min", 10 to "10 min", 15 to "15 min", 30 to "30 min", 60 to "1 hour")
-        presets.chunked(3).forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                row.forEach { (add, label) ->
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(54.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Slate2, RoundedCornerShape(16.dp))
-                            .clickable {
-                                minutes = (minutes + add).coerceAtMost(24 * 60 - 1)
-                                now = System.currentTimeMillis()
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextHi)
-                    }
-                }
-            }
-        }
-
-        SectionLabel("Sound")
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SoundProfile.values().forEach { p ->
-                val selected = p == sound
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) Alarm1.copy(alpha = 0.2f) else Slate2, RoundedCornerShape(12.dp))
-                        .clickable { sound = p }
-                        .padding(horizontal = 12.dp, vertical = 9.dp)
-                ) {
-                    Text(
-                        p.title,
-                        fontSize = 13.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (selected) Alarm1 else TextMid
-                    )
-                }
-            }
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Volume", fontSize = 14.sp, color = TextMid, modifier = Modifier.width(64.dp))
-            Slider(
-                value = volume / 100f,
-                onValueChange = { volume = (it * 100).roundToInt().coerceIn(10, 100) },
-                valueRange = 0.1f..1f,
-                colors = SliderDefaults.colors(
-                    thumbColor = TextHi,
-                    activeTrackColor = Alarm1,
-                    inactiveTrackColor = Slate2
-                ),
-                modifier = Modifier.weight(1f)
-            )
-            Text("$volume%", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextHi, modifier = Modifier.width(44.dp), textAlign = TextAlign.End)
-        }
-        ToggleRow(title = "Vibrate", checked = vibrate, accent = Alarm1, onCheckedChange = { vibrate = it })
-
-        Text(
-            "A quick alarm has no mission and deletes itself once it has rung.",
-            fontSize = 12.sp,
-            color = TextLo
-        )
-        GradientButton(
-            text = "Save",
-            enabled = minutes > 0,
-            onClick = {
-                val alarm = QuickAlarms.create(
-                    context,
-                    minutesFromNow = minutes,
-                    sound = sound,
-                    volumePercent = volume,
-                    vibrate = vibrate
-                )
-                Toast.makeText(context, "Quick alarm at ${alarm.clockFull(is24)}", Toast.LENGTH_SHORT).show()
-                onDismiss()
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-```
-
-
 ---
 
 ## `app/src/main/java/com/amrit/jaago/ui/QuickAlarms.kt`
@@ -5756,6 +4336,7 @@ import android.content.Context
 import com.amrit.jaago.alarm.AlarmScheduler
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.SoundProfile
 import java.util.Calendar
 
@@ -5766,7 +4347,7 @@ import java.util.Calendar
  */
 object QuickAlarms {
 
-    fun targetFor(minutesFromNow: Int, now: Long = System.currentTimeMillis()): Calendar =
+    fun targetFor(minutesFromNow: Int, now: Long = Now.millis()): Calendar =
         Calendar.getInstance().apply {
             timeInMillis = now + minutesFromNow * 60_000L
             if (get(Calendar.SECOND) > 0 || get(Calendar.MILLISECOND) > 0) add(Calendar.MINUTE, 1)
@@ -5805,747 +4386,43 @@ object QuickAlarms {
 }
 ```
 
-
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/Quotes.kt`
+## `app/src/main/java/com/amrit/jaago/ui/SystemBars.kt`
 
 ```kotlin
 package com.amrit.jaago.ui
 
-import java.util.Calendar
-
-data class Quote(val text: String, val by: String)
-
-/**
- * One a day, picked by the day of the year so it is the same all day and
- * different tomorrow. Plain ASCII, short enough for a lock screen.
- */
-object Quotes {
-
-    const val MOTTO = "Arise, awake, and stop not till the goal is reached."
-    const val MOTTO_BY = "Swami Vivekananda"
-
-    private val ALL = listOf(
-        Quote(MOTTO, MOTTO_BY),
-        Quote("Take up one idea. Make that one idea your life; dream of it; think of it; live on that idea.", "Swami Vivekananda"),
-        Quote("Strength is life, weakness is death.", "Swami Vivekananda"),
-        Quote("Dream is not that which you see while sleeping; it is something that does not let you sleep.", "A. P. J. Abdul Kalam"),
-        Quote("You have to dream before your dreams can come true.", "A. P. J. Abdul Kalam"),
-        Quote("The best way to predict your future is to create it.", "Peter Drucker"),
-        Quote("Discipline is choosing between what you want now and what you want most.", "Abraham Lincoln, attributed"),
-        Quote("We are what we repeatedly do. Excellence, then, is not an act but a habit.", "Will Durant on Aristotle"),
-        Quote("It always seems impossible until it is done.", "Nelson Mandela"),
-        Quote("The secret of getting ahead is getting started.", "Mark Twain"),
-        Quote("Well begun is half done.", "Aristotle"),
-        Quote("Either you run the day or the day runs you.", "Jim Rohn"),
-        Quote("Lose an hour in the morning, and you will be all day hunting for it.", "Richard Whately"),
-        Quote("The future depends on what you do today.", "Mahatma Gandhi"),
-        Quote("Small daily improvements are the key to staggering long term results.", "Robin Sharma"),
-        Quote("Do not pray for an easy life, pray for the strength to endure a difficult one.", "Bruce Lee"),
-        Quote("Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"),
-        Quote("What you do today can improve all your tomorrows.", "Ralph Marston"),
-        Quote("Hard work beats talent when talent does not work hard.", "Tim Notke"),
-        Quote("The early morning has gold in its mouth.", "Benjamin Franklin"),
-        Quote("One hour of study in the morning is worth two in the evening.", "Old proverb"),
-        Quote("Your future is created by what you do today, not tomorrow.", "Robert Kiyosaki"),
-        Quote("Every morning we are born again. What we do today matters most.", "Buddhist saying"),
-        Quote("Rise before the sun and the day belongs to you.", "Proverb")
-    )
-
-    fun ofDay(now: Long = System.currentTimeMillis()): Quote {
-        val day = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.DAY_OF_YEAR)
-        return ALL[day % ALL.size]
-    }
-
-    /** A different one each time the alarm rings. */
-    fun random(): Quote = ALL.random()
-
-    fun greeting(now: Long = System.currentTimeMillis(), name: String = ""): String {
-        val hour = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
-        val base = when (hour) {
-            in 4..11 -> "Good morning"
-            in 12..16 -> "Good afternoon"
-            in 17..20 -> "Good evening"
-            else -> "Good night"
-        }
-        return if (name.isBlank()) base else "$base, $name"
-    }
-}
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/SettingsScreen.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
+import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import android.media.AudioManager
-import android.provider.Settings
-import android.text.format.DateFormat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.GhostButton
-import com.amrit.jaago.ui.theme.GlassCard
-import com.amrit.jaago.ui.theme.Good
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.PageBackground
-import com.amrit.jaago.ui.theme.Scan1
-import com.amrit.jaago.ui.theme.ScreenHeader
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-@Composable
-fun SettingsScreen(onOpenPassages: () -> Unit) {
-    val context = LocalContext.current
-    val state = rememberPermState()
-    var testMessage by remember { mutableStateOf<String?>(null) }
-
-    val volumePair = remember(state) {
-        val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val current = runCatching { am.getStreamVolume(AudioManager.STREAM_ALARM) }.getOrDefault(0)
-        val max = runCatching { am.getStreamMaxVolume(AudioManager.STREAM_ALARM) }.getOrDefault(1)
-        current to max
+fun Context.activity(): Activity? {
+    var c: Context? = this
+    while (c is ContextWrapper) {
+        if (c is Activity) return c
+        c = c.baseContext
     }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        PageBackground(glow = if (state.criticalOk) Good else Alarm1)
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item { ScreenHeader(title = "Settings", subtitle = "Make the alarm unmissable") }
-
-            item {
-                GlassCard(accent = if (state.criticalOk) Good else Alarm1, lit = true) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        ProgressRing(
-                            progress = state.criticalDone / 4f,
-                            color = if (state.criticalOk) Good else Alarm1,
-                            label = "${state.criticalDone}/4"
-                        )
-                        Spacer(Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                if (state.criticalOk) "Ready to take over your screen" else "The alarm may stay hidden",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextHi
-                            )
-                            Text(
-                                if (state.criticalOk) {
-                                    "Run the lock screen test below once to be certain."
-                                } else {
-                                    "Allow the red rows, or it can ring with nothing on screen to stop it."
-                                },
-                                fontSize = 13.sp,
-                                color = TextMid,
-                                lineHeight = 18.sp
-                            )
-                        }
-                    }
-                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Hairline))
-                    PermissionChecklist(state = state)
-                }
-            }
-
-            item {
-                GlassCard(accent = Scan1) {
-                    SectionLabel("Lock screen test")
-                    Text(
-                        "Sets a real alarm one minute from now, through the same path as your morning alarm. " +
-                            "Lock the phone and put it down. If the alarm screen appears by itself, you are set.",
-                        fontSize = 13.sp,
-                        color = TextMid,
-                        lineHeight = 18.sp
-                    )
-                    GradientButton(
-                        text = "Ring in 1 minute",
-                        onClick = {
-                            val alarm = QuickAlarms.create(context, 1, label = "Lock screen test")
-                            val is24 = DateFormat.is24HourFormat(context)
-                            testMessage = "Set for ${alarm.clockFull(is24)}. Lock your phone now."
-                        },
-                        from = Scan1,
-                        to = com.amrit.jaago.ui.theme.Scan2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    testMessage?.let {
-                        Text(it, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Scan1)
-                    }
-                }
-            }
-
-            item {
-                GlassCard {
-                    SectionLabel("Alarm volume right now")
-                    VolumeMeter(current = volumePair.first, max = volumePair.second)
-                    Text(
-                        "Each alarm sets its own volume while it rings and puts yours back afterwards, so this only matters for previews.",
-                        fontSize = 12.5.sp,
-                        color = TextLo,
-                        lineHeight = 17.sp
-                    )
-                    GhostButton(
-                        text = "Open sound settings",
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            item {
-                GlassCard {
-                    SectionLabel("Your name")
-                    var name by remember { mutableStateOf(AlarmStore.userName) }
-                    androidx.compose.material3.OutlinedTextField(
-                        value = name,
-                        onValueChange = {
-                            name = it.take(24)
-                            AlarmStore.userName = it
-                        },
-                        label = { Text("For the greeting on the home screen") },
-                        singleLine = true,
-                        colors = androidx.compose.material3.TextFieldDefaults.outlinedTextFieldColors(
-                            focusedBorderColor = Alarm1.copy(alpha = 0.7f),
-                            unfocusedBorderColor = Hairline,
-                            focusedLabelColor = Alarm1,
-                            unfocusedLabelColor = TextLo,
-                            cursorColor = Alarm1,
-                            containerColor = Slate2
-                        ),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            item {
-                GlassCard(accent = Scan1) {
-                    SectionLabel("Typing passages")
-                    Text(
-                        "The built in passages are polity, economy and geography revision. Add your own notes and the punishment becomes study.",
-                        fontSize = 13.sp,
-                        color = TextMid,
-                        lineHeight = 18.sp
-                    )
-                    GhostButton(
-                        text = "My passages",
-                        onClick = onOpenPassages,
-                        color = Scan1,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            item {
-                GlassCard {
-                    SectionLabel("Worth knowing")
-                    Text(
-                        "Android does not let any app block the home button. While it rings, Arise keeps pulling the alarm screen back every few seconds, so leaving it is loud rather than possible.",
-                        fontSize = 12.5.sp,
-                        color = TextLo,
-                        lineHeight = 18.sp
-                    )
-                    Text(
-                        "Nothing leaves your phone. The app has no internet permission, so the barcode you scan cannot go anywhere.",
-                        fontSize = 12.5.sp,
-                        color = TextLo,
-                        lineHeight = 18.sp
-                    )
-                }
-            }
-            item { Spacer(Modifier.height(70.dp)) }
-        }
-    }
+    return null
 }
 
+/** Dark clock and battery on a bright sky, light ones at night. */
 @Composable
-private fun ProgressRing(progress: Float, color: Color, label: String) {
-    val animated by animateFloatAsState(progress)
-    Box(modifier = Modifier.size(66.dp), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val stroke = size.minDimension * 0.11f
-            val inset = androidx.compose.ui.geometry.Offset(stroke / 2f, stroke / 2f)
-            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
-            drawArc(
-                color = Slate2,
-                startAngle = 0f,
-                sweepAngle = 360f,
-                useCenter = false,
-                style = Stroke(width = stroke, cap = StrokeCap.Round),
-                topLeft = inset,
-                size = arcSize
-            )
-            drawArc(
-                color = color,
-                startAngle = -90f,
-                sweepAngle = 360f * animated,
-                useCenter = false,
-                style = Stroke(width = stroke, cap = StrokeCap.Round),
-                topLeft = inset,
-                size = arcSize
-            )
-        }
-        Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextHi)
-    }
-}
-
-@Composable
-private fun VolumeMeter(current: Int, max: Int) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        for (i in 0 until max.coerceAtLeast(1)) {
-            val on = i < current
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(24.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(
-                        if (on) (if (i >= max - 2) Alarm1 else Good) else Slate2,
-                        RoundedCornerShape(6.dp)
-                    )
-            )
-        }
-    }
-    Text("$current of $max", fontSize = 12.sp, color = TextMid)
-}
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/SetupGate.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.R
-import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.Alarm2
-import com.amrit.jaago.ui.theme.Bad
-import com.amrit.jaago.ui.theme.GhostButton
-import com.amrit.jaago.ui.theme.GlassCard
-import com.amrit.jaago.ui.theme.Good
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.IconBadge
-import com.amrit.jaago.ui.theme.Maths1
-import com.amrit.jaago.ui.theme.PageBackground
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-
-/**
- * The permission rows, shared by the first-launch gate and the Settings tab.
- * Critical rows first: without them the alarm rings but never reaches the screen.
- */
-@Composable
-fun PermissionChecklist(state: PermState) {
-    val context = LocalContext.current
-    val notificationLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted -> if (!granted) Perms.openNotificationSettings(context) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SectionLabel("Needed for the alarm to appear")
-        // Ordered easiest first. Notifications and full screen are never blocked,
-        // and they alone get the alarm onto a locked screen.
-        CheckRow(
-            title = "Notifications",
-            detail = "Without this Android hides the alarm completely, even on the lock screen.",
-            ok = state.notifications,
-            action = "Allow"
-        ) {
-            if (Build.VERSION.SDK_INT >= 33) {
-                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                Perms.openNotificationSettings(context)
-            }
-        }
-        CheckRow(
-            title = "Full screen on the lock screen",
-            detail = "Lets Android itself open the alarm when the phone is locked.",
-            ok = state.fullScreen,
-            action = "Allow"
-        ) { Perms.openFullScreen(context) }
-        CheckRow(
-            title = "Exact alarms",
-            detail = "Rings on the minute, even in deep sleep.",
-            ok = state.exact,
-            action = "Allow"
-        ) { Perms.openExact(context) }
-        CheckRow(
-            title = "Show over other apps",
-            detail = "Lets the alarm jump in front of whatever you are using when it rings.",
-            ok = state.overlay,
-            action = "Allow"
-        ) { Perms.openOverlay(context) }
-        if (!state.overlay && Build.VERSION.SDK_INT >= 33) {
-            RestrictedSettingsHelp()
-        }
-
-        Spacer(Modifier.height(2.dp))
-        SectionLabel("Strongly recommended")
-        CheckRow(
-            title = "Unrestricted battery",
-            detail = "Stops battery saving from postponing or killing the alarm.",
-            ok = state.battery,
-            action = "Allow",
-            softFail = true
-        ) { Perms.openBattery(context) }
-
-        val oem = Perms.oem()
-        if (oem != null) {
-            OemRow(oem = oem, confirmed = state.oemConfirmed)
-        }
-    }
-}
-
-/**
- * Android 13+ blocks "restricted" permissions for apps installed outside an app
- * store and shows "App was denied access". The user has to lift that once from
- * the app's own info screen; no app can do it for them.
- */
-@Composable
-private fun RestrictedSettingsHelp() {
-    val context = LocalContext.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Maths1.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            "Phone says \u201cApp was denied access\u201d?",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextHi
-        )
-        Text(
-            "Android blocks this for apps installed outside the Play Store until you allow it once:",
-            fontSize = 12.5.sp,
-            color = TextMid,
-            lineHeight = 17.sp
-        )
-        listOf(
-            "Tap Open App info below.",
-            "Tap \u22EE at the top right.",
-            "Choose Allow restricted settings and confirm with your PIN.",
-            "Come back here and tap Allow on Show over other apps again."
-        ).forEachIndexed { i, step ->
-            Row {
-                Text("${i + 1}.", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Maths1, modifier = Modifier.width(20.dp))
-                Text(step, fontSize = 12.5.sp, color = TextHi, lineHeight = 17.sp)
-            }
-        }
-        SmallPill("Open App info", Maths1) { Perms.openAppDetails(context) }
-    }
-}
-
-@Composable
-private fun OemRow(oem: Oem, confirmed: Boolean) {
-    val context = LocalContext.current
-    var done by remember { mutableStateOf(confirmed) }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Maths1.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusBadge(ok = done, soft = true)
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Your phone's own switches", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = TextHi)
-                Text(
-                    "${oem.label} phones add extra kill switches for apps installed outside their store. " +
-                        "Turn on Auto-start" +
-                        (if (Perms.hasOemPopupScreen()) ", Show on lock screen and Pop-up windows in the background" else "") +
-                        " for Arise.",
-                    fontSize = 12.sp,
-                    color = TextLo,
-                    lineHeight = 16.sp
-                )
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallPill("Auto-start", Maths1) { Perms.openOemAutostart(context) }
-            if (Perms.hasOemPopupScreen()) {
-                SmallPill("Lock screen & pop-ups", Maths1) { Perms.openOemPopupPermissions(context) }
-            }
-        }
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .clickable {
-                    done = !done
-                    AlarmStore.oemStepConfirmed = done
-                }
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(20.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (done) Good else Slate2, RoundedCornerShape(6.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (done) Text("✓", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF04140C))
-            }
-            Spacer(Modifier.width(10.dp))
-            Text("I have turned these on", fontSize = 13.sp, color = TextMid)
-        }
-    }
-}
-
-@Composable
-private fun SmallPill(text: String, color: Color, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(11.dp))
-            .background(color.copy(alpha = 0.18f), RoundedCornerShape(11.dp))
-            .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-    ) {
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color)
-    }
-}
-
-@Composable
-fun CheckRow(
-    title: String,
-    detail: String,
-    ok: Boolean,
-    action: String,
-    softFail: Boolean = false,
-    onFix: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(enabled = !ok) { onFix() }
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        StatusBadge(ok = ok, soft = softFail)
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = TextHi)
-            Text(detail, fontSize = 12.sp, color = TextLo, lineHeight = 16.sp)
-        }
-        if (!ok) {
-            Spacer(Modifier.width(8.dp))
-            val c = if (softFail) Maths1 else Bad
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(c.copy(alpha = 0.18f), RoundedCornerShape(11.dp))
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                Text(action, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c)
-            }
-        }
-    }
-}
-
-@Composable
-fun StatusBadge(ok: Boolean, soft: Boolean = false) {
-    val c = if (ok) Good else if (soft) Maths1 else Bad
-    Box(
-        modifier = Modifier
-            .size(28.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(c.copy(alpha = 0.16f), RoundedCornerShape(9.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(13.dp)) {
-            val w = size.minDimension * 0.17f
-            if (ok) {
-                drawLine(c, Offset(0f, size.height * 0.55f), Offset(size.width * 0.38f, size.height), w, StrokeCap.Round)
-                drawLine(c, Offset(size.width * 0.38f, size.height), Offset(size.width, 0f), w, StrokeCap.Round)
-            } else {
-                drawLine(c, Offset(size.width * 0.5f, 0f), Offset(size.width * 0.5f, size.height * 0.6f), w, StrokeCap.Round)
-                drawLine(c, Offset(size.width * 0.5f, size.height * 0.9f), Offset(size.width * 0.5f, size.height), w, StrokeCap.Round)
-            }
-        }
-    }
-}
-
-/** Shown on first launch until the critical permissions are in place. */
-@Composable
-fun SetupGateScreen(onDone: () -> Unit) {
-    val state = rememberPermState()
-    Box(modifier = Modifier.fillMaxSize()) {
-        PageBackground(glow = if (state.criticalOk) Good else Alarm1)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Spacer(Modifier.height(8.dp))
-            IconBadge(iconRes = R.drawable.ic_bell, from = Alarm1, to = Alarm2, solid = true, boxSize = 58.dp)
-            Text(
-                "Let Arise reach you",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextHi
-            )
-            Text(
-                "Android hides alarms from apps until you allow it. Without these, the alarm can ring " +
-                    "in the background with nothing on screen to stop it. It takes a minute, once.",
-                fontSize = 14.sp,
-                color = TextMid,
-                lineHeight = 20.sp
-            )
-
-            GlassCard(accent = if (state.criticalOk) Good else Alarm1, lit = true) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${state.criticalDone} of 4",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (state.criticalOk) Good else Alarm1
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        if (state.criticalOk) "Ready. The alarm can now take over your screen."
-                        else "essentials done",
-                        fontSize = 13.sp,
-                        color = TextMid
-                    )
-                }
-                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Hairline))
-                PermissionChecklist(state = state)
-            }
-
-            GradientButton(
-                text = if (state.criticalOk) "Continue" else "Allow the red ones first",
-                onClick = {
-                    AlarmStore.setupDismissed = true
-                    onDone()
-                },
-                enabled = state.criticalOk,
-                modifier = Modifier.fillMaxWidth()
-            )
-            GhostButton(
-                text = "Skip for now",
-                onClick = {
-                    AlarmStore.setupDismissed = true
-                    onDone()
-                },
-                color = TextLo,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(20.dp))
+fun SystemBars(dark: Boolean) {
+    val view = LocalView.current
+    LaunchedEffect(dark) {
+        val window = view.context.activity()?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = dark
+            isAppearanceLightNavigationBars = false
         }
     }
 }
 ```
-
 
 ---
 
@@ -6554,11 +4431,62 @@ fun SetupGateScreen(onDone: () -> Unit) {
 ```kotlin
 package com.amrit.jaago.ui
 
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.WakeEvent
 import java.util.Calendar
 
+/** What the wake-up log says about one day. */
+class Morning(
+    /** Minutes after midnight when the alarm was beaten, or null when it was not. */
+    val up: Int?,
+    val missed: Boolean,
+    val events: List<WakeEvent>
+)
+
+/** How somebody usually gets up. Minutes after midnight. */
+class Rhythm(val usual: Int, val within: Int, val recent: List<Int>)
+
 /** Numbers derived from the wake-up log. */
 object WakeStats {
+
+    private fun minuteOf(millis: Long): Int =
+        Calendar.getInstance().apply { timeInMillis = millis }.let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+
+    /**
+     * The days of one month (month 0 is January), by day of the month. A day takes
+     * the colour of its first beaten alarm, so an afternoon nap never repaints it.
+     */
+    fun month(history: List<WakeEvent>, year: Int, month: Int): Map<Int, Morning> {
+        val c = Calendar.getInstance()
+        val days = HashMap<Int, MutableList<WakeEvent>>()
+        for (e in history) {
+            c.timeInMillis = e.atMillis
+            if (c.get(Calendar.YEAR) == year && c.get(Calendar.MONTH) == month) {
+                days.getOrPut(c.get(Calendar.DAY_OF_MONTH)) { mutableListOf() }.add(e)
+            }
+        }
+        return days.mapValues { (_, list) ->
+            val events = list.sortedBy { it.atMillis }
+            Morning(events.firstOrNull { it.woke }?.let { minuteOf(it.upMillis) }, events.any { it.missed }, events)
+        }
+    }
+
+    /**
+     * The usual time of the first ring, and how close to it the last mornings
+     * were. Null until there are three. Naps in the afternoon do not count.
+     */
+    fun rhythm(history: List<WakeEvent>, take: Int = 12): Rhythm? {
+        val mornings = history.filter { it.woke }.groupBy { dayKey(it.atMillis) }.values
+            .map { day -> day.minByOrNull { it.atMillis }!! }
+            .filter { minuteOf(it.firstRingMillis) in 120..719 }
+            .sortedByDescending { it.atMillis }.take(take).reversed()
+        if (mornings.size < 3) return null
+        val rings = mornings.map { minuteOf(it.firstRingMillis) }.sorted()
+        val usual = rings[rings.size / 2]
+        val ups = mornings.map { minuteOf(it.upMillis) }
+        val off = ups.map { kotlin.math.abs(it - usual) }.sorted()
+        return Rhythm(usual, off[((off.size - 1) * .8).toInt()].coerceAtLeast(1), ups)
+    }
 
     private fun dayKey(millis: Long): Int {
         val c = Calendar.getInstance().apply { timeInMillis = millis }
@@ -6578,7 +4506,7 @@ object WakeStats {
      * Consecutive days, counting back from today or yesterday, on which at least
      * one alarm was beaten. A missed alarm on a day breaks it.
      */
-    fun streak(history: List<WakeEvent>, now: Long = System.currentTimeMillis()): Int {
+    fun streak(history: List<WakeEvent>, now: Long = Now.millis()): Int {
         if (history.isEmpty()) return 0
         val byDay = HashMap<Int, MutableList<WakeEvent>>()
         for (e in history) byDay.getOrPut(dayKey(e.atMillis)) { mutableListOf() }.add(e)
@@ -6625,33 +4553,321 @@ object WakeStats {
 }
 ```
 
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/edit/EditPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.edit
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.SunPhrase
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.SoundPreview
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Pill
+import com.amrit.jaago.ui.kit.Ruler
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Step
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Trail
+import com.amrit.jaago.ui.kit.TrailNode
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.Thumb
+import com.amrit.jaago.ui.scene.inkColour
+import kotlin.math.abs
+
+/** The panels that open over the Set page. */
+enum class Panel { TIME, SOUND, SNOOZE, VIEW, NAME, GIVE_UP, LEAVE }
+
+/** Set an alarm: the sky above shows what the world looks like at that time. */
+@Composable
+fun EditPage(app: AppState, scene: SceneState, active: Boolean, openWith: Panel? = null) {
+    val alarm = app.draft ?: return
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val notices = LocalNotices.current
+    val is24 = rememberIs24()
+    val now by rememberNow()
+    val place by AlarmStore.place.collectAsState()
+    var held by remember { mutableStateOf(false) }
+    var panel by remember { mutableStateOf(openWith) }
+    val scroll = rememberScrollState()
+
+    val at = remember(alarm.hour, alarm.minute, alarm.days, now) { AlarmScheduler.nextTrigger(alarm, now) }
+    val sun = remember(at / 86_400_000L, place) { SunTimes.at(at, place) }
+    val light = Light.at(alarm.minuteOfDay, sun)
+    scene.Show(
+        Stage(light, Say.clock(alarm.minuteOfDay, is24), Look.Set, quick = held, photo = alarm.photo), active, scroll
+    )
+    val ink by animateColorAsState(scene.inkColour(), label = "ink")
+    // Once the numerals have scrolled away, the bar on top says the time instead.
+    val density = LocalDensity.current
+    val away by remember { derivedStateOf { scroll.value > with(density) { 84.dp.toPx() } } }
+    val covered by remember { derivedStateOf { scroll.value > with(density) { 260.dp.toPx() } } }
+    val swap by animateFloatAsState(if (away) 1f else 0f, tween(240), label = "swap")
+    val quiet by animateFloatAsState(if (held) 0f else 1f, tween(170), label = "quiet")
+
+    fun change(to: Alarm) { app.draft = to }
+    fun setMinute(m: Int) = change((app.draft ?: alarm).copy(hour = m / 60, minute = m % 60))
+
+    fun save() {
+        SoundPreview.stop()
+        val saved = (app.draft ?: alarm).copy(enabled = true, isQuick = false)
+        AlarmStore.upsert(saved)
+        AlarmStore.saveTemplate(saved)
+        val rings = AlarmScheduler.schedule(context, saved)
+        notices.show(AlarmScheduler.ringsInText(rings), R.drawable.ic_alarm_on_fill)
+        app.back()
+    }
+
+    fun leave() {
+        SoundPreview.stop()
+        if (app.draft != app.original) panel = Panel.LEAVE else app.back()
+    }
+    BackHandler(enabled = active) { leave() }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Box(Modifier.fillMaxWidth().height(398.dp)) {
+                Box(
+                    Modifier.padding(top = 106.dp).fillMaxWidth().height(200.dp).clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClickLabel = "Type the time"
+                    ) { panel = Panel.TIME }
+                        .semantics { contentDescription = Say.full(alarm.minuteOfDay, is24) }
+                )
+            }
+            Ruler(alarm.minuteOfDay, sun, is24, onHold = { held = it }, onMinute = { setMinute(it) })
+            Spacer(Modifier.height(12.dp))
+            Box {
+                if (quiet < 1f) Column(
+                    Modifier.fillMaxWidth().graphicsLayer { alpha = 1f - quiet },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(SunPhrase.of(alarm.minuteOfDay, sun), style = Type.of(18.0, 620, 1.25), color = Hue.Snow)
+                    Text(AlarmScheduler.ringsInText(at, now), style = Type.Note, color = Hue.Snow70)
+                }
+                Column(Modifier.fillMaxWidth().graphicsLayer { alpha = quiet }) {
+                    Days(alarm.days) { change(alarm.copy(days = it)) }
+                    Spacer(Modifier.height(18.dp))
+                    val missions = alarm.challenges
+                    Trail(
+                        (if (missions.isEmpty()) listOf(TrailNode(R.drawable.ic_notifications_active_fill, "It rings"))
+                        else missions.map { TrailNode(Say.icon(it), Say.shortName(it)) }) +
+                            if (missions.size < Alarm.MAX_MISSIONS) TrailNode(R.drawable.ic_add, "Mission", Step.ADD)
+                            else TrailNode(R.drawable.ic_light_mode_fill, "Awake", Step.SUN),
+                        Modifier.padding(horizontal = 24.dp)
+                    ) { app.open(Screen.MISSIONS) }
+                    Spacer(Modifier.height(16.dp))
+                    Settings(app, alarm, light, is24) { panel = it }
+                    Spacer(Modifier.height(24.dp + page.bottom))
+                }
+            }
+        }
+
+        TopFade({ scene.ground }, scroll, buttons = true, after = 230.dp)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 44.dp + page.top, start = 14.dp, end = 20.dp).height(44.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val bar = if (covered) Hue.Snow else ink
+            Box(Modifier.weight(1f)) { IconButton(R.drawable.ic_close, "Close", bar) { leave() } }
+            Box(Modifier.graphicsLayer { alpha = abs(swap - .5f) * 2f }, contentAlignment = Alignment.Center) {
+                if (swap > .5f) Box(
+                    Modifier.height(44.dp).tap("Type the time", dip = .94f) { panel = Panel.TIME }.padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) { Text(Say.full(alarm.minuteOfDay, is24), style = Type.of(19.0, 660, 1.2), color = bar) }
+                else if (!is24) HalfDay(alarm.hour >= 12, bar) { pm ->
+                    setMinute((alarm.minuteOfDay + if (pm) 720 else -720).mod(1440))
+                }
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { Pill("Save") { save() } }
+        }
+
+        EditSheets(
+            panel, app, alarm, light, is24,
+            onChange = { change(it) }, onSave = { panel = null; save() }, onClose = { panel = null }
+        )
+    }
+}
+
+@Composable
+private fun HalfDay(pm: Boolean, ink: Color, onChange: (Boolean) -> Unit) {
+    Row {
+        listOf("am" to false, "pm" to true).forEach { (word, value) ->
+            Box(
+                Modifier.height(44.dp).tap(if (value) "After noon" else "Before noon", Role.RadioButton, dip = .9f) {
+                    if (pm != value) onChange(value)
+                }.padding(horizontal = 9.dp),
+                contentAlignment = Alignment.Center
+            ) { Text(word, style = Type.of(16.0, 640, 1.2), color = if (pm == value) ink else ink.copy(alpha = .55f)) }
+        }
+    }
+}
+
+/** Seven days. None chosen means it rings once. */
+@Composable
+private fun Days(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
+    val view = LocalView.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Alarm.DISPLAY_ORDER.forEach { day ->
+            val on = day in days
+            val back by animateColorAsState(if (on) Hue.Snow else Hue.DayOff, label = "day")
+            Box(
+                Modifier.size(44.dp).toggleable(
+                    value = on,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Checkbox,
+                    onValueChange = { Buzz.tap(view); onChange(if (on) days - day else days + day) }
+                ).semantics { contentDescription = Alarm.shortDayName(day) },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(Modifier.size(40.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {
+                    Text(
+                        Alarm.letterDayName(day),
+                        style = Type.of(15.0, 680, 1.2, align = TextAlign.Center), color = if (on) Hue.Ink else Hue.Snow70
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Settings(app: AppState, alarm: Alarm, light: Float, is24: Boolean, onOpen: (Panel) -> Unit) {
+    val context = LocalContext.current
+    val notices = LocalNotices.current
+    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp)) {
+        OptionRow(R.drawable.ic_notifications_active_fill, alarm.sound.title, Say.sound(alarm), onClick = { onOpen(Panel.SOUND) })
+        OptionRow(
+            R.drawable.ic_snooze, Say.snooze(alarm),
+            if (alarm.snoozeEnabled) "Each one costs an extra question" else "It rings until you are up",
+            onClick = { onOpen(Panel.SNOOZE) }
+        )
+        OptionRow(
+            R.drawable.ic_landscape_fill, if (alarm.photo == null) "Himalaya" else "My photo", "What you wake up to",
+            onClick = { onOpen(Panel.VIEW) }
+        ) { Thumb(light, alarm.photo, Modifier.size(64.dp, 38.dp).clip(RoundedCornerShape(12.dp))) }
+        OptionRow(
+            R.drawable.ic_label_fill, alarm.label.ifBlank { "Add a name" }, "Shown when it rings",
+            onClick = { onOpen(Panel.NAME) }
+        )
+        OptionRow(
+            R.drawable.ic_timer,
+            if (alarm.autoSilenceMinutes <= 0) "Never gives up" else "Gives up after ${alarm.autoSilenceMinutes} minute" + (if (alarm.autoSilenceMinutes == 1) "" else "s"),
+            "If nobody solves it", onClick = { onOpen(Panel.GIVE_UP) }
+        )
+        if (!app.isNew) {
+            OptionRow(
+                R.drawable.ic_delete, "Delete this alarm", tint = Hue.Rose, ink = Hue.Rose, trailing = {},
+                onClick = {
+                    SoundPreview.stop()
+                    AlarmScheduler.remove(context, alarm.id)
+                    notices.show("${alarm.clockFull(is24)} deleted", R.drawable.ic_delete)
+                    app.back()
+                }
+            )
+        }
+    }
+}
+```
 
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/WallpaperSheet.kt`
+## `app/src/main/java/com/amrit/jaago/ui/edit/EditSheets.kt`
 
 ```kotlin
-package com.amrit.jaago.ui
+package com.amrit.jaago.ui.edit
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -6660,936 +4876,4050 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.BottomSheet
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.SectionLabel
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import kotlinx.coroutines.launch
-
-/** Grid of live thumbnails: Auto, your photo, then every scene. */
-@Composable
-fun WallpaperSheet(
-    visible: Boolean,
-    current: String,
-    onPick: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var importing by remember { mutableStateOf(false) }
-    val photoId = remember(visible) {
-        // Reuse the one photo on disk, if any, so the tile shows it.
-        val dir = java.io.File(context.filesDir, "wallpapers")
-        dir.listFiles()?.maxByOrNull { it.lastModified() }?.let { "photo:" + it.name }
-    }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            importing = true
-            scope.launch {
-                val id = Wallpapers.importPhoto(context, uri)
-                importing = false
-                if (id != null) onPick(id)
-            }
-        }
-    }
-
-    BottomSheet(visible = visible, onDismiss = onDismiss, title = "Alarm wallpaper") {
-        Text(
-            "What you see when it rings. Every scene is drawn live and moves; Auto changes with the time of day.",
-            fontSize = 12.5.sp,
-            color = TextLo,
-            lineHeight = 17.sp
-        )
-
-        SectionLabel("Choose")
-        val hour = remember { Wallpapers.hourNow() }
-        val tiles: List<Pair<String, String>> =
-            listOf(Wallpapers.AUTO to "Auto") +
-                listOf((photoId ?: "photo:") to "Your photo") +
-                Wallpapers.scenes.map { it.id to it.title }
-
-        tiles.chunked(3).forEach { row ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { (id, title) ->
-                    val isPhotoTile = id.startsWith("photo:")
-                    val selected = current == id || (isPhotoTile && Wallpapers.isPhoto(current))
-                    WallpaperTile(
-                        id = id,
-                        title = title,
-                        subtitle = when {
-                            id == Wallpapers.AUTO -> Wallpapers.autoScene(hour).title + " now"
-                            isPhotoTile -> if (importing) "Importing..." else if (photoId == null) "Pick from gallery" else "Tap to change"
-                            else -> Wallpapers.resolve(id, hour).blurb
-                        },
-                        selected = selected,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        if (isPhotoTile) {
-                            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        } else {
-                            onPick(id)
-                        }
-                    }
-                }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-    }
-}
-
-@Composable
-private fun WallpaperTile(
-    id: String,
-    title: String,
-    subtitle: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val shape = RoundedCornerShape(18.dp)
-    val hasPhoto = id.startsWith("photo:") && id.length > "photo:".length
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(Slate2, shape)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Alarm1 else Hairline, shape)
-            .clickable { onClick() }
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(0.72f)) {
-            if (id == "photo:") {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Brush.verticalGradient(listOf(Color(0xFF1C2140), Color(0xFF12152A)))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("+", fontSize = 36.sp, fontWeight = FontWeight.Light, color = TextMid)
-                }
-            } else {
-                WallpaperView(id = if (hasPhoto || !id.startsWith("photo:")) id else Wallpapers.AUTO, animated = false, modifier = Modifier.fillMaxSize())
-            }
-            if (selected) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Alarm1, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 7.dp, vertical = 3.dp)
-                ) {
-                    Text("On", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF17060B))
-                }
-            }
-        }
-        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, fontSize = 10.5.sp, color = TextLo, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/Wallpapers.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.Alarm2
-import com.amrit.jaago.ui.theme.Good
-import com.amrit.jaago.ui.theme.Ink
-import com.amrit.jaago.ui.theme.Maths2
-import com.amrit.jaago.ui.theme.Scan1
-import com.amrit.jaago.ui.theme.TextMid
-import com.amrit.jaago.ui.theme.Type1
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.Calendar
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.random.Random
-
-/**
- * Backgrounds for the alarm screen and the home hero. Every scene is drawn by
- * the app itself, so there is nothing to download, nothing to store, and each
- * one moves. "auto" follows the hour; "photo:<file>" is an image you chose.
- */
-object Wallpapers {
-
-    const val AUTO = "auto"
-    private const val PHOTO_PREFIX = "photo:"
-    private const val PHOTO_DIR = "wallpapers"
-
-    enum class Scene(val id: String, val title: String, val accent: Color, val blurb: String) {
-        DAWN("dawn", "Dawn", Alarm1, "Sun lifting over a warm horizon"),
-        MESH("mesh", "Mesh", Alarm2, "Soft colour fields drifting"),
-        OCEAN("ocean", "Ocean", Scan1, "Layers of slow waves"),
-        SAKURA("sakura", "Sakura", Color(0xFFFF8FB1), "Petals rising through dusk"),
-        EMBER("ember", "Ember", Maths2, "A warm glow in the dark"),
-        AURORA("aurora", "Aurora", Good, "Curtains of light over a night sky"),
-        NEBULA("nebula", "Nebula", Type1, "Clouds of colour among stars"),
-        MIDNIGHT("midnight", "Midnight", TextMid, "Plain and quiet")
-    }
-
-    val scenes: List<Scene> = Scene.values().toList()
-
-    fun isPhoto(id: String): Boolean = id.startsWith(PHOTO_PREFIX)
-
-    /** The scene the hour calls for: dawn tones early, cool by day, embers at night. */
-    fun autoScene(hour: Int): Scene = when (hour) {
-        in 4..7 -> Scene.DAWN
-        in 8..11 -> Scene.MESH
-        in 12..16 -> Scene.OCEAN
-        in 17..19 -> Scene.SAKURA
-        in 20..22 -> Scene.EMBER
-        23, 0 -> Scene.AURORA
-        else -> Scene.NEBULA
-    }
-
-    fun resolve(id: String, hour: Int = hourNow()): Scene =
-        if (id == AUTO) autoScene(hour) else scenes.firstOrNull { it.id == id } ?: autoScene(hour)
-
-    /** The colour that goes with a wallpaper, for tinting cards and buttons. */
-    fun accentOf(id: String, hour: Int = hourNow()): Color =
-        if (isPhoto(id)) Alarm1 else resolve(id, hour).accent
-
-    fun titleOf(id: String, hour: Int = hourNow()): String = when {
-        id == AUTO -> "Auto  ·  ${autoScene(hour).title} now"
-        isPhoto(id) -> "Your photo"
-        else -> resolve(id, hour).title
-    }
-
-    fun hourNow(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-
-    // --- the user's own image ---------------------------------------------------
-
-    fun photoFile(context: Context, id: String): File? {
-        if (!isPhoto(id)) return null
-        val f = File(File(context.filesDir, PHOTO_DIR), id.removePrefix(PHOTO_PREFIX))
-        return if (f.exists()) f else null
-    }
-
-    /**
-     * Copies a picked image into app storage, shrunk to at most [maxDim] on its
-     * long side, so it loads fast and needs no lasting permission on the original.
-     */
-    suspend fun importPhoto(context: Context, uri: Uri, maxDim: Int = 1600): String? =
-        withContext(Dispatchers.IO) {
-            try {
-                val resolver = context.contentResolver
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                var sample = 1
-                while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxDim) sample *= 2
-                val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-                val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
-                    ?: return@withContext null
-                val dir = File(context.filesDir, PHOTO_DIR).apply { mkdirs() }
-                // Keep only the newest photo; the old file is no longer referenced anywhere.
-                dir.listFiles()?.forEach { it.delete() }
-                val name = "w${System.currentTimeMillis()}.jpg"
-                File(dir, name).outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-                bitmap.recycle()
-                PHOTO_PREFIX + name
-            } catch (t: Throwable) {
-                null
-            }
-        }
-
-    suspend fun loadPhoto(context: Context, id: String): ImageBitmap? = withContext(Dispatchers.IO) {
-        val file = photoFile(context, id) ?: return@withContext null
-        try {
-            BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
-        } catch (t: Throwable) {
-            null
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Drawing
-// ---------------------------------------------------------------------------
-
-/**
- * Fills its box with the wallpaper. [dim] lays a dark veil on top so text stays
- * readable; [animated] false freezes the scene, for thumbnails.
- */
-@Composable
-fun WallpaperView(
-    id: String,
-    modifier: Modifier = Modifier,
-    animated: Boolean = true,
-    dim: Float = 0f
-) {
-    val context = LocalContext.current
-    val hour = remember { Wallpapers.hourNow() }
-
-    Box(modifier = modifier.background(Ink)) {
-        if (Wallpapers.isPhoto(id)) {
-            var image by remember(id) { mutableStateOf<ImageBitmap?>(null) }
-            LaunchedEffect(id) { image = Wallpapers.loadPhoto(context, id) }
-            val loaded = image
-            if (loaded != null) {
-                Image(
-                    bitmap = loaded,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                SceneCanvas(Wallpapers.Scene.MIDNIGHT, animated = false, modifier = Modifier.fillMaxSize())
-            }
-        } else {
-            SceneCanvas(Wallpapers.resolve(id, hour), animated = animated, modifier = Modifier.fillMaxSize())
-        }
-        if (dim > 0f) {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim.coerceIn(0f, 0.9f))))
-        }
-    }
-}
-
-@Composable
-private fun SceneCanvas(scene: Wallpapers.Scene, animated: Boolean, modifier: Modifier = Modifier) {
-    val phase: Float = if (animated) {
-        val transition = rememberInfiniteTransition()
-        val p by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(16_000, easing = LinearEasing), RepeatMode.Restart)
-        )
-        p
-    } else {
-        0.3f
-    }
-    val stars = remember { starField(90) }
-    Canvas(modifier = modifier) {
-        when (scene) {
-            Wallpapers.Scene.DAWN -> drawDawn(phase)
-            Wallpapers.Scene.MESH -> drawMesh(phase)
-            Wallpapers.Scene.OCEAN -> drawOcean(phase)
-            Wallpapers.Scene.SAKURA -> drawSakura(phase)
-            Wallpapers.Scene.EMBER -> drawEmber(phase)
-            Wallpapers.Scene.AURORA -> drawAurora(phase, stars)
-            Wallpapers.Scene.NEBULA -> drawNebula(phase, stars)
-            Wallpapers.Scene.MIDNIGHT -> drawMidnight(stars)
-        }
-    }
-}
-
-private data class Star(val x: Float, val y: Float, val r: Float, val twinkle: Float)
-
-private fun starField(count: Int): List<Star> {
-    val rnd = Random(1947)
-    return List(count) {
-        Star(rnd.nextFloat(), rnd.nextFloat() * 0.75f, 0.6f + rnd.nextFloat() * 1.6f, rnd.nextFloat())
-    }
-}
-
-private fun DrawScope.drawStars(stars: List<Star>, phase: Float, alpha: Float = 0.8f) {
-    for (s in stars) {
-        val tw = 0.55f + 0.45f * sin((phase * 2f + s.twinkle) * 2f * PI.toFloat())
-        drawCircle(
-            color = Color.White,
-            radius = s.r * density,
-            center = Offset(s.x * size.width, s.y * size.height),
-            alpha = (alpha * tw).coerceIn(0f, 1f)
-        )
-    }
-}
-
-/** A sine-topped band from a baseline to the bottom edge. */
-private fun DrawScope.wavePath(baseline: Float, amp: Float, cycles: Float, shift: Float): Path {
-    val path = Path()
-    path.moveTo(0f, size.height)
-    val steps = 48
-    for (i in 0..steps) {
-        val x = size.width * i / steps
-        val y = baseline + amp * sin((x / size.width) * cycles * 2f * PI.toFloat() + shift)
-        path.lineTo(x, y)
-    }
-    path.lineTo(size.width, size.height)
-    path.close()
-    return path
-}
-
-private fun DrawScope.drawDawn(phase: Float) {
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(Color(0xFF130F3A), Color(0xFF4A1F63), Color(0xFFB8445C), Color(0xFFFF7A4F), Color(0xFFFFC06B)),
-            startY = 0f,
-            endY = size.height
-        )
-    )
-    val pulse = 0.9f + 0.1f * sin(phase * 2f * PI.toFloat())
-    val sun = Offset(size.width * 0.5f, size.height * 0.66f)
-    drawCircle(
-        brush = Brush.radialGradient(
-            listOf(Color(0xFFFFE6A3).copy(alpha = 0.55f * pulse), Color.Transparent),
-            center = sun,
-            radius = size.width * 0.55f
-        ),
-        radius = size.width * 0.55f,
-        center = sun
-    )
-    drawCircle(
-        brush = Brush.verticalGradient(
-            listOf(Color(0xFFFFE08A), Color(0xFFFF6B57)),
-            startY = sun.y - size.width * 0.17f,
-            endY = sun.y + size.width * 0.17f
-        ),
-        radius = size.width * 0.17f,
-        center = sun
-    )
-    // Haze bands low on the horizon.
-    for (i in 0 until 3) {
-        val y = size.height * (0.70f + 0.07f * i)
-        drawRect(
-            color = Color(0xFFFF9A6B),
-            topLeft = Offset(0f, y),
-            size = Size(size.width, size.height * 0.02f),
-            alpha = 0.18f - 0.05f * i
-        )
-    }
-}
-
-private fun DrawScope.drawMesh(phase: Float) {
-    drawRect(color = Color(0xFF0F1024))
-    val t = phase * 2f * PI.toFloat()
-    val blobs = listOf(
-        Triple(Color(0xFFB08DFF), Offset(0.2f + 0.08f * sin(t), 0.25f + 0.06f * cos(t)), 0.65f),
-        Triple(Color(0xFFFFB45A), Offset(0.85f + 0.06f * cos(t * 1.3f), 0.2f + 0.08f * sin(t * 1.1f)), 0.6f),
-        Triple(Color(0xFF3DDC97), Offset(0.75f + 0.07f * sin(t * 0.8f), 0.8f + 0.05f * cos(t)), 0.62f),
-        Triple(Color(0xFF3DE3F0), Offset(0.15f + 0.06f * cos(t * 0.9f), 0.85f + 0.07f * sin(t * 1.2f)), 0.58f)
-    )
-    for ((color, c, r) in blobs) {
-        val centre = Offset(c.x * size.width, c.y * size.height)
-        val radius = size.width * r
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0.12f), Color.Transparent),
-                center = centre,
-                radius = radius
-            ),
-            radius = radius,
-            center = centre
-        )
-    }
-}
-
-private fun DrawScope.drawOcean(phase: Float) {
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(Color(0xFF041B33), Color(0xFF07395C), Color(0xFF0A5C7A)),
-            startY = 0f,
-            endY = size.height
-        )
-    )
-    val t = phase * 2f * PI.toFloat()
-    val layers = listOf(
-        Triple(0.52f, Color(0xFF1CB8C9), 1.0f),
-        Triple(0.62f, Color(0xFF14A0C8), -1.4f),
-        Triple(0.72f, Color(0xFF0E7FB3), 2.1f),
-        Triple(0.82f, Color(0xFF0B5F93), -2.6f)
-    )
-    layers.forEachIndexed { i, (base, color, speed) ->
-        val path = wavePath(size.height * base, size.height * 0.03f, 1.6f + 0.4f * i, t * speed)
-        drawPath(
-            path = path,
-            brush = Brush.verticalGradient(
-                listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0.15f)),
-                startY = size.height * base - size.height * 0.03f,
-                endY = size.height
-            )
-        )
-    }
-    val moon = Offset(size.width * 0.78f, size.height * 0.16f)
-    drawCircle(
-        brush = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Transparent), center = moon, radius = size.width * 0.3f),
-        radius = size.width * 0.3f,
-        center = moon
-    )
-    drawCircle(color = Color(0xFFEAF6FF), radius = size.width * 0.06f, center = moon)
-}
-
-private fun DrawScope.drawSakura(phase: Float) {
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(Color(0xFF1E1030), Color(0xFF5A2454), Color(0xFFB54A7A), Color(0xFFFF9EB5)),
-            startY = 0f,
-            endY = size.height
-        )
-    )
-    val rnd = Random(7)
-    for (i in 0 until 26) {
-        val x = rnd.nextFloat()
-        val startY = rnd.nextFloat()
-        val r = 3f + rnd.nextFloat() * 9f
-        val speed = 0.4f + rnd.nextFloat() * 0.8f
-        val y = ((startY - phase * speed) % 1f + 1f) % 1f
-        val sway = 0.02f * sin((phase * 4f + i) * 2f * PI.toFloat())
-        drawCircle(
-            color = Color(0xFFFFD6E3),
-            radius = r * density,
-            center = Offset((x + sway) * size.width, y * size.height),
-            alpha = 0.35f + 0.4f * (1f - y)
-        )
-    }
-}
-
-private fun DrawScope.drawEmber(phase: Float) {
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(Color(0xFF07050A), Color(0xFF160909), Color(0xFF2A0E08)),
-            startY = 0f,
-            endY = size.height
-        )
-    )
-    val flicker = 0.85f + 0.15f * sin(phase * 2f * PI.toFloat() * 3f)
-    val core = Offset(size.width * 0.5f, size.height * 1.05f)
-    drawCircle(
-        brush = Brush.radialGradient(
-            listOf(Color(0xFFFFB15C).copy(alpha = 0.75f * flicker), Color(0xFFFF6A2B).copy(alpha = 0.35f), Color.Transparent),
-            center = core,
-            radius = size.width * 0.95f
-        ),
-        radius = size.width * 0.95f,
-        center = core
-    )
-    val rnd = Random(21)
-    for (i in 0 until 18) {
-        val x = rnd.nextFloat()
-        val startY = rnd.nextFloat()
-        val y = ((startY - phase * (0.5f + rnd.nextFloat())) % 1f + 1f) % 1f
-        drawCircle(
-            color = Color(0xFFFFC27A),
-            radius = (1.2f + rnd.nextFloat() * 1.6f) * density,
-            center = Offset(x * size.width, y * size.height),
-            alpha = (0.6f * y).coerceIn(0f, 0.6f)
-        )
-    }
-}
-
-private fun DrawScope.drawAurora(phase: Float, stars: List<Star>) {
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(Color(0xFF03081A), Color(0xFF07163A), Color(0xFF0A2548)),
-            startY = 0f,
-            endY = size.height
-        )
-    )
-    drawStars(stars, phase)
-    val t = phase * 2f * PI.toFloat()
-    val curtains = listOf(
-        Triple(0.30f, Color(0xFF3DDC97), 1.0f),
-        Triple(0.40f, Color(0xFF35C8E8), -0.7f),
-        Triple(0.50f, Color(0xFF9B7CFF), 1.3f)
-    )
-    curtains.forEachIndexed { i, (base, color, speed) ->
-        val baseline = size.height * base
-        val amp = size.height * (0.05f + 0.01f * i)
-        val path = wavePath(baseline, amp, 1.2f + 0.3f * i, t * speed)
-        drawPath(
-            path = path,
-            brush = Brush.verticalGradient(
-                listOf(color.copy(alpha = 0.50f), color.copy(alpha = 0.10f), Color.Transparent),
-                startY = baseline - amp,
-                endY = baseline + size.height * 0.35f
-            )
-        )
-    }
-    // Dark ground at the bottom.
-    drawRect(
-        brush = Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF02050F)), startY = size.height * 0.72f, endY = size.height),
-        topLeft = Offset(0f, size.height * 0.72f),
-        size = Size(size.width, size.height * 0.28f)
-    )
-}
-
-private fun DrawScope.drawNebula(phase: Float, stars: List<Star>) {
-    drawRect(color = Color(0xFF090516))
-    val t = phase * 2f * PI.toFloat()
-    val clouds = listOf(
-        Triple(Color(0xFFB23FFF), 0.0f, 0.55f),
-        Triple(Color(0xFF7C5CFF), 2.1f, 0.5f),
-        Triple(Color(0xFFFF5FA8), 4.2f, 0.45f),
-        Triple(Color(0xFF2B96FF), 1.0f, 0.4f)
-    )
-    for ((color, offset, r) in clouds) {
-        val a = t * 0.5f + offset
-        val centre = Offset(size.width * (0.5f + 0.28f * cos(a)), size.height * (0.45f + 0.22f * sin(a)))
-        val radius = size.width * r
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(color.copy(alpha = 0.42f), color.copy(alpha = 0.08f), Color.Transparent),
-                center = centre,
-                radius = radius
-            ),
-            radius = radius,
-            center = centre
-        )
-    }
-    drawStars(stars, phase, alpha = 0.9f)
-}
-
-private fun DrawScope.drawMidnight(stars: List<Star>) {
-    drawRect(
-        brush = Brush.verticalGradient(listOf(Color(0xFF080A16), Color(0xFF10132A)), startY = 0f, endY = size.height)
-    )
-    drawStars(stars, 0.3f, alpha = 0.35f)
-}
-```
-
-
----
-
-## `app/src/main/java/com/amrit/jaago/ui/Waveform.kt`
-
-```kotlin
-package com.amrit.jaago.ui
-
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import com.amrit.jaago.alarm.ToneSynth
+import com.amrit.jaago.R
+import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.SoundProfile
-import kotlin.math.abs
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.SoundPreview
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Choices
+import com.amrit.jaago.ui.kit.Field
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.NumberPad
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.SunSlider
+import com.amrit.jaago.ui.kit.SunSwitch
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.Photos
+import com.amrit.jaago.ui.scene.Thumb
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-/**
- * Measures one second of a profile and reduces it to a handful of peak values.
- * The bars you see are the real signal, so a gated profile shows gaps and a
- * sweeping one shows a solid block. Computed once per profile per process.
- */
-object WaveformCache {
-
-    private const val BUCKETS = 44
-    private val cache = HashMap<String, FloatArray>()
-
-    fun bars(profile: SoundProfile): FloatArray {
-        cache[profile.id]?.let { return it }
-        val result = measure(profile)
-        cache[profile.id] = result
-        return result
-    }
-
-    private fun measure(profile: SoundProfile): FloatArray {
-        // The system ringtone is a file we cannot inspect, so show a neutral shape.
-        if (profile == SoundProfile.SYSTEM) {
-            return FloatArray(BUCKETS) { i ->
-                0.35f + 0.3f * abs(kotlin.math.sin(i * 0.45)).toFloat()
+@Composable
+internal fun BoxScope.EditSheets(
+    panel: Panel?,
+    app: AppState,
+    alarm: Alarm,
+    light: Float,
+    is24: Boolean,
+    onChange: (Alarm) -> Unit,
+    onSave: () -> Unit,
+    onClose: () -> Unit
+) {
+    Sheet(
+        panel,
+        title = {
+            when (it) {
+                Panel.TIME -> null
+                Panel.SOUND -> "What wakes you"
+                Panel.SNOOZE -> "Snooze"
+                Panel.VIEW -> "What you wake up to"
+                Panel.NAME -> "Name"
+                Panel.GIVE_UP -> "If nobody solves it"
+                Panel.LEAVE -> "Keep your changes?"
+            }
+        },
+        sub = {
+            when (it) {
+                Panel.SNOOZE -> "Every snooze adds one question to your missions."
+                Panel.GIVE_UP -> "It stops by itself after this long and is written down as missed."
+                Panel.LEAVE -> if (app.isNew) "This alarm is not saved yet." else "They are not saved yet."
+                else -> null
+            }
+        },
+        onClose = { SoundPreview.stop(); onClose() }
+    ) {
+        when (it) {
+            Panel.TIME -> TypeTime(alarm.minuteOfDay, is24) { m ->
+                onChange(alarm.copy(hour = m / 60, minute = m % 60))
+                onClose()
+            }
+            Panel.SOUND -> Sounds(alarm, onChange)
+            Panel.SNOOZE -> Snoozes(alarm, onChange)
+            Panel.VIEW -> Views(alarm, light, onChange)
+            Panel.NAME -> Name(alarm, onChange, onClose)
+            Panel.GIVE_UP -> {
+                Choices(listOf(1, 5, 10, 15, 30, 60).map { m -> m to "$m" }, alarm.autoSilenceMinutes, height = 50.dp) { m ->
+                    onChange(alarm.copy(autoSilenceMinutes = m))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("minutes", style = Type.Small, color = Hue.Snow50)
+                Done(onClose)
+            }
+            Panel.LEAVE -> {
+                BigButton("Save", onClick = onSave)
+                Spacer(Modifier.height(10.dp))
+                BigButton(if (app.isNew) "Leave without saving" else "Throw the changes away", tint = Tint.SOFT) {
+                    onClose()
+                    app.back()
+                }
             }
         }
-        val synth = ToneSynth(profile)
-        val perBucket = ToneSynth.SAMPLE_RATE / BUCKETS
-        val chunk = ShortArray(perBucket)
-        val out = FloatArray(BUCKETS)
-        for (b in 0 until BUCKETS) {
-            synth.render(chunk, perBucket)
-            var peak = 0
-            // Every 7th sample is plenty to find the peak of a bucket.
-            var i = 0
-            while (i < perBucket) {
-                val v = abs(chunk[i].toInt())
-                if (v > peak) peak = v
-                i += 7
-            }
-            out[b] = (peak / 32767f).coerceIn(0f, 1f)
-        }
-        // The first bucket catches the volume ramp, so normalise against the loudest.
-        val loudest = (out.maxOrNull() ?: 1f).coerceAtLeast(0.001f)
-        for (b in out.indices) out[b] = (out[b] / loudest).coerceIn(0.06f, 1f)
-        return out
     }
 }
 
-/**
- * Bar chart of the tone. When [playing] is true a highlight sweeps across it so
- * you can tell which card is making the noise.
- */
 @Composable
-fun WaveformBars(
-    profile: SoundProfile,
-    from: Color,
-    to: Color,
-    playing: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val bars = remember(profile) { WaveformCache.bars(profile) }
-    val transition = rememberInfiniteTransition()
-    val sweep by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1400), RepeatMode.Restart)
-    )
+private fun Done(onClose: () -> Unit) {
+    Spacer(Modifier.height(20.dp))
+    BigButton("Done", onClick = onClose)
+}
 
-    Canvas(modifier = modifier) {
-        val count = bars.size
-        val gap = size.width / (count * 5f)
-        val barWidth = (size.width - gap * (count - 1)) / count
-        val brush = Brush.verticalGradient(listOf(to, from))
-        for (i in 0 until count) {
-            val value = bars[i]
-            val h = (size.height * value).coerceAtLeast(size.height * 0.05f)
-            val x = i * (barWidth + gap)
-            val near = if (playing) {
-                val d = abs(i / (count - 1f) - sweep)
-                (1f - (d * 5f)).coerceIn(0f, 1f)
-            } else {
-                0f
-            }
-            drawRoundRect(
-                brush = brush,
-                topLeft = Offset(x, (size.height - h) / 2f),
-                size = Size(barWidth, h),
-                cornerRadius = CornerRadius(barWidth / 2f),
-                alpha = if (playing) (0.45f + 0.55f * near) else 0.85f
-            )
+// ------------------------------------------------------------------ typing the time
+
+/** Reads "530" as 5:30, "1745" as 17:45, "7" as 7:00. Null while it is no time yet. */
+internal fun readTime(typed: String, is24: Boolean, pm: Boolean): Int? {
+    if (typed.isEmpty()) return null
+    val h: Int
+    val m: Int
+    when (typed.length) {
+        1 -> { h = typed.toInt(); m = 0 }
+        2 -> { h = typed.toInt(); m = 0; if (h > (if (is24) 23 else 12)) return null }
+        3 -> { h = typed.take(1).toInt(); m = typed.drop(1).toInt() }
+        else -> { h = typed.take(2).toInt(); m = typed.substring(2, 4).toInt() }
+    }
+    if (m > 59 || h > 23) return null
+    // 17:45 can only mean one thing, whichever clock is used.
+    if (is24 || h > 12 || h == 0) return h * 60 + m
+    return (h % 12 + if (pm) 12 else 0) * 60 + m
+}
+
+/** What has been typed, with the colon where it belongs, and what is still missing. */
+internal fun typedParts(typed: String, is24: Boolean): Pair<String, String> = when (typed.length) {
+    0 -> "" to ""
+    1 -> typed to ":00"
+    2 -> if (typed.toInt() <= (if (is24) 23 else 12)) typed to ":00" else "${typed[0]}:${typed[1]}" to "0"
+    3 -> "${typed[0]}:${typed.drop(1)}" to ""
+    else -> "${typed.take(2)}:${typed.drop(2)}" to ""
+}
+
+@Composable
+private fun TypeTime(minute: Int, is24: Boolean, onDone: (Int) -> Unit) {
+    var typed by remember { mutableStateOf("") }
+    var pm by remember { mutableStateOf(minute >= 720) }
+    val value = readTime(typed, is24, pm)
+    val wrong = typed.length >= 3 && value == null
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val (have, missing) = typedParts(typed, is24)
+        Text(
+            buildAnnotatedString {
+                if (typed.isEmpty()) withStyle(SpanStyle(Hue.Snow30)) { append(Say.clock(minute, is24)) }
+                else {
+                    withStyle(SpanStyle(if (wrong) Hue.Rose else Hue.Snow)) { append(have) }
+                    withStyle(SpanStyle(Hue.Snow30)) { append(missing) }
+                }
+            },
+            Modifier.weight(1f), style = Type.of(66.0, 640, 1.1, -.05), maxLines = 1
+        )
+        if (!is24) Choices(listOf(false to "am", true to "pm"), pm, Modifier.width(128.dp), 50.dp) { pm = it }
+    }
+    Spacer(Modifier.height(16.dp))
+    NumberPad(
+        canFinish = value != null,
+        onDigit = { if (typed.length < 4) typed += it },
+        onBack = { typed = typed.dropLast(1) },
+        onClear = { typed = "" },
+        onDone = { value?.let(onDone) }
+    )
+}
+
+// ------------------------------------------------------------------------- sound
+
+@Composable
+private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
+    val context = LocalContext.current
+    var playing by remember { mutableStateOf<SoundProfile?>(null) }
+    LaunchedEffect(playing) {
+        if (playing != null) {
+            delay(7000)
+            playing = null
         }
     }
+    DisposableEffect(Unit) { onDispose { SoundPreview.stop() } }
+    fun toggle(s: SoundProfile) {
+        if (playing == s) {
+            SoundPreview.stop()
+            playing = null
+        } else {
+            SoundPreview.play(context, s, alarm.extraLoud)
+            playing = s
+        }
+    }
+    SoundProfile.values().forEach { s ->
+        val chosen = s == alarm.sound
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 62.dp).tap(s.title, Role.RadioButton, dip = .985f) {
+                onChange(alarm.copy(sound = s))
+                if (playing != null) toggle(s)
+            },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Mark(chosen)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f).padding(vertical = 7.dp)) {
+                Text(s.title, style = Type.Row, color = Hue.Snow)
+                Text(s.blurb, style = Type.Small, color = Hue.Snow50)
+            }
+            Spacer(Modifier.width(10.dp))
+            val on = playing == s
+            Box(
+                Modifier.size(44.dp).tap(if (on) "Stop" else "Listen", dip = .9f) { toggle(s) }
+                    .background(if (on) Hue.Sun else Hue.High, CircleShape),
+                contentAlignment = Alignment.Center
+            ) { Sym(if (on) R.drawable.ic_stop_fill else R.drawable.ic_play_arrow_fill, 24.dp, if (on) Hue.OnSun else Hue.Snow) }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    Row(Modifier.fillMaxWidth()) {
+        Text("Volume", Modifier.weight(1f), style = Type.Row, color = Hue.Snow)
+        Text("${alarm.volumePercent}%", style = Type.Row, color = Hue.Snow70)
+    }
+    SunSlider((alarm.volumePercent - 10) / 90f, "Volume", 9) { v ->
+        onChange(alarm.copy(volumePercent = 10 + (v * 9).roundToInt() * 10))
+    }
+    Text("Your phone is set to this while it rings, and put back after.", style = Type.Small, color = Hue.Snow50)
+    Spacer(Modifier.height(18.dp))
+    Text("Gets loud slowly", style = Type.Row, color = Hue.Snow)
+    Spacer(Modifier.height(9.dp))
+    Choices(
+        listOf(0 to "Off", 30 to "30 s", 60 to "1 min", 120 to "2 min", 300 to "5 min"), alarm.rampSeconds
+    ) { onChange(alarm.copy(rampSeconds = it)) }
+    Spacer(Modifier.height(10.dp))
+    SwitchRow(R.drawable.ic_volume_up_fill, "Extra loud", "Pushes the tone until it bites", alarm.extraLoud) {
+        onChange(alarm.copy(extraLoud = it))
+    }
+    SwitchRow(R.drawable.ic_mobile_vibrate, "Buzz too", null, alarm.vibrate) { onChange(alarm.copy(vibrate = it)) }
+}
+
+@Composable
+internal fun SwitchRow(icon: Int, title: String, sub: String?, on: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
+    OptionRow(icon, title, sub, modifier, trailing = { SunSwitch(on, title, onChange = onChange) })
+}
+
+/** A small sun for the chosen one, an empty ring for the others. */
+@Composable
+internal fun Mark(on: Boolean) {
+    Box(
+        Modifier.size(24.dp).then(
+            if (on) Modifier.background(Hue.Sun, CircleShape) else Modifier.border(2.dp, Hue.Snow30, CircleShape)
+        ),
+        contentAlignment = Alignment.Center
+    ) { if (on) Sym(R.drawable.ic_check, 17.dp, Hue.OnSun) }
+}
+
+// ------------------------------------------------------------------------ snooze
+
+@Composable
+private fun Snoozes(alarm: Alarm, onChange: (Alarm) -> Unit) {
+    val minutes = if (alarm.snoozeEnabled) alarm.snoozeMinutes else 0
+    Choices(listOf(0 to "None", 3 to "3", 5 to "5", 10 to "10", 15 to "15"), minutes, height = 50.dp) {
+        onChange(alarm.copy(snoozeMinutes = it, maxSnoozes = alarm.maxSnoozes.coerceAtLeast(1)))
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(if (minutes == 0) "It rings until you are up." else "minutes each time", style = Type.Small, color = Hue.Snow50)
+    if (minutes > 0) {
+        Spacer(Modifier.height(20.dp))
+        Text("How many times", style = Type.Row, color = Hue.Snow)
+        Spacer(Modifier.height(9.dp))
+        Choices(listOf(1 to "1", 2 to "2", 3 to "3", 5 to "5"), alarm.maxSnoozes, height = 50.dp) {
+            onChange(alarm.copy(maxSnoozes = it))
+        }
+    }
+    Spacer(Modifier.height(4.dp))
+}
+
+// --------------------------------------------------------------------- landscape
+
+@Composable
+private fun Views(alarm: Alarm, light: Float, onChange: (Alarm) -> Unit) {
+    val context = LocalContext.current
+    val notices = LocalNotices.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var last by remember { mutableStateOf(alarm.photo) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            busy = true
+            val id = Photos.import(context, uri)
+            busy = false
+            if (id == null) notices.show("That picture could not be opened", R.drawable.ic_error_fill)
+            else {
+                last = id
+                onChange(alarm.copy(wallpaper = id))
+            }
+        }
+    }
+    fun pick() = picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        ViewCard("Himalaya", alarm.photo == null, Modifier.weight(1f), onClick = { onChange(alarm.copy(wallpaper = "auto")) }) {
+            Thumb(light, null, it)
+        }
+        val own = last
+        ViewCard(if (busy) "One moment" else "My photo", alarm.photo != null, Modifier.weight(1f), onClick = {
+            if (own != null && alarm.photo == null) onChange(alarm.copy(wallpaper = own)) else pick()
+        }) {
+            if (own != null) Thumb(light, own, it)
+            else Box(it.background(Hue.Raised), contentAlignment = Alignment.Center) { Sym(R.drawable.ic_image_fill, 34.dp, Hue.Snow50) }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    Text(
+        "The Himalaya follows the real light of your city, from night to day. A photo stays as it is.",
+        style = Type.Small, color = Hue.Snow50
+    )
+    Spacer(Modifier.height(6.dp))
+}
+
+@Composable
+private fun ViewCard(name: String, on: Boolean, modifier: Modifier, onClick: () -> Unit, picture: @Composable (Modifier) -> Unit) {
+    Column(modifier.tap(name, Role.RadioButton, onClick = onClick)) {
+        Box(
+            Modifier.fillMaxWidth().height(128.dp)
+                .border(3.dp, if (on) Hue.Sun else Color.Transparent, RoundedCornerShape(26.dp)).padding(5.dp)
+        ) { picture(Modifier.fillMaxWidth().height(118.dp).clip(RoundedCornerShape(21.dp))) }
+        Spacer(Modifier.height(7.dp))
+        Text(name, Modifier.fillMaxWidth(), style = Type.of(15.0, 600, 1.2, align = TextAlign.Center), color = if (on) Hue.Snow else Hue.Snow70)
+    }
+}
+
+// -------------------------------------------------------------------------- name
+
+@Composable
+private fun Name(alarm: Alarm, onChange: (Alarm) -> Unit, onClose: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        delay(260)
+        runCatching { focus.requestFocus() }
+    }
+    Field(
+        alarm.label, "Polity revision", Modifier.focusRequester(focus),
+        keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        actions = KeyboardActions(onDone = { onClose() }),
+        leading = R.drawable.ic_label
+    ) { onChange(alarm.copy(label = it.take(40))) }
+    Done(onClose)
 }
 ```
 
-
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/WheelTimePicker.kt`
+## `app/src/main/java/com/amrit/jaago/ui/edit/MissionsPage.kt`
 
 ```kotlin
-package com.amrit.jaago.ui
+package com.amrit.jaago.ui.edit
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextMid
+import androidx.compose.ui.zIndex
+import com.amrit.jaago.R
+import com.amrit.jaago.challenge.MathChallenge
+import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.TypingDifficulty
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Choices
+import com.amrit.jaago.ui.kit.Dot
+import com.amrit.jaago.ui.kit.Field
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Pill
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.Stepper
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.ring.pretty
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-private val ItemHeight = 60.dp
+/** The mission being set up. [slot] is where it stands in the list, or null for a new one. */
+class Setup(val spec: ChallengeSpec, val slot: Int?)
 
-/**
- * Hour and minute wheels, plus an AM/PM wheel when the phone is set to 12 hour
- * time. The selected row sits in a lit slot; each number ticks as it passes.
- */
+/** Choose what has to be done before it goes quiet, and in which order. */
 @Composable
-fun WheelTimePicker(
-    hour: Int,
-    minute: Int,
-    is24: Boolean,
-    accent: Color,
-    onChange: (hour: Int, minute: Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val latestHour by rememberUpdatedState(hour)
-    val latestMinute by rememberUpdatedState(minute)
+fun MissionsPage(app: AppState, openWith: Setup? = null) {
+    val alarm = app.draft ?: return
+    val page = LocalPage.current
+    val notices = LocalNotices.current
+    val missions = alarm.challenges
+    var setup by remember { mutableStateOf(openWith) }
+    val scroll = rememberScrollState()
 
-    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ItemHeight)
-                .background(accent.copy(alpha = 0.10f), RoundedCornerShape(18.dp))
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (is24) {
-                Wheel(
-                    count = 24,
-                    selected = hour,
-                    label = { String.format("%02d", it) },
-                    onSelected = { onChange(it, latestMinute) },
-                    modifier = Modifier.width(92.dp)
-                )
-            } else {
-                Wheel(
-                    count = 12,
-                    selected = hour % 12,
-                    label = { if (it == 0) "12" else String.format("%02d", it) },
-                    onSelected = { index ->
-                        val pm = latestHour >= 12
-                        onChange(index + if (pm) 12 else 0, latestMinute)
-                    },
-                    modifier = Modifier.width(92.dp)
+    fun change(list: List<ChallengeSpec>) { app.draft = (app.draft ?: alarm).copy(challenges = list) }
+
+    fun add(kind: Kind) {
+        if (missions.size >= Alarm.MAX_MISSIONS) {
+            notices.show("Five is the most. Take one away first.", R.drawable.ic_info)
+            return
+        }
+        when (kind) {
+            Kind.MATHS -> setup = Setup(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3), null)
+            Kind.TYPE -> setup = Setup(ChallengeSpec.Typing(TypingDifficulty.HARD, 1), null)
+            Kind.BARCODE -> { app.scanSlot = null; app.open(Screen.SCAN) }
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(Hue.Ground)) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Text("How will you wake?", Modifier.padding(start = 24.dp, top = 92.dp + page.top), style = Type.Title, color = Hue.Snow)
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Kind.values().forEach { kind ->
+                    val places = missions.indices.filter { kindOf(missions[it]) == kind }.map { it + 1 }
+                    MissionTile(kind, places, Modifier.weight(1f)) { add(kind) }
+                }
+            }
+            Spacer(Modifier.height(34.dp))
+            Text(
+                if (missions.isEmpty()) "Nothing to solve yet" else "In this order",
+                Modifier.padding(horizontal = 24.dp), style = Type.Section, color = Hue.Snow
+            )
+            if (missions.isEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Without a mission it stops with one pull. Tap a card above to make it harder.",
+                    Modifier.padding(horizontal = 24.dp), style = Type.Note, color = Hue.Snow70
                 )
             }
-            Text(
-                ":",
-                fontSize = 38.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextHi,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-            Wheel(
-                count = 60,
-                selected = minute,
-                label = { String.format("%02d", it) },
-                onSelected = { onChange(latestHour, it) },
-                modifier = Modifier.width(92.dp)
-            )
-            if (!is24) {
-                Wheel(
-                    count = 2,
-                    selected = if (hour >= 12) 1 else 0,
-                    label = { if (it == 0) "a.m." else "p.m." },
-                    onSelected = { half -> onChange((latestHour % 12) + half * 12, latestMinute) },
-                    centreSize = 24.sp,
-                    sideSize = 20.sp,
-                    modifier = Modifier.width(78.dp)
+            Spacer(Modifier.height(14.dp))
+            Order(missions, onOrder = { change(it) }) { i ->
+                val spec = missions[i]
+                setup = Setup(spec, i)
+            }
+            Spacer(Modifier.height(150.dp + page.bottom))
+        }
+
+        TopFade({ Hue.Ground }, scroll, buttons = true, after = 4.dp)
+        Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
+        }
+        Tray(missions, Modifier.align(Alignment.BottomCenter)) { app.back() }
+
+        SetupSheet(setup, app, alarm, onChange = { app.draft = it }, onClose = { setup = null })
+    }
+}
+
+private fun kindOf(c: ChallengeSpec): Kind = when (c) {
+    is ChallengeSpec.Maths -> Kind.MATHS
+    is ChallengeSpec.Typing -> Kind.TYPE
+    is ChallengeSpec.Barcode -> Kind.BARCODE
+}
+
+/** The missions on their road to the sun. Drag one by its handle to move it. */
+@Composable
+private fun Order(missions: List<ChallengeSpec>, onOrder: (List<ChallengeSpec>) -> Unit, onOpen: (Int) -> Unit) {
+    val rowHeight = 66.dp
+    val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    var held by remember { mutableIntStateOf(-1) }
+    var moved by remember { mutableFloatStateOf(0f) }
+    val list by rememberUpdatedState(missions)
+
+    fun target(rowPx: Float): Int =
+        if (held < 0) -1 else (held + (moved / rowPx).roundToInt()).coerceIn(0, list.lastIndex.coerceAtLeast(0))
+
+    fun swap(from: Int, to: Int) {
+        if (from == to || from !in list.indices || to !in list.indices) return
+        onOrder(list.toMutableList().apply { add(to, removeAt(from)) })
+    }
+
+    Box(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().drawBehind {
+                // The dotted road behind the icons, down to the sun
+                val u = 1.dp.toPx()
+                var y = 33 * u
+                val end = missions.size * rowHeight.toPx() + 33 * u
+                while (y < end) {
+                    drawCircle(Hue.Snow30, 1.25f * u, Offset(47 * u, y))
+                    y += 5 * u
+                }
+            }
+        ) {
+            missions.forEachIndexed { i, spec ->
+                val lifted = held == i
+                val shift by animateFloatAsState(
+                    if (held < 0 || lifted) 0f else with(androidx.compose.ui.platform.LocalDensity.current) {
+                        val h = rowHeight.toPx()
+                        val t = target(h)
+                        if (i in (held + 1)..t) -h else if (i in t until held) h else 0f
+                    }, spring(.8f, 500f), label = "shift"
                 )
+                Row(
+                    Modifier.fillMaxWidth().height(rowHeight).zIndex(if (lifted) 1f else 0f)
+                        .graphicsLayer {
+                            translationY = if (lifted) moved else if (held >= 0) shift else 0f
+                            val s = if (lifted) 1.02f else 1f
+                            scaleX = s
+                            scaleY = s
+                        }
+                        .padding(horizontal = 16.dp, vertical = 3.dp)
+                        .then(if (lifted) Modifier.background(Hue.Raised, RoundedCornerShape(24.dp)) else Modifier)
+                        .semantics {
+                            customActions = listOf(
+                                CustomAccessibilityAction("Move up") { swap(i, i - 1); true },
+                                CustomAccessibilityAction("Move down") { swap(i, i + 1); true }
+                            )
+                        },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        Modifier.weight(1f).height(60.dp).tap("Change", dip = .985f) { onOpen(i) }.padding(start = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Dot(Say.icon(spec))
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(Say.name(spec), style = Type.Row, color = Hue.Snow, maxLines = 1)
+                            Text(Say.detail(spec), style = Type.Small, color = Hue.Snow50, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (missions.size > 1) Handle(
+                        Modifier.pointerInput(i, missions.size) {
+                            val h = rowHeight.toPx()
+                            detectVerticalDragGestures(
+                                onDragStart = { held = i; moved = 0f; Buzz.long(view) },
+                                onDragEnd = {
+                                    val from = held
+                                    val to = target(h)
+                                    scope.launch {
+                                        Animatable(moved).animateTo((to - from) * h, spring(.9f, 700f)) { moved = value }
+                                        swap(from, to)
+                                        held = -1
+                                        moved = 0f
+                                    }
+                                },
+                                onDragCancel = { held = -1; moved = 0f }
+                            ) { change, dy ->
+                                change.consume()
+                                val before = target(h)
+                                moved = (moved + dy).coerceIn(-i * h - h * .3f, (list.lastIndex - i) * h + h * .3f)
+                                if (target(h) != before) Buzz.tick(view)
+                            }
+                        }
+                    )
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().height(rowHeight).padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Dot(R.drawable.ic_light_mode_fill, background = Hue.Sun, tint = Hue.OnSun)
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text("Awake", style = Type.Row, color = Hue.Snow)
+                    Text("Only now it goes quiet", style = Type.Small, color = Hue.Snow50)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun Wheel(
-    count: Int,
-    selected: Int,
-    label: (Int) -> String,
-    onSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    centreSize: TextUnit = 44.sp,
-    sideSize: TextUnit = 30.sp
-) {
-    val density = LocalDensity.current
-    val itemPx = with(density) { ItemHeight.toPx() }
-    val haptics = LocalHapticFeedback.current
-    val report by rememberUpdatedState(onSelected)
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceIn(0, count - 1))
-
-    val centred by remember {
-        derivedStateOf {
-            val extra = if (state.firstVisibleItemScrollOffset > itemPx / 2f) 1 else 0
-            (state.firstVisibleItemIndex + extra).coerceIn(0, count - 1)
+private fun Handle(modifier: Modifier) {
+    Box(modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(18.dp, 14.dp)) {
+            val h = 2.4f.dp.toPx()
+            for (y in listOf(0f, (size.height - h) / 2, size.height - h)) {
+                drawRoundRect(Hue.Snow50, Offset(0f, y), Size(size.width, h), CornerRadius(h / 2))
+            }
         }
     }
+}
 
-    var lastReported by remember { mutableStateOf(selected.coerceIn(0, count - 1)) }
-    LaunchedEffect(centred) {
-        if (centred != lastReported) {
-            lastReported = centred
-            report(centred)
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        }
-    }
-
-    LaunchedEffect(state.isScrollInProgress) {
-        if (!state.isScrollInProgress) state.animateScrollToItem(centred)
-    }
-
-    LazyColumn(
-        state = state,
-        modifier = modifier.height(ItemHeight * 3),
-        contentPadding = PaddingValues(vertical = ItemHeight),
-        horizontalAlignment = Alignment.CenterHorizontally
+@Composable
+private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onDone: () -> Unit) {
+    val page = LocalPage.current
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)).background(Hue.Sheet)
+            .padding(start = 24.dp, end = 20.dp, top = 18.dp, bottom = page.bottom + 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        items(count) { index ->
-            val isCentre = index == centred
-            Box(
-                modifier = Modifier.height(ItemHeight).fillMaxWidth(),
+        Column(Modifier.weight(1f)) {
+            Text(Say.effort(missions), style = Type.of(16.5, 620, 1.25), color = Hue.Snow, maxLines = 1)
+            Spacer(Modifier.height(7.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (missions.isEmpty()) Text("One pull and it stops", style = Type.Small, color = Hue.Snow70)
+                // Five of them have to stand closer together.
+                val gap = if (missions.size > 4) 2.dp else 6.dp
+                missions.forEachIndexed { i, c ->
+                    if (i > 0) Sym(R.drawable.ic_arrow_forward, 15.dp, Hue.Snow50, modifier = Modifier.padding(horizontal = gap).size(15.dp))
+                    Sym(Say.icon(c, filled = true), 22.dp, Hue.Sun)
+                }
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Pill("Done", height = 52.dp, onClick = onDone)
+    }
+}
+
+// ------------------------------------------------------------- setting one up
+
+@Composable
+private fun BoxScope.SetupSheet(setup: Setup?, app: AppState, alarm: Alarm, onChange: (Alarm) -> Unit, onClose: () -> Unit) {
+    Sheet(
+        setup,
+        title = { Say.name(it.spec) },
+        sub = {
+            when (it.spec) {
+                is ChallengeSpec.Maths -> "A wrong answer costs three seconds and brings a new question."
+                is ChallengeSpec.Typing -> "Letter by letter. Pasting does not work."
+                is ChallengeSpec.Barcode -> "You get up, find it and scan it again."
+            }
+        },
+        onClose = onClose
+    ) { s ->
+        var spec by remember(s) { mutableStateOf(s.spec) }
+        fun keep() {
+            val list = alarm.challenges.toMutableList()
+            if (s.slot != null && s.slot in list.indices) list[s.slot] = spec
+            else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
+            onChange((app.draft ?: alarm).copy(challenges = list))
+            onClose()
+        }
+        when (val now = spec) {
+            is ChallengeSpec.Maths -> {
+                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Spacer(Modifier.height(12.dp))
+                Example(remember(now.difficulty) { pretty(MathChallenge.generate(now.difficulty).prompt) })
+                Spacer(Modifier.height(12.dp))
+                Stepper(now.count, 1..10, "${now.count} question" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
+            }
+            is ChallengeSpec.Typing -> {
+                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Spacer(Modifier.height(12.dp))
+                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty) })
+                Spacer(Modifier.height(12.dp))
+                Stepper(now.count, 1..5, "${now.count} paragraph" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
+                Spacer(Modifier.height(6.dp))
+                val draft = app.draft ?: alarm
+                SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
+                    onChange(draft.copy(strictTyping = it))
+                }
+                OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
+                    onClose()
+                    app.open(Screen.PASSAGES)
+                })
+            }
+            is ChallengeSpec.Barcode -> {
+                Text("What is it, and where?", style = Type.Row, color = Hue.Snow)
+                Spacer(Modifier.height(9.dp))
+                Field(
+                    now.label, "Toothpaste, bathroom shelf",
+                    keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    actions = KeyboardActions(onDone = { keep() })
+                ) { spec = now.copy(label = it.take(40)) }
+                Spacer(Modifier.height(8.dp))
+                OptionRow(R.drawable.ic_barcode_scanner, "Scan another code", "Now: ${now.format} ${mask(now.value)}", onClick = {
+                    app.scanSlot = s.slot
+                    onClose()
+                    app.open(Screen.SCAN)
+                })
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        BigButton(if (s.slot == null) "Add it" else "Done") { keep() }
+        if (s.slot != null) {
+            Spacer(Modifier.height(10.dp))
+            BigButton("Take it away", tint = Tint.ROSE) {
+                onChange(alarm.copy(challenges = alarm.challenges.filterIndexed { i, _ -> i != s.slot }))
+                onClose()
+            }
+        }
+    }
+}
+
+/** What it can look like at five in the morning. */
+@Composable
+private fun Example(text: String) {
+    Column(Modifier.fillMaxWidth().background(Hue.Low, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 14.dp)) {
+        Text("For example", style = Type.Label, color = Hue.Snow50)
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text,
+            style = if (text.length < 22) Type.of(24.0, 640, 1.2) else Type.of(16.0, 540, 1.35),
+            color = Hue.Snow, maxLines = 3, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/edit/ScanPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.edit
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Dot
+import com.amrit.jaago.ui.kit.Field
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.scan.ScanMood
+import com.amrit.jaago.ui.scan.ScanView
+
+private class Hit(val value: String, val format: String)
+
+/** Save a code to look for in the morning. Only its text is kept, on this phone. */
+@Composable
+fun ScanPage(app: AppState, found: Pair<String, String>? = null) {
+    val page = LocalPage.current
+    val view = LocalView.current
+    val focus = LocalFocusManager.current
+    var hit by remember { mutableStateOf(found?.let { Hit(it.first, it.second) }) }
+    var place by remember {
+        mutableStateOf((app.scanSlot?.let { app.draft?.challenges?.getOrNull(it) } as? ChallengeSpec.Barcode)?.label.orEmpty())
+    }
+
+    fun use(h: Hit) {
+        val alarm = app.draft ?: return app.back()
+        val spec = ChallengeSpec.Barcode(h.value, h.format, place.trim())
+        val list = alarm.challenges.toMutableList()
+        val slot = app.scanSlot
+        if (slot != null && slot in list.indices) list[slot] = spec
+        else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
+        app.draft = alarm.copy(challenges = list)
+        app.scanSlot = null
+        app.back()
+    }
+
+    Box(Modifier.fillMaxSize().background(Hue.Ground)) {
+        ScanView(
+            "Scan something\nfar from your bed", "Toothpaste, a book, the tea packet. Any barcode or QR code.",
+            if (hit == null) ScanMood.LOOKING else ScanMood.FOUND,
+            onFailure = {},
+            onCode = { value, format ->
+                if (hit == null) {
+                    Buzz.yes(view)
+                    hit = Hit(value, format)
+                }
+            }
+        ) {
+            Text(
+                "It has to be there every morning.",
+                style = Type.of(15.0, 520, 1.3, align = TextAlign.Center), color = Hue.Snow70
+            )
+        }
+        Box(Modifier.padding(start = 14.dp, top = 44.dp + page.top)) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.scanSlot = null; app.back() }
+        }
+
+        Sheet(hit, onClose = { hit = null }) { h ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Dot(R.drawable.ic_check, 52.dp, Hue.Leaf, Hue.OnLeaf, 30.dp)
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text("Got it", style = Type.Header, color = Hue.Snow)
+                    Text("${h.format}  ${mask(h.value)}", style = Type.Note, color = Hue.Snow70, maxLines = 1)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Text("What is it, and where?", style = Type.Row, color = Hue.Snow)
+            Spacer(Modifier.height(9.dp))
+            Field(
+                place, "Toothpaste, bathroom shelf",
+                keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                actions = KeyboardActions(onDone = { focus.clearFocus() })
+            ) { place = it.take(40) }
+            Spacer(Modifier.height(8.dp))
+            Text("You will read this half asleep. Only this exact code stops the alarm.", style = Type.Small, color = Hue.Snow50)
+            Spacer(Modifier.height(20.dp))
+            BigButton("Use this code") { use(h) }
+            Spacer(Modifier.height(10.dp))
+            BigButton("Scan something else", Modifier.fillMaxWidth(), tint = Tint.SOFT) { hit = null }
+        }
+    }
+}
+
+/** Enough of the code to recognise it, not enough to type it from memory. */
+internal fun mask(value: String): String {
+    val v = value.trim()
+    return when {
+        v.length <= 4 -> "•".repeat(v.length)
+        v.length <= 10 -> v.take(2) + "•".repeat(v.length - 4) + v.takeLast(2)
+        else -> v.take(3) + "••••••" + v.takeLast(3)
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/edit/Tiles.kt`
+
+```kotlin
+package com.amrit.jaago.ui.edit
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.Numerals
+
+enum class Kind(val label: String) { MATHS("Maths"), TYPE("Type it out"), BARCODE("Barcode") }
+
+/** A mission as a small poster. [places] are its turns in the morning, first is 1. */
+@Composable
+fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val measurer = rememberTextMeasurer()
+    val numerals = remember { Numerals(context.applicationContext) }
+    Column(modifier.tap("Add ${kind.label}", onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().height(92.dp)) {
+            Canvas(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))) {
+                // The art is drawn on a card of 104 by 92 and fills the tile.
+                val k = maxOf(size.width / 104f, size.height / 92f)
+                val x0 = (size.width - 104 * k) / 2
+                when (kind) {
+                    Kind.MATHS -> {
+                        drawRect(Color(0xFF253A73))
+                        drawIntoCanvas {
+                            numerals.draw(
+                                it.nativeCanvas, "7×8", x0 + 9 * k, 62 * k, 45 * k, 86 * k, 700, null,
+                                color = 0xFFFFD79A.toInt()
+                            )
+                        }
+                    }
+                    Kind.TYPE -> typeArt(measurer, x0, k)
+                    Kind.BARCODE -> barcodeArt(measurer, x0, k)
+                }
+            }
+            if (places.isNotEmpty()) Box(
+                Modifier.align(Alignment.TopEnd).padding(6.dp).height(25.dp).widthIn(min = 25.dp)
+                    .background(Hue.Ground, RoundedCornerShape(12.5.dp)).border(2.dp, Hue.Snow, RoundedCornerShape(12.5.dp))
+                    .padding(horizontal = 7.dp).semantics { contentDescription = "Mission " + places.joinToString(" and ") },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = label(index),
-                    fontSize = if (isCentre) centreSize else sideSize,
-                    fontWeight = if (isCentre) FontWeight.Bold else FontWeight.SemiBold,
-                    color = if (isCentre) TextHi else TextMid.copy(alpha = 0.55f)
+                Text(places.joinToString(", "), style = Type.of(13.5, 700, 1.0, align = TextAlign.Center), color = Hue.Snow, maxLines = 1)
+            }
+        }
+        Spacer(Modifier.height(7.dp))
+        Text(kind.label, Modifier.padding(start = 1.dp), style = Type.of(13.5, 600, 1.2), color = Hue.Snow)
+    }
+}
+
+private fun DrawScope.words(m: TextMeasurer, text: String, x: Float, baseline: Float, size: Double, weight: Int, color: Color, k: Float) {
+    // Units of the card, whatever the tile's real size and the phone's text size are.
+    val laid = m.measure(text, Type.of(size * k / density / fontScale, weight, 1.2, 0.0))
+    drawText(laid, color, Offset(x, baseline * k - laid.firstBaseline))
+}
+
+private fun DrawScope.typeArt(m: TextMeasurer, x0: Float, k: Float) {
+    val ink = Color(0xFF14252E)
+    val faint = Color(0xFFB9AF9B)
+    drawRect(Color(0xFFF9F3E6))
+    words(m, "WE, THE", x0 + 13 * k, 29f, 11.5, 700, ink, k)
+    words(m, "PEOPLE OF", x0 + 13 * k, 45f, 11.5, 700, ink, k)
+    words(m, "INDIA,", x0 + 13 * k, 61f, 11.5, 700, ink, k)
+    words(m, "having", x0 + 54 * k, 61f, 11.5, 560, faint, k)
+    words(m, "solemnly re", x0 + 13 * k, 77f, 11.5, 560, faint, k)
+    drawRoundRect(Color(0xFFEF7B5B), Offset(x0 + 49.5f * k, 50 * k), Size(2.4f * k, 14 * k), CornerRadius(1.2f * k))
+}
+
+private val BARS = floatArrayOf(3f, 1.5f, 1.5f, 4f, 2f, 1.5f, 3f, 1.5f, 2f, 4.5f, 1.5f, 3f, 2f, 1.5f, 4f, 1.5f, 3f)
+
+private fun DrawScope.barcodeArt(m: TextMeasurer, x0: Float, k: Float) {
+    val ink = Color(0xFF14252E)
+    drawRect(Color(0xFFF4ECDD))
+    var x = 16f
+    BARS.forEachIndexed { i, w ->
+        drawRect(ink, Offset(x0 + x * k, 20 * k), Size(w * k, (if (i % 5 == 0) 51f else 45f) * k))
+        x += w + if (i % 3 != 0) 1.7f else 2.6f
+    }
+    drawRect(Color(0xFFF0523D), Offset(x0, 34 * k), Size(104 * k, 20 * k), alpha = .13f)
+    drawRoundRect(Color(0xFFF0523D), Offset(x0 + 6 * k, 42 * k), Size(92 * k, 3.2f * k), CornerRadius(1.6f * k))
+    words(m, "8 901030 865275", x0 + 17 * k, 82f, 9.5, 560, ink, k)
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/home/HomePage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.home
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.check.ReadyCheck
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.SoundProfile
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.SunPhrase
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.QuickAlarms
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.BottomFade
+import com.amrit.jaago.ui.kit.Choice
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.NavPill
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.SunSwitch
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tab
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Trail
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.inkColour
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/** The sky as it is now, and the next alarm standing in it. */
+fun homeStage(now: Long, is24: Boolean): Stage {
+    val next = AlarmScheduler.nextUp(now)
+    val sun = SunTimes.at(now, AlarmStore.place.value)
+    return Stage(
+        light = Light.at(Say.minuteOf(now), sun),
+        digits = Say.clock(next?.second ?: now, is24),
+        look = Look.Home,
+        photo = next?.first?.photo
+    )
+}
+
+@Composable
+fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val notices = LocalNotices.current
+    val is24 = rememberIs24()
+    val now by rememberNow()
+    val alarms by AlarmStore.alarms.collectAsState()
+    val changes by AlarmStore.changes.collectAsState()
+    val place by AlarmStore.place.collectAsState()
+    val next = remember(alarms, changes, now) { AlarmScheduler.nextUp(now) }
+    val stage = remember(alarms, changes, now, place) { homeStage(now, is24) }
+    val scroll = rememberScrollState()
+    scene.Show(stage, active, scroll)
+
+    var menu by remember { mutableStateOf<Alarm?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    val ink by animateColorAsState(scene.inkColour(), label = "ink")
+
+    fun turn(alarm: Alarm, on: Boolean) {
+        val changed = alarm.copy(enabled = on)
+        AlarmStore.upsert(changed)
+        val at = AlarmScheduler.schedule(context, changed)
+        notices.show(if (on) AlarmScheduler.ringsInText(at) else "${alarm.clockFull(is24)} is off", if (on) R.drawable.ic_alarm_on_fill else null)
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Box(Modifier.fillMaxWidth().height(416.dp)) {
+                // The numerals are the alarm: tap to change it, hold for more.
+                if (next != null) Box(
+                    Modifier.padding(top = 142.dp).fillMaxWidth().height(206.dp).combinedClickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClickLabel = "Change the ${next.first.clockFull(is24)} alarm",
+                        onLongClickLabel = "Test, copy or delete",
+                        onLongClick = { menu = next.first },
+                        onClick = { app.edit(next.first, false) }
+                    )
                 )
+            }
+            if (next != null) NextAlarm(app, next.first, next.second, now, is24, onOff = { turn(next.first, false) })
+            else NothingSet(alarms.isNotEmpty()) { app.newAlarm() }
+
+            Spacer(Modifier.height(18.dp))
+            alarms.filter { it.id != next?.first?.id }.forEach { alarm ->
+                AlarmRow(
+                    alarm, is24, now,
+                    onOpen = { app.edit(alarm, false) },
+                    onMenu = { menu = alarm },
+                    onSwitch = { turn(alarm, it) }
+                )
+            }
+            if (next != null) SleepBy(next.second, now, is24)
+            Spacer(Modifier.height(112.dp + page.bottom))
+        }
+
+        TopFade({ scene.ground }, scroll)
+        // The header stays, and steps back once the list needs the room.
+        Row(
+            Modifier.fillMaxWidth().padding(top = 44.dp + page.top, start = 24.dp, end = 14.dp)
+                .graphicsLayer { alpha = 1f - (scroll.value / 180.dp.toPx()).coerceIn(0f, 1f) },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (next != null) Say.whenIsIt(next.second, now) else Say.greeting(Say.minuteOf(now), AlarmStore.userName),
+                    style = Type.Header, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(Say.date(next?.second ?: now), style = Type.Note, color = ink.copy(alpha = .74f))
+            }
+            IconButton(R.drawable.ic_tune, "Settings", ink) { if (scroll.value < 400) app.open(Screen.SETTINGS) }
+        }
+
+        BottomFade({ scene.ground })
+        Row(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = page.bottom),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            MainTabs(app)
+            Box(
+                Modifier.size(60.dp).tap("New alarm", dip = .92f) { adding = true }
+                    .background(Hue.Sun, RoundedCornerShape(22.dp)),
+                contentAlignment = Alignment.Center
+            ) { Sym(R.drawable.ic_add, 30.dp, Hue.OnSun, "New alarm") }
+        }
+
+        AlarmMenu(menu, app, is24) { menu = null }
+        NewSheet(adding, app, now, is24) { adding = false }
+    }
+}
+
+@Composable
+fun MainTabs(app: AppState) {
+    NavPill(
+        listOf(
+            Tab("Wake", R.drawable.ic_alarm, R.drawable.ic_alarm_fill, 108.dp),
+            Tab("Mornings", R.drawable.ic_wb_twilight, R.drawable.ic_wb_twilight_fill, 134.dp)
+        ),
+        selected = if (app.screen == Screen.MORNINGS) 1 else 0
+    ) { app.tab(if (it == 1) Screen.MORNINGS else Screen.HOME) }
+}
+
+/** What comes next, in words: how long, how it stands to the sun, and what it will take. */
+@Composable
+private fun NextAlarm(app: AppState, alarm: Alarm, at: Long, now: Long, is24: Boolean, onOff: () -> Unit) {
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    var wrong by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(alarm, at) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                wrong = withContext(Dispatchers.Default) {
+                    runCatching { ReadyCheck.run(context, alarm, at, Now.millis()).count { !it.ok } }.getOrNull()
+                }
+                delay(6000)
+            }
+        }
+    }
+    val once = AlarmStore.overrideAt(alarm.id) == at
+    val sub = when {
+        once -> "Snoozed or a test"
+        alarm.label.isNotBlank() -> alarm.label
+        else -> SunPhrase.of(Say.minuteOf(at), SunTimes.at(at, AlarmStore.place.value))
+    }
+    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            AlarmScheduler.ringsInText(at, now), Modifier.weight(1f),
+            style = Type.Big, color = Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        SunSwitch(true, "${alarm.clockFull(is24)} alarm") { onOff() }
+    }
+    Row(
+        Modifier.fillMaxWidth().height(24.dp).padding(start = 24.dp, end = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(sub, Modifier.weight(1f), style = Type.Note, color = Hue.Snow70, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val n = wrong
+        if (n != null) Row(
+            Modifier.tap(if (n == 0) "Ready" else "See what to fix", dip = .94f) { app.open(Screen.READY) }.height(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val c = if (n == 0) Hue.Leaf else Hue.Rose
+            Sym(if (n == 0) R.drawable.ic_check_circle_fill else R.drawable.ic_error_fill, 18.dp, c)
+            Spacer(Modifier.width(6.dp))
+            Text(if (n == 0) "Ready" else if (n == 1) "1 thing to fix" else "$n things to fix", style = Type.of(14.0, 600, 1.2), color = c)
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    Trail(
+        Say.trail(alarm.challenges), Modifier.padding(horizontal = 24.dp)
+    ) { app.edit(alarm, false) }
+}
+
+@Composable
+private fun NothingSet(haveSome: Boolean, onNew: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+        Text(if (haveSome) "Every alarm is off" else "No alarm yet", style = Type.Big, color = Hue.Snow)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            if (haveSome) "Switch one on, or set a new one." else "Pick a time, and what it takes to make it stop.",
+            style = Type.Note, color = Hue.Snow70
+        )
+        Spacer(Modifier.height(22.dp))
+        BigButton("Wake me at 5:30", icon = R.drawable.ic_wb_twilight_fill, onClick = onNew)
+    }
+}
+
+@Composable
+private fun AlarmRow(alarm: Alarm, is24: Boolean, now: Long, onOpen: () -> Unit, onMenu: () -> Unit, onSwitch: (Boolean) -> Unit) {
+    val at = if (alarm.enabled) AlarmScheduler.effectiveNext(alarm, now) else null
+    Row(
+        Modifier.fillMaxWidth().height(62.dp).padding(end = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            Modifier.weight(1f).height(62.dp)
+                .tap("Change", dip = .985f, onLongLabel = "Test, copy or delete", onLong = onMenu, onClick = onOpen)
+                .padding(start = 24.dp).alpha(if (alarm.enabled) 1f else .5f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(Modifier.width(112.dp)) {
+                Text(alarm.clockMain(is24), Modifier.alignByBaseline(), style = Type.of(33.0, 580, 1.1, -.035), color = Hue.Snow)
+                if (!is24) {
+                    Spacer(Modifier.width(3.dp))
+                    Text(alarm.clockSuffix(false), Modifier.alignByBaseline(), style = Type.of(14.0, 540, 1.1), color = Hue.Snow70)
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    alarm.label.ifBlank { Say.missions(alarm.challenges) },
+                    style = Type.of(15.0, 560, 1.25), color = Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(Say.days(alarm, at, now), style = Type.Small, color = Hue.Snow50, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        SunSwitch(alarm.enabled, "${alarm.clockFull(is24)} alarm", onChange = onSwitch)
+    }
+}
+
+/** In the evening: when to lie down for seven hours. */
+@Composable
+private fun SleepBy(at: Long, now: Long, is24: Boolean) {
+    val hour = Say.minuteOf(at) / 60
+    val by = at - 7 * 3_600_000L
+    if (hour !in 3..10 || at - now > 14 * 3_600_000L || now > by) return
+    OptionRow(
+        R.drawable.ic_bedtime_fill, "Sleep by ${Say.full(by, is24)}", "for seven hours before it rings",
+        Modifier.padding(horizontal = 24.dp, vertical = 6.dp), tint = Hue.SunSoft
+    )
+}
+
+/** Hold an alarm: try it, copy it, or take it away. */
+@Composable
+private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val notices = LocalNotices.current
+    Sheet(target, title = { it.clockFull(is24) }, sub = { it.label.ifBlank { Say.effort(it.challenges) } }, onClose = onClose) { alarm ->
+        OptionRow(R.drawable.ic_play_arrow_fill, "Ring it now", "The real thing, with its missions", onClick = {
+            onClose()
+            AlarmService.ring(context, alarm.id)
+        })
+        OptionRow(R.drawable.ic_lock_fill, "Try it on the lock screen", "Rings in one minute, so you can lock the phone", onClick = {
+            onClose()
+            AlarmScheduler.scheduleTest(context, alarm)
+            notices.show("Rings in one minute. Lock your phone now.", R.drawable.ic_lock_fill)
+        })
+        OptionRow(R.drawable.ic_content_copy, "Make a copy", onClick = {
+            onClose()
+            app.edit(alarm.copy(id = AlarmStore.newId(), isQuick = false), isNew = true)
+        })
+        OptionRow(R.drawable.ic_delete, "Delete", tint = Hue.Rose, ink = Hue.Rose, trailing = {}, onClick = {
+            onClose()
+            AlarmScheduler.remove(context, alarm.id)
+            notices.show("${alarm.clockFull(is24)} deleted", R.drawable.ic_delete)
+        })
+    }
+}
+
+@Composable
+private fun BoxScope.NewSheet(open: Boolean, app: AppState, now: Long, is24: Boolean, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val notices = LocalNotices.current
+    Sheet(if (open) Unit else null, onClose = onClose) {
+        OptionRow(R.drawable.ic_alarm_fill, "New alarm", "For mornings. Pick a time and missions", onClick = {
+            onClose()
+            app.newAlarm()
+        })
+        Spacer(Modifier.height(10.dp))
+        OptionRow(R.drawable.ic_timer, "Nap", "Rings once, no missions", trailing = {})
+        Spacer(Modifier.height(4.dp))
+        listOf(listOf(10, 20, 25), listOf(45, 60, 90)).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { minutes ->
+                    Choice("$minutes min", false, Modifier.weight(1f), 50.dp) {
+                        onClose()
+                        val t = AlarmStore.template()
+                        val nap = QuickAlarms.create(
+                            context, minutes, "Nap, $minutes min",
+                            sound = t?.sound ?: SoundProfile.SCREECH,
+                            volumePercent = t?.volumePercent ?: 100,
+                            vibrate = t?.vibrate ?: true
+                        )
+                        notices.show("Nap until ${nap.clockFull(is24)}", R.drawable.ic_timer)
+                    }
+                }
             }
         }
     }
 }
 ```
 
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Controls.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import kotlin.math.roundToInt
+
+// --------------------------------------------------------------------- icons
+
+@Composable
+fun Sym(icon: Int, size: Dp = 24.dp, tint: Color = LocalContentColor.current, desc: String? = null, modifier: Modifier = Modifier) {
+    Icon(painterResource(icon), desc, modifier.size(size), tint)
+}
+
+@Composable
+fun IconButton(icon: Int, desc: String, tint: Color = LocalContentColor.current, size: Dp = 24.dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(modifier.size(44.dp).tap(desc, dip = .88f, onClick = onClick), contentAlignment = Alignment.Center) {
+        Sym(icon, size, tint, desc)
+    }
+}
+
+/** An icon in a round, dark dot. */
+@Composable
+fun Dot(icon: Int, size: Dp = 46.dp, background: Color = Hue.Circle, tint: Color = Hue.Snow, iconSize: Dp = size / 2, modifier: Modifier = Modifier) {
+    Box(modifier.size(size).background(background, CircleShape), contentAlignment = Alignment.Center) {
+        Sym(icon, iconSize, tint)
+    }
+}
+
+// ------------------------------------------------------------------- buttons
+
+enum class Tint(val back: Color, val ink: Color) {
+    SUN(Hue.Sun, Hue.OnSun),
+    QUIET(Hue.Bar, Hue.Snow),
+    SOFT(Hue.Raised, Hue.Snow),
+    LEAF(Hue.Leaf, Hue.OnLeaf),
+    ROSE(Color(0xFF3A2523), Hue.Rose)
+}
+
+@Composable
+fun BigButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: Int? = null,
+    tint: Tint = Tint.SUN,
+    enabled: Boolean = true,
+    height: Dp = 60.dp,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier.fillMaxWidth().height(height).tap(text, enabled = enabled, onClick = onClick)
+            .background(tint.back, RoundedCornerShape(height / 2)).padding(horizontal = 18.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Sym(icon, 24.dp, tint.ink)
+            Spacer(Modifier.width(9.dp))
+        }
+        Text(
+            text, style = if (height < 56.dp) Type.of(16.5, 660, 1.2, -.01) else Type.Button,
+            color = tint.ink, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun Pill(text: String, modifier: Modifier = Modifier, icon: Int? = null, tint: Tint = Tint.SUN, height: Dp = 42.dp, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(
+        modifier.height(height).tap(text, enabled = enabled, onClick = onClick)
+            .background(tint.back, RoundedCornerShape(height / 2)).padding(horizontal = height * .47f),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Sym(icon, 21.dp, tint.ink)
+            Spacer(Modifier.width(7.dp))
+        }
+        Text(text, style = Type.of(if (height > 48.dp) 17.0 else 15.5, 660, 1.2), color = tint.ink, maxLines = 1)
+    }
+}
+
+// ------------------------------------------------------------------- switches
+
+/** On is a sun in a dawn sky, off is a crescent moon at night. */
+@Composable
+fun SunSwitch(on: Boolean, desc: String, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
+    val p by animateFloatAsState(if (on) 1f else 0f, spring(.72f, 420f), label = "sun")
+    val view = LocalView.current
+    Box(
+        modifier.height(44.dp).width(56.dp)
+            .toggleable(
+                value = on,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Switch,
+                onValueChange = { Buzz.yes(view); onChange(it) }
+            )
+            .semantics { contentDescription = desc },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(56.dp, 32.dp)) {
+            val u = 1.dp.toPx()
+            val q = p.coerceIn(0f, 1f)
+            drawRoundRect(Hue.Track, cornerRadius = CornerRadius(16 * u))
+            drawRoundRect(Brush.horizontalGradient(listOf(Hue.Dawn, Hue.Sun)), cornerRadius = CornerRadius(16 * u), alpha = q)
+            val c = Offset((16 + 24 * p) * u, 16 * u)
+            if (q > 0f) drawCircle(
+                Brush.radialGradient(listOf(Color(0xFFFFF0C8).copy(alpha = .7f * q), Color.Transparent), c, 20 * u), 20 * u, c
+            )
+            // The shadow that makes the moon a crescent slides away as it becomes a sun.
+            val away = 1f + q * 3.4f
+            val bite = Path().apply { addOval(Rect(Offset(c.x + 6 * u * away, c.y - 3 * u * away), 12 * u)) }
+            clipPath(bite, ClipOp.Difference) {
+                drawCircle(lerp(Color(0xFF8FA6AE), Color(0xFFFFF6DF), q), 12 * u, c)
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------- choosing things
+
+/** A row of choices of equal width; the chosen one is cream. */
+@Composable
+fun <T> Choices(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, height: Dp = 44.dp, onSelect: (T) -> Unit) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        options.forEach { (value, label) -> Choice(label, value == selected, Modifier.weight(1f), height) { onSelect(value) } }
+    }
+}
+
+@Composable
+fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, height: Dp = 44.dp, onClick: () -> Unit) {
+    val back by animateColorAsState(if (on) Hue.Snow else Hue.Raised, label = "choice")
+    val ink by animateColorAsState(if (on) Hue.Ink else Hue.Snow70, label = "choiceInk")
+    Box(
+        modifier.height(height).semantics { this.stateDescription = if (on) "Chosen" else "Not chosen" }
+            .tap(label, Role.RadioButton, onClick = onClick)
+            .background(back, RoundedCornerShape(height / 2)).padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center
+    ) { Text(label, style = Type.of(15.0, 620, 1.2), color = ink, maxLines = 1) }
+}
+
+@Composable
+fun Stepper(value: Int, range: IntRange, text: String, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+    Row(
+        modifier.fillMaxWidth().height(56.dp).background(Hue.Raised, RoundedCornerShape(28.dp)).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        StepperEnd("−", "Fewer", value > range.first) { onChange(value - 1) }
+        Text(text, Modifier.weight(1f), style = Type.of(17.0, 640, 1.2, align = TextAlign.Center), color = Hue.Snow, maxLines = 1)
+        StepperEnd("+", "More", value < range.last) { onChange(value + 1) }
+    }
+}
+
+@Composable
+private fun StepperEnd(sign: String, desc: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).tap(desc, enabled = enabled, dip = .9f, onClick = onClick)
+            .background(Hue.High, CircleShape).semantics { contentDescription = desc },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(18.dp)) {
+            val w = 2.6.dp.toPx()
+            val r = CornerRadius(w / 2)
+            drawRoundRect(Hue.Snow, Offset(1.dp.toPx(), (size.height - w) / 2), Size(size.width - 2.dp.toPx(), w), r)
+            if (sign == "+") drawRoundRect(Hue.Snow, Offset((size.width - w) / 2, 1.dp.toPx()), Size(w, size.height - 2.dp.toPx()), r)
+        }
+    }
+}
+
+/** A dawn-coloured line with a small sun to drag. [value] runs from 0 to 1. */
+@Composable
+fun SunSlider(value: Float, desc: String, steps: Int, modifier: Modifier = Modifier, onChange: (Float) -> Unit) {
+    val change by rememberUpdatedState(onChange)
+    val now by rememberUpdatedState(value)
+    val view = LocalView.current
+    Canvas(
+        modifier.fillMaxWidth().height(44.dp)
+            .semantics {
+                contentDescription = desc
+                progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f, steps)
+                setProgress { change(it); true }
+            }
+            .pointerInput(steps) {
+                fun at(x: Float) {
+                    val pad = 13.dp.toPx()
+                    val raw = ((x - pad) / (size.width - 2 * pad)).coerceIn(0f, 1f)
+                    val snapped = (raw * steps).roundToInt() / steps.toFloat()
+                    if (snapped != now) {
+                        Buzz.tick(view)
+                        change(snapped)
+                    }
+                }
+                // Wait until the finger clearly moves sideways, so that scrolling a
+                // sheet past a slider never changes it.
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                    if (drag != null) {
+                        at(drag.position.x)
+                        horizontalDrag(drag.id) { it.consume(); at(it.position.x) }
+                    } else {
+                        val up = currentEvent.changes.firstOrNull { it.id == down.id }
+                        if (up != null && !up.pressed && !up.isConsumed) at(up.position.x)
+                    }
+                }
+            }
+    ) {
+        val u = 1.dp.toPx()
+        val pad = 13 * u
+        val y = size.height / 2
+        val x = pad + (size.width - 2 * pad) * value
+        drawRoundRect(Hue.Raised, Offset(0f, y - 3 * u), Size(size.width, 6 * u), CornerRadius(3 * u))
+        drawRoundRect(Brush.horizontalGradient(listOf(Hue.Dawn, Hue.Sun), 0f, x), Offset(0f, y - 3 * u), Size(x, 6 * u), CornerRadius(3 * u))
+        drawCircle(Hue.Sun.copy(alpha = .22f), 19 * u, Offset(x, y))
+        drawCircle(Hue.Sun, 13 * u, Offset(x, y))
+    }
+}
+
+// ---------------------------------------------------------------------- rows
+
+/** An icon, what it is, how it is set, and somewhere to go. */
+@Composable
+fun OptionRow(
+    icon: Int,
+    title: String,
+    sub: String? = null,
+    modifier: Modifier = Modifier,
+    tint: Color = Hue.Sun,
+    ink: Color = Hue.Snow,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable RowScope.() -> Unit = { if (onClick != null) Sym(R.drawable.ic_chevron_right, 22.dp, Hue.Snow50) }
+) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 54.dp)
+            .then(if (onClick != null) Modifier.tap(title, dip = .985f, onClick = onClick) else Modifier)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.width(26.dp), contentAlignment = Alignment.CenterStart) { Sym(icon, 25.dp, tint) }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Type.Row, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, style = Type.Small, color = Hue.Snow50, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(10.dp))
+        trailing()
+    }
+}
+
+// --------------------------------------------------------------------- trails
+
+enum class Step { AHEAD, NOW, DONE, SUN, ADD }
+
+class TrailNode(val icon: Int, val label: String, val step: Step = Step.AHEAD)
+
+/** The road from asleep to awake: one dot for each mission, and the sun at its end. */
+@Composable
+fun Trail(nodes: List<TrailNode>, modifier: Modifier = Modifier, onNode: ((Int) -> Unit)? = null) {
+    val n = nodes.size
+    Layout(
+        modifier = modifier.fillMaxWidth().drawBehind {
+            if (n < 2) return@drawBehind
+            val u = 1.dp.toPx()
+            dots(Hue.Snow.copy(alpha = .34f), 24 * u, size.width - 24 * u, 23 * u, u)
+        },
+        content = {
+            nodes.forEachIndexed { i, node ->
+                Column(
+                    if (onNode != null) Modifier.tap(node.label, dip = .93f) { onNode(i) } else Modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    TrailDot(node, 46.dp)
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        node.label, style = if (n > 5) Type.of(12.0, 540, 1.2) else Type.Label,
+                        color = Hue.Snow70, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    ) { items, constraints ->
+        // The outer dots stand under the edges of the text above, however many there are.
+        val edge = 24.dp.roundToPx()
+        val gap = if (n > 1) (constraints.maxWidth - 2 * edge) / (n - 1) else constraints.maxWidth
+        val cell = Constraints(maxWidth = minOf(gap, 86.dp.roundToPx()))
+        val placed = items.map { it.measure(cell) }
+        layout(constraints.maxWidth, placed.maxOfOrNull { it.height } ?: 0) {
+            placed.forEachIndexed { i, item -> item.placeRelative(edge + gap * i - item.width / 2, 0) }
+        }
+    }
+}
+
+private fun DrawScope.dots(color: Color, from: Float, to: Float, y: Float, u: Float) {
+    var x = from
+    while (x <= to) {
+        drawCircle(color, 1.25f * u, Offset(x, y))
+        x += 5f * u
+    }
+}
+
+@Composable
+fun TrailDot(node: TrailNode, size: Dp) {
+    val back: Color
+    val ink: Color
+    when (node.step) {
+        Step.AHEAD -> { back = Hue.Circle; ink = Hue.Snow }
+        Step.NOW -> { back = Hue.Snow; ink = Hue.Ink }
+        Step.DONE -> { back = Hue.Leaf; ink = Hue.OnLeaf }
+        Step.SUN -> { back = Hue.Sun; ink = Hue.OnSun }
+        Step.ADD -> { back = Color(0xFF0C1B24); ink = Hue.Snow }
+    }
+    Box(
+        Modifier.size(size).background(back, CircleShape).drawBehind {
+            if (node.step == Step.ADD) drawCircle(
+                Hue.Snow.copy(alpha = .42f), (this.size.minDimension - 2.dp.toPx()) / 2,
+                style = Stroke(2.dp.toPx())
+            )
+        },
+        contentAlignment = Alignment.Center
+    ) { Sym(node.icon, size / 2, ink) }
+}
+
+/** The same road while you are on it, across the top of the ringing screen. */
+@Composable
+fun ProgressTrail(nodes: List<TrailNode>, modifier: Modifier = Modifier, road: Color = Hue.Snow) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        nodes.forEachIndexed { i, node ->
+            if (i > 0) Canvas(Modifier.weight(1f).height(34.dp).padding(horizontal = 8.dp)) {
+                dots(road.copy(alpha = .5f), 1.dp.toPx(), size.width - 1.dp.toPx(), size.height / 2, 1.dp.toPx())
+            }
+            val back by animateColorAsState(
+                when (node.step) {
+                    Step.DONE -> Hue.Leaf
+                    Step.NOW -> Hue.Snow
+                    Step.SUN -> Hue.Sun.copy(alpha = .28f)
+                    else -> Color(0x8C08141C)
+                }, label = "progress"
+            )
+            val ink = when (node.step) {
+                Step.DONE -> Hue.OnLeaf
+                Step.NOW -> Hue.Ink
+                Step.SUN -> Hue.Sun
+                else -> Hue.Snow
+            }
+            Box(
+                Modifier.size(34.dp).background(back, CircleShape).semantics {
+                    contentDescription = node.label + when (node.step) { Step.DONE -> ", done"; Step.NOW -> ", now"; else -> "" }
+                },
+                contentAlignment = Alignment.Center
+            ) { Sym(if (node.step == Step.DONE) R.drawable.ic_check else node.icon, 19.dp, ink) }
+        }
+    }
+}
+
+// ----------------------------------------------------------------- navigation
+
+class Tab(val label: String, val icon: Int, val iconOn: Int, val wide: Dp)
+
+@Composable
+fun NavPill(tabs: List<Tab>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    Row(
+        modifier.height(60.dp).background(Hue.Bar, RoundedCornerShape(30.dp)).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        tabs.forEachIndexed { i, tab ->
+            val on = i == selected
+            val w by animateDpAsState(if (on) tab.wide else 62.dp, spring(.78f, 420f), label = "tab")
+            val back by animateColorAsState(if (on) Hue.Snow else Hue.Snow.copy(alpha = 0f), label = "tabBack")
+            Row(
+                Modifier.width(w).height(48.dp)
+                    .selectable(
+                        selected = on,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Tab,
+                        onClick = { onSelect(i) }
+                    )
+                    .clip(RoundedCornerShape(24.dp)).background(back)
+                    .semantics { contentDescription = tab.label },
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Sym(if (on) tab.iconOn else tab.icon, 24.dp, if (on) Hue.Ink else Hue.Snow70)
+                if (on) {
+                    Spacer(Modifier.width(7.dp))
+                    Text(tab.label, style = Type.of(15.0, 620, 1.2), color = Hue.Ink, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------- text fields
+
+@Composable
+fun Field(
+    value: String,
+    hint: String,
+    modifier: Modifier = Modifier,
+    singleLine: Boolean = true,
+    minHeight: Dp = 56.dp,
+    keyboard: KeyboardOptions = KeyboardOptions.Default,
+    actions: KeyboardActions = KeyboardActions.Default,
+    leading: Int? = null,
+    style: TextStyle = Type.of(17.0, 560, 1.3),
+    onChange: (String) -> Unit
+) {
+    BasicTextField(
+        value = value,
+        onValueChange = onChange,
+        modifier = modifier.fillMaxWidth(),
+        textStyle = style.copy(color = Hue.Snow),
+        singleLine = singleLine,
+        keyboardOptions = keyboard,
+        keyboardActions = actions,
+        cursorBrush = SolidColor(Hue.Sun),
+        decorationBox = { inner ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = minHeight).background(Hue.Raised, RoundedCornerShape(22.dp))
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
+            ) {
+                if (leading != null) {
+                    Sym(leading, 22.dp, Hue.Snow50)
+                    Spacer(Modifier.width(12.dp))
+                }
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) Text(hint, style = style, color = Hue.Snow50)
+                    inner()
+                }
+            }
+        }
+    )
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Fades.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * Lets a list run out into the ground above whatever stands at the bottom. From the
+ * top of that [bar] downwards it is solid, so nothing peeks out beside the buttons.
+ */
+@Composable
+fun BoxScope.BottomFade(ground: () -> Color, bar: Dp = 60.dp) {
+    val soft = 46.dp
+    Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(LocalPage.current.bottom + bar + soft)) {
+        val g = ground()
+        val solid = soft.toPx() / size.height
+        drawRect(Brush.verticalGradient(0f to g.copy(alpha = 0f), solid * .5f to g.copy(alpha = .62f), solid to g, 1f to g))
+    }
+}
+
+/**
+ * Hides what has scrolled up under the clock of the status bar and, with [buttons],
+ * under the row of buttons below it. It comes in once the page has moved by [after].
+ */
+@Composable
+fun BoxScope.TopFade(ground: () -> Color, scroll: ScrollState, buttons: Boolean = false, after: Dp = 250.dp) {
+    val solid = LocalPage.current.top + if (buttons) 84.dp else 40.dp
+    Canvas(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(solid + 30.dp)) {
+        val shown = ((scroll.value - after.toPx()) / (if (after > 100.dp) 60 else 20).dp.toPx()).coerceIn(0f, 1f)
+        if (shown > 0f) {
+            val g = ground()
+            drawRect(
+                Brush.verticalGradient(0f to g, solid.toPx() / size.height to g.copy(alpha = .97f), 1f to g.copy(alpha = 0f)),
+                alpha = shown
+            )
+        }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Frame.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+
+/** The screen in design units: 360 wide on every phone, taller on taller ones. */
+@Immutable
+data class Page(
+    val width: Dp,
+    val height: Dp,
+    /** How far everything at the top moves down for a tall status bar or camera hole. */
+    val top: Dp,
+    /** The gap to keep under anything that stands at the bottom. */
+    val bottom: Dp
+)
+
+val LocalPage = staticCompositionLocalOf { Page(360.dp, 800.dp, 0.dp, 24.dp) }
+
+/**
+ * The root of every window. The screens were drawn on a canvas 360 units wide, so
+ * the density is chosen to make the phone exactly that wide. What was approved in
+ * the pictures is then what appears on the phone, whatever its display size setting.
+ */
+@Composable
+fun Frame(content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Hue.Ground)) {
+        val heightPx = constraints.maxHeight.toFloat()
+        // On a tablet or an unfolded phone the picture stands in the middle.
+        val widthPx = minOf(constraints.maxWidth.toFloat(), heightPx * .5625f)
+        val unit = (widthPx / 360f).coerceAtLeast(.1f)
+        val fontScale = LocalConfiguration.current.fontScale.coerceIn(.9f, 1.15f)
+        val density = Density(unit, fontScale)
+        val status = with(density) { WindowInsets.statusBars.getTop(density).toDp() }
+        val navigation = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+        val page = Page(
+            width = with(density) { widthPx.toDp() },
+            height = with(density) { heightPx.toDp() },
+            top = max(status - 36.dp, 0.dp),
+            // A gesture bar sits in the gap that is there anyway. Three buttons need room.
+            bottom = if (navigation > 26.dp) navigation + 12.dp else 24.dp
+        )
+        MaterialTheme(colorScheme = Scheme) {
+            CompositionLocalProvider(
+                LocalDensity provides density,
+                LocalPage provides page,
+                LocalContentColor provides Hue.Snow,
+                LocalTextStyle provides Type.Body,
+                LocalTextSelectionColors provides TextSelectionColors(Hue.Sun, Hue.Sun.copy(alpha = .3f))
+            ) {
+                Box(Modifier.align(Alignment.TopCenter).width(page.width).fillMaxHeight()) { content() }
+            }
+        }
+    }
+}
+
+private val Scheme = darkColorScheme(
+    primary = Hue.Sun,
+    onPrimary = Hue.OnSun,
+    background = Hue.Ground,
+    onBackground = Hue.Snow,
+    surface = Hue.Ground,
+    onSurface = Hue.Snow,
+    surfaceVariant = Hue.Bar,
+    onSurfaceVariant = Hue.Snow70,
+    error = Hue.Rose
+)
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Hue.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.ui.graphics.Color
+
+/** Every colour in the app, named by what it is for. */
+object Hue {
+    // Text and icons
+    val Snow = Color(0xFFF7F1E6)
+    val Snow70 = Snow.copy(alpha = .72f)
+    val Snow50 = Snow.copy(alpha = .56f)
+    val Snow30 = Snow.copy(alpha = .32f)
+    val Snow20 = Snow.copy(alpha = .18f)
+    /** Text on cream, and header text under a bright sky. */
+    val Ink = Color(0xFF10212A)
+    val Daylight = Color(0xFF0F3044)
+
+    // The accent: the sun
+    val Sun = Color(0xFFFFC062)
+    val OnSun = Color(0xFF2A1803)
+    val SunSoft = Color(0xFFFFD08A)
+    val Dawn = Color(0xFFEF866B)
+
+    // States
+    val Leaf = Color(0xFFA5D6AE)
+    val OnLeaf = Color(0xFF0B2A17)
+    val Rose = Color(0xFFFF9477)
+    val OnRose = Color(0xFF33110A)
+
+    // Land, from the ground up
+    val Ground = Color(0xFF0A1820)
+    val Low = Color(0xFF0F222B)
+    val Sheet = Color(0xFF12262F)
+    val Key = Color(0xFF152C37)
+    val Circle = Color(0xFF17313C)
+    val Bar = Color(0xFF1A313C)
+    val Raised = Color(0xFF1F3A46)
+    val High = Color(0xFF27434F)
+    val DayOff = Color(0xFF142A34)
+    val Track = Color(0xFF1B323D)
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Pad.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+
+/** Large keys that can be hit half asleep. Hold the back key to clear everything. */
+@Composable
+fun NumberPad(
+    modifier: Modifier = Modifier,
+    height: Dp = 248.dp,
+    enabled: Boolean = true,
+    canFinish: Boolean = true,
+    onDigit: (Char) -> Unit,
+    onBack: () -> Unit,
+    onClear: () -> Unit,
+    onDone: () -> Unit
+) {
+    Column(modifier.fillMaxWidth().height(height), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("123", "456", "789").forEach { row ->
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { c ->
+                    PadKey(Modifier.weight(1f), c.toString(), enabled, onClick = { onDigit(c) }) {
+                        Text(c.toString(), style = Type.of(30.0, 600, 1.1), color = Hue.Snow)
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PadKey(Modifier.weight(1f), "Delete", enabled, back = Hue.Low, onLong = onClear, onClick = onBack) {
+                Sym(R.drawable.ic_backspace, 26.dp, Hue.Snow70, "Delete")
+            }
+            PadKey(Modifier.weight(1f), "0", enabled, onClick = { onDigit('0') }) {
+                Text("0", style = Type.of(30.0, 600, 1.1), color = Hue.Snow)
+            }
+            PadKey(Modifier.weight(1f), "Done", enabled && canFinish, back = Hue.Sun, onClick = onDone) {
+                Sym(R.drawable.ic_check, 30.dp, Hue.OnSun, "Done")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PadKey(
+    modifier: Modifier,
+    label: String,
+    enabled: Boolean,
+    back: androidx.compose.ui.graphics.Color = Hue.Key,
+    onLong: (() -> Unit)? = null,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier.fillMaxHeight()
+            .tap(label, enabled = enabled, dip = .94f, onLongLabel = if (onLong != null) "Clear" else null, onLong = onLong, onClick = onClick)
+            .background(back, RoundedCornerShape(22.dp)),
+        contentAlignment = Alignment.Center
+    ) { content() }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Ruler.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.calculateTargetValue
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.sky.SunTimes
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlin.math.sign
+
+private const val PER_MINUTE = 2.05f
+private const val DAY = 1440
+
+/** Where the ruler stands: which minute is under the middle, and how far the sun was pulled from there. */
+private class RulerPlace(minute: Int) {
+    var centre by mutableFloatStateOf(minute.toFloat())
+    var pull by mutableFloatStateOf(0f)
+    var sunHeld by mutableStateOf(false)
+    var busy by mutableStateOf(false)
+    val time: Float get() = centre + pull / PER_MINUTE
+    val snapped: Int get() = Math.floorMod((time / 5f).roundToInt() * 5, DAY)
+}
+
+/**
+ * The whole day on a ruler. Slide the ruler, pull the sun along it, or tap a spot.
+ * It moves in steps of five minutes; the numerals above take an exact minute.
+ */
+@Composable
+fun Ruler(
+    minute: Int,
+    sun: SunTimes,
+    is24: Boolean,
+    modifier: Modifier = Modifier,
+    onHold: (Boolean) -> Unit,
+    onMinute: (Int) -> Unit
+) {
+    val place = remember { RulerPlace(minute) }
+    val hold by rememberUpdatedState(onHold)
+    val emit by rememberUpdatedState(onMinute)
+    val nowMinute by rememberUpdatedState(minute)
+    val view = LocalView.current
+    val measurer = rememberTextMeasurer(cacheSize = 24)
+
+    // Somebody else changed the time: am/pm, or the number pad.
+    LaunchedEffect(minute) {
+        if (place.busy) return@LaunchedEffect
+        val current = Math.floorMod(place.centre.roundToInt(), DAY)
+        if (current != minute) {
+            var way = Math.floorMod(minute - current, DAY)
+            if (way > DAY / 2 || (way == DAY / 2 && minute < DAY / 2)) way -= DAY
+            Animatable(place.centre).animateTo(place.centre + way, spring(.95f, 70f)) {
+                // A finger on the ruler wins.
+                if (!place.busy) place.centre = value
+            }
+        }
+        if (!place.busy) place.centre = minute.toFloat()
+    }
+
+    // Holding the sun near an edge pulls the ruler along under it.
+    LaunchedEffect(place.sunHeld) {
+        if (!place.sunHeld) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) {
+            val t = withFrameNanos { it }
+            val dt = (t - last) / 1e9f
+            last = t
+            val over = (abs(place.pull) - 112f).coerceAtLeast(0f) / 40f
+            if (over > 0f) {
+                place.centre += sign(place.pull) * over.coerceAtMost(1.4f) * 150f * dt
+                report(place, nowMinute, view, emit)
+            }
+        }
+    }
+
+    Canvas(
+        modifier.fillMaxWidth().height(84.dp)
+            .semantics {
+                contentDescription = "Alarm time"
+                stateDescription = Say.full(minute, is24)
+                progressBarRangeInfo = ProgressBarRangeInfo(minute.toFloat(), 0f..1435f, 286)
+                setProgress { emit(((it / 5f).roundToInt() * 5).coerceIn(0, 1435)); true }
+            }
+            .pointerInput(Unit) {
+                coroutineScope {
+                    var settling: Job? = null
+                    val tracker = VelocityTracker()
+                    fun settle(target: Float, speed: Float) {
+                        settling = launch {
+                            place.pull = 0f
+                            Animatable(place.centre).animateTo(target, spring(1f, 90f), speed) {
+                                place.centre = value
+                                report(place, nowMinute, view, emit)
+                            }
+                            place.centre = Math.floorMod(place.centre.roundToInt(), DAY).toFloat()
+                            place.busy = false
+                            hold(false)
+                        }
+                    }
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val u = size.width / 360f
+                        val moving = settling?.isActive == true
+                        settling?.cancel()
+                        val atSun = abs(down.position.x - size.width / 2f - place.pull * u) < 34 * u
+                        val start = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                        if (start == null) {
+                            // Not a drag. If the finger went up again, it was a tap on a spot.
+                            val up = currentEvent.changes.firstOrNull { it.id == down.id }
+                            if (moving) {
+                                // It only stopped the ruler while that was still running.
+                                settle((place.time / 5f).roundToInt() * 5f, 0f)
+                            } else if (up != null && !up.pressed && !up.isConsumed && !atSun) {
+                                up.consume()
+                                val there = place.centre + (up.position.x - size.width / 2f) / u / PER_MINUTE
+                                place.busy = true
+                                hold(true)
+                                settle((there / 5f).roundToInt() * 5f, 0f)
+                            }
+                            return@awaitEachGesture
+                        }
+                        place.busy = true
+                        hold(true)
+                        tracker.resetTracking()
+                        if (atSun) {
+                            place.sunHeld = true
+                            horizontalDrag(start.id) { change ->
+                                val dx = change.position.x - change.previousPosition.x
+                                change.consume()
+                                place.pull = (place.pull + dx / u).coerceIn(-152f, 152f)
+                                report(place, nowMinute, view, emit)
+                            }
+                            place.sunHeld = false
+                            // The sun glides back to the middle and takes the ruler with it.
+                            val time = (place.time / 5f).roundToInt() * 5f
+                            settling = launch {
+                                val from = place.time
+                                val pull = place.pull
+                                Animatable(1f).animateTo(0f, spring(1f, 170f)) {
+                                    place.pull = pull * value
+                                    place.centre = time + (from - time) * value - place.pull / PER_MINUTE
+                                }
+                                place.pull = 0f
+                                place.centre = Math.floorMod(time.roundToInt(), DAY).toFloat()
+                                place.busy = false
+                                hold(false)
+                            }
+                        } else {
+                            horizontalDrag(start.id) { change ->
+                                val dx = change.position.x - change.previousPosition.x
+                                tracker.addPosition(change.uptimeMillis, change.position)
+                                change.consume()
+                                place.centre -= dx / u / PER_MINUTE
+                                report(place, nowMinute, view, emit)
+                            }
+                            val speed = -tracker.calculateVelocity().x / u / PER_MINUTE
+                            val far = exponentialDecay<Float>(frictionMultiplier = 1.15f).calculateTargetValue(0f, speed)
+                            settle(((place.centre + far) / 5f).roundToInt() * 5f, speed)
+                        }
+                    }
+                }
+            }
+    ) {
+        val u = size.width / 360f
+        val cx = size.width / 2f
+        val sunX = cx + place.pull * u
+        val centre = place.centre
+
+        // Ticks, every five minutes
+        var m = ceil((centre - 92f) / 5f).toInt() * 5
+        while (m <= centre + 92f) {
+            val x = cx + (m - centre) * PER_MINUTE * u
+            val fade = 1f - (abs(m - centre) / 96f).coerceAtMost(1f) * .75f
+            val hour = Math.floorMod(m, 60) == 0
+            val h = if (hour) 22f else if (Math.floorMod(m, 15) == 0) 12f else 6f
+            drawRoundRect(
+                Hue.Snow, Offset(x - u, (33f - h / 2) * u), Size(2 * u, h * u), CornerRadius(u),
+                alpha = (if (hour) 1f else .62f) * fade
+            )
+            m += 5
+        }
+
+        val rise = near(sun.sunrise, centre, cx, u)
+        val set = near(sun.sunset, centre, cx, u)
+        for ((x, at) in listOf(rise to sun.sunrise, set to sun.sunset)) {
+            if (x == null || abs(x - cx) > 190 * u) continue
+            horizon(x, u, if (at == sun.sunrise) Hue.Sun else Hue.Dawn)
+            if (abs(x - sunX) > 34 * u) label(measurer, Say.clock(at, is24), x, u, if (at == sun.sunrise) Hue.SunSoft else Hue.Dawn, 1f)
+        }
+
+        // Hour names, where they do not run into the sun or a sunrise
+        m = ceil((centre - 100f) / 60f).toInt() * 60
+        while (m <= centre + 100f) {
+            val x = cx + (m - centre) * PER_MINUTE * u
+            val free = abs(x - sunX) > 40 * u &&
+                (rise == null || abs(x - rise) > 40 * u) && (set == null || abs(x - set) > 40 * u)
+            if (free) {
+                val h = Math.floorMod(m, DAY) / 60
+                val text = if (is24) h.toString().padStart(2, '0') + ":00" else "${if (h % 12 == 0) 12 else h % 12} ${if (h < 12) "am" else "pm"}"
+                label(measurer, text, x, u, Hue.Snow, .72f)
+            }
+            m += 60
+        }
+
+        // The sun you hold
+        val c = Offset(sunX, 33 * u)
+        drawCircle(Hue.Sun, 27 * u, c, alpha = if (place.busy) .3f else .2f)
+        drawCircle(Hue.Sun, 19 * u, c)
+        val arrow = Stroke(2.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        for (side in intArrayOf(-1, 1)) {
+            drawPath(Path().apply {
+                moveTo(c.x + side * 4.6f * u, c.y - 5 * u)
+                lineTo(c.x + side * 9.6f * u, c.y)
+                lineTo(c.x + side * 4.6f * u, c.y + 5 * u)
+            }, Hue.OnSun, style = arrow)
+        }
+    }
+}
+
+private var lastTick = 0L
+
+private fun report(place: RulerPlace, before: Int, view: android.view.View, emit: (Int) -> Unit) {
+    val m = place.snapped
+    if (m == before) return
+    val now = android.os.SystemClock.uptimeMillis()
+    if (now - lastTick > 34) {
+        lastTick = now
+        Buzz.tick(view)
+    }
+    emit(m)
+}
+
+/** Where a minute of the day is on the ruler, if it is anywhere near. */
+private fun near(minute: Int, centre: Float, cx: Float, u: Float): Float? {
+    var d = minute - centre % DAY
+    if (d > DAY / 2) d -= DAY
+    if (d < -DAY / 2) d += DAY
+    return if (abs(d) < 110f) cx + d * PER_MINUTE * u else null
+}
+
+/** Half a sun standing on a short horizon. */
+private fun DrawScope.horizon(x: Float, u: Float, color: Color) {
+    drawArc(color, 180f, 180f, true, Offset(x - 8 * u, 9 * u), Size(16 * u, 16 * u))
+    drawLine(color, Offset(x - 13 * u, 20 * u), Offset(x + 13 * u, 20 * u), 2 * u, StrokeCap.Round)
+}
+
+private fun DrawScope.label(measurer: TextMeasurer, text: String, x: Float, u: Float, color: Color, alpha: Float) {
+    val laid = measurer.measure(text, Type.of(14.0, 560, 1.2))
+    // They fade before the edge of the screen can cut them.
+    val room = (minOf(x, size.width - x) - laid.size.width / 2f) / u
+    val here = alpha * ((room - 2f) / 16f).coerceIn(0f, 1f)
+    if (here > 0f) drawText(laid, color, Offset(x - laid.size.width / 2f, 53 * u), here)
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Say.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import android.text.format.DateFormat
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.amrit.jaago.R
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.TypingDifficulty
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/** The time now, fresh on every full minute and whenever the app comes back. */
+@Composable
+fun rememberNow(): State<Long> {
+    val now = remember { mutableLongStateOf(Now.millis()) }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now.longValue = Now.millis()
+                delay(60_000L - Now.millis() % 60_000L + 30L)
+            }
+        }
+    }
+    return now
+}
+
+@Composable
+fun rememberIs24(): Boolean {
+    val context = LocalContext.current
+    return remember { DateFormat.is24HourFormat(context) }
+}
+
+/** Times, days and missions in the app's own words. */
+object Say {
+
+    private fun text(pattern: String, at: Long): String = SimpleDateFormat(pattern, Locale.ENGLISH).format(Date(at))
+
+    fun calendar(at: Long): Calendar = Calendar.getInstance().apply { timeInMillis = at }
+
+    fun minuteOf(at: Long): Int = calendar(at).let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+
+    /** "5:30", or "05:30" on a 24 hour clock. */
+    fun clock(minute: Int, is24: Boolean): String {
+        val h = minute / 60 % 24
+        val m = (minute % 60).toString().padStart(2, '0')
+        return if (is24) h.toString().padStart(2, '0') + ":" + m else "${if (h % 12 == 0) 12 else h % 12}:$m"
+    }
+
+    fun clock(at: Long, is24: Boolean): String = clock(minuteOf(at), is24)
+
+    fun half(minute: Int, is24: Boolean): String = if (is24) "" else if (minute / 60 % 24 < 12) "am" else "pm"
+
+    /** "5:30 am". */
+    fun full(minute: Int, is24: Boolean): String = (clock(minute, is24) + " " + half(minute, is24)).trim()
+
+    fun full(at: Long, is24: Boolean): String = full(minuteOf(at), is24)
+
+    /** Whole days from today to [at]: 0 today, 1 tomorrow. */
+    fun daysAway(at: Long, now: Long): Int {
+        fun midnight(t: Long) = calendar(t).apply {
+            set(Calendar.HOUR_OF_DAY, 12)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        return Math.round((midnight(at) - midnight(now)) / 86_400_000.0).toInt()
+    }
+
+    /** "Today", "Tomorrow" or "Wednesday". */
+    fun day(at: Long, now: Long): String = when (val d = daysAway(at, now)) {
+        0 -> "Today"
+        1 -> "Tomorrow"
+        else -> if (d in 2..6) weekday(at) else text("d MMMM", at)
+    }
+
+    /**
+     * "Tomorrow morning", "Tonight", "Thursday afternoon": when the next alarm is, the
+     * way people say it. The hours after midnight belong to the night before.
+     */
+    fun whenIsIt(at: Long, now: Long): String {
+        val hour = minuteOf(at) / 60
+        val small = hour < 4
+        val days = daysAway(at, now) - if (small) 1 else 0
+        val part = when (hour) {
+            in 4..11 -> "morning"
+            in 12..16 -> "afternoon"
+            in 17..20 -> "evening"
+            else -> "night"
+        }
+        return when {
+            days <= 0 -> if (part == "night") "Tonight" else "This $part"
+            days == 1 -> "Tomorrow $part"
+            days >= 7 -> "Next ${weekday(at)}"
+            small -> "Early ${weekday(at)}"
+            else -> "${weekday(at)} $part"
+        }
+    }
+
+    fun weekday(at: Long): String = text("EEEE", at)
+
+    /** "Wednesday, 19 May". */
+    fun date(at: Long): String = text("EEEE, d MMMM", at)
+
+    fun month(at: Long): String = text("MMMM", at)
+
+    fun year(at: Long): String = text("yyyy", at)
+
+    fun greeting(minute: Int, name: String): String {
+        val part = when (minute / 60) {
+            // Whoever gets up at three is up for the day.
+            in 2..11 -> "Good morning"
+            in 12..16 -> "Good afternoon"
+            else -> "Good evening"
+        }
+        return if (name.isBlank()) part else "$part, ${name.trim()}"
+    }
+
+    // ----- missions -----
+
+    fun name(c: ChallengeSpec): String = when (c) {
+        is ChallengeSpec.Maths -> "Maths"
+        is ChallengeSpec.Typing -> "Type it out"
+        is ChallengeSpec.Barcode -> "Barcode"
+    }
+
+    /** One word, for the small print under a dot. */
+    fun shortName(c: ChallengeSpec): String = if (c is ChallengeSpec.Typing) "Type" else name(c)
+
+    /** "3 hard questions". */
+    fun detail(c: ChallengeSpec): String = when (c) {
+        is ChallengeSpec.Maths -> "${c.count} ${word(c.difficulty)} question" + (if (c.count == 1) "" else "s")
+        is ChallengeSpec.Typing -> "${c.count} ${if (c.difficulty == TypingDifficulty.VERY_HARD) "very hard" else "hard"} paragraph" +
+            (if (c.count == 1) "" else "s")
+        is ChallengeSpec.Barcode -> c.label.ifBlank { "Scan the saved code" }
+    }
+
+    fun word(d: MathDifficulty): String = d.title.lowercase(Locale.ENGLISH)
+
+    fun icon(c: ChallengeSpec, filled: Boolean = false): Int = when (c) {
+        is ChallengeSpec.Maths -> if (filled) R.drawable.ic_calculate_fill else R.drawable.ic_calculate
+        is ChallengeSpec.Typing -> if (filled) R.drawable.ic_keyboard_fill else R.drawable.ic_keyboard
+        is ChallengeSpec.Barcode -> R.drawable.ic_barcode_scanner
+    }
+
+    /** An honest guess at how long it takes somebody who just woke up. */
+    fun seconds(c: ChallengeSpec): Int = when (c) {
+        is ChallengeSpec.Maths -> c.count * when (c.difficulty) {
+            MathDifficulty.EASY -> 8
+            MathDifficulty.MEDIUM -> 15
+            MathDifficulty.HARD -> 30
+        }
+        is ChallengeSpec.Typing -> c.count * (if (c.difficulty == TypingDifficulty.VERY_HARD) 110 else 60)
+        is ChallengeSpec.Barcode -> 45
+    }
+
+    /** What an alarm asks for, where there is little room: "Maths and barcode", "3 missions". */
+    fun missions(list: List<ChallengeSpec>): String {
+        val kinds = list.map { if (it is ChallengeSpec.Typing) "Typing" else name(it) }
+        return when {
+            kinds.isEmpty() -> "No missions"
+            kinds.size == 1 -> kinds[0]
+            kinds.size == 2 && kinds[0] != kinds[1] -> kinds[0] + " and " + kinds[1].lowercase(Locale.ENGLISH)
+            else -> "${kinds.size} missions"
+        }
+    }
+
+    /** "2 missions, about 3 min". */
+    fun effort(list: List<ChallengeSpec>): String {
+        if (list.isEmpty()) return "No missions"
+        val total = list.sumOf { seconds(it) }
+        val time = if (total < 50) "under a minute" else "about ${Math.round(total / 60.0).coerceAtLeast(1)} min"
+        return (if (list.size == 1) "1 mission" else "${list.size} missions") + ", $time"
+    }
+
+    fun trail(list: List<ChallengeSpec>): List<TrailNode> =
+        (if (list.isEmpty()) listOf(TrailNode(R.drawable.ic_notifications_active_fill, "It rings"))
+        else list.map { TrailNode(icon(it), shortName(it)) }) +
+            TrailNode(R.drawable.ic_light_mode_fill, "Awake", Step.SUN)
+
+    /** "48 s", "6 min", "1 h 10 min": how long it took. */
+    fun took(seconds: Int): String {
+        val minutes = Math.round(seconds / 60.0).toInt()
+        return when {
+            seconds < 60 -> "$seconds s"
+            minutes < 60 -> "$minutes min"
+            minutes % 60 == 0 -> "${minutes / 60} h"
+            else -> "${minutes / 60} h ${minutes % 60} min"
+        }
+    }
+
+    /** The name of a day or two: "22 minutes", "1 minute". */
+    fun minutes(n: Int): String = if (n == 1) "1 minute" else "$n minutes"
+
+    // ----- the other settings -----
+
+    fun snooze(a: Alarm): String = when {
+        !a.snoozeEnabled -> "No snooze"
+        a.maxSnoozes == 1 -> "Snooze once, ${a.snoozeMinutes} minutes"
+        else -> "Snooze up to ${a.maxSnoozes} times, ${a.snoozeMinutes} minutes"
+    }
+
+    fun sound(a: Alarm): String {
+        val parts = ArrayList<String>()
+        parts += if (a.volumePercent >= 100) "Full volume" else "${a.volumePercent}% volume"
+        if (a.rampSeconds > 0) parts += "slowly over " + (if (a.rampSeconds < 60) "${a.rampSeconds} s" else "${a.rampSeconds / 60} min")
+        if (a.extraLoud) parts += "extra loud"
+        if (a.vibrate) parts += "buzzing"
+        return parts.joinToString(", ")
+    }
+
+    fun days(a: Alarm, at: Long?, now: Long): String =
+        if (a.days.isNotEmpty()) a.daysText() else if (at != null) day(at, now) + ", once" else "Once"
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Sheet.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * A panel that comes up from the bottom. It lives in the same window as the rest,
+ * so it also works above the lock screen, and it keeps its content while it leaves.
+ * Pull it down, tap beside it or go back to close it.
+ */
+@Composable
+fun <T : Any> BoxScope.Sheet(
+    target: T?,
+    title: (T) -> String? = { null },
+    sub: (T) -> String? = { null },
+    onClose: () -> Unit,
+    content: @Composable ColumnScope.(T) -> Unit
+) {
+    var shown by remember { mutableStateOf(target) }
+    if (target != null) shown = target
+    val still = LocalStill.current
+    // 1 is fully below the edge of the screen, 0 is open.
+    val away = remember { Animatable(if (target != null && still) 0f else 1f) }
+    var tall by remember { mutableFloatStateOf(1f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(target != null) {
+        when {
+            still -> { away.snapTo(if (target != null) 0f else 1f); if (target == null) shown = null }
+            target != null -> away.animateTo(0f, spring(.86f, 360f))
+            else -> { away.animateTo(1f, tween(220)); shown = null }
+        }
+    }
+    val item = shown ?: return
+    BackHandler(enabled = target != null, onBack = onClose)
+    val page = LocalPage.current
+
+    Box(
+        Modifier.fillMaxSize()
+            .graphicsLayer { alpha = (1f - away.value).coerceIn(0f, 1f) }
+            .background(Color(0xB8040B10))
+            .clickable(remember { MutableInteractionSource() }, null, enabled = target != null, onClickLabel = "Close", onClick = onClose)
+    )
+    Column(
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .imePadding()
+            .onSizeChanged { tall = it.height.toFloat().coerceAtLeast(1f) }
+            .graphicsLayer { translationY = away.value.coerceAtLeast(0f) * tall }
+            .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+            .background(Hue.Sheet)
+            // Keeps taps on the panel from falling through to the scrim.
+            .clickable(remember { MutableInteractionSource() }, null, onClick = {})
+            .heightIn(max = page.height * .88f)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().draggable(
+                state = rememberDraggableState { dy ->
+                    scope.launch { away.snapTo((away.value + dy / tall).coerceIn(0f, 1f)) }
+                },
+                orientation = Orientation.Vertical,
+                onDragStopped = { speed ->
+                    if (away.value > .28f || speed > 1400f) onClose() else away.animateTo(0f, spring(.86f, 360f))
+                }
+            ).padding(start = 24.dp, end = 24.dp, top = 10.dp)
+        ) {
+            Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 4.dp).background(Hue.Snow20, RoundedCornerShape(2.dp)))
+            Spacer(Modifier.height(18.dp))
+            title(item)?.let { Text(it, style = Type.of(24.0, 660, 1.15, -.028), color = Hue.Snow) }
+            sub(item)?.let {
+                Spacer(Modifier.height(5.dp))
+                Text(it, style = Type.Body, color = Hue.Snow70)
+            }
+            if (title(item) != null) Spacer(Modifier.height(16.dp))
+        }
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, bottom = page.bottom + 4.dp)
+        ) { content(item) }
+    }
+}
+
+/** A short line that appears at the bottom and leaves by itself. */
+class Notices {
+    internal var current by mutableStateOf<Notice?>(null)
+    internal class Notice(val text: String, val icon: Int?)
+
+    fun show(text: String, icon: Int? = R.drawable.ic_check) {
+        current = Notice(text, icon)
+    }
+}
+
+val LocalNotices = compositionLocalOf { Notices() }
+
+@Composable
+fun BoxScope.NoticeHost(notices: Notices, bottom: androidx.compose.ui.unit.Dp) {
+    val now = notices.current
+    var shown by remember { mutableStateOf(now) }
+    if (now != null) shown = now
+    val here = remember { Animatable(0f) }
+    LaunchedEffect(now) {
+        if (now != null) {
+            here.animateTo(1f, spring(.8f, 420f))
+            delay(2600)
+            here.animateTo(0f, tween(200))
+            if (notices.current === now) notices.current = null
+            shown = null
+        }
+    }
+    val notice = shown ?: return
+    Row(
+        Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = bottom)
+            .graphicsLayer {
+                alpha = here.value.coerceIn(0f, 1f)
+                translationY = (1f - here.value) * 24.dp.toPx()
+            }
+            .background(Hue.Snow, RoundedCornerShape(24.dp)).padding(horizontal = 18.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        notice.icon?.let { Sym(it, 20.dp, Hue.Ink, modifier = Modifier.padding(end = 9.dp).size(20.dp)) }
+        Text(notice.text, style = Type.of(15.0, 600, 1.25), color = Hue.Ink)
+    }
+}
+
+/** For things drawn twice on purpose, so a screen reader says them once. */
+fun Modifier.silent(): Modifier = clearAndSetSemantics { }
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Touch.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.View
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+
+/** Small knocks in the fingertip. They follow the phone's own touch-feedback switch. */
+object Buzz {
+    fun tap(view: View) {
+        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    fun tick(view: View) {
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
+
+    fun long(view: View) {
+        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
+
+    fun yes(view: View) {
+        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK)
+    }
+
+    fun no(view: View) {
+        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
+    }
+}
+
+/**
+ * Something that can be pressed. It dips under the finger instead of flashing a
+ * ripple. Put it before the background, so the background dips along.
+ */
+fun Modifier.tap(
+    label: String? = null,
+    role: Role? = Role.Button,
+    enabled: Boolean = true,
+    dip: Float = .965f,
+    onLongLabel: String? = null,
+    onLong: (() -> Unit)? = null,
+    onClick: () -> Unit
+): Modifier = composed {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) dip else 1f, spring(.55f, 900f), label = "dip")
+    val view = LocalView.current
+    graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+        alpha = if (enabled) 1f else .42f
+    }.combinedClickable(
+        interactionSource = source,
+        indication = null,
+        enabled = enabled,
+        onClickLabel = label,
+        role = role,
+        onLongClickLabel = onLongLabel,
+        onLongClick = onLong?.let { act -> { Buzz.long(view); act() } },
+        onClick = { Buzz.tap(view); onClick() }
+    )
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/kit/Type.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontLoadingStrategy
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.amrit.jaago.R
+
+/**
+ * One rounded variable typeface. The optical size axis is set twice: a sturdier
+ * cut for small text and a finer one for headings.
+ */
+object Type {
+
+    @OptIn(ExperimentalTextApi::class)
+    private fun cut(opticalSize: Float) = FontFamily(
+        (400..700 step 20).map { w ->
+            Font(
+                R.font.arise_text,
+                FontWeight(w),
+                FontStyle.Normal,
+                FontLoadingStrategy.Blocking,
+                FontVariation.Settings(FontVariation.weight(w), FontVariation.Setting("opsz", opticalSize))
+            )
+        }
+    )
+
+    val Text: FontFamily = cut(15f)
+    val Heading: FontFamily = cut(30f)
+
+    /** The verse on the ringing screen. Its marks stand high, so the line has to be tall. */
+    val Sanskrit = TextStyle(
+        fontFamily = FontFamily(Font(R.font.arise_sanskrit)),
+        fontSize = 27.sp,
+        lineHeight = 38.sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+    )
+
+    fun of(
+        size: Double,
+        weight: Int = 500,
+        line: Double = 1.3,
+        track: Double = if (size >= 20) -0.025 else -0.005,
+        color: Color = Color.Unspecified,
+        align: TextAlign? = null
+    ): TextStyle = TextStyle(
+        color = color,
+        fontFamily = if (size >= 20) Heading else Text,
+        fontWeight = FontWeight((weight / 20 * 20).coerceIn(400, 700)),
+        fontSize = size.sp,
+        lineHeight = (size * line).sp,
+        letterSpacing = track.em,
+        textAlign = align ?: TextAlign.Unspecified,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+        // Headings that need two lines share the words out evenly.
+        lineBreak = if (size >= 20) LineBreak.Heading else LineBreak.Simple
+    )
+
+    val Title = of(30.0, 660, 1.08, -.03)
+    val Header = of(24.0, 640, 1.15)
+    val Big = of(27.0, 620, 1.12)
+    val Section = of(19.0, 660, 1.2, -.02)
+    val Row = of(16.0, 600, 1.2, -.01)
+    val Body = of(15.0, 480, 1.36)
+    val Small = of(13.5, 480, 1.28)
+    val Note = of(14.5, 500, 1.3)
+    val Label = of(13.0, 540, 1.2)
+    val Button = of(18.0, 680, 1.2, -.01)
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/mornings/MorningsPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.mornings
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.Place
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Morning
+import com.amrit.jaago.ui.Rhythm
+import com.amrit.jaago.ui.WakeStats
+import com.amrit.jaago.ui.home.MainTabs
+import com.amrit.jaago.ui.kit.BottomFade
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.inkColour
+import java.util.Calendar
+
+/** The colours of the sky around sunrise: minutes from sunrise, top, bottom. */
+private class Tone(val at: Int, val top: Color, val foot: Color)
+
+private val TONES = listOf(
+    Tone(-48, Color(0xFF0D2036), Color(0xFF2A4A62)),
+    Tone(-34, Color(0xFF16324E), Color(0xFFB4604A)),
+    Tone(-26, Color(0xFF2C5F80), Color(0xFFF29468)),
+    Tone(-10, Color(0xFF4F86A3), Color(0xFFFFB06E)),
+    Tone(0, Color(0xFF7FB0C8), Color(0xFFFFD08C)),
+    Tone(17, Color(0xFF93C4DD), Color(0xFFFBE6C2)),
+    Tone(47, Color(0xFF7FB9DC), Color(0xFFCFE6F0))
+)
+
+/** The sky somebody saw who got up [minutes] after (or before, below 0) sunrise. */
+internal fun skyOf(minutes: Int): Pair<Color, Color> {
+    if (minutes <= TONES.first().at) return TONES.first().let { it.top to it.foot }
+    if (minutes >= TONES.last().at) return TONES.last().let { it.top to it.foot }
+    val i = TONES.indexOfLast { it.at <= minutes }
+    val a = TONES[i]
+    val b = TONES[i + 1]
+    val t = (minutes - a.at) / (b.at - a.at).toFloat()
+    return lerp(a.top, b.top, t) to lerp(a.foot, b.foot, t)
+}
+
+/** Every morning you beat leaves the colour of its sky. */
+@Composable
+fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
+    val page = LocalPage.current
+    val is24 = rememberIs24()
+    val now by rememberNow()
+    val history by AlarmStore.history.collectAsState()
+    val place by AlarmStore.place.collectAsState()
+    val streak = remember(history, now) { WakeStats.streak(history, now) }
+    val best = remember(history) { WakeStats.bestStreak(history) }
+    val rhythm = remember(history) { WakeStats.rhythm(history) }
+    val scroll = rememberScrollState()
+    val photo = remember(now) { AlarmScheduler.nextUp(now)?.first?.photo }
+    scene.Show(
+        Stage(Light.at(Say.minuteOf(now), SunTimes.at(now, place)), "$streak", Look.Mornings, kind = "streak", photo = photo),
+        active, scroll
+    )
+    val ink by animateColorAsState(scene.inkColour(), label = "ink")
+    var back by remember { mutableIntStateOf(0) }
+    var chosen by remember { mutableStateOf<Pair<Long, Morning>?>(null) }
+
+    val shown = remember(back, now / 86_400_000L) {
+        Say.calendar(now).apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 12)
+            add(Calendar.MONTH, -back)
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 24.dp)) {
+            Box(Modifier.fillMaxWidth().height(306.dp)) {
+                Column(Modifier.padding(start = 158.dp, top = 104.dp).graphicsLayer {
+                    alpha = 1f - (scroll.value / 90.dp.toPx()).coerceIn(0f, 1f)
+                }) {
+                    Text(
+                        if (streak == 1) "morning\nin a row" else "mornings\nin a row",
+                        style = Type.of(22.0, 660, 1.16, -.03), color = ink
+                    )
+                    if (best > streak) {
+                        Spacer(Modifier.height(5.dp))
+                        Text("Your best: $best", style = Type.Note, color = ink.copy(alpha = .74f))
+                    }
+                }
+            }
+            MonthHead(shown.timeInMillis, now, place, is24, onBack = { back++ }, onForward = if (back > 0) ({ back-- }) else null)
+            Spacer(Modifier.height(4.dp))
+            Month(shown, now, place, WakeStats.month(history, shown.get(Calendar.YEAR), shown.get(Calendar.MONTH))) { at, m -> chosen = at to m }
+            Spacer(Modifier.height(20.dp))
+            if (rhythm != null) {
+                Text(
+                    "You get up within ${rhythm.within} ${if (rhythm.within == 1) "minute" else "minutes"} of ${Say.clock(rhythm.usual, is24)}",
+                    style = Type.of(15.5, 600, 1.25), color = Hue.Snow
+                )
+                Spacer(Modifier.height(12.dp))
+                Dots(rhythm, SunTimes.at(now, place).sunrise, is24)
+            } else {
+                Text(
+                    if (history.isEmpty()) "Beat an alarm, and its day takes the colour of the sky you got up to."
+                    else "After three mornings you will see your rhythm here.",
+                    style = Type.Note, color = Hue.Snow70
+                )
+            }
+            Spacer(Modifier.height(112.dp + page.bottom))
+        }
+        TopFade({ scene.ground }, scroll)
+        BottomFade({ scene.ground })
+        Box(Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = page.bottom)) { MainTabs(app) }
+
+        Sheet(chosen, title = { Say.date(it.first) }, onClose = { chosen = null }) { (_, morning) ->
+            morning.events.forEach { e ->
+                val took = Say.took(e.secondsToGetUp)
+                OptionRow(
+                    if (e.woke) R.drawable.ic_light_mode_fill else if (e.missed) R.drawable.ic_close else R.drawable.ic_snooze,
+                    if (e.woke) "Up at ${Say.full(e.upMillis, is24)}" else e.outcome,
+                    listOfNotNull(
+                        e.label.takeIf { it.isNotBlank() },
+                        "rang at ${Say.full(e.firstRingMillis, is24)}",
+                        if (e.woke) "$took to get up" else null
+                    ).joinToString(", "),
+                    tint = if (e.woke) Hue.Sun else if (e.missed) Hue.Rose else Hue.Snow70
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun MonthHead(month: Long, now: Long, place: Place, is24: Boolean, onBack: () -> Unit, onForward: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            Say.month(month) + if (Say.year(month) != Say.year(now)) " " + Say.year(month) else "",
+            style = Type.Section, color = Hue.Snow
+        )
+        IconButton(R.drawable.ic_chevron_right, "Earlier month", Hue.Snow70, 24.dp, Modifier.rotate(180f), onBack)
+        if (onForward != null) IconButton(R.drawable.ic_chevron_right, "Later month", Hue.Snow70, 24.dp, onClick = onForward)
+        Spacer(Modifier.weight(1f))
+        // What the colours mean, with real times for this city
+        val rise = remember(month, place) { SunTimes.at(month + 14 * 86_400_000L, place).sunrise }
+        Text(Say.clock(rise - 48, is24), style = Type.Label, color = Hue.Snow70)
+        Canvas(Modifier.padding(horizontal = 7.dp).size(74.dp, 10.dp)) {
+            val stops = TONES.map { ((it.at + 48) / 95f) to it.foot }.toTypedArray()
+            drawRoundRect(Brush.horizontalGradient(*stops), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+        }
+        Text(Say.clock(rise + 47, is24), style = Type.Label, color = Hue.Snow70)
+    }
+}
+
+@Composable
+private fun Month(first: Calendar, now: Long, place: Place, mornings: Map<Int, Morning>, onDay: (Long, Morning) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Alarm.DISPLAY_ORDER.forEach {
+            Text(
+                Alarm.letterDayName(it), Modifier.weight(1f).clearAndSetSemantics { },
+                style = Type.of(13.0, 560, 1.4, align = TextAlign.Center), color = Hue.Snow50
+            )
+        }
+    }
+    Spacer(Modifier.height(5.dp))
+    val lead = first.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
+    val length = first.getActualMaximum(Calendar.DAY_OF_MONTH)
+    val today = Say.calendar(now).let {
+        if (it.get(Calendar.YEAR) == first.get(Calendar.YEAR) && it.get(Calendar.MONTH) == first.get(Calendar.MONTH)) it.get(Calendar.DAY_OF_MONTH) else 0
+    }
+    val weeks = (lead + length + 6) / 7
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        for (week in 0 until weeks) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            for (column in 0 until 7) {
+                val day = week * 7 + column - lead + 1
+                if (day !in 1..length) Spacer(Modifier.weight(1f)) else {
+                    val at = first.timeInMillis + (day - 1) * 86_400_000L
+                    Day(day, day == today, mornings[day], at, place, Modifier.weight(1f)) { mornings[day]?.let { onDay(at, it) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Day(day: Int, today: Boolean, morning: Morning?, at: Long, place: Place, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    val up = morning?.up
+    val after = if (up == null) null else up - remember(at, place) { SunTimes.at(at, place).sunrise }
+    val sky = after?.let { skyOf(it) }
+    val words = Say.date(at) + when {
+        up != null -> ", up at ${Say.full(up, false)}"
+        morning?.missed == true -> ", missed"
+        else -> ""
+    }
+    Box(
+        modifier.height(33.dp)
+            .then(if (morning != null) Modifier.tap("Open", dip = .92f, onClick = onClick) else Modifier)
+            .semantics { contentDescription = words }
+            // Today wears a ring of sun, with a little ground between.
+            .then(if (today) Modifier.border(2.5.dp, Hue.Sun, shape).padding(4.dp) else Modifier)
+            .then(
+                when {
+                    sky != null -> Modifier.background(Brush.verticalGradient(listOf(sky.first, sky.second)), if (today) RoundedCornerShape(8.dp) else shape)
+                    morning?.missed == true -> Modifier.border(1.5.dp, Hue.Snow30, shape)
+                    today -> Modifier
+                    else -> Modifier.background(Color(0xFF14262F), shape)
+                }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            "$day", Modifier.clearAndSetSemantics { },
+            style = Type.of(if (today) 13.0 else 14.0, 620, 1.0, align = TextAlign.Center),
+            color = when {
+                after != null -> if (after > 12) Color(0xFF143650) else Color(0xFFFFF8EA)
+                morning?.missed == true -> Hue.Snow.copy(alpha = .62f)
+                today -> Hue.Snow
+                else -> Hue.Snow.copy(alpha = .40f)
+            },
+            maxLines = 1, softWrap = false
+        )
+    }
+}
+
+/** The last mornings as dots under the line of the usual alarm. Lower is later. */
+@Composable
+private fun Dots(rhythm: Rhythm, sunrise: Int, is24: Boolean) {
+    val measurer = rememberTextMeasurer()
+    val withSun = sunrise - rhythm.usual in 8..100
+    val words = "Your last ${rhythm.recent.size} mornings: " + rhythm.recent.joinToString(", ") { Say.full(it, is24) }
+    Canvas(Modifier.fillMaxWidth().height(74.dp).semantics { contentDescription = words }) {
+        val u = 1.dp.toPx()
+        val right = size.width - 58 * u
+        val low = minOf(rhythm.usual, rhythm.recent.min())
+        val high = maxOf(rhythm.recent.max(), if (withSun) sunrise else 0, low + 20)
+        fun y(minute: Int) = 9 * u + (minute - low) / (high - low).toFloat() * (size.height - 24 * u)
+
+        drawLine(Hue.Snow30, Offset(0f, y(rhythm.usual)), Offset(right, y(rhythm.usual)), 1.5f * u, StrokeCap.Round)
+        side(measurer, Say.clock(rhythm.usual, is24), right + 8 * u, y(rhythm.usual), Hue.Snow70, u)
+        if (withSun) {
+            drawLine(
+                Hue.SunSoft.copy(alpha = .6f), Offset(0f, y(sunrise)), Offset(right, y(sunrise)), 1.5f * u,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * u, 4 * u))
+            )
+            side(measurer, "Sun ${Say.clock(sunrise, is24)}", right + 8 * u, y(sunrise), Hue.SunSoft, u)
+        }
+        val n = rhythm.recent.size
+        val step = (right - 12 * u) / (n - 1).coerceAtLeast(1)
+        rhythm.recent.forEachIndexed { i, minute ->
+            val c = Offset(6 * u + i * step, y(minute))
+            drawCircle(Hue.Ground, 6 * u, c)
+            drawCircle(Hue.Sun, 4.2f * u, c)
+        }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.side(m: TextMeasurer, text: String, x: Float, y: Float, color: Color, u: Float) {
+    val laid = m.measure(text, Type.of(12.5, 560, 1.2), maxLines = 1, softWrap = false)
+    drawText(laid, color, Offset(x, y - laid.size.height / 2f))
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ready/ReadyPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ready
+
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.check.Check
+import com.amrit.jaago.check.Fix
+import com.amrit.jaago.check.ReadyCheck
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Perms
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.BottomFade
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+import com.amrit.jaago.ui.scene.Stage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/** Will it ring tomorrow? Everything that could stop it, looked at one by one. */
+@Composable
+fun ReadyPage(app: AppState, scene: SceneState, active: Boolean) {
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val page = LocalPage.current
+    val notices = LocalNotices.current
+    val is24 = rememberIs24()
+    val now by rememberNow()
+    val alarms by AlarmStore.alarms.collectAsState()
+    val place by AlarmStore.place.collectAsState()
+    val next = remember(alarms, now) { AlarmScheduler.nextUp(now) }
+    val scroll = rememberScrollState()
+    scene.Show(Stage(Light.at(Say.minuteOf(now), SunTimes.at(now, place)), scene.digits, Look.Ready), active, scroll)
+
+    var checks by remember {
+        mutableStateOf(next?.let { (a, at) -> runCatching { ReadyCheck.run(context, a, at, Now.millis()) }.getOrNull() }.orEmpty())
+    }
+    LaunchedEffect(next) {
+        val (alarm, at) = next ?: return@LaunchedEffect
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                checks = withContext(Dispatchers.Default) {
+                    runCatching { ReadyCheck.run(context, alarm, at, Now.millis()) }.getOrNull()
+                } ?: checks
+                delay(2000)
+            }
+        }
+    }
+    val wrong = checks.count { !it.ok }
+
+    fun fix(check: Check) {
+        when (check.fix) {
+            Fix.LOCK_SCREEN, Fix.AUTO_START -> app.open(Screen.SETUP)
+            Fix.EXACT -> Perms.openExact(context)
+            Fix.VOLUME -> next?.first?.let { app.edit(it, false) }
+            Fix.DO_NOT_DISTURB -> openDoNotDisturb(context)
+            Fix.NONE -> Unit
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 24.dp)) {
+            Spacer(Modifier.height(92.dp + page.top))
+            val good = wrong == 0 && next != null
+            Box(
+                Modifier.size(58.dp).background(if (next == null) Hue.Raised else if (good) Hue.Leaf else Hue.Rose, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Sym(
+                    if (next == null) R.drawable.ic_bedtime_fill else if (good) R.drawable.ic_check else R.drawable.ic_error_fill,
+                    34.dp, if (next == null) Hue.Snow else if (good) Hue.OnLeaf else Hue.OnRose
+                )
+            }
+            Spacer(Modifier.height(15.dp))
+            val time = next?.let { Say.clock(it.second, is24) }
+            Text(
+                when {
+                    time == null -> "No alarm is on"
+                    good -> "Ready for $time"
+                    else -> "Not ready for $time"
+                },
+                style = Type.of(33.0, 660, 1.1, -.03), color = Hue.Snow
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                when {
+                    next == null -> "Switch one on, and it is checked every night."
+                    !good -> if (wrong == 1) "One thing to fix. Tap it." else "$wrong things to fix. Tap them."
+                    AlarmStore.nightCheck -> "Checked every night when you plug in"
+                    else -> "The night check is switched off in Settings"
+                },
+                style = Type.Note, color = Hue.Snow70
+            )
+            Spacer(Modifier.height(22.dp))
+            checks.forEach { CheckRow(it) { fix(it) } }
+            Spacer(Modifier.height(112.dp + page.bottom))
+        }
+        TopFade({ scene.ground }, scroll, buttons = true, after = 4.dp)
+        Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
+        }
+        BottomFade({ scene.ground })
+        BigButton(
+            "Ring a 10-second test",
+            Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom),
+            R.drawable.ic_play_arrow_fill, Tint.QUIET
+        ) { shortTest(context, next?.first); notices.show("Lock your phone now. It rings in 6 seconds.", R.drawable.ic_lock_fill) }
+    }
+}
+
+fun shortTest(context: Context, like: Alarm?) {
+    AlarmScheduler.scheduleShortTest(context, like ?: AlarmStore.template(), delayMs = 6_000L)
+}
+
+private fun openDoNotDisturb(context: Context) {
+    for (action in listOf("android.settings.ZEN_MODE_SETTINGS", Settings.ACTION_SOUND_SETTINGS, Settings.ACTION_SETTINGS)) {
+        val opened = runCatching { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        if (opened) return
+    }
+}
+
+@Composable
+private fun CheckRow(check: Check, onFix: () -> Unit) {
+    val canFix = !check.ok && check.fix != Fix.NONE
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 57.dp)
+            .then(if (canFix) Modifier.tap("Fix ${check.title}", dip = .985f, onClick = onFix) else Modifier),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val c = if (check.ok) Hue.Leaf else Hue.Rose
+        Box(Modifier.size(36.dp).background(c.copy(alpha = .16f), CircleShape), contentAlignment = Alignment.Center) {
+            Sym(check.icon, 20.dp, c)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f).padding(vertical = 5.dp)) {
+            Text(check.title, style = Type.of(16.5, 600, 1.22, -.01), color = Hue.Snow)
+            Text(check.detail, style = Type.of(14.0, 480, 1.25), color = if (check.ok) Hue.Snow50 else Hue.Rose)
+        }
+        Spacer(Modifier.width(10.dp))
+        when {
+            check.ok -> Sym(R.drawable.ic_check, 22.dp, Hue.Leaf, "Good")
+            canFix -> Box(
+                Modifier.height(36.dp).background(Hue.Rose, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) { Text("Fix", style = Type.of(14.5, 680, 1.2), color = Hue.OnRose) }
+            else -> Sym(R.drawable.ic_error_fill, 22.dp, Hue.Rose, "Needs you")
+        }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ready/SetupPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ready
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.PermState
+import com.amrit.jaago.ui.Perms
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.BottomFade
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.rememberPermState
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+import com.amrit.jaago.ui.scene.Stage
+
+/** One thing the phone has to allow. */
+private class Need(
+    val icon: Int,
+    val title: String,
+    val why: String,
+    val done: Boolean,
+    /** What the big button says when this is next. */
+    val button: String,
+    val act: () -> Unit
+)
+
+/**
+ * Android hides alarms of apps until it is told not to. One button walks through
+ * everything that is missing; each step ticks itself off when you come back.
+ */
+@Composable
+fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermState? = null) {
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val real = rememberPermState()
+    val state = pretend ?: real
+    val now by rememberNow()
+    val place by AlarmStore.place.collectAsState()
+    val scroll = rememberScrollState()
+    scene.Show(Stage(Light.at(Say.minuteOf(now), SunTimes.at(now, place)), scene.digits, Look.Ready), active, scroll)
+
+    var denied by remember { mutableStateOf(false) }
+    var maker by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) Perms.openNotificationSettings(context)
+    }
+    val oem = Perms.oem()
+
+    val needs = listOfNotNull(
+        Need(R.drawable.ic_notifications_active_fill, "Notifications", "Without them Android hides the alarm.", state.notifications, "Allow notifications") {
+            if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else Perms.openNotificationSettings(context)
+        },
+        Need(R.drawable.ic_mobile_fill, "Full screen", "Opens by itself when locked.", state.fullScreen, "Allow full screen") {
+            Perms.openFullScreen(context)
+        },
+        Need(R.drawable.ic_alarm_on_fill, "Exact alarms", "Rings on the minute, always.", state.exact, "Allow exact alarms") {
+            Perms.openExact(context)
+        },
+        Need(R.drawable.ic_bolt_fill, "Show over other apps", "Jumps in front of open apps.", state.overlay, "Allow showing over apps") {
+            Perms.openOverlay(context)
+        },
+        Need(R.drawable.ic_battery_charging_full_fill, "Unrestricted battery", "Battery saving cannot stop it.", state.battery, "Allow full battery use") {
+            Perms.openBattery(context)
+        },
+        oem?.let {
+            Need(R.drawable.ic_restart_alt, "Auto-start", "${it.label} has a switch of its own.", state.oemConfirmed, "Open the switch") {
+                maker = true
+            }
+        }
+    )
+    val next = needs.firstOrNull { !it.done }
+
+    fun leave() {
+        AlarmStore.welcomed = true
+        app.back()
+    }
+    BackHandler(enabled = active) { leave() }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 24.dp)) {
+            Spacer(Modifier.height(112.dp + page.top))
+            Text(
+                if (next == null) "Nothing can hide it now" else "Let the alarm\nreach you",
+                style = Type.of(33.0, 660, 1.1, -.03), color = Hue.Snow
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                if (next == null) "Your phone lets Arise ring, open and stay awake."
+                else "Phones quiet down apps to save battery. An alarm must not be one of them. This takes a minute, once.",
+                style = Type.Note, color = Hue.Snow70
+            )
+            Spacer(Modifier.height(20.dp))
+            needs.forEach { need ->
+                NeedRow(need, isNext = need === next)
+                if (need.title == "Show over other apps" && !need.done && Build.VERSION.SDK_INT >= 33) Text(
+                    "Does the phone say “App was denied access”?",
+                    Modifier.tap("Show how to allow it") { denied = true }.padding(start = 50.dp, top = 2.dp, bottom = 12.dp),
+                    style = Type.of(14.0, 600, 1.3), color = Hue.Sun
+                )
+            }
+            Spacer(Modifier.height(112.dp + page.bottom))
+        }
+        TopFade({ scene.ground }, scroll, buttons = true, after = 20.dp)
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 20.dp, top = 40.dp + page.top), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { leave() }
+        }
+        BottomFade({ scene.ground })
+        BigButton(
+            next?.button ?: "Done",
+            Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom)
+        ) { if (next == null) leave() else next.act() }
+
+        Sheet(
+            if (denied) Unit else null, title = { "Allow it once" },
+            sub = { "Android blocks this switch for apps that do not come from the Play Store, until you say it is fine." },
+            onClose = { denied = false }
+        ) {
+            listOf(
+                "Tap the button below.",
+                "Tap the three dots in the top corner.",
+                "Choose “Allow restricted settings” and enter your PIN.",
+                "Come back and allow showing over other apps."
+            ).forEachIndexed { i, step ->
+                Row(Modifier.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(30.dp).background(Hue.High, CircleShape), contentAlignment = Alignment.Center) {
+                        Text("${i + 1}", style = Type.of(15.0, 680, 1.0), color = Hue.Snow)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Text(step, Modifier.weight(1f), style = Type.Body, color = Hue.Snow)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            BigButton("Open the app’s page") { denied = false; Perms.openAppDetails(context) }
+        }
+        Sheet(
+            if (maker) Unit else null, title = { "Your phone’s own switches" },
+            sub = {
+                "Turn on auto-start" + (if (Perms.hasOemPopupScreen()) ", showing on the lock screen and pop-ups in the background" else "") +
+                    " for Arise. Android cannot tell us whether they are on, so tick it yourself."
+            },
+            onClose = { maker = false }
+        ) {
+            OptionRow(R.drawable.ic_restart_alt, "Open auto-start", onClick = { Perms.openOemAutostart(context) })
+            if (Perms.hasOemPopupScreen()) OptionRow(R.drawable.ic_lock_fill, "Open lock screen and pop-ups", onClick = { Perms.openOemPopupPermissions(context) })
+            Spacer(Modifier.height(16.dp))
+            BigButton("I have turned them on") { AlarmStore.oemStepConfirmed = true; maker = false }
+            Spacer(Modifier.height(10.dp))
+            BigButton("Not yet", tint = Tint.SOFT) { maker = false }
+        }
+    }
+}
+
+@Composable
+private fun NeedRow(need: Need, isNext: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 62.dp)
+            .then(if (!need.done) Modifier.tap(need.button, dip = .985f, onClick = need.act) else Modifier),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val c = if (need.done) Hue.Leaf else if (isNext) Hue.Sun else Hue.Snow70
+        Box(Modifier.size(36.dp).background(c.copy(alpha = .16f), CircleShape), contentAlignment = Alignment.Center) {
+            Sym(need.icon, 20.dp, c)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text(need.title, style = Type.of(16.5, 600, 1.22, -.01), color = Hue.Snow)
+            Text(need.why, style = Type.of(14.0, 480, 1.25), color = Hue.Snow50)
+        }
+        Spacer(Modifier.width(10.dp))
+        if (need.done) Sym(R.drawable.ic_check, 22.dp, Hue.Leaf, "Allowed")
+        else Box(
+            Modifier.height(36.dp).background(if (isNext) Hue.Sun else Hue.Raised, RoundedCornerShape(18.dp)).padding(horizontal = 15.dp),
+            contentAlignment = Alignment.Center
+        ) { Text("Allow", style = Type.of(14.5, 680, 1.2), color = if (isNext) Hue.OnSun else Hue.Snow70) }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/MathsStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.challenge.MathChallenge
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.NumberPad
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.Numerals
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.random.Random
+
+private enum class Mood { ASKING, RIGHT, WRONG }
+
+/** "47 x 8 - 129" with the signs a printed sum has. */
+fun pretty(sum: String): String = sum.replace(" x ", " × ").replace(" - ", " − ").replace(" / ", " ÷ ")
+
+private fun another(spec: ChallengeSpec.Maths, last: MathChallenge.Question?, luck: Random): MathChallenge.Question {
+    repeat(8) { MathChallenge.generate(spec.difficulty, luck).let { if (it != last) return it } }
+    return MathChallenge.generate(spec.difficulty, luck)
+}
+
+/**
+ * One sum after another. A wrong answer costs three seconds and brings a new sum,
+ * so that thinking is faster than guessing. [onTop] tells where the text begins,
+ * in units, so that the mountains can make room.
+ */
+@Composable
+internal fun MathsStep(
+    spec: ChallengeSpec.Maths,
+    loud: Boolean,
+    onTouch: () -> Unit,
+    onTop: (Float) -> Unit,
+    onSolved: () -> Unit,
+    pretendTyped: String = ""
+) {
+    val page = LocalPage.current
+    val view = LocalView.current
+    val luck = LocalLuck.current
+    val unit = LocalDensity.current.density
+    var number by remember { mutableIntStateOf(1) }
+    var question by remember { mutableStateOf(another(spec, null, luck)) }
+    var typed by remember { mutableStateOf(pretendTyped) }
+    var mood by remember { mutableStateOf(Mood.ASKING) }
+    var wait by remember { mutableIntStateOf(0) }
+    val shake = remember { Animatable(1f) }
+
+    LaunchedEffect(mood) {
+        when (mood) {
+            Mood.ASKING -> Unit
+            Mood.RIGHT -> {
+                Buzz.yes(view)
+                delay(460)
+                if (number >= spec.count) onSolved() else {
+                    number++
+                    question = another(spec, question, luck)
+                    typed = ""
+                    mood = Mood.ASKING
+                }
+            }
+            Mood.WRONG -> {
+                Buzz.no(view)
+                shake.snapTo(0f)
+                wait = 3
+                shake.animateTo(1f, tween(420, easing = LinearEasing))
+                delay(580)
+                wait = 2
+                delay(1000)
+                wait = 1
+                delay(1000)
+                question = another(spec, question, luck)
+                typed = ""
+                mood = Mood.ASKING
+            }
+        }
+    }
+
+    val pad = if (page.height < 700.dp) 208.dp else 248.dp
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = page.bottom + 2.dp + pad)
+                .onSizeChanged { onTop(page.height.value - (page.bottom.value + 2f + pad.value) - it.height / unit) }
+        ) {
+            StepHead(
+                left = when {
+                    mood == Mood.WRONG -> "Not right. A new one in $wait"
+                    loud -> "Loud again. Go on and it gets quieter"
+                    spec.count == 1 -> "One question"
+                    else -> "Question $number of ${spec.count}"
+                },
+                right = spec.difficulty.title,
+                alert = mood == Mood.WRONG || loud
+            )
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.graphicsLayer {
+                translationX = sin(shake.value * PI.toFloat() * 6) * (1f - shake.value) * 11.dp.toPx()
+            }) { Sum(question.prompt) }
+            Spacer(Modifier.height(8.dp))
+            Answer(typed, mood)
+            Spacer(Modifier.height(14.dp))
+        }
+        NumberPad(
+            Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 2.dp),
+            height = pad, enabled = mood == Mood.ASKING, canFinish = typed.isNotEmpty(),
+            onDigit = { onTouch(); if (typed.length < 8) typed += it },
+            onBack = { onTouch(); typed = typed.dropLast(1) },
+            onClear = { onTouch(); typed = "" },
+            onDone = {
+                onTouch()
+                if (mood == Mood.ASKING) mood = if (typed.toLongOrNull() == question.answer.toLong()) Mood.RIGHT else Mood.WRONG
+            }
+        )
+    }
+}
+
+/** The line above a mission: how far you are, and how hard it is. */
+@Composable
+internal fun StepHead(left: String, right: String, alert: Boolean, modifier: Modifier = Modifier) {
+    val ink by animateColorAsState(if (alert) Hue.Rose else Hue.Snow70, label = "head")
+    Row(modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(
+            left, Modifier.semantics { if (alert) liveRegion = LiveRegionMode.Assertive },
+            style = Type.of(15.0, 560, 1.25), color = ink, maxLines = 1
+        )
+        Text(right, style = Type.of(15.0, 560, 1.25), color = Hue.Snow70, maxLines = 1)
+    }
+}
+
+/** The question. A plain sum is set in the big numerals and fills the line. */
+@Composable
+private fun Sum(prompt: String) {
+    val context = LocalContext.current
+    val numerals = remember { Numerals(context.applicationContext) }
+    val nice = pretty(prompt)
+    val sum = nice.replace(" ", "")
+    val ink = Hue.Snow
+    if (sum.all { it in "0123456789+−×÷()" }) {
+        Canvas(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(60.dp).semantics { contentDescription = nice }) {
+            val u = 1.dp.toPx()
+            // As wide as the line allows, and no wider than the letters like to be.
+            val target = minOf(size.width - 14 * u, sum.length * 40 * u)
+            drawIntoCanvas {
+                numerals.draw(it.nativeCanvas, sum, 0f, 52 * u, 62 * u, target, 640, null, color = ink.toArgb())
+            }
+        }
+    } else {
+        val style = when {
+            nice.length <= 13 -> Type.of(42.0, 660, 1.2, -.03)
+            nice.length <= 24 -> Type.of(28.0, 650, 1.25)
+            nice.length <= 44 -> Type.of(25.0, 640, 1.26)
+            else -> Type.of(22.0, 630, 1.3)
+        }
+        Text(nice, Modifier.padding(horizontal = 24.dp), style = style, color = ink)
+    }
+}
+
+@Composable
+private fun Answer(typed: String, mood: Mood) {
+    val still = LocalStill.current
+    val ink by animateColorAsState(
+        when (mood) { Mood.RIGHT -> Hue.Leaf; Mood.WRONG -> Hue.Rose; Mood.ASKING -> Hue.Sun }, label = "answer"
+    )
+    var blink by remember { mutableStateOf(true) }
+    LaunchedEffect(typed) {
+        blink = true
+        while (!still) { delay(520); blink = !blink }
+    }
+    Row(
+        Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 24.dp)
+            .semantics { contentDescription = if (typed.isEmpty()) "No answer yet" else "Your answer: $typed" },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(typed, style = Type.of(40.0, 640, 1.2, -.02), color = ink, maxLines = 1)
+        if (mood == Mood.RIGHT) {
+            val pop = remember { Animatable(if (still) 1f else .3f) }
+            LaunchedEffect(Unit) { pop.animateTo(1f, spring(.45f, 700f)) }
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }) { Sym(R.drawable.ic_check_circle_fill, 36.dp, Hue.Leaf, "Right") }
+        } else {
+            Spacer(Modifier.width(4.dp))
+            Box(Modifier.size(3.dp, 36.dp).background(if (blink && mood == Mood.ASKING) Hue.Sun else Color.Transparent, RoundedCornerShape(2.dp)))
+        }
+    }
+}
+```
 
 ---
 
@@ -7606,12 +8936,14 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.mutableStateOf
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.model.AlarmStore
-import com.amrit.jaago.ui.theme.JaagoTheme
+import com.amrit.jaago.ui.kit.Frame
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.rememberStill
 
 /**
  * Shows over the lock screen without unlocking, turns the screen on, ignores the
@@ -7619,8 +8951,6 @@ import com.amrit.jaago.ui.theme.JaagoTheme
  * you walk away from it.
  */
 class RingActivity : ComponentActivity() {
-
-    private val fallbackAlarmId = mutableStateOf(-1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -7630,14 +8960,11 @@ class RingActivity : ComponentActivity() {
         )
         AlarmStore.init(this)
         applyWindowFlags()
-        fallbackAlarmId.value = intent?.getIntExtra(AlarmService.EXTRA_ALARM_ID, -1) ?: -1
-
         setContent {
-            JaagoTheme {
-                RingScreen(
-                    fallbackAlarmId = fallbackAlarmId.value,
-                    onFinished = { finish() }
-                )
+            Frame {
+                CompositionLocalProvider(LocalStill provides rememberStill()) {
+                    RingFlow(onFinished = { finish() })
+                }
             }
         }
     }
@@ -7660,10 +8987,8 @@ class RingActivity : ComponentActivity() {
         // Lift an insecure (swipe) keyguard out of the way so the challenge is
         // usable at once. A PIN or fingerprint lock stays in place: the alarm
         // simply shows on top of it.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-            if (!km.isKeyguardSecure) runCatching { km.requestDismissKeyguard(this, null) }
-        }
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (!km.isKeyguardSecure) runCatching { km.requestDismissKeyguard(this, null) }
     }
 
     override fun onResume() {
@@ -7700,9 +9025,9 @@ class RingActivity : ComponentActivity() {
         // Pressed home while it is still ringing: come straight back. This works
         // when "Display over other apps" is granted; otherwise the service's own
         // retry loop and the notification take over within a few seconds.
-        val stillRinging = AlarmService.ringingAlarmId.value
-        if (!isFinishing && stillRinging != null && AlarmService.canPopUp(this)) {
-            runCatching { startActivity(AlarmService.ringIntent(this, stillRinging)) }
+        val ringing = AlarmService.ringing.value
+        if (!isFinishing && ringing != null && AlarmService.canPopUp(this)) {
+            runCatching { startActivity(AlarmService.ringIntent(this, ringing.alarm.id)) }
         }
     }
 
@@ -7715,37 +9040,2507 @@ class RingActivity : ComponentActivity() {
 }
 ```
 
-
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/ring/RingScreen.kt`
+## `app/src/main/java/com/amrit/jaago/ui/ring/RingFlow.kt`
 
 ```kotlin
 package com.amrit.jaago.ui.ring
 
-import android.text.format.DateFormat
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.SystemBars
+import com.amrit.jaago.ui.WakeStats
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Page
+import com.amrit.jaago.ui.kit.ProgressTrail
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Step
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.TrailNode
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.Scene
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.inkColour
+import kotlinx.coroutines.delay
+
+/** How long a mission may lie untouched before the full noise is back. */
+private const val THINKING_MS = 25_000L
+
+/** The same while you are up and looking for the code. */
+private const val WALKING_MS = 75_000L
+
+/** What is on screen: the phase, and in the missions also which one. */
+private data class Spot(val phase: Phase, val step: Int, val mission: ChallengeSpec?)
+
+/**
+ * From the first noise to the quiet morning. It starts in the dark; every mission
+ * done brings more light, and when it goes quiet the sun is up.
+ */
+@Composable
+fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: String? = null, pretendPassage: String? = null) {
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val still = LocalStill.current
+    val focus = LocalFocusManager.current
+    val is24 = rememberIs24()
+    val now by rememberNow()
+    val leave by rememberUpdatedState(onFinished)
+    val ringing by AlarmService.ringing.collectAsState()
+    var session by remember { mutableStateOf(ringing?.let { RingSession.of(context, it) }) }
+
+    LaunchedEffect(ringing) {
+        val r = ringing
+        val s = session
+        when {
+            r != null -> session = RingSession.of(context, r)
+            s == null -> { delay(4000); leave() }
+            s.phase == Phase.LANDING || s.phase == Phase.MISSIONS ->
+                // It went quiet by itself: a test that ran out, or nobody got up.
+                if (s.ringing.isTest) s.phase = Phase.TESTED else leave()
+        }
+    }
+
+    val s = session
+    val clock = Say.clock(now, is24)
+    var pull by remember(s) { mutableFloatStateOf(pretendPull) }
+    var top by remember { mutableFloatStateOf(362f) }
+    val stage = stageOf(s, page, clock, pull, top, is24, now)
+    val scene = remember { SceneState(stage, still) }
+    LaunchedEffect(stage) { scene.moveTo(stage) }
+
+    val scanning = s?.phase == Phase.MISSIONS && s.mission is ChallengeSpec.Barcode
+    SystemBars(dark = scene.darkInk && !scanning)
+    BackHandler { if (s == null || s.phase == Phase.MORNING || s.phase == Phase.TESTED) leave() }
+
+    // Quieter while somebody works on it, at full noise again when they stop.
+    var touched by remember(s) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var loud by remember(s) { mutableStateOf(true) }
+    val touch: () -> Unit = {
+        touched = SystemClock.elapsedRealtime()
+        if (loud && s?.phase == Phase.MISSIONS) { loud = false; AlarmService.setDucked(context, true) }
+    }
+    LaunchedEffect(s, s?.phase, s?.step, scanning) {
+        if (s?.phase != Phase.MISSIONS) return@LaunchedEffect
+        touch()
+        while (!still) {
+            delay(500)
+            val idle = SystemClock.elapsedRealtime() - touched
+            if (!loud && idle > (if (scanning) WALKING_MS else THINKING_MS)) {
+                loud = true
+                AlarmService.setDucked(context, false)
+            }
+        }
+    }
+
+    fun quiet() {
+        focus.clearFocus()
+        AlarmService.dismiss(context)
+        s?.phase = if (s?.ringing?.isTest == true) Phase.TESTED else Phase.MORNING
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Scene(scene)
+        if (s == null) return@Box
+
+        val side = with(LocalDensity.current) { 46.dp.roundToPx() }
+        AnimatedContent(
+            targetState = Spot(s.phase, if (s.phase == Phase.MISSIONS) s.step else 0, if (s.phase == Phase.MISSIONS) s.mission else null),
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                when {
+                    still -> EnterTransition.None togetherWith ExitTransition.None
+                    // The next mission comes from the right, like the next stop on the road.
+                    initialState.phase == Phase.MISSIONS && targetState.phase == Phase.MISSIONS ->
+                        (fadeIn(tween(300, 90)) + slideInHorizontally(tween(420, easing = SceneState.Glide)) { side }) togetherWith
+                            (fadeOut(tween(150)) + slideOutHorizontally(tween(220)) { -side / 2 })
+                    else -> (fadeIn(tween(420, 160)) + slideInVertically(tween(620, easing = SceneState.Glide)) { side }) togetherWith fadeOut(tween(170))
+                }
+            },
+            label = "ring"
+        ) { spot ->
+            Box(Modifier.fillMaxSize()) {
+                when (spot.phase) {
+                    Phase.LANDING -> Landing(s, scene, pull, now, page) {
+                        AlarmService.snooze(context)
+                        s.phase = Phase.SNOOZED
+                    }
+                    Phase.MISSIONS -> when (val mission = spot.mission) {
+                        is ChallengeSpec.Maths -> MathsStep(
+                            mission, loud, touch, onTop = { top = it },
+                            onSolved = { if (s.next()) quiet() }, pretendTyped = pretendTyped.orEmpty()
+                        )
+                        is ChallengeSpec.Typing -> TypeStep(
+                            mission, s.alarm.strictTyping, loud, touch, onNoKeyboard = { s.replaceTyping() },
+                            onSolved = { focus.clearFocus(); if (s.next()) quiet() },
+                            pretendTyped = pretendTyped, pretendPassage = pretendPassage
+                        )
+                        is ChallengeSpec.Barcode -> ScanStep(mission, s, loud, touch) { if (s.next()) quiet() }
+                        null -> Unit
+                    }
+                    Phase.MORNING -> GoodMorning(s, scene, now, is24, page) { leave() }
+                    Phase.SNOOZED -> Snoozed(s, now, is24, page) { leave() }
+                    Phase.TESTED -> Tested(scene, page) { leave() }
+                }
+            }
+        }
+
+        if (s.phase == Phase.MISSIONS) {
+            // A bright sky behind it turns the road dark; over the camera it stays light.
+            val road by animateColorAsState(if (scanning) Hue.Snow else scene.inkColour(), label = "road")
+            ProgressTrail(
+                s.missions.mapIndexed { i, m ->
+                    TrailNode(Say.icon(m), Say.name(m), if (i < s.step) Step.DONE else if (i == s.step) Step.NOW else Step.AHEAD)
+                } + TrailNode(R.drawable.ic_light_mode_fill, "Awake", Step.SUN),
+                Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top), road
+            )
+        }
+
+        var sun by remember(s) { mutableStateOf(s.phase == Phase.LANDING) }
+        if (sun) {
+            val rest = sunRest(s, page)
+            SunPull(
+                rest = rest, reach = page.height.value * .4125f,
+                // On to the end of the road, or straight into the sky.
+                goal = if (s.missions.isEmpty()) Offset(188f, 292f) else Offset(319f, 69f + page.top.value),
+                goalSize = if (s.missions.isEmpty()) 34f else 17f,
+                fades = s.missions.isEmpty(),
+                words = if (s.missions.isEmpty()) "Pull the sun up to stop the alarm" else "Pull the sun up to start your missions",
+                onPull = { pull = it },
+                onUp = { if (s.missions.isEmpty()) quiet() else s.phase = Phase.MISSIONS },
+                onGone = { sun = false },
+                pretendPull = pretendPull
+            )
+        }
+        // Somebody pressed snooze in the notification, or it ended while the sun was in the hand.
+        LaunchedEffect(s.phase) {
+            if (s.phase == Phase.SNOOZED) sun = false
+            if (s.phase == Phase.TESTED) { delay(700); sun = false }
+        }
+    }
+}
+
+/** Where the sun waits: above its words and the snooze button, a little lower without one. */
+private fun sunRest(s: RingSession, page: Page): Float =
+    page.height.value - (page.bottom.value - 24f) - if (s.ringing.canSnooze || s.ringing.isTest) 202f else 168f
+
+private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top: Float, is24: Boolean, now: Long): Stage {
+    val h = page.height.value
+    val short = (800f - h).coerceIn(0f, 180f)
+    val ring = Look.Ring.raised(short * .55f)
+    val photo = s?.photo
+    return when (s?.phase) {
+        null, Phase.LANDING -> Stage(Light.FIRST + pull, clock, ring, quick = true, photo = photo)
+        Phase.MISSIONS -> Stage(
+            Light.CIVIL + s.step / s.missions.size.coerceAtLeast(1).toFloat(), clock,
+            when (s.mission) {
+                is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h))
+                else -> Look.Mission.lifted((362f - top).coerceIn(-80f, 190f))
+            },
+            photo = photo
+        )
+        Phase.MORNING -> Stage(Light.MORNING, clock, Look.Morning.lifted(800f - h), photo = photo)
+        Phase.SNOOZED -> Stage(.45f, Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24), ring, kind = "next", photo = photo)
+        Phase.TESTED -> Stage(3.4f, clock, Look.Morning.lifted(800f - h), photo = photo)
+    }
+}
+
+// -------------------------------------------------------------------- landing
+
+@Composable
+private fun BoxScope.Landing(s: RingSession, scene: SceneState, pull: Float, now: Long, page: Page, onSnooze: () -> Unit) {
+    val calm by animateFloatAsState((1f - pull * 2.4f).coerceIn(0f, 1f), label = "calm")
+    val rest = sunRest(s, page)
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 45.dp + page.top)) {
+        Text("उत्तिष्ठत जाग्रत", style = Type.Sanskrit, color = Hue.Snow, maxLines = 1)
+        Text("Arise, awake. It’s ${Say.weekday(now)}.", style = Type.of(16.0, 520, 1.3), color = Hue.Snow70)
+        if (s.alarm.label.isNotBlank() && !s.ringing.isTest) {
+            Spacer(Modifier.height(4.dp))
+            Text(s.alarm.label, style = Type.of(16.0, 640, 1.3), color = Hue.Snow, maxLines = 2)
+        }
+    }
+    Text(
+        "Pull the sun up",
+        Modifier.fillMaxWidth().offset(y = (rest + 54f).dp).graphicsLayer { alpha = calm },
+        style = Type.of(22.0, 640, 1.2, -.02, align = TextAlign.Center), color = Hue.Snow
+    )
+    val bottom = page.bottom + 12.dp
+    if (s.ringing.isTest) Text(
+        "This is a test. It stops by itself.",
+        Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + 18.dp).graphicsLayer { alpha = calm },
+        style = Type.of(16.0, 560, 1.3), color = Hue.Snow70
+    ) else if (s.ringing.canSnooze) Row(
+        Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = bottom).fillMaxWidth().height(58.dp)
+            .graphicsLayer { alpha = calm }
+            .tap("Snooze", enabled = pull < .3f, onClick = onSnooze)
+            .background(Hue.Bar.copy(alpha = .86f), RoundedCornerShape(29.dp)),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        Sym(R.drawable.ic_snooze, 24.dp, Hue.Snow)
+        Spacer(Modifier.width(9.dp))
+        Text("Snooze ${s.alarm.snoozeMinutes} min", style = Type.of(16.5, 600, 1.2), color = Hue.Snow)
+        Spacer(Modifier.width(9.dp))
+        Text("+1 question", style = Type.of(16.5, 500, 1.2), color = Hue.Snow50)
+    }
+}
+
+// --------------------------------------------------------------- good morning
+
+@Composable
+private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, is24: Boolean, page: Page, onDone: () -> Unit) {
+    val still = LocalStill.current
+    val history by AlarmStore.history.collectAsState()
+    val place by AlarmStore.place.collectAsState()
+    val wake by AlarmService.lastWake.collectAsState()
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(Unit) { if (!still) { delay(60_000); done() } }
+
+    val minute = Say.minuteOf(now)
+    val sun = remember(now / 3_600_000L, place) { SunTimes.at(now, place) }
+    val ink by animateColorAsState(scene.inkColour(), label = "ink")
+    val before = sun.sunrise - minute
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
+        Text(Say.greeting(minute, AlarmStore.userName), style = Type.Title, color = ink, maxLines = 2)
+        Spacer(Modifier.height(3.dp))
+        Text(
+            if (before in 1..180) "Up ${Say.minutes(before)} before the sun" else Say.date(now),
+            style = Type.of(16.0, 560, 1.3), color = ink.copy(alpha = .78f)
+        )
+    }
+    Column(Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp)) {
+        val streak = remember(history) { WakeStats.streak(history, now) }
+        val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            if (seconds != null) Stat(Say.took(seconds), "to get up")
+            Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
+            Stat(Say.clock(sun.sunrise, is24), "sunrise")
+        }
+        Spacer(Modifier.height(26.dp))
+        BigButton("Start the day", onClick = onDone)
+    }
+}
+
+@Composable
+private fun Stat(big: String, small: String) {
+    Column {
+        Text(big, style = Type.of(30.0, 660, 1.1, -.03), color = Hue.Snow, maxLines = 1)
+        Spacer(Modifier.height(2.dp))
+        Text(small, style = Type.of(14.0, 500, 1.25), color = Hue.Snow70, maxLines = 1)
+    }
+}
+
+// ------------------------------------------------------------- the other ends
+
+@Composable
+private fun BoxScope.Snoozed(s: RingSession, now: Long, is24: Boolean, page: Page, onDone: () -> Unit) {
+    val still = LocalStill.current
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(Unit) { if (!still) { delay(3200); done() } }
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
+        Text("Sleep till ${Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24)}", style = Type.Title, color = Hue.Snow)
+    }
+    Text(
+        if (s.ringing.snoozesUsed + 1 >= s.alarm.maxSnoozes) "That was the last snooze.\nOne question more when it rings."
+        else "One question more when it rings.",
+        Modifier.align(Alignment.BottomCenter).padding(start = 24.dp, end = 24.dp, bottom = page.bottom + 58.dp).fillMaxWidth(),
+        style = Type.of(18.0, 560, 1.35, align = TextAlign.Center), color = Hue.Snow70
+    )
+}
+
+@Composable
+private fun BoxScope.Tested(scene: SceneState, page: Page, onDone: () -> Unit) {
+    val still = LocalStill.current
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(Unit) { if (!still) { delay(9000); done() } }
+    val ink by animateColorAsState(scene.inkColour(), label = "ink")
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
+        Text("It works", style = Type.Title, color = ink)
+        Spacer(Modifier.height(3.dp))
+        Text("This is how it will wake you.", style = Type.of(16.0, 560, 1.3), color = ink.copy(alpha = .78f))
+    }
+    BigButton("Good", Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp), onClick = onDone)
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/RingSession.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import android.content.Context
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.amrit.jaago.alarm.Ringing
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.TypingDifficulty
+import kotlin.random.Random
+
+/** Where the questions and paragraphs come from. Pictures and tests load the dice. */
+val LocalLuck = staticCompositionLocalOf<Random> { Random.Default }
+
+enum class Phase {
+    /** The sun waits to be pulled up. */
+    LANDING,
+    MISSIONS,
+    /** Quiet at last. */
+    MORNING,
+    SNOOZED,
+    /** The ten-second test has run out. */
+    TESTED
+}
+
+/**
+ * One ring, from the first noise to silence. It belongs to the process and not to
+ * the screen, so a screen that has to be rebuilt goes on where it was.
+ */
+@Stable
+class RingSession(val ringing: Ringing, missions: List<ChallengeSpec>, val photo: String?) {
+
+    val alarm get() = ringing.alarm
+    val missions = mutableStateListOf<ChallengeSpec>().apply { addAll(missions) }
+
+    var phase by mutableStateOf(Phase.LANDING)
+
+    /** How many missions are done; also the place of the current one. */
+    var step by mutableIntStateOf(0)
+        private set
+
+    /** Seconds spent so far looking for a code. */
+    var searched by mutableIntStateOf(0)
+
+    val mission: ChallengeSpec? get() = missions.getOrNull(step)
+
+    /** Marks the current mission as done. True when it was the last one. */
+    fun next(): Boolean {
+        step++
+        searched = 0
+        return step >= missions.size
+    }
+
+    /** The code is lost: something harder than finding it takes its place. */
+    fun replaceCode() {
+        if (mission !is ChallengeSpec.Barcode) return
+        missions.removeAt(step)
+        missions.addAll(step, listOf(ChallengeSpec.Maths(MathDifficulty.HARD, 5), ChallengeSpec.Typing(TypingDifficulty.VERY_HARD, 1)))
+    }
+
+    /** No keyboard on this phone wants to open. */
+    fun replaceTyping() {
+        if (mission !is ChallengeSpec.Typing) return
+        missions[step] = ChallengeSpec.Maths(MathDifficulty.HARD, 4)
+    }
+
+    companion object {
+        private var last: RingSession? = null
+
+        fun of(context: Context, ringing: Ringing): RingSession {
+            last?.takeIf { it.ringing.since == ringing.since && it.alarm.id == ringing.alarm.id }?.let { return it }
+            // Before the first unlock after a restart the camera library and the
+            // user's picture are out of reach.
+            val unlocked = AlarmStore.isUnlocked(context)
+            val missions = if (unlocked) ringing.missions else ringing.missions.map {
+                if (it is ChallengeSpec.Barcode) ChallengeSpec.Maths(MathDifficulty.HARD, 3) else it
+            }
+            return RingSession(ringing, missions, if (unlocked) ringing.alarm.photo else null).also { last = it }
+        }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/ScanStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.edit.mask
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scan.ScanMood
+import com.amrit.jaago.ui.scan.ScanView
+import com.amrit.jaago.ui.scan.rememberCameraLeave
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+import java.util.Locale
+
+/** How long you have to look before a lost pack may be replaced by another mission. */
+internal const val SEARCH_SECONDS = 180
+
+/** Get up, find the thing, hold its code in the frame. */
+@Composable
+internal fun ScanStep(
+    spec: ChallengeSpec.Barcode,
+    session: RingSession,
+    loud: Boolean,
+    onTouch: () -> Unit,
+    onSolved: () -> Unit
+) {
+    val view = LocalView.current
+    val still = LocalStill.current
+    val leave = rememberCameraLeave()
+    var mood by remember { mutableStateOf(ScanMood.LOOKING) }
+    var broken by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        while (!still) {
+            delay(1000)
+            session.searched++
+        }
+    }
+    LaunchedEffect(mood) {
+        when (mood) {
+            ScanMood.LOOKING -> Unit
+            ScanMood.WRONG -> { Buzz.no(view); delay(1900); mood = ScanMood.LOOKING }
+            ScanMood.FOUND -> { Buzz.yes(view); delay(520); onSolved() }
+        }
+    }
+
+    val thing = remember(spec) { Thing.of(spec.label) }
+    ScanView(
+        title = when (mood) {
+            ScanMood.FOUND -> "That’s it"
+            ScanMood.WRONG -> "Not this one"
+            ScanMood.LOOKING -> if (thing == null) "Scan your code" else "Scan ${thing.name}"
+        },
+        sub = when {
+            mood == ScanMood.FOUND -> "Good. You are on your feet."
+            mood == ScanMood.WRONG -> if (thing == null) "Another code is saved" else "Find ${thing.name}"
+            loud -> "Loud again. It stops when you find it"
+            thing?.place != null -> thing.place
+            thing == null -> "${spec.format} ${mask(spec.value)}"
+            else -> "Get up and find it"
+        },
+        mood = mood,
+        onFailure = { broken = true },
+        onCode = { value, _ ->
+            if (mood != ScanMood.FOUND) {
+                onTouch()
+                if (sameCode(value, spec.value)) mood = ScanMood.FOUND
+                else if (mood == ScanMood.LOOKING) mood = ScanMood.WRONG
+            }
+        },
+        leave = leave
+    ) {
+        val left = SEARCH_SECONDS - session.searched
+        if (left <= 0 || broken || !leave.granted) Box(
+            Modifier.heightIn(min = 48.dp).tap("Use another mission") { onTouch(); session.replaceCode() }.padding(horizontal = 18.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                if (left <= 0) "Lost it? Solve something else" else "Solve something else instead",
+                style = Type.of(15.5, 640, 1.3, align = TextAlign.Center), color = Hue.Sun
+            )
+        } else Text(
+            "Lost it? Another mission opens in ${left / 60}:${(left % 60).toString().padStart(2, '0')}",
+            Modifier.padding(vertical = 14.dp), style = Type.of(14.5, 540, 1.3, align = TextAlign.Center), color = Hue.Snow70
+        )
+    }
+}
+
+/** "Toothpaste, bathroom shelf" read as a thing and a place. */
+internal class Thing private constructor(val name: String, val place: String?) {
+    companion object {
+        fun of(label: String): Thing? {
+            val first = label.substringBefore(',').trim()
+            if (first.isEmpty()) return null
+            val place = label.substringAfter(',', "").trim().ifEmpty { null }
+                ?.replaceFirstChar { it.titlecase(Locale.ENGLISH) }
+            // "Toothpaste" becomes "the toothpaste", but NCERT stays as it is.
+            val word = first.substringBefore(' ')
+            val name = if (word.drop(1).none { it.isUpperCase() || it.isDigit() }) first.replaceFirstChar { it.lowercase(Locale.ENGLISH) } else first
+            val owned = name.split(' ').first().replace('’', '\'') in setOf("my", "the", "our", "a", "an", "mum's", "mom's", "dad's")
+            return Thing(if (owned) name else "the $name", place)
+        }
+    }
+}
+
+/** Some readers drop the leading zero of a product code, some keep it. */
+internal fun sameCode(a: String, b: String): Boolean {
+    if (a == b) return true
+    fun product(s: String) = s.length in 11..14 && s.all { it.isDigit() }
+    return product(a) && product(b) && a.trimStart('0') == b.trimStart('0')
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/SunPull.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.SceneState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import kotlin.math.exp
+
+/** The noise has a pulse; so has the sun. Runs from 0 to 1, over and over. */
+@Composable
+private fun rememberBeat(): State<Float> {
+    if (LocalStill.current) return remember { mutableFloatStateOf(1f) }
+    return rememberInfiniteTransition(label = "beat").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(950, easing = LinearEasing), RepeatMode.Restart), label = "beat"
+    )
+}
+
+/**
+ * The sun that has to be pulled up. A finger may start anywhere around it. Once it
+ * is up it flies on to [goal] (x and y in units; its size there is [goalSize]).
+ *
+ * @param rest where it waits, counted from the top of the screen in units
+ * @param reach how high it has to go
+ */
+@Composable
+fun SunPull(
+    rest: Float,
+    reach: Float,
+    goal: Offset,
+    goalSize: Float,
+    fades: Boolean,
+    words: String,
+    onPull: (Float) -> Unit,
+    onUp: () -> Unit,
+    onGone: () -> Unit,
+    pretendPull: Float = 0f
+) {
+    val view = LocalView.current
+    val still = LocalStill.current
+    val scope = rememberCoroutineScope()
+    val unit = LocalDensity.current.density
+    val pull = remember { Animatable(pretendPull) }
+    val flight = remember { Animatable(0f) }
+    var up by remember { mutableStateOf(false) }
+    val beat by rememberBeat()
+    val tell by rememberUpdatedState(onPull)
+
+    LaunchedEffect(Unit) { snapshotFlow { pull.value }.collect { tell(it.coerceIn(0f, 1f)) } }
+    // Small steps under the finger on the way up
+    LaunchedEffect(Unit) {
+        var last = 0
+        snapshotFlow { (pull.value * 9).toInt() }.distinctUntilChanged().collect {
+            if (it > last && !up) Buzz.tick(view)
+            last = it
+        }
+    }
+
+    fun finish() {
+        if (up) return
+        up = true
+        Buzz.yes(view)
+        onUp()
+        scope.launch {
+            if (still) flight.snapTo(1f) else flight.animateTo(1f, tween(620, easing = SceneState.Glide))
+            onGone()
+        }
+    }
+
+    Canvas(Modifier.fillMaxSize()) {
+        val u = size.width / 360f
+        val p = pull.value
+        val f = flight.value
+        val c0 = Offset(180 * u, (rest + (reach - rest) * p) * u)
+        val c = Offset(c0.x + (goal.x * u - c0.x) * f, c0.y + (goal.y * u - c0.y) * f)
+        val knock = exp(-beat * 5f)
+        val r = (46f * (1 + .05f * knock) * (1 - f) + goalSize * f) * u
+        val shown = if (fades) 1f - f else 1f - ((f - .8f) / .2f).coerceIn(0f, 1f)
+
+        val g = (104f + 116f * p) * (1 + .05f * knock) * (1 - .6f * f) * u
+        drawCircle(
+            Brush.radialGradient(
+                0f to Color(0xFFFFC46B).copy(alpha = .60f), .45f to Color(0xFFFF9E55).copy(alpha = .22f),
+                1f to Color(0xFFFF9E55).copy(alpha = 0f), center = c, radius = g
+            ), g, c, alpha = (1f - f) * (.86f + .14f * knock)
+        )
+        // Three arrows that run ahead of it
+        val arrows = (1f - p * 3.4f).coerceIn(0f, 1f) * (1f - f)
+        if (arrows > 0f) for (i in 0..2) {
+            val y = (rest - 63f - i * 19f - p * 90f) * u
+            val wave = if (still) ARROWS[i] else .30f + .70f * exp(-((beat * 4.2f - .5f - i).let { it * it }) * 1.2f)
+            val arrow = Path().apply {
+                moveTo(c0.x - 13 * u, y)
+                lineTo(c0.x, y - 12 * u)
+                lineTo(c0.x + 13 * u, y)
+            }
+            drawPath(arrow, Hue.SunSoft, wave * arrows, Stroke(4 * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        drawCircle(Hue.Sun, r, c, alpha = shown)
+        drawCircle(Color(0xFFFFE7BC), r, c, alpha = .85f * shown * (1f - f), style = Stroke(2.5f * u))
+    }
+
+    if (!up) Box(
+        Modifier.offset(y = (rest - 150f).dp).fillMaxWidth().height(232.dp)
+            .draggable(
+                state = rememberDraggableState { dy ->
+                    scope.launch {
+                        val next = (pull.value - dy / unit / (rest - reach)).coerceIn(-.04f, 1.03f)
+                        pull.snapTo(next)
+                        if (next >= .98f) finish()
+                    }
+                },
+                orientation = Orientation.Vertical,
+                onDragStopped = { speed ->
+                    if (pull.value > .58f || (speed / unit < -800f && pull.value > .18f)) finish()
+                    else pull.animateTo(0f, spring(.55f, 240f))
+                }
+            )
+            // Somebody who taps it sees which way it wants to go.
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    Buzz.tap(view)
+                    scope.launch {
+                        pull.animateTo(.16f, spring(.7f, 500f))
+                        pull.animateTo(0f, spring(.45f, 260f))
+                    }
+                }
+            }
+            .semantics {
+                contentDescription = words
+                role = Role.Button
+                onClick(words) { finish(); true }
+            }
+    )
+}
+
+private val ARROWS = floatArrayOf(1f, .62f, .35f)
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/TypeStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import android.icu.text.BreakIterator
+import android.view.View
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.TextToolbar
+import androidx.compose.ui.platform.TextToolbarStatus
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+import java.text.Normalizer
+
+/** Takes the copy and paste menu away. */
+private object NoMenu : TextToolbar {
+    override val status = TextToolbarStatus.Hidden
+    override fun hide() = Unit
+    override fun showMenu(
+        rect: Rect,
+        onCopyRequested: (() -> Unit)?,
+        onPasteRequested: (() -> Unit)?,
+        onCutRequested: (() -> Unit)?,
+        onSelectAllRequested: (() -> Unit)?
+    ) = Unit
+}
+
+/** Letters typed past a mistake before the keyboard stops taking more. */
+private const val SLACK = 6
+
+/** More than a long word at once can only be a paste. */
+private const val PASTE = 24
+
+/** Where the text begins on a page of a given height, in units. */
+internal fun typingTop(height: Float): Float = 300f - (800f - height).coerceIn(0f, 160f) * .9f
+
+/**
+ * A paragraph to type. The paragraph itself is the text field: what is typed
+ * turns bright, what is wrong turns red and has to be taken back.
+ */
+@Composable
+internal fun TypeStep(
+    spec: ChallengeSpec.Typing,
+    strict: Boolean,
+    loud: Boolean,
+    onTouch: () -> Unit,
+    onNoKeyboard: () -> Unit,
+    onSolved: () -> Unit,
+    pretendTyped: String? = null,
+    pretendPassage: String? = null
+) {
+    val page = LocalPage.current
+    val view = LocalView.current
+    val luck = LocalLuck.current
+    val still = LocalStill.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val density = LocalDensity.current
+    val passages = remember { pretendPassage?.let { listOf(it) } ?: TypingChallenge.draw(spec.difficulty, spec.count, luck) }
+    var number by remember { mutableIntStateOf(0) }
+    var field by remember { mutableStateOf(TextFieldValue(pretendTyped.orEmpty())) }
+    var stuck by remember { mutableStateOf(false) }
+    val passage = passages[number]
+    val typed = remember(field.text) { Normalizer.normalize(field.text, Normalizer.Form.NFC) }
+    val good = TypingChallenge.correctPrefixLength(typed, passage, strict)
+    val done = TypingChallenge.isComplete(typed, passage, strict)
+    val focus = remember { FocusRequester() }
+
+    fun open() {
+        runCatching { focus.requestFocus() }
+        keyboard?.show()
+    }
+    LaunchedEffect(Unit) {
+        delay(if (still) 0 else 260)
+        open()
+        // On some phones the keyboard misses the first call above the lock screen.
+        repeat(3) { delay(900); if (keyboardClosed(view)) open() }
+        delay(7000)
+        if (keyboardClosed(view) && field.text.isEmpty()) stuck = true
+    }
+    LaunchedEffect(done, number) {
+        if (!done) return@LaunchedEffect
+        Buzz.yes(view)
+        delay(380)
+        if (number >= passages.lastIndex) onSolved() else {
+            number++
+            field = TextFieldValue("")
+        }
+    }
+
+    val scroll = rememberScrollState()
+    var laid by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val caret = minOf(typed.length, passage.length)
+    // Keep the line being typed in sight, with the one before it. The room counts too:
+    // the keyboard takes its part of the screen only after the text has been laid out.
+    LaunchedEffect(caret, laid, scroll.maxValue) {
+        val l = laid ?: return@LaunchedEffect
+        if (caret > l.layoutInput.text.length) return@LaunchedEffect
+        val to = l.getLineTop((l.getLineForOffset(caret) - 1).coerceAtLeast(0)).toInt()
+        if (still) scroll.scrollTo(to) else scroll.animateScrollTo(to)
+    }
+
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { open() } }) {
+        // The real text field, out of sight. It sits outside the scrolling text,
+        // so that the system does not scroll to it.
+        CompositionLocalProvider(LocalTextToolbar provides NoMenu) {
+            BasicTextField(
+                value = field,
+                onValueChange = { new ->
+                    val before = field.text
+                    onTouch()
+                    val text = Normalizer.normalize(new.text, Normalizer.Form.NFC)
+                    val tooFar = text.length > before.length &&
+                        text.length > TypingChallenge.correctPrefixLength(text, passage, strict) + SLACK
+                    when {
+                        done -> Unit
+                        new.text.length - before.length > PASTE -> Buzz.no(view)
+                        tooFar -> Buzz.no(view)
+                        // The caret always stays at the end, wherever the keyboard wants it.
+                        else -> field = new.copy(selection = TextRange(new.text.length))
+                    }
+                },
+                modifier = Modifier.size(2.dp).graphicsLayer { alpha = 0f }.focusRequester(focus)
+                    .semantics { contentDescription = "Type this: $passage" },
+                keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, false, KeyboardType.Text, ImeAction.None)
+            )
+        }
+        Column(Modifier.fillMaxSize().imePadding().padding(top = typingTop(page.height.value).dp)) {
+            StepHead(
+                left = when {
+                    good < typed.length -> "Delete back to the red letter"
+                    loud -> "Loud again. Go on and it gets quieter"
+                    passages.size > 1 -> "Paragraph ${number + 1} of ${passages.size}"
+                    else -> "Type it out"
+                },
+                right = spec.difficulty.title,
+                alert = good < typed.length || loud
+            )
+            Spacer(Modifier.height(9.dp))
+            Box(Modifier.weight(1f).fillMaxWidth().softEdges(scroll).padding(horizontal = 24.dp).verticalScroll(scroll)) {
+                val bright = edge(passage, good)
+                val wrong = edge(passage, caret).coerceAtLeast(bright)
+                Text(
+                    buildAnnotatedString {
+                        append(passage)
+                        addStyle(SpanStyle(color = Hue.Snow), 0, bright)
+                        addStyle(SpanStyle(color = Hue.Rose, background = Hue.Rose.copy(alpha = .2f)), bright, wrong)
+                        addStyle(SpanStyle(color = Hue.Snow.copy(alpha = .42f)), wrong, passage.length)
+                    },
+                    Modifier.fillMaxWidth().padding(bottom = 12.dp).drawBehind {
+                        val l = laid ?: return@drawBehind
+                        if (caret > l.layoutInput.text.length || done) return@drawBehind
+                        val c = l.getCursorRect(caret)
+                        val u = 1.dp.toPx()
+                        val middle = (c.top + c.bottom) / 2
+                        drawRoundRect(Hue.Sun, Offset(c.left - 1.9f * u, middle - 13 * u), Size(2.6f * u, 26 * u), CornerRadius(1.3f * u))
+                    },
+                    style = Type.of(20.5, 600, 1.36, -.012).copy(lineBreak = LineBreak.Simple), onTextLayout = { laid = it }
+                )
+            }
+            if (stuck) Text(
+                "No keyboard? Solve maths instead",
+                Modifier.padding(horizontal = 24.dp, vertical = 14.dp).tap("Solve maths instead", onClick = onNoKeyboard),
+                style = Type.of(16.0, 620, 1.3), color = Hue.Sun
+            )
+            val share by animateFloatAsState(good / passage.length.toFloat(), label = "typed")
+            Canvas(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp).fillMaxWidth().height(6.dp)) {
+                val r = CornerRadius(size.height / 2)
+                drawRoundRect(Hue.Raised, cornerRadius = r)
+                if (share > 0f) drawRoundRect(
+                    Brush.horizontalGradient(listOf(Hue.Dawn, Hue.Sun)), size = Size(maxOf(size.height, size.width * share), size.height), cornerRadius = r
+                )
+            }
+            // Without the keyboard the line must not lie on the edge of the screen.
+            if (WindowInsets.ime.getBottom(density) == 0) Spacer(Modifier.height(page.bottom))
+        }
+    }
+}
+
+/** Lines come and go softly at the edges of a scrolling text instead of being cut in half. */
+private fun Modifier.softEdges(scroll: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val foot = 30.dp.toPx()
+        val below = ((scroll.maxValue - scroll.value) / foot).coerceIn(0f, 1f)
+        if (below > 0f) drawRect(
+            Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 1f - below)), size.height - foot, size.height),
+            Offset(0f, size.height - foot), Size(size.width, foot), blendMode = BlendMode.DstIn
+        )
+        val head = 9.dp.toPx()
+        val above = (scroll.value / head).coerceIn(0f, 1f)
+        if (above > 0f) drawRect(
+            Brush.verticalGradient(listOf(Color.Black.copy(alpha = 1f - above), Color.Black), 0f, head),
+            Offset.Zero, Size(size.width, head), blendMode = BlendMode.DstIn
+        )
+    }
+
+private fun keyboardClosed(view: View): Boolean =
+    ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == false
+
+/** [at], or the end of the letter it falls into: Indian scripts build one letter from several characters. */
+private fun edge(text: String, at: Int): Int {
+    if (at <= 0 || at >= text.length) return at.coerceIn(0, text.length)
+    if (text[at].code < 0x300 && text[at - 1].code < 0x300) return at
+    val letters = BreakIterator.getCharacterInstance().apply { setText(text) }
+    return if (letters.isBoundary(at)) at else letters.following(at).coerceIn(0, text.length)
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scan/CodeCamera.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scan
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.util.Log
+import android.util.Size
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.Camera
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import com.google.mlkit.common.MlKit
+import com.google.mlkit.vision.barcode.BarcodeScanner
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.common.InputImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
+
+/** Stands in for the camera in pictures and tests, where there is none. */
+val LocalPretendCamera = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
+
+/** May we use the camera, and a way to ask. */
+@Stable
+class CameraLeave(granted: Boolean) {
+    var granted by mutableStateOf(granted)
+        internal set
+    internal var ask: () -> Unit = {}
+    fun request() = ask()
+}
+
+@Composable
+fun rememberCameraLeave(): CameraLeave {
+    val context = LocalContext.current
+    val pretend = LocalPretendCamera.current
+    val leave = remember {
+        CameraLeave(
+            pretend != null || ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { leave.granted = it }
+    leave.ask = { runCatching { launcher.launch(Manifest.permission.CAMERA) } }
+    return leave
+}
+
+/** The flashlight next to the camera. */
+@Stable
+class Torch {
+    internal var camera: Camera? = null
+    var exists by mutableStateOf(false)
+        internal set
+    var on by mutableStateOf(false)
+        private set
+
+    fun toggle() {
+        on = !on
+        runCatching { camera?.cameraControl?.enableTorch(on) }
+    }
+}
+
+/**
+ * The back camera, reading every barcode and QR code it sees. [onCode] can fire
+ * many times a second. Everything happens on the phone.
+ */
+@Composable
+fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Unit, onCode: (value: String, format: String) -> Unit) {
+    val pretend = LocalPretendCamera.current
+    if (pretend != null) {
+        LaunchedEffect(Unit) { torch.exists = true }
+        pretend(modifier)
+        return
+    }
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val found by rememberUpdatedState(onCode)
+    val failed by rememberUpdatedState(onFailure)
+    val view = remember {
+        PreviewView(context).apply {
+            scaleType = PreviewView.ScaleType.FILL_CENTER
+            // Fades and slides together with the rest of the screen.
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+        }
+    }
+
+    DisposableEffect(owner) {
+        val worker = Executors.newSingleThreadExecutor()
+        var provider: ProcessCameraProvider? = null
+        var reader: BarcodeScanner? = null
+        var gone = false
+        val waiting = ProcessCameraProvider.getInstance(context)
+        waiting.addListener({
+            if (gone) return@addListener
+            try {
+                val scanner = scanner(context)
+                reader = scanner
+                val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
+                val sharp = ResolutionSelector.Builder().setResolutionStrategy(
+                    ResolutionStrategy(Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
+                ).build()
+                val analysis = ImageAnalysis.Builder()
+                    .setResolutionSelector(sharp)
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build()
+                analysis.setAnalyzer(worker) { frame ->
+                    val image = frame.image
+                    if (image == null) {
+                        frame.close()
+                    } else {
+                        scanner.process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
+                            .addOnSuccessListener { codes ->
+                                codes.firstOrNull { !it.rawValue.isNullOrBlank() }
+                                    ?.let { found(it.rawValue.orEmpty(), formatName(it.format)) }
+                            }
+                            .addOnFailureListener { Log.w(TAG, "Scan failed", it) }
+                            .addOnCompleteListener { frame.close() }
+                    }
+                }
+                val p = waiting.get()
+                provider = p
+                p.unbindAll()
+                torch.camera = p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis).also {
+                    torch.exists = it.cameraInfo.hasFlashUnit()
+                }
+            } catch (t: Throwable) {
+                Log.e(TAG, "Could not open the camera", t)
+                failed()
+            }
+        }, ContextCompat.getMainExecutor(context))
+        onDispose {
+            gone = true
+            torch.camera = null
+            runCatching { provider?.unbindAll() }
+            runCatching { reader?.close() }
+            worker.shutdown()
+        }
+    }
+    AndroidView(factory = { view }, modifier = modifier)
+}
+
+private fun scanner(context: android.content.Context): BarcodeScanner {
+    val options = BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build()
+    return try {
+        BarcodeScanning.getClient(options)
+    } catch (e: IllegalStateException) {
+        // The process was started before the phone was first unlocked, so the
+        // library has not set itself up yet.
+        MlKit.initialize(context.applicationContext)
+        BarcodeScanning.getClient(options)
+    }
+}
+
+private fun formatName(format: Int): String = when (format) {
+    Barcode.FORMAT_QR_CODE -> "QR code"
+    Barcode.FORMAT_EAN_13 -> "EAN 13"
+    Barcode.FORMAT_EAN_8 -> "EAN 8"
+    Barcode.FORMAT_UPC_A -> "UPC A"
+    Barcode.FORMAT_UPC_E -> "UPC E"
+    Barcode.FORMAT_CODE_128 -> "Code 128"
+    Barcode.FORMAT_CODE_39 -> "Code 39"
+    Barcode.FORMAT_CODE_93 -> "Code 93"
+    Barcode.FORMAT_CODABAR -> "Codabar"
+    Barcode.FORMAT_ITF -> "ITF"
+    Barcode.FORMAT_DATA_MATRIX -> "Data Matrix"
+    Barcode.FORMAT_PDF417 -> "PDF417"
+    Barcode.FORMAT_AZTEC -> "Aztec"
+    else -> "Barcode"
+}
+
+private const val TAG = "AriseCamera"
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scan/ScanView.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scan
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.ui.Perms
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+
+/** What the frame around the code says. */
+enum class ScanMood { LOOKING, WRONG, FOUND }
+
+/**
+ * The whole screen is the camera. Used when a code is saved and again when it has
+ * to be found in the morning. [foot] goes at the very bottom.
+ */
+@Composable
+fun ScanView(
+    title: String,
+    sub: String,
+    mood: ScanMood,
+    onFailure: () -> Unit,
+    onCode: (value: String, format: String) -> Unit,
+    leave: CameraLeave = rememberCameraLeave(),
+    foot: @Composable BoxScope.() -> Unit
+) {
+    val page = LocalPage.current
+    val context = LocalContext.current
+    val torch = remember { Torch() }
+    var broken by remember { mutableStateOf(false) }
+    var asked by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!leave.granted) {
+            asked = true
+            leave.request()
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(Color(0xFF0A1014))) {
+        val top = page.height * .365f
+        if (leave.granted && !broken) {
+            CodeCamera(torch, Modifier.fillMaxSize(), onFailure = { broken = true; onFailure() }, onCode = onCode)
+            Finder(mood, top.value)
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(top = page.top + page.height * .15f, start = 24.dp, end = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(title, style = Type.of(31.0, 660, 1.12, -.03, align = TextAlign.Center), color = Hue.Snow)
+            Spacer(Modifier.height(6.dp))
+            Text(sub, style = Type.of(15.0, 500, 1.35, align = TextAlign.Center), color = Hue.Snow.copy(alpha = .82f))
+        }
+        if (!leave.granted || broken) Column(
+            Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                if (broken) "The camera would not open. Another app may be using it."
+                else "Arise needs the camera to read the code. Nothing it sees leaves your phone.",
+                style = Type.of(16.0, 520, 1.4, align = TextAlign.Center), color = Hue.Snow
+            )
+            Spacer(Modifier.height(18.dp))
+            BigButton(if (broken) "Try again" else "Allow the camera") {
+                if (broken) broken = false else leave.request()
+            }
+            if (!broken && asked) {
+                Spacer(Modifier.height(10.dp))
+                BigButton("Open the app’s settings", tint = Tint.QUIET) { Perms.openAppDetails(context) }
+            }
+        }
+        if (leave.granted && torch.exists && !broken) {
+            val back by animateColorAsState(if (torch.on) Hue.Sun else Color(0xB30A1820), label = "torch")
+            Box(
+                Modifier.align(Alignment.TopCenter).padding(top = top + 328.dp).size(68.dp)
+                    .tap(if (torch.on) "Torch off" else "Torch on", dip = .92f) { torch.toggle() }
+                    .background(back, CircleShape),
+                contentAlignment = Alignment.Center
+            ) { Sym(R.drawable.ic_flashlight_on_fill, 30.dp, if (torch.on) Hue.OnSun else Hue.Snow, "Torch") }
+        }
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 12.dp),
+            contentAlignment = Alignment.Center
+        ) { foot() }
+    }
+}
+
+/** Darkens everything but a window, marks its corners, and sweeps a line of sun across it. */
+@Composable
+private fun Finder(mood: ScanMood, top: Float) {
+    val still = LocalStill.current
+    val sweep = if (still) .5f else {
+        val t by rememberInfiniteTransition(label = "finder").animateFloat(
+            0f, 1f, infiniteRepeatable(tween(2100, easing = LinearEasing), RepeatMode.Reverse), label = "sweep"
+        )
+        t
+    }
+    val frame by animateColorAsState(
+        when (mood) {
+            ScanMood.LOOKING -> Color(0xFFFFF6E2)
+            ScanMood.WRONG -> Hue.Rose
+            ScanMood.FOUND -> Hue.Leaf
+        }, label = "frame"
+    )
+    Canvas(Modifier.fillMaxSize()) {
+        val u = size.width / 360f
+        val w = Rect(60 * u, top * u, 300 * u, (top + 270) * u)
+        val hole = Path().apply { addRoundRect(RoundRect(w, CornerRadius(26 * u))) }
+        clipPath(hole, ClipOp.Difference) { drawRect(Color(0xFF071015), alpha = .56f) }
+        corners(w, u, frame)
+        if (mood != ScanMood.FOUND) {
+            val y = w.top + 26 * u + (w.height - 52 * u) * sweep
+            drawRect(
+                Brush.verticalGradient(listOf(Hue.Sun.copy(alpha = 0f), Hue.Sun.copy(alpha = .26f)), y - 26 * u, y),
+                Offset(w.left + 15 * u, y - 26 * u), Size(w.width - 30 * u, 26 * u)
+            )
+            drawLine(Hue.Sun, Offset(w.left + 13 * u, y), Offset(w.right - 13 * u, y), 3 * u, StrokeCap.Round)
+        }
+    }
+}
+
+private fun DrawScope.corners(w: Rect, u: Float, color: Color) {
+    val r = 26 * u
+    val arm = 58 * u
+    val p = Path().apply {
+        moveTo(w.left, w.top + arm)
+        lineTo(w.left, w.top + r)
+        arcTo(Rect(w.left, w.top, w.left + 2 * r, w.top + 2 * r), 180f, 90f, false)
+        lineTo(w.left + arm, w.top)
+        moveTo(w.right - arm, w.top)
+        lineTo(w.right - r, w.top)
+        arcTo(Rect(w.right - 2 * r, w.top, w.right, w.top + 2 * r), 270f, 90f, false)
+        lineTo(w.right, w.top + arm)
+        moveTo(w.right, w.bottom - arm)
+        lineTo(w.right, w.bottom - r)
+        arcTo(Rect(w.right - 2 * r, w.bottom - 2 * r, w.right, w.bottom), 0f, 90f, false)
+        lineTo(w.right - arm, w.bottom)
+        moveTo(w.left + arm, w.bottom)
+        lineTo(w.left + r, w.bottom)
+        arcTo(Rect(w.left, w.bottom - 2 * r, w.left + 2 * r, w.bottom), 90f, 90f, false)
+        lineTo(w.left, w.bottom - arm)
+    }
+    drawPath(p, color, style = Stroke(5.5f * u, cap = StrokeCap.Round))
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scene/Numerals.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scene
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import android.graphics.Typeface
+import androidx.core.content.res.ResourcesCompat
+import com.amrit.jaago.R
+
+/**
+ * The huge clock numerals. Their height never changes; the width axis of the
+ * typeface stretches or narrows them until they fill the line exactly.
+ */
+class Numerals(context: Context) {
+
+    private val face: Typeface = ResourcesCompat.getFont(context, R.font.arise_num) ?: Typeface.DEFAULT
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = face }
+
+    /** Advance of each character, per em, at a few widths. Between them it is a straight line. */
+    private class Widths(val byChar: Map<Char, FloatArray>)
+
+    private val tables = HashMap<Int, Widths>()
+
+    private fun table(weight: Int): Widths = tables.getOrPut(weight) {
+        val map = CHARS.associateWith { FloatArray(STOPS.size) }
+        paint.textSize = 200f
+        STOPS.forEachIndexed { i, w ->
+            setAxes(w, weight)
+            CHARS.forEach { c -> map.getValue(c)[i] = paint.measureText(c.toString()) / 200f }
+        }
+        Widths(map)
+    }
+
+    private var axes = ""
+
+    private fun setAxes(width: Float, weight: Int) {
+        val wanted = "'wdth' $width, 'wght' $weight"
+        if (wanted == axes) return
+        // Setting the axes swaps the typeface for a derived one. Start from the
+        // original each time, or the derivations would pile up.
+        paint.typeface = face
+        paint.fontVariationSettings = wanted
+        axes = wanted
+    }
+
+    private fun advance(table: Widths, c: Char, width: Float): Float {
+        val row = table.byChar[c] ?: table.byChar.getValue('0')
+        val x = width.coerceIn(STOPS.first(), STOPS.last())
+        var i = 0
+        while (i < STOPS.size - 2 && x > STOPS[i + 1]) i++
+        val t = (x - STOPS[i]) / (STOPS[i + 1] - STOPS[i])
+        return row[i] + (row[i + 1] - row[i]) * t
+    }
+
+    private fun length(table: Widths, text: String, width: Float): Float =
+        text.sumOf { (advance(table, it, width) + TRACKING).toDouble() }.toFloat() - TRACKING
+
+    /** The width-axis value that makes [text] exactly [target] wide at [size]. */
+    fun fit(text: String, size: Float, target: Float, weight: Int): Float {
+        val t = table(weight)
+        var lo = STOPS.first()
+        var hi = STOPS.last()
+        repeat(16) {
+            val mid = (lo + hi) / 2
+            if (length(t, text, mid) * size > target) hi = mid else lo = mid
+        }
+        return lo
+    }
+
+    /** Real length of [text] once fitted: very short texts cannot always fill the line. */
+    fun measure(text: String, size: Float, target: Float, weight: Int): Float =
+        length(table(weight), text, fit(text, size, target, weight)) * size
+
+    fun draw(
+        canvas: Canvas,
+        text: String,
+        left: Float,
+        baseline: Float,
+        size: Float,
+        target: Float,
+        weight: Int,
+        shader: Shader?,
+        alpha: Float = 1f,
+        color: Int = 0xFFFFFFFF.toInt()
+    ) {
+        if (text.isEmpty() || alpha <= 0f) return
+        val t = table(weight)
+        val width = fit(text, size, target, weight)
+        setAxes(width, weight)
+        paint.textSize = size
+        paint.shader = shader
+        paint.color = color
+        paint.alpha = (alpha * 255).toInt().coerceIn(0, 255)
+        var x = left
+        for (c in text) {
+            canvas.drawText(c.toString(), x, baseline, paint)
+            x += (advance(t, c, width) + TRACKING) * size
+        }
+        paint.shader = null
+    }
+
+    companion object {
+        private const val CHARS = "0123456789:+-−×÷=.,()? %"
+        private val STOPS = floatArrayOf(25f, 40f, 55f, 70f, 85f, 100f, 112f, 125f, 138f, 151f)
+        private const val TRACKING = -.03f
+
+        // hhea of the typeface, per em
+        private const val ASCENT = .966f
+        private const val DESCENT = .286f
+
+        /** Where the digits stand for a block whose top edge is at [top]. */
+        fun baseline(top: Float, size: Float, pad: Float): Float =
+            top + pad + (.72f * size - (ASCENT + DESCENT) * size) / 2 + ASCENT * size
+
+        fun gradient(top: Float, size: Float, pad: Float, colors: IntArray, stops: FloatArray): LinearGradient =
+            LinearGradient(0f, top, 0f, top + 2 * pad + .72f * size, colors, stops, Shader.TileMode.CLAMP)
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scene/Paintings.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scene
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The painted layers, shared by every window of the app and loaded only when a
+ * light is about to be seen.
+ */
+internal object Paintings {
+
+    private val skies = mutableStateMapOf<Int, ImageBitmap>()
+    private val lands = mutableStateMapOf<Int, ImageBitmap>()
+
+    fun sky(phase: Int): ImageBitmap? = skies[phase]
+    fun land(phase: Int): ImageBitmap? = lands[phase]
+
+    /** For the very first frame, so the app never opens on an empty sky. */
+    fun loadNow(context: Context, phase: Int) {
+        if (skies[phase] == null) skies[phase] = decode(context, PHASES[phase].sky)
+        if (lands[phase] == null) lands[phase] = decode(context, PHASES[phase].land)
+    }
+
+    suspend fun load(context: Context, phase: Int) {
+        if (skies[phase] == null) {
+            val image = withContext(Dispatchers.Default) { decode(context, PHASES[phase].sky) }
+            skies[phase] = image
+        }
+        if (lands[phase] == null) {
+            val image = withContext(Dispatchers.Default) { decode(context, PHASES[phase].land) }
+            lands[phase] = image
+        }
+    }
+
+    /** Lets go of the lights that are not needed now. */
+    fun keepOnly(phases: Set<Int>) {
+        lands.keys.toList().filter { it !in phases }.forEach { lands.remove(it) }
+    }
+
+    private fun decode(context: Context, id: Int): ImageBitmap {
+        val options = BitmapFactory.Options().apply { inScaled = false }
+        val bitmap = BitmapFactory.decodeResource(context.resources, id, options)
+        bitmap.prepareToDraw()
+        return bitmap.asImageBitmap()
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scene/Phases.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scene
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
+import com.amrit.jaago.R
+import com.amrit.jaago.sky.Light
+
+/** The seven lights the landscape was painted in, in the order the day goes. */
+internal class Phase(
+    val sky: Int,
+    val land: Int,
+    /** The colour the land sinks into, under lists and buttons. */
+    val ground: Color,
+    /** Numerals: top, middle, foot. */
+    val top: Color,
+    val middle: Color,
+    val foot: Color
+)
+
+internal val PHASES = listOf(
+    Phase(R.drawable.him_sky_night, R.drawable.him_land_night, Color(0xFF07131A), Color(0xFFFFF7E4), Color(0xFFF3E5C8), Color(0xFF8F9EAB)),
+    Phase(R.drawable.him_sky_first, R.drawable.him_land_first, Color(0xFF07131F), Color(0xFFFFF9EA), Color(0xFFFFE9C6), Color(0xFFF39A62)),
+    Phase(R.drawable.him_sky_civil, R.drawable.him_land_civil, Color(0xFF0A1820), Color(0xFFFFFDF5), Color(0xFFFFF1DA), Color(0xFFFFC9A0)),
+    Phase(R.drawable.him_sky_sunrise, R.drawable.him_land_sunrise, Color(0xFF0D1C23), Color(0xFF17324A), Color(0xFF2B3F56), Color(0xFF8B6B60)),
+    Phase(R.drawable.him_sky_morning, R.drawable.him_land_morning, Color(0xFF0E2026), Color(0xFF0F3A55), Color(0xFF1B4C68), Color(0xFF7FA0AC)),
+    Phase(R.drawable.him_sky_day, R.drawable.him_land_day, Color(0xFF0F2228), Color(0xFF0F3C5C), Color(0xFF1C5070), Color(0xFF86A9B6)),
+    Phase(R.drawable.him_sky_dusk, R.drawable.him_land_dusk, Color(0xFF12131F), Color(0xFFFFF2E2), Color(0xFFFFD9C4), Color(0xFFC9828C))
+)
+
+/** Two neighbouring lights and how far we are between them. */
+internal class Blend(light: Float) {
+    private val wrapped = ((light % 7f) + 7f) % 7f
+    val from: Int = wrapped.toInt().coerceIn(0, 6)
+    val to: Int = (from + 1) % 7
+    val t: Float = (wrapped - from).coerceIn(0f, 1f)
+
+    val ground: Color get() = lerp(PHASES[from].ground, PHASES[to].ground, t)
+
+    /**
+     * Numeral colours. Where the ink turns from cream to dark or back, it turns
+     * at once: half way would be a grey that vanishes against the sky.
+     */
+    fun numerals(): IntArray {
+        val a = PHASES[from]
+        val b = PHASES[to]
+        val flips = from == 2 || from == 5
+        val k = if (!flips) t else if (Light.wantsDarkInk(wrapped) == (from == 2)) 1f else 0f
+        return intArrayOf(
+            lerp(a.top, b.top, k).toArgb(), lerp(a.middle, b.middle, k).toArgb(), lerp(a.foot, b.foot, k).toArgb()
+        )
+    }
+}
+
+internal val NUMERAL_STOPS = floatArrayOf(0f, .5f, 1f)
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scene/Photos.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scene
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.util.Log
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * The user's own pictures. They stay in the ordinary, locked part of the phone:
+ * before the first unlock after a restart they cannot be read, and the painted
+ * landscape is shown instead.
+ */
+object Photos {
+
+    private const val FOLDER = "wallpapers"
+    private const val LONG_SIDE = 2400
+
+    fun file(context: Context, id: String): File? {
+        if (!id.startsWith(Alarm.PHOTO_PREFIX) || !AlarmStore.isUnlocked(context)) return null
+        return File(File(context.filesDir, FOLDER), id.removePrefix(Alarm.PHOTO_PREFIX)).takeIf { it.exists() }
+    }
+
+    suspend fun load(context: Context, id: String): ImageBitmap? = withContext(Dispatchers.IO) {
+        runCatching { file(context, id)?.let { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() } }.getOrNull()
+    }
+
+    /**
+     * Copies a chosen picture into the app, the right way up and no larger than a
+     * phone screen, so the original can be moved or deleted. Pictures that no
+     * alarm uses any more are cleaned up.
+     */
+    suspend fun import(context: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val picture = decode(context, uri) ?: return@runCatching null
+            val folder = File(context.filesDir, FOLDER).apply { mkdirs() }
+            val used = AlarmStore.all().mapNotNull { it.photo?.removePrefix(Alarm.PHOTO_PREFIX) }.toSet() +
+                setOfNotNull(AlarmStore.template()?.photo?.removePrefix(Alarm.PHOTO_PREFIX))
+            folder.listFiles()?.filter { it.name !in used }?.forEach { it.delete() }
+            val name = "w${System.currentTimeMillis()}.jpg"
+            File(folder, name).outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+            Alarm.PHOTO_PREFIX + name
+        }.onFailure { Log.w("ArisePhotos", "Could not copy the picture", it) }.getOrNull()
+    }
+
+    private fun decode(context: Context, uri: Uri): Bitmap? {
+        val resolver = context.contentResolver
+        if (Build.VERSION.SDK_INT >= 28) {
+            // Turns the picture upright by itself.
+            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val longest = maxOf(info.size.width, info.size.height)
+                if (longest > LONG_SIDE) {
+                    val k = LONG_SIDE.toFloat() / longest
+                    decoder.setTargetSize(
+                        (info.size.width * k).toInt().coerceAtLeast(1), (info.size.height * k).toInt().coerceAtLeast(1)
+                    )
+                }
+            }
+        }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > LONG_SIDE) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scene/Scene.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scene
+
+import android.graphics.Bitmap
+import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.ui.kit.Hue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** True when the phone asks for no animations, and while pictures are taken for tests. */
+val LocalStill = staticCompositionLocalOf { false }
+
+@Composable
+fun rememberStill(): Boolean {
+    val context = LocalContext.current
+    return remember {
+        runCatching {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        }.getOrDefault(false)
+    }
+}
+
+/**
+ * How the picture is composed on one screen, in design units (360 wide).
+ * The dark that rises from the bottom goes through three points: y0 with a0,
+ * y1 with a1, y2 with a2, and stays at a2 below.
+ */
+@Immutable
+data class Look(
+    val top: Float,
+    val size: Float = 240f,
+    val width: Float = 322f,
+    val left: Float = 19f,
+    val weight: Int = 620,
+    val skyShift: Float = 0f,
+    val landShift: Float = 0f,
+    val y0: Float,
+    val a0: Float = 0f,
+    val y1: Float,
+    val a1: Float,
+    val y2: Float,
+    val a2: Float = 1f,
+    /** 1 shows the numerals, 0 sinks them behind the mountains. */
+    val risen: Float = 1f
+) {
+    /** The same picture with its dark foot [by] units higher, for short phones. */
+    fun lifted(by: Float): Look = if (by == 0f) this else copy(y0 = y0 - by, y1 = y1 - by, y2 = y2 - by)
+
+    /** The whole picture [by] units higher. */
+    fun raised(by: Float): Look = if (by == 0f) this else
+        lifted(by).copy(top = top - by, skyShift = skyShift - by, landShift = landShift - by)
+
+    companion object {
+        val Home = Look(top = 150f, y0 = 390f, y1 = 488f, a1 = .74f, y2 = 587f)
+        val Set = Look(top = 112f, y0 = 370f, y1 = 465f, a1 = .62f, y2 = 542f)
+        val Ring = Look(top = 196f, y0 = 420f, y1 = 534f, a1 = .55f, y2 = 800f, a2 = .90f)
+        val Mission = Look(
+            top = 104f, size = 150f, width = 218f, left = 122f, weight = 640, landShift = -108f,
+            y0 = 292f, y1 = 332f, a1 = .5f, y2 = 372f
+        )
+        val Typing = Look(
+            top = 98f, size = 132f, width = 218f, left = 122f, weight = 640, landShift = -146f,
+            y0 = 222f, y1 = 263f, a1 = .5f, y2 = 304f
+        )
+        val Morning = Look(top = 126f, y0 = 470f, y1 = 590f, a1 = .74f, y2 = 690f)
+        val Ready = Look(
+            top = 60f, skyShift = -150f, landShift = -150f, risen = 0f,
+            y0 = 60f, a0 = .15f, y1 = 190f, a1 = .5f, y2 = 290f
+        )
+        val Mornings = Look(
+            top = 86f, size = 190f, width = 150f, left = 20f, weight = 660, skyShift = -96f, landShift = -96f,
+            y0 = 252f, y1 = 318f, a1 = .86f, y2 = 356f
+        )
+
+        fun mix(a: Look, b: Look, t: Float): Look {
+            if (t >= 1f) return b
+            fun m(x: Float, y: Float) = x + (y - x) * t
+            return Look(
+                m(a.top, b.top), m(a.size, b.size), m(a.width, b.width), m(a.left, b.left), b.weight,
+                m(a.skyShift, b.skyShift), m(a.landShift, b.landShift),
+                m(a.y0, b.y0), m(a.a0, b.a0), m(a.y1, b.y1), m(a.a1, b.a1), m(a.y2, b.y2), m(a.a2, b.a2),
+                m(a.risen, b.risen)
+            )
+        }
+    }
+}
+
+/** What one screen wants the landscape to be. */
+@Immutable
+data class Stage(
+    val light: Float,
+    val digits: String,
+    val look: Look,
+    /** Numerals of another kind sink and rise again instead of just changing. */
+    val kind: String = "clock",
+    /** Follow the light closely, for when a finger is moving the time. */
+    val quick: Boolean = false,
+    /** The user's own picture ("photo:..."), or null for the painting. */
+    val photo: String? = null
+)
+
+/** The landscape that stays where it is while screens come and go above it. */
+@Stable
+class SceneState(first: Stage, private val still: Boolean = false) {
+
+    private var from by mutableStateOf(first.look)
+    private var to by mutableStateOf(first.look)
+    private var travel by mutableFloatStateOf(1f)
+    private var travelling: Job? = null
+    private val lightAnim = Animatable(first.light)
+    private val sink = Animatable(if (still) 0f else 1f)
+    private var kind = first.kind
+
+    /** Lives as long as the picture itself, so a screen that leaves takes no animation with it. */
+    private var scope: CoroutineScope? = null
+
+    var digits by mutableStateOf(first.digits)
+        private set
+
+    var photo by mutableStateOf(first.photo)
+        private set
+
+    /** The loaded [photo]; null while the painting is shown. */
+    var picture by mutableStateOf<ImageBitmap?>(null)
+        internal set
+
+    val light: Float get() = lightAnim.value
+    val look: Look get() = Look.mix(from, to, travel)
+
+    /** 0 standing, 1 fully behind the mountains. */
+    val sunk: Float get() = (sink.value + (1f - look.risen)).coerceIn(0f, 1f)
+
+    /** Dark text on a bright sky, cream on a dark one or on a photo. */
+    val darkInk: Boolean by derivedStateOf { picture == null && Light.wantsDarkInk(((light % 7f) + 7f) % 7f) }
+
+    /** The colour the land sinks into right now. */
+    val ground: Color get() = Blend(light).ground
+
+    // How far the page has been scrolled up, in pixels. The dark at the foot goes with it.
+    private var liftFrom by mutableFloatStateOf(0f)
+    private var liftNow by mutableStateOf(NO_LIFT)
+    internal val lift: Float get() = liftFrom + (liftNow() - liftFrom) * travel
+
+    internal fun attach(scope: CoroutineScope) {
+        if (this.scope != null) return
+        this.scope = scope
+        if (!still) scope.launch { sink.animateTo(0f, tween(900, easing = Glide)) }
+    }
+
+    /** Ties the picture to a scrolling page. */
+    fun follow(lift: () -> Float) {
+        liftNow = lift
+    }
+
+    fun moveTo(stage: Stage) {
+        val scope = scope ?: return
+        photo = stage.photo
+        if (stage.look != to) {
+            travelling?.cancel()
+            from = look
+            liftFrom = lift
+            to = stage.look
+            travel = if (still) 1f else 0f
+            if (!still) travelling = scope.launch {
+                animate(0f, 1f, animationSpec = tween(620, easing = Glide)) { v, _ -> travel = v }
+            }
+        }
+        val target = nearest(stage.light, lightAnim.value)
+        if (abs(target - lightAnim.targetValue) > .0005f) scope.launch {
+            if (still) lightAnim.snapTo(target)
+            else lightAnim.animateTo(target, spring(1f, if (stage.quick) 420f else 46f, .001f))
+        }
+        if (stage.kind != kind) {
+            kind = stage.kind
+            scope.launch {
+                if (!still) sink.animateTo(1f, tween(190, easing = FastOutLinearInEasing))
+                digits = stage.digits
+                if (still) sink.snapTo(0f) else sink.animateTo(0f, tween(560, easing = Glide))
+            }
+        } else {
+            digits = stage.digits
+        }
+    }
+
+    /** Night comes after dusk as well as before dawn, so go the short way round. */
+    private fun nearest(target: Float, current: Float): Float {
+        var t = target
+        while (t - current > 3.5f) t -= 7f
+        while (current - t > 3.5f) t += 7f
+        return t
+    }
+
+    companion object {
+        val Glide = CubicBezierEasing(.2f, .75f, .2f, 1f)
+        private val NO_LIFT: () -> Float = { 0f }
+    }
+}
+
+/** What a page asks of the landscape for as long as it is the page on screen. */
+@Composable
+fun SceneState.Show(stage: Stage, active: Boolean, scroll: ScrollState? = null) {
+    LaunchedEffect(stage, active) { if (active) moveTo(stage) }
+    LaunchedEffect(scroll, active) {
+        if (active) follow { scroll?.value?.toFloat() ?: 0f }
+    }
+}
+
+/**
+ * Sky, stars, numerals, mountains, and the dark rising from the bottom, each on a
+ * layer of its own so that only what changes is drawn again.
+ */
+@Composable
+fun Scene(
+    state: SceneState,
+    modifier: Modifier = Modifier,
+    behindLand: (DrawScope.(unit: Float) -> Unit)? = null
+) {
+    val context = LocalContext.current
+    val still = LocalStill.current
+    val scope = rememberCoroutineScope()
+    remember { state.attach(scope) }
+    LaunchedEffect(state.photo) { state.picture = state.photo?.let { Photos.load(context, it) } }
+    val photo = state.picture
+    val numerals = remember { Numerals(context.applicationContext) }
+    remember { Blend(state.light).let { b -> Paintings.loadNow(context, b.from); if (b.t > .01f) Paintings.loadNow(context, b.to) } }
+
+    val blend by remember { derivedStateOf { Blend(state.light) } }
+    val pair by remember { derivedStateOf { blend.from to blend.to } }
+    LaunchedEffect(pair) {
+        Paintings.load(context, pair.first)
+        Paintings.load(context, pair.second)
+        // One more in the direction dawn goes, so sliding the time never waits.
+        Paintings.load(context, (pair.second + 1) % 7)
+    }
+
+    val starry by remember { derivedStateOf { photo == null && Light.stars(blend.from + blend.t) > 0f } }
+    var clock by remember { mutableFloatStateOf(0f) }
+    if (starry && !still) LaunchedEffect(Unit) {
+        while (true) {
+            delay(66)
+            withFrameNanos { clock = (it / 1_000_000L % 3_600_000L) / 1000f }
+        }
+    }
+
+    Box(modifier.fillMaxSize()) {
+        // Sky
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val u = size.width / 360f
+            drawRect(blend.ground)
+            if (photo != null) {
+                drawCover(photo)
+            } else {
+                val shift = state.look.skyShift * u
+                val b = blend
+                drawSky(Paintings.sky(b.from) ?: Paintings.sky(b.to), u, shift, 1f)
+                if (b.t > 0f) drawSky(Paintings.sky(b.to), u, shift, b.t)
+            }
+        }
+        // Stars
+        if (starry) Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val u = size.width / 360f
+            val b = blend
+            val shown = Light.stars(b.from + b.t)
+            val shift = state.look.skyShift * .5f * u
+            for (s in STARS) {
+                val wave = if (s.speed == 0f) 1f else .62f + .38f * sin(clock * s.speed + s.phase)
+                drawCircle(StarColour, s.r * u, Offset(s.x * u, s.y * u + shift), alpha = s.a * wave * shown)
+            }
+        }
+        // Numerals, between the sky and the mountains
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val u = size.width / 360f
+            behindLand?.invoke(this, u)
+            val look = state.look
+            val sunk = state.sunk
+            // A page that scrolls takes them along, slower, and they are gone before
+            // the list gets there.
+            val lift = state.lift
+            val stay = 1f - ((lift / u - 8f) / 100f).coerceIn(0f, 1f)
+            if (sunk < 1f && stay > 0f) {
+                val pad = 8f * u
+                val top = look.top * u - lift * .35f
+                val s = look.size * u
+                val drop = sunk * (if (photo == null) 150f else 26f) * u
+                val fade = if (photo == null) (1f - ((sunk - .75f) / .25f).coerceIn(0f, 1f)) else 1f - sunk
+                val colours = if (photo == null) blend.numerals() else PHOTO_INK
+                drawIntoCanvas {
+                    numerals.draw(
+                        it.nativeCanvas, state.digits, look.left * u,
+                        Numerals.baseline(top, s, pad) + drop, s, look.width * u, look.weight,
+                        Numerals.gradient(top + drop, s, pad, colours, NUMERAL_STOPS), fade * stay
+                    )
+                }
+            }
+        }
+        // Mountains
+        if (photo == null) Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val u = size.width / 360f
+            val shift = state.look.landShift * u
+            val b = blend
+            drawLand(Paintings.land(b.from) ?: Paintings.land(b.to), u, shift, 1f)
+            if (b.t > 0f) drawLand(Paintings.land(b.to), u, shift, b.t)
+        }
+        // The dark at the foot, and a breath of grain that keeps the sky from banding
+        val grain = remember { grain() }
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val u = size.width / 360f
+            val look = state.look
+            val g = blend.ground
+            if (photo != null) {
+                drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .34f), Color.Transparent), 0f, 200f * u))
+            }
+            val foot = maxOf(size.height, look.y2 * u + 1f)
+            val lift = state.lift
+            fun at(y: Float) = ((y * u - lift) / foot).coerceIn(0f, 1f)
+            drawRect(
+                Brush.verticalGradient(
+                    at(look.y0) to g.copy(alpha = look.a0),
+                    at(look.y1) to g.copy(alpha = look.a1),
+                    at(look.y2) to g.copy(alpha = look.a2),
+                    startY = 0f, endY = foot
+                )
+            )
+            drawRect(grain, alpha = 1f)
+        }
+    }
+}
+
+private val StarColour = Color(0xFFF4F6FF)
+private val PHOTO_INK = intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFFAF0.toInt(), 0xFFF3E6D2.toInt())
+
+private const val SKY_HEIGHT = 1172f / 3f
+private const val LAND_TOP = 896f / 3f
+private const val LAND_HEIGHT = 1504f / 3f
+
+private fun DrawScope.drawSky(image: ImageBitmap?, u: Float, shift: Float, alpha: Float) {
+    if (image == null) return
+    drawImage(
+        image, IntOffset.Zero, IntSize(image.width, image.height),
+        IntOffset(0, shift.roundToInt()), IntSize(size.width.roundToInt(), (SKY_HEIGHT * u).roundToInt()),
+        alpha, filterQuality = FilterQuality.Low
+    )
+}
+
+private fun DrawScope.drawLand(image: ImageBitmap?, u: Float, shift: Float, alpha: Float) {
+    if (image == null) return
+    drawImage(
+        image, IntOffset.Zero, IntSize(image.width, image.height),
+        IntOffset(0, (LAND_TOP * u + shift).roundToInt()),
+        IntSize(size.width.roundToInt(), (LAND_HEIGHT * u).roundToInt()),
+        alpha, filterQuality = FilterQuality.Medium
+    )
+}
+
+private fun DrawScope.drawCover(image: ImageBitmap) {
+    val k = maxOf(size.width / image.width, size.height / image.height)
+    val w = image.width * k
+    val h = image.height * k
+    drawImage(
+        image, IntOffset.Zero, IntSize(image.width, image.height),
+        IntOffset(((size.width - w) / 2).roundToInt(), ((size.height - h) / 2).roundToInt()),
+        IntSize(w.roundToInt(), h.roundToInt()), filterQuality = FilterQuality.Medium
+    )
+}
+
+private class Star(val x: Float, val y: Float, val r: Float, val a: Float, val speed: Float, val phase: Float)
+
+/** The same sky every night. */
+private val STARS: List<Star> = Random(11).let { rnd ->
+    List(260) { i ->
+        val bright = i < 34
+        val y = rnd.nextFloat().let { it * it * .55f + it * .45f } * 372f
+        Star(
+            x = rnd.nextFloat() * 360f,
+            y = y,
+            r = if (bright) .62f + rnd.nextFloat() * .5f else .34f + rnd.nextFloat() * .3f,
+            a = (if (bright) .75f + rnd.nextFloat() * .25f else .22f + rnd.nextFloat() * .45f) * (1f - y / 372f * .55f),
+            speed = if (i % 3 == 0) 1.1f + rnd.nextFloat() * 2.4f else 0f,
+            phase = rnd.nextFloat() * 6.28f
+        )
+    }
+}
+
+/** Faint noise, a level or two either way, tiled over the picture. */
+private fun grain(): ShaderBrush {
+    val n = 128
+    val rnd = Random(5)
+    val pixels = IntArray(n * n) {
+        val v = rnd.nextInt(-4, 5)
+        if (v >= 0) (v shl 24) or 0xFFFFFF else (-v) shl 24
+    }
+    val bitmap = Bitmap.createBitmap(pixels, n, n, Bitmap.Config.ARGB_8888)
+    return ShaderBrush(ImageShader(bitmap.asImageBitmap(), TileMode.Repeated, TileMode.Repeated))
+}
+
+/** Header text over the sky: cream at night, dark by day, changed in one go. */
+fun SceneState.inkColour(): Color = if (darkInk) Hue.Daylight else Hue.Snow
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scene/Thumb.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scene
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.amrit.jaago.ui.kit.Hue
+import kotlin.math.roundToInt
+
+/** A small window onto a landscape, at the given light, or onto the user's photo. */
+@Composable
+fun Thumb(light: Float, photo: String?, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var picture by remember(photo) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(photo) { if (photo != null) picture = Photos.load(context, photo) }
+    val phase = Blend(light).let { if (it.t > .5f) it.to else it.from }
+    if (photo == null) LaunchedEffect(phase) { Paintings.load(context, phase) }
+    Canvas(modifier.clipToBounds()) {
+        drawRect(Hue.Raised)
+        val own = picture
+        if (photo != null) {
+            if (own == null) return@Canvas
+            val k = maxOf(size.width / own.width, size.height / own.height)
+            val w = (own.width * k).roundToInt()
+            val h = (own.height * k).roundToInt()
+            drawImage(
+                own, IntOffset.Zero, IntSize(own.width, own.height),
+                IntOffset(((size.width - w) / 2).roundToInt(), ((size.height - h) / 2).roundToInt()), IntSize(w, h),
+                filterQuality = FilterQuality.Medium
+            )
+            return@Canvas
+        }
+        // The stretch of the painting around the summits: 344 is their middle.
+        val u = maxOf(size.width / 360f, size.height / 190f)
+        val left = ((size.width - 360 * u) / 2).roundToInt()
+        val top = size.height / 2 - 352 * u
+        Paintings.sky(phase)?.let {
+            drawImage(
+                it, IntOffset.Zero, IntSize(it.width, it.height), IntOffset(left, top.roundToInt()),
+                IntSize((360 * u).roundToInt(), (392 * u).roundToInt()), filterQuality = FilterQuality.Medium
+            )
+        }
+        Paintings.land(phase)?.let {
+            drawImage(
+                it, IntOffset.Zero, IntSize(it.width, it.height), IntOffset(left, (top + 896f / 3f * u).roundToInt()),
+                IntSize((360 * u).roundToInt(), (1504f / 3f * u).roundToInt()), filterQuality = FilterQuality.Medium
+            )
+        }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/settings/PassagesPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.settings
+
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.edit.SwitchRow
+import com.amrit.jaago.ui.kit.Field
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Pill
+import com.amrit.jaago.ui.kit.Type
+
+private const val SHORTEST = 20
+private const val LONGEST = 600
+
+/** The user's own notes as something to type in the morning. */
+@Composable
+fun PassagesPage(app: AppState) {
+    val page = LocalPage.current
+    val notices = LocalNotices.current
+    val focus = LocalFocusManager.current
+    val saved by AlarmStore.customPassages.collectAsState()
+    var use by remember { mutableStateOf(AlarmStore.useCustomPassages) }
+    var draft by remember { mutableStateOf("") }
+
+    Plain("My own paragraphs", "Type your notes in the morning, and the punishment becomes revision.", app) {
+        SwitchRow(
+            R.drawable.ic_keyboard_fill, "Use these for typing",
+            if (saved.isEmpty()) "Add one first" else "Instead of the built-in ones", use && saved.isNotEmpty()
+        ) {
+            if (saved.isEmpty()) notices.show("Add a paragraph first", R.drawable.ic_info)
+            else { use = it; AlarmStore.useCustomPassages = it }
+        }
+        Spacer(Modifier.height(12.dp))
+        Field(
+            draft, "Write or paste a paragraph", singleLine = false, minHeight = 132.dp,
+            keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), style = Type.of(16.0, 500, 1.4)
+        ) { draft = it.take(LONGEST) }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val n = draft.trim().length
+            Text(
+                if (n < SHORTEST) "At least $SHORTEST letters" else "$n letters",
+                Modifier.weight(1f), style = Type.Small, color = Hue.Snow50
+            )
+            Pill("Save", enabled = n >= SHORTEST) {
+                AlarmStore.addPassage(draft)
+                draft = ""
+                focus.clearFocus()
+                if (saved.isEmpty()) { use = true; AlarmStore.useCustomPassages = true }
+                notices.show("Saved")
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        saved.asReversed().forEach { text ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 5.dp).background(Hue.Low, RoundedCornerShape(22.dp))
+                    .padding(start = 18.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = Type.of(15.0, 480, 1.4), color = Hue.Snow)
+                IconButton(R.drawable.ic_delete, "Delete this paragraph", Hue.Rose, 22.dp) { AlarmStore.removePassage(text) }
+            }
+        }
+        Spacer(Modifier.height(30.dp + page.bottom))
+    }
+}
+
+/** A quiet page of text and fields. */
+@Composable
+internal fun Plain(title: String, sub: String, app: AppState, content: @Composable () -> Unit) {
+    val page = LocalPage.current
+    Box(Modifier.fillMaxSize().background(Hue.Ground)) {
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
+            Spacer(Modifier.height(100.dp + page.top))
+            Text(title, style = Type.Title, color = Hue.Snow)
+            Spacer(Modifier.height(6.dp))
+            Text(sub, style = Type.Note, color = Hue.Snow70)
+            Spacer(Modifier.height(16.dp))
+            content()
+        }
+        Box(Modifier.fillMaxWidth().background(Hue.Ground).padding(start = 14.dp, top = 40.dp + page.top, bottom = 6.dp)) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
+        }
+    }
+}
+
+/** Who made the parts that are not ours. */
+@Composable
+fun LicencesPage(app: AppState) {
+    val context = LocalContext.current
+    val page = LocalPage.current
+    var open by remember { mutableStateOf<String?>(null) }
+    Plain("Licences", "Arise stands on the work of these people. Thank you.", app) {
+        for ((title, by, file) in PARTS) {
+            OptionRow(R.drawable.ic_gavel, title, by, onClick = { open = if (open == title) null else title }, trailing = {})
+            if (open == title) {
+                val text = remember(file) {
+                    runCatching { context.assets.open("licenses/$file").bufferedReader().use { it.readText() } }.getOrDefault("")
+                }
+                Text(
+                    text, Modifier.fillMaxWidth().background(Hue.Low, RoundedCornerShape(22.dp)).padding(16.dp),
+                    style = Type.of(11.5, 440, 1.45, 0.0), color = Hue.Snow70
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+        Spacer(Modifier.height(30.dp + page.bottom))
+    }
+}
+
+private val PARTS = listOf(
+    Triple("Google Sans Flex", "Letters and numerals. SIL Open Font License", "GoogleSansFlex-OFL.txt"),
+    Triple("Tiro Devanagari Sanskrit", "The verse in the morning. SIL Open Font License", "TiroDevanagariSanskrit-OFL.txt"),
+    Triple("Material Symbols", "Icons. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
+    Triple("AndroidX, Kotlin and CameraX", "Building blocks. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt")
+)
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/settings/SettingsPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.settings
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -7756,2174 +11551,1463 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.check.NightCheck
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.Places
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Perms
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.edit.Mark
+import com.amrit.jaago.ui.edit.SwitchRow
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Field
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.ready.shortTest
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+import com.amrit.jaago.ui.scene.Stage
+import kotlinx.coroutines.delay
+
+enum class SettingsPanel { CITY, NAME, CLEAR }
+
+@Composable
+fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: SettingsPanel? = null) {
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val notices = LocalNotices.current
+    val is24 = rememberIs24()
+    val now by rememberNow()
+    val place by AlarmStore.place.collectAsState()
+    val passages by AlarmStore.customPassages.collectAsState()
+    val history by AlarmStore.history.collectAsState()
+    val scroll = rememberScrollState()
+    val sun = remember(now / 3_600_000L, place) { SunTimes.at(now, place) }
+    scene.Show(Stage(Light.at(Say.minuteOf(now), sun), scene.digits, Look.Ready), active, scroll)
+
+    var panel by remember { mutableStateOf(openWith) }
+    var name by remember { mutableStateOf(AlarmStore.userName) }
+    var nightCheck by remember { mutableStateOf(AlarmStore.nightCheck) }
+    val missing = remember(now) {
+        Perms.read(context).let { p ->
+            listOf(p.notifications, p.fullScreen, p.exact, p.overlay, p.battery).count { !it } +
+                if (Perms.oem() != null && !p.oemConfirmed) 1 else 0
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 24.dp, end = 20.dp)) {
+            Spacer(Modifier.height(104.dp + page.top))
+            Text("Settings", style = Type.of(33.0, 660, 1.1, -.03), color = Hue.Snow)
+            Spacer(Modifier.height(20.dp))
+            OptionRow(
+                R.drawable.ic_place_fill, "Sunrise in ${place.name}", "${Say.full(sun.sunrise, is24)} today",
+                onClick = { panel = SettingsPanel.CITY }
+            )
+            OptionRow(
+                R.drawable.ic_person, name.ifBlank { "Your name" }, "So it can greet you by name",
+                onClick = { panel = SettingsPanel.NAME }
+            )
+            SwitchRow(R.drawable.ic_bedtime_fill, "Night check", "Tells you in the evening if something is wrong", nightCheck) {
+                nightCheck = it
+                AlarmStore.nightCheck = it
+                NightCheck.plan(context)
+            }
+            OptionRow(
+                R.drawable.ic_mobile_fill, "Phone setup",
+                if (missing == 0) "Everything is allowed" else if (missing == 1) "1 thing is not allowed yet" else "$missing things are not allowed yet",
+                tint = if (missing == 0) Hue.Sun else Hue.Rose, onClick = { app.open(Screen.SETUP) }
+            )
+            OptionRow(R.drawable.ic_play_arrow_fill, "Ring a 10-second test", "The real screen, with its real sound", onClick = {
+                shortTest(context, AlarmScheduler.nextUp()?.first)
+                notices.show("Lock your phone now. It rings in 6 seconds.", R.drawable.ic_lock_fill)
+            })
+            OptionRow(
+                R.drawable.ic_menu_book, "My own paragraphs",
+                when {
+                    passages.isEmpty() -> "Turn your notes into the typing mission"
+                    AlarmStore.useCustomPassages -> "${passages.size} saved, used for typing"
+                    else -> "${passages.size} saved, not used now"
+                },
+                onClick = { app.open(Screen.PASSAGES) }
+            )
+            if (history.isNotEmpty()) OptionRow(
+                R.drawable.ic_history, "Clear my mornings", "Your calendar and your streak",
+                onClick = { panel = SettingsPanel.CLEAR }
+            )
+            OptionRow(R.drawable.ic_gavel, "Licences", "Fonts, icons and parts made by others", onClick = { app.open(Screen.LICENCES) })
+            Spacer(Modifier.height(22.dp))
+            val version = remember {
+                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+            }
+            Text("Arise $version", style = Type.of(14.0, 600, 1.3), color = Hue.Snow70)
+            Spacer(Modifier.height(3.dp))
+            Text(
+                "Works without the internet. The app has no permission to go online, so your alarms, your photo and the codes you scan stay on this phone.",
+                style = Type.Small, color = Hue.Snow50
+            )
+            Spacer(Modifier.height(30.dp + page.bottom))
+        }
+        TopFade({ scene.ground }, scroll, buttons = true, after = 12.dp)
+        Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
+        }
+
+        Sheet(
+            panel,
+            title = {
+                when (it) {
+                    SettingsPanel.CITY -> "Where do you wake up?"
+                    SettingsPanel.NAME -> "What should it call you?"
+                    SettingsPanel.CLEAR -> "Clear your mornings?"
+                }
+            },
+            sub = {
+                when (it) {
+                    SettingsPanel.CITY -> "The sky in the app follows the sun there. Arise never asks for your location."
+                    SettingsPanel.NAME -> null
+                    SettingsPanel.CLEAR -> "The calendar and the streak start again from nothing. Your alarms stay."
+                }
+            },
+            onClose = { panel = null }
+        ) {
+            when (it) {
+                SettingsPanel.CITY -> Cities { panel = null }
+                SettingsPanel.NAME -> {
+                    val focus = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { delay(260); runCatching { focus.requestFocus() } }
+                    Field(
+                        name, "Your first name", Modifier.focusRequester(focus),
+                        keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                        actions = KeyboardActions(onDone = { panel = null })
+                    ) { typed -> name = typed.take(24); AlarmStore.userName = name }
+                    Spacer(Modifier.height(20.dp))
+                    BigButton("Done") { panel = null }
+                }
+                SettingsPanel.CLEAR -> {
+                    BigButton("Clear them", tint = Tint.ROSE) { AlarmStore.clearHistory(); panel = null }
+                    Spacer(Modifier.height(10.dp))
+                    BigButton("Keep them", tint = Tint.SOFT) { panel = null }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Cities(onChosen: () -> Unit) {
+    val place by AlarmStore.place.collectAsState()
+    var query by remember { mutableStateOf("") }
+    Field(query, "Search a city", leading = R.drawable.ic_search, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)) { query = it.take(30) }
+    Spacer(Modifier.height(8.dp))
+    val found = remember(query, place) {
+        val all = Places.search(query)
+        if (query.isBlank()) listOf(place) + all.filter { it != place } else all
+    }
+    if (found.isEmpty()) Text(
+        "Not in the list yet. The nearest big city gives the same sunrise within a few minutes.",
+        Modifier.padding(vertical = 14.dp), style = Type.Body, color = Hue.Snow70
+    )
+    found.forEach { city ->
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).tap(city.name, Role.RadioButton, dip = .985f) {
+                AlarmStore.setPlace(city)
+                onChosen()
+            },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Mark(city == place)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(city.name, style = Type.Row, color = Hue.Snow)
+                Text(city.region, style = Type.Small, color = Hue.Snow50, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/AlarmTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.os.UserManager
+import com.amrit.jaago.alarm.AlarmReceiver
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.alarm.BootReceiver
+import com.amrit.jaago.alarm.Ringing
+import com.amrit.jaago.check.NightCheck
+import com.amrit.jaago.check.ReadyCheck
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmJson
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.ui.ring.RingSession
+import org.json.JSONArray
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import java.util.Calendar
+
+/** Does it ring? */
+@RunWith(RobolectricTestRunner::class)
+class AlarmTest {
+
+    @get:Rule val phone = Phone()
+
+    private val system get() = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private val now get() = Now.millis()
+
+    private fun lock(locked: Boolean) =
+        shadowOf(context.getSystemService(Context.USER_SERVICE) as UserManager).setUserUnlocked(!locked)
+
+    /** The alarm that rings in [minutes] by the phone's clock. */
+    private fun soon(minutes: Int, days: Set<Int> = emptySet()): Alarm {
+        val c = Calendar.getInstance().apply { timeInMillis = now + minutes * 60_000L }
+        return alarm(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)).copy(days = days)
+    }
+
+    @Test fun `the next ring is worked out by day`() {
+        val a = alarm(5, 0).copy(days = Alarm.WEEKDAYS)
+        // Wednesday 19 May 2027
+        assertEquals(at(5, 20, 5, 0), AlarmScheduler.nextTrigger(a, at(5, 19, 21, 0)))
+        assertEquals(at(5, 19, 5, 0), AlarmScheduler.nextTrigger(a, at(5, 19, 4, 59)))
+        // Friday evening: not before Monday
+        assertEquals(at(5, 24, 5, 0), AlarmScheduler.nextTrigger(a, at(5, 21, 21, 0)))
+        assertEquals(at(5, 20, 5, 0), AlarmScheduler.nextTrigger(a.copy(days = emptySet()), at(5, 19, 5, 0)))
+    }
+
+    @Test fun `a saved alarm is handed to Android as an alarm clock`() {
+        val a = soon(90)
+        AlarmStore.upsert(a)
+        val at = AlarmScheduler.schedule(context, a)
+        assertEquals(at, system.nextAlarmClock.triggerTime)
+        assertEquals(a.id, AlarmScheduler.nextUp()!!.first.id)
+    }
+
+    @Test fun `switching an alarm off takes it away from Android`() {
+        val a = soon(90)
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        AlarmStore.upsert(a.copy(enabled = false))
+        AlarmScheduler.schedule(context, a.copy(enabled = false))
+        assertNull(system.nextAlarmClock)
+        assertNull(AlarmScheduler.nextUp())
+    }
+
+    @Test fun `alarms of the old version come along, before and after the first unlock`() {
+        // What version 1.3 left behind in the ordinary storage
+        AlarmStore.forget()
+        context.createDeviceProtectedStorageContext().getSharedPreferences("jaago_store", 0).edit().clear().commit()
+        val old = Alarm(3, 5, 0, "Polity", days = Alarm.WEEKDAYS, challenges = listOf(MATHS, CODE))
+        context.getSharedPreferences("jaago_store", 0).edit()
+            .putString("alarms", JSONArray().put(AlarmJson.alarmToJson(old)).toString())
+            .putInt("next_id", 4).putString("user_name", "Asha").commit()
+
+        // The phone restarts straight after the update: the old file cannot be read yet.
+        lock(true)
+        AlarmStore.init(context)
+        assertFalse(AlarmStore.hasMoved)
+        assertTrue(AlarmStore.all().isEmpty())
+
+        lock(false)
+        AlarmStore.init(context)
+        assertTrue(AlarmStore.hasMoved)
+        assertEquals(listOf(old), AlarmStore.all())
+        assertEquals(4, AlarmStore.newId())
+        assertEquals("Asha", AlarmStore.userName)
+
+        // From now on they are there before the PIN is typed.
+        AlarmStore.forget()
+        lock(true)
+        AlarmStore.init(context)
+        assertEquals(listOf(old), AlarmStore.all())
+    }
+
+    @Test fun `a restart in the night sets every alarm again without an unlock`() {
+        val a = soon(120, Alarm.DAY_ORDER.toSet())
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        AlarmScheduler.cancel(context, a.id)
+        assertNull(system.nextAlarmClock)
+        lock(true)
+        BootReceiver().onReceive(context, Intent(Intent.ACTION_LOCKED_BOOT_COMPLETED))
+        assertNotNull(system.nextAlarmClock)
+    }
+
+    @Test fun `an alarm the phone slept through rings when it is switched on, unless it is long past`() {
+        val fresh = alarm(5, 0).copy(days = Alarm.DAY_ORDER.toSet())
+        AlarmStore.upsert(fresh)
+        AlarmStore.setArmedAt(fresh.id, now - 10 * 60_000L)
+        AlarmScheduler.catchUp(context)
+        assertTrue(AlarmStore.overrideAt(fresh.id) in now..now + 60_000L)
+
+        val stale = alarm(6, 0).copy(days = Alarm.DAY_ORDER.toSet())
+        AlarmStore.upsert(stale)
+        AlarmStore.setArmedAt(stale.id, now - 5 * 3_600_000L)
+        AlarmScheduler.catchUp(context)
+        assertEquals(0L, AlarmStore.overrideAt(stale.id))
+        assertTrue(AlarmStore.history.value.first().missed)
+    }
+
+    @Test fun `switching the phone off does not end a ring`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS))
+        AlarmStore.upsert(a)
+        AlarmStore.markRinging(a.id, now - 60_000L)
+        AlarmScheduler.catchUp(context)
+        assertTrue(AlarmStore.overrideAt(a.id) > now)
+    }
+
+    @Test fun `it rings, snoozes at a price and is written down`() {
+        val a = alarm(5, 0, "Polity").copy(challenges = listOf(MATHS), snoozeMinutes = 5, maxSnoozes = 1, enabled = true)
+        AlarmStore.upsert(a)
+        AlarmReceiver().onReceive(
+            context, Intent(context, AlarmReceiver::class.java).putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
+        )
+        // Rings once only: it is spent now.
+        assertFalse(AlarmStore.get(a.id)!!.enabled)
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_RING, a.id)).create().startCommand(0, 1)
+        val ringing = AlarmService.ringing.value!!
+        assertEquals(a.id, ringing.alarm.id)
+        assertTrue(ringing.canSnooze)
+
+        service.withIntent(start(AlarmService.ACTION_SNOOZE, a.id)).startCommand(0, 2)
+        assertNull(AlarmService.ringing.value)
+        assertTrue(AlarmStore.overrideAt(a.id) > now + 4 * 60_000L)
+
+        service.withIntent(start(AlarmService.ACTION_RING, a.id)).startCommand(0, 3)
+        val again = AlarmService.ringing.value!!
+        assertFalse(again.canSnooze)
+        assertEquals(4, (again.missions.single() as ChallengeSpec.Maths).count)
+
+        service.withIntent(start(AlarmService.ACTION_DISMISS, a.id)).startCommand(0, 4)
+        assertNull(AlarmService.ringing.value)
+        assertTrue(AlarmStore.history.value.first().woke)
+        assertEquals(0, AlarmStore.snoozesUsed(a.id))
+    }
+
+    private fun start(action: String, id: Int) = Intent(context, AlarmService::class.java).apply {
+        this.action = action
+        putExtra(AlarmService.EXTRA_ALARM_ID, id)
+    }
+
+    @Test fun `before the first unlock the camera and the photo are left out`() {
+        val a = alarm(5, 0).copy(challenges = listOf(CODE, TYPING), wallpaper = "photo:x.jpg")
+        lock(true)
+        val early = RingSession.of(context, Ringing(a, 1L, a.challenges, 0))
+        assertTrue(early.missions.none { it is ChallengeSpec.Barcode })
+        assertEquals(2, early.missions.size)
+        assertNull(early.photo)
+        lock(false)
+        assertEquals(a.challenges, RingSession.of(context, Ringing(a, 2L, a.challenges, 0)).missions.toList())
+    }
+
+    @Test fun `a lost pack can be paid for, and a rebuilt screen goes on where it was`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS, CODE))
+        val ringing = Ringing(a, 5L, a.challenges, 0)
+        val s = RingSession.of(context, ringing)
+        assertFalse(s.next())
+        s.replaceCode()
+        assertEquals(3, s.missions.size)
+        assertTrue(s.mission is ChallengeSpec.Maths)
+        assertTrue(s === RingSession.of(context, ringing))
+        assertFalse(s.next())
+        assertTrue(s.next())
+    }
+
+    @Test fun `the night check speaks up once, and only when something is wrong`() {
+        val a = soon(8 * 60)
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        val at = AlarmScheduler.nextUp()!!.second
+        val wrong = ReadyCheck.run(context, a, at).filter { !it.ok }.map { it.title }
+        // A fresh phone has not allowed anything yet.
+        assertTrue(wrong.toString(), "Lock screen" in wrong)
+        assertFalse(wrong.toString(), "Exact alarms" in wrong)
+        assertTrue(NightCheck.run(context).isNotEmpty())
+        val shade = shadowOf(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+        val told = shade.allNotifications.size
+        NightCheck.run(context)
+        assertEquals(told, shade.allNotifications.size)
+        AlarmStore.nightCheck = false
+        assertTrue(NightCheck.run(context).isEmpty())
+    }
+
+    @Test fun `with everything in order the check is quiet`() {
+        phone.allow()
+        val a = soon(6 * 60)
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        assertEquals(emptyList<String>(), NightCheck.run(context).map { it.title })
+        phone.battery(9)
+        assertEquals(listOf("Battery 9%"), NightCheck.run(context).map { it.title })
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/Honest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowAlarmManager
+import org.robolectric.shadows.ShadowNotificationManager
+
+// Two places where the make-believe Android answers differently from a real phone.
+// They are named in robolectric.properties.
+
+/** A real phone says which alarm clock rings first, not which one it finds first. */
+@Implements(AlarmManager::class)
+class HonestAlarmManager : ShadowAlarmManager() {
+    @Implementation
+    override fun getNextAlarmClock(): AlarmManager.AlarmClockInfo? =
+        getScheduledAlarms().mapNotNull { it.getAlarmClockInfo() }.minByOrNull { it.triggerTime }
+}
+
+/** Knows the switch for full-screen alarms that came with Android 14. */
+@Implements(NotificationManager::class)
+class HonestNotificationManager : ShadowNotificationManager() {
+    @Implementation(minSdk = 34)
+    fun canUseFullScreenIntent(): Boolean = fullScreen
+
+    companion object {
+        @JvmField var fullScreen = false
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/LogicTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import com.amrit.jaago.challenge.MathChallenge
+import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.check.ReadyCheck
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmJson
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.TypingDifficulty
+import com.amrit.jaago.model.WakeEvent
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.sky.Places
+import com.amrit.jaago.sky.SunPhrase
+import com.amrit.jaago.sky.SunTimes
+import com.amrit.jaago.ui.WakeStats
+import com.amrit.jaago.ui.edit.readTime
+import com.amrit.jaago.ui.edit.typedParts
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.ring.Thing
+import com.amrit.jaago.ui.ring.sameCode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.math.abs
+import kotlin.random.Random
+
+/** Everything that is only arithmetic and words. */
+@RunWith(RobolectricTestRunner::class)
+class LogicTest {
+
+    @get:Rule val phone = Phone()
+
+    private fun near(expected: String, actual: Int) {
+        val (h, m) = expected.split(":").map { it.toInt() }
+        assertTrue("expected about $expected but was ${Say.clock(actual, true)}", abs(h * 60 + m - actual) <= 2)
+    }
+
+    @Test fun `sunrise matches another way of working it out`() {
+        fun place(name: String) = Places.all.first { it.name == name }
+        // Worked out separately with the astral library.
+        SunTimes.at(at(5, 19, 12, 0), place("Delhi")).let { near("5:28", it.sunrise); near("19:07", it.sunset) }
+        SunTimes.at(at(12, 21, 12, 0), place("Delhi")).let { near("7:09", it.sunrise); near("17:28", it.sunset) }
+        SunTimes.at(at(6, 21, 12, 0), place("Mumbai")).let { near("6:02", it.sunrise); near("19:18", it.sunset) }
+        SunTimes.at(at(3, 20, 12, 0), place("Kolkata")).let { near("5:41", it.sunrise); near("17:47", it.sunset) }
+        SunTimes.at(at(5, 19, 12, 0), place("Guwahati")).let { near("4:35", it.sunrise); near("18:04", it.sunset) }
+    }
+
+    @Test fun `the light goes through the day in order and dark ink only shows on a bright sky`() {
+        val sun = SunTimes(5 * 60 + 28, 19 * 60 + 7)
+        assertEquals(Light.NIGHT, Light.at(3 * 60, sun))
+        assertEquals(Light.SUNRISE, Light.at(sun.sunrise, sun))
+        assertEquals(Light.DAY, Light.at(12 * 60, sun))
+        assertEquals(Light.NIGHT, Light.at(23 * 60, sun))
+        var last = 0f
+        for (m in 3 * 60..19 * 60 + 25) {
+            val now = Light.at(m, sun)
+            assertTrue("light goes backwards at $m", now >= last - .0001f)
+            assertTrue("light jumps at $m", now - last < .2f)
+            last = now
+        }
+        assertFalse(Light.wantsDarkInk(Light.at(4 * 60, sun)))
+        assertTrue(Light.wantsDarkInk(Light.at(9 * 60, sun)))
+        assertFalse(Light.wantsDarkInk(Light.at(21 * 60, sun)))
+    }
+
+    @Test fun `times are told by the sun`() {
+        val sun = SunTimes(5 * 60 + 28, 19 * 60 + 7)
+        assertEquals("28 minutes before sunrise", SunPhrase.of(5 * 60, sun))
+        assertEquals("Exactly at sunrise", SunPhrase.of(5 * 60 + 28, sun))
+        assertEquals("1 h 2 min after sunrise", SunPhrase.of(6 * 60 + 30, sun))
+        assertEquals("Late in the evening", SunPhrase.of(23 * 60, sun))
+    }
+
+    @Test fun `every sum can be typed on the keypad and is right`() {
+        val luck = Random(1)
+        for (level in MathDifficulty.values()) repeat(20_000) {
+            val q = MathChallenge.generate(level, luck)
+            assertTrue("${q.prompt} = ${q.answer}", q.answer in 0..99_999_999 && " -" !in q.prompt.replace(" - ", ""))
+            // Work the plain sums out again, independently.
+            if (q.prompt.all { it in "0123456789 +-x/()" }) assertEquals(q.prompt, work(q.prompt), q.answer)
+        }
+    }
+
+    private fun work(sum: String): Int {
+        val flat = Regex("""\((\d+) \+ (\d+)\)""").replace(sum) { (it.groupValues[1].toInt() + it.groupValues[2].toInt()).toString() }
+        val parts = flat.split(" ")
+        val terms = ArrayList<Int>()
+        var sign = 1
+        var now = parts[0].toInt()
+        var i = 1
+        while (i < parts.size) {
+            val n = parts[i + 1].toInt()
+            when (parts[i]) {
+                "x" -> now *= n
+                "/" -> { assertEquals(0, now % n); now /= n }
+                else -> { terms += sign * now; sign = if (parts[i] == "-") -1 else 1; now = n }
+            }
+            i += 2
+        }
+        return terms.sum() + sign * now
+    }
+
+    @Test fun `own notes become something a phone keyboard can type`() {
+        assertEquals(
+            "\"Rule of law\" - Dicey's idea... Rs 500 fine",
+            TypingChallenge.tidy("\u201CRule of law\u201D \u2014 Dicey\u2019s  idea\u2026\n\u20B9500 fine")
+        )
+        assertEquals("- first > second", TypingChallenge.tidy("\u2022 first \u2192 second \uD83D\uDE00"))
+        // Hindi stays Hindi, joiners included.
+        val hindi = "\u0909\u0924\u094D\u0924\u093F\u0937\u094D\u0920\u0924 \u091C\u093E\u0917\u094D\u0930\u0924"
+        assertEquals(hindi, TypingChallenge.tidy(hindi))
+        // Keyboards that print curly quotes by themselves are fine too.
+        assertTrue(TypingChallenge.isComplete("dicey\u2019s idea", "Dicey's idea", strictCase = false))
+        assertFalse(TypingChallenge.isComplete("dicey's idea", "Dicey's idea", strictCase = true))
+        assertEquals(7, TypingChallenge.correctPrefixLength("dicey\u2019sX", "Dicey's idea", false))
+    }
+
+    @Test fun `all built-in paragraphs can be typed`() {
+        val luck = Random(3)
+        for (level in TypingDifficulty.values()) repeat(300) {
+            val p = TypingChallenge.pick(level, luck)
+            assertTrue(p, p.all { it.code in 32..126 })
+        }
+        assertEquals(3, TypingChallenge.draw(TypingDifficulty.HARD, 3, luck).toSet().size)
+    }
+
+    @Test fun `the keypad reads times the way people write them`() {
+        assertEquals(5 * 60 + 30, readTime("530", is24 = false, pm = false))
+        assertEquals(17 * 60 + 30, readTime("530", is24 = false, pm = true))
+        assertEquals(0, readTime("1200", is24 = false, pm = false))
+        assertEquals(12 * 60, readTime("12", is24 = false, pm = true))
+        assertEquals(17 * 60 + 45, readTime("1745", is24 = false, pm = false))
+        assertEquals(6 * 60, readTime("6", is24 = true, pm = false))
+        assertNull(readTime("575", is24 = false, pm = false))
+        assertNull(readTime("", is24 = false, pm = false))
+        for (typed in listOf("", "5", "12", "45", "530", "1130")) assertNotNull(typedParts(typed, false))
+    }
+
+    @Test fun `snoozing costs a question each time`() {
+        val a = Alarm(1, 5, 0, challenges = listOf(TYPING, MATHS), snoozeMinutes = 5)
+        assertEquals(a.challenges, a.missionsAfter(0))
+        assertEquals(5, (a.missionsAfter(2)[1] as ChallengeSpec.Maths).count)
+        val typingOnly = a.copy(challenges = listOf(TYPING))
+        assertEquals(2, typingOnly.missionsAfter(1).size)
+        assertTrue(typingOnly.missionsAfter(1).first() is ChallengeSpec.Maths)
+    }
+
+    @Test fun `an alarm survives being written down`() {
+        val a = Alarm(
+            7, 4, 45, "Polity", days = Alarm.WEEKDAYS, challenges = listOf(MATHS, TYPING, CODE), snoozeMinutes = 5,
+            maxSnoozes = 1, strictTyping = true, wallpaper = "photo:abc.jpg", rampSeconds = 60, volumePercent = 80
+        )
+        assertEquals(a, AlarmJson.alarmFromJson(AlarmJson.alarmToJson(a)))
+        assertEquals("photo:abc.jpg", a.photo)
+        assertNull(a.copy(wallpaper = "aurora").photo)
+    }
+
+    @Test fun `streaks and rhythm`() {
+        val h = listOf(16, 17, 18, 19).map { woke(at(5, it, 5, 0), 360) } + woke(at(5, 14, 5, 0), 300)
+        assertEquals(4, WakeStats.streak(h, at(5, 19, 9, 0)))
+        // Before today's alarm the streak of yesterday still stands.
+        assertEquals(4, WakeStats.streak(h, at(5, 20, 3, 0)))
+        assertEquals(0, WakeStats.streak(h, at(5, 21, 9, 0)))
+        assertEquals(4, WakeStats.bestStreak(h))
+        val missed = h + WakeEvent(at(5, 18, 15, 0), "Nap", "Missed, silenced automatically", 600)
+        assertEquals(1, WakeStats.streak(missed, at(5, 19, 9, 0)))
+        val r = WakeStats.rhythm(h)!!
+        assertEquals(5 * 60, r.usual)
+        assertEquals(6, r.within)
+        assertNull(WakeStats.rhythm(h.take(2)))
+        val month = WakeStats.month(h, 2027, 4)
+        assertEquals(setOf(14, 16, 17, 18, 19), month.keys)
+        assertEquals(5 * 60 + 6, month.getValue(19).up)
+        assertTrue(WakeStats.month(h, 2027, 5).isEmpty())
+    }
+
+    @Test fun `words for time`() {
+        assertEquals("48 s", Say.took(48))
+        assertEquals("6 min", Say.took(6 * 60 + 12))
+        assertEquals("1 h", Say.took(3600))
+        assertEquals("1 h 10 min", Say.took(4210))
+        assertEquals("5:05", Say.clock(305, false))
+        assertEquals("05:05", Say.clock(305, true))
+        assertEquals("12:00 am", Say.full(0, false))
+        assertEquals("Today", Say.day(at(5, 19, 23, 0), at(5, 19, 1, 0)))
+        assertEquals("Tomorrow", Say.day(at(5, 20, 0, 5), at(5, 19, 23, 50)))
+        assertEquals("Friday", Say.day(at(5, 21, 5, 0), at(5, 19, 23, 50)))
+        assertEquals("Good morning, Asha", Say.greeting(5 * 60, "Asha"))
+    }
+
+    @Test fun `the next alarm is named the way people say it`() {
+        // Tuesday 18 May 2027, a quarter to eleven at night
+        val now = at(5, 18, 22, 45)
+        assertEquals("Tonight", Say.whenIsIt(at(5, 18, 23, 30), now))
+        assertEquals("Tonight", Say.whenIsIt(at(5, 19, 2, 0), now))
+        assertEquals("Tomorrow morning", Say.whenIsIt(at(5, 19, 5, 0), now))
+        assertEquals("Tomorrow afternoon", Say.whenIsIt(at(5, 19, 13, 45), now))
+        assertEquals("Tomorrow evening", Say.whenIsIt(at(5, 19, 18, 0), now))
+        assertEquals("Tomorrow night", Say.whenIsIt(at(5, 20, 1, 0), now))
+        assertEquals("Thursday morning", Say.whenIsIt(at(5, 20, 5, 0), now))
+        assertEquals("Early Saturday", Say.whenIsIt(at(5, 22, 3, 0), now))
+        assertEquals("Next Tuesday", Say.whenIsIt(at(5, 25, 5, 0), now))
+        // Awake after midnight: the same day's morning is this one.
+        assertEquals("This morning", Say.whenIsIt(at(5, 19, 5, 0), at(5, 19, 1, 10)))
+        assertEquals("This evening", Say.whenIsIt(at(5, 19, 18, 0), at(5, 19, 9, 0)))
+    }
+
+    @Test fun `the days of an alarm fit on one line`() {
+        fun days(vararg d: Int) = Alarm(1, 5, 0, days = d.toSet()).daysText()
+        // 1 is Sunday, 7 is Saturday.
+        assertEquals("Once", days())
+        assertEquals("Every Sunday", days(1))
+        assertEquals("Sat and Sun", days(1, 7))
+        assertEquals("Mon and Thu", days(2, 5))
+        assertEquals("Mon, Wed, Fri", days(2, 4, 6))
+        assertEquals("Mon to Wed", days(2, 3, 4))
+        assertEquals("Fri to Sun", days(1, 6, 7))
+        assertEquals("Sat to Mon", days(1, 2, 7))
+        assertEquals("Mon Tue Thu Fri", days(2, 3, 5, 6))
+        assertEquals("Mon to Fri", days(2, 3, 4, 5, 6))
+        assertEquals("All but Tue and Sun", days(2, 4, 5, 6, 7))
+        assertEquals("Mon to Sat", days(2, 3, 4, 5, 6, 7))
+        assertEquals("Every day but Wed", days(1, 2, 3, 5, 6, 7))
+        assertEquals("Every day", days(1, 2, 3, 4, 5, 6, 7))
+        assertEquals("No missions", Say.missions(emptyList()))
+        assertEquals("Maths", Say.missions(listOf(MATHS)))
+        assertEquals("Typing and barcode", Say.missions(listOf(TYPING, CODE)))
+        assertEquals("2 missions", Say.missions(listOf(MATHS, MATHS)))
+        assertEquals("3 missions", Say.missions(listOf(MATHS, TYPING, CODE)))
+    }
+
+    @Test fun `what to scan is said like a person would`() {
+        assertEquals("the toothpaste", Thing.of("Toothpaste, bathroom shelf")!!.name)
+        assertEquals("Bathroom shelf", Thing.of("Toothpaste, bathroom shelf")!!.place)
+        assertEquals("my bottle", Thing.of("My bottle")!!.name)
+        assertEquals("the NCERT book", Thing.of("NCERT book")!!.name)
+        assertNull(Thing.of("  "))
+        assertTrue(sameCode("0012345678905", "012345678905"))
+        assertFalse(sameCode("012345678905", "012345678912"))
+        assertFalse(sameCode("0123", "123"))
+    }
+
+    @Test fun `a night needs a sensible amount of battery`() {
+        assertEquals(17, ReadyCheck.batteryNeeded(8.0))
+        assertEquals(60, ReadyCheck.batteryNeeded(200.0))
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/OpenTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.alarm.Ringing
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.ui.ring.RingActivity
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+
+/** The two real windows of the app open, live through a rebuild and close. */
+@RunWith(RobolectricTestRunner::class)
+class OpenTest {
+
+    @get:Rule val phone = Phone()
+
+    /** Stars that twinkle for ever would keep the make-believe phone busy for ever. */
+    @Before fun still() {
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+    }
+
+    @Test fun `the app opens on a new phone and after a turn`() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            it.moveToState(Lifecycle.State.RESUMED)
+            it.recreate()
+            assertEquals(Lifecycle.State.RESUMED, it.state)
+        }
+    }
+
+    @Test fun `the night check opens its own page`() {
+        phone.allow()
+        AlarmStore.upsert(alarm(5, 0))
+        val intent = Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_PAGE, MainActivity.PAGE_READY)
+        ActivityScenario.launch<MainActivity>(intent).use { assertEquals(Lifecycle.State.RESUMED, it.state) }
+    }
+
+    @Test fun `the ringing screen opens before the first unlock and leaves when it is quiet`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS))
+        AlarmStore.upsert(a)
+        AlarmService.pretend(Ringing(a, 77L, a.challenges, 0))
+        val window = Robolectric.buildActivity(RingActivity::class.java, AlarmService.ringIntent(context, a.id)).setup()
+        assertTrue(RingActivity.isShowing)
+        window.pause()
+        assertTrue(!RingActivity.isShowing)
+        AlarmService.pretend(null)
+        window.stop().destroy()
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/Phone.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import android.Manifest
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.os.BatteryManager
+import android.os.PowerManager
+import android.os.SystemClock
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.test.core.app.ApplicationProvider
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.TypingDifficulty
-import com.amrit.jaago.ui.Quotes
-import com.amrit.jaago.ui.WakeStats
-import com.amrit.jaago.ui.WallpaperView
-import com.amrit.jaago.ui.Wallpapers
-import com.amrit.jaago.ui.challengeGradient
-import com.amrit.jaago.ui.challengeLook
-import com.amrit.jaago.ui.theme.Alarm1
-import com.amrit.jaago.ui.theme.Alarm2
-import com.amrit.jaago.ui.theme.GlassPanel
-import com.amrit.jaago.ui.theme.BreathingGlow
-import com.amrit.jaago.ui.theme.Good
-import com.amrit.jaago.ui.theme.GradientButton
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.Ink
-import com.amrit.jaago.ui.theme.Maths1
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.StepBars
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import com.amrit.jaago.ui.theme.Type1
-import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.amrit.jaago.model.WakeEvent
+import org.junit.rules.ExternalResource
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
+import org.robolectric.shadows.ShadowSettings
+import java.util.Calendar
+import java.util.TimeZone
 
-private enum class Phase { LANDING, MISSIONS }
+val context: Context get() = ApplicationProvider.getApplicationContext()
 
-/** How long a mission may sit untouched before the full noise comes back. */
-private const val IDLE_THINKING_MS = 25_000L
-private const val IDLE_WALKING_MS = 75_000L
-
-@Composable
-fun RingScreen(fallbackAlarmId: Int, onFinished: () -> Unit) {
-    val context = LocalContext.current
-    val is24 = remember { DateFormat.is24HourFormat(context) }
-    val ringingId by AlarmService.ringingAlarmId.collectAsState()
-    val ringingSince by AlarmService.ringingSince.collectAsState()
-    var sawRinging by remember { mutableStateOf(false) }
-
-    LaunchedEffect(ringingId) {
-        if (ringingId != null) sawRinging = true else if (sawRinging) onFinished()
-    }
-    LaunchedEffect(Unit) {
-        delay(4000)
-        if (AlarmService.ringingAlarmId.value == null) onFinished()
+/** A phone in India on 18 May 2027 with nothing on it, given back clean. */
+class Phone : ExternalResource() {
+    override fun before() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"))
+        clock(at(5, 18, 0, 5))
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        HonestNotificationManager.fullScreen = false
+        // What an earlier test left unsaid would keep the next screen waiting for ever.
+        Snapshot.sendApplyNotifications()
+        AlarmStore.forget()
+        AlarmStore.init(context)
+        // Lets a bare window be opened without putting one into the real app.
+        val app = context as Application
+        shadowOf(app.packageManager).addOrUpdateActivity(ActivityInfo().apply {
+            name = ComponentActivity::class.java.name
+            packageName = app.packageName
+            theme = R.style.Theme_Jaago
+        })
     }
 
-    BackHandler(enabled = true) { }
-
-    val alarm = AlarmStore.get(ringingId ?: fallbackAlarmId)
-
-    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            nowMillis = System.currentTimeMillis()
-            delay(1000)
-        }
+    override fun after() {
+        AlarmService.pretend(null)
+        AlarmStore.forget()
+        Now.fixed = null
+        Snapshot.sendApplyNotifications()
     }
 
-    if (alarm == null) {
-        Box(modifier = Modifier.fillMaxSize().background(Ink), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("This alarm is gone", fontSize = 20.sp, color = TextHi)
-                Spacer(Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Slate2, RoundedCornerShape(14.dp))
-                        .clickable {
-                            AlarmService.dismiss(context)
-                            onFinished()
-                        }
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
-                ) {
-                    Text("Close", color = TextHi, fontSize = 15.sp)
-                }
-            }
-        }
-        return
+    /** Sets the phone's clock. It stands still until it is set again. */
+    fun clock(to: Long) {
+        SystemClock.setCurrentTimeMillis(to)
+        Now.fixed = to
     }
 
-    var phase by remember(alarm.id) { mutableStateOf(Phase.LANDING) }
-    var stepIndex by remember(alarm.id) { mutableStateOf(0) }
-    var escapeHatch by remember(alarm.id) { mutableStateOf(false) }
-    var escapePhase by remember(alarm.id) { mutableStateOf(0) }
-    var lastInput by remember(alarm.id) { mutableStateOf(System.currentTimeMillis()) }
-    var ducked by remember(alarm.id) { mutableStateOf(false) }
-
-    val currentSpec = alarm.challenges.getOrNull(stepIndex.coerceAtMost(alarm.challenges.lastIndex))
-    val accent = if (phase == Phase.LANDING || currentSpec == null) Alarm1 else challengeGradient(currentSpec).first
-    val idleLimit = if (currentSpec is ChallengeSpec.Barcode && !escapeHatch) IDLE_WALKING_MS else IDLE_THINKING_MS
-
-    fun setDuck(on: Boolean) {
-        if (on != ducked) {
-            ducked = on
-            AlarmService.setDucked(context, on)
-        }
-    }
-
-    val onInteract: () -> Unit = {
-        lastInput = System.currentTimeMillis()
-        if (phase == Phase.MISSIONS) setDuck(true)
-    }
-
-    // Noise comes back at full volume once a mission has been left alone.
-    LaunchedEffect(phase, nowMillis) {
-        if (phase == Phase.MISSIONS) {
-            setDuck(nowMillis - lastInput < idleLimit)
-        }
-    }
-
-    val dismiss: () -> Unit = {
-        AlarmService.dismiss(context)
-        onFinished()
-    }
-    val advance: () -> Unit = {
-        if (stepIndex >= alarm.challenges.lastIndex) {
-            dismiss()
-        } else {
-            stepIndex += 1
-            escapeHatch = false
-            escapePhase = 0
-            lastInput = System.currentTimeMillis()
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        WallpaperView(
-            id = alarm.wallpaper,
-            animated = true,
-            dim = if (phase == Phase.LANDING) 0.30f else 0.58f,
-            modifier = Modifier.fillMaxSize()
+    /** Everything an alarm needs, allowed and in order. */
+    fun allow() {
+        val app = context as Application
+        shadowOf(app).grantPermissions(
+            Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.CAMERA, Manifest.permission.USE_FULL_SCREEN_INTENT
         )
+        ShadowSettings.setCanDrawOverlays(true)
+        HonestNotificationManager.fullScreen = true
+        shadowOf(context.getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .setIgnoringBatteryOptimizations(context.packageName, true)
+        battery(84)
+    }
 
-        Crossfade(targetState = phase, modifier = Modifier.fillMaxSize()) { current ->
-            when (current) {
-                Phase.LANDING -> Landing(
-                    alarm = alarm,
-                    is24 = is24,
-                    nowMillis = nowMillis,
-                    ringingSince = ringingSince,
-                    onDismiss = {
-                        if (alarm.challenges.isEmpty()) {
-                            dismiss()
-                        } else {
-                            lastInput = System.currentTimeMillis()
-                            phase = Phase.MISSIONS
-                            setDuck(true)
-                        }
-                    },
-                    onSnooze = {
-                        AlarmService.snooze(context)
-                        onFinished()
-                    }
-                )
-
-                Phase.MISSIONS -> Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    MissionTopBar(
-                        alarm = alarm,
-                        is24 = is24,
-                        stepIndex = stepIndex,
-                        accent = accent,
-                        idleLeft = (1f - (nowMillis - lastInput).toFloat() / idleLimit).coerceIn(0f, 1f),
-                        ducked = ducked
-                    )
-
-                    GlassPanel(modifier = Modifier.weight(1f), padding = 14.dp, alpha = 0.80f) {
-                        Crossfade(
-                            targetState = stepIndex to escapePhase,
-                            modifier = Modifier.fillMaxSize()
-                        ) { key ->
-                            when (val spec = alarm.challenges.getOrNull(key.first.coerceAtMost(alarm.challenges.lastIndex))) {
-                                is ChallengeSpec.Barcode -> when {
-                                    !escapeHatch -> BarcodeStep(
-                                        spec = spec,
-                                        onInteract = onInteract,
-                                        onSolved = advance,
-                                        onEscape = {
-                                            escapeHatch = true
-                                            lastInput = System.currentTimeMillis()
-                                        }
-                                    )
-                                    key.second == 0 -> MathStep(
-                                        difficulty = MathDifficulty.HARD,
-                                        count = 5,
-                                        heading = "Code missing: five hard questions instead",
-                                        accent = Maths1,
-                                        onInteract = onInteract,
-                                        onSolved = { escapePhase = 1 }
-                                    )
-                                    else -> TypingStep(
-                                        difficulty = TypingDifficulty.VERY_HARD,
-                                        count = 1,
-                                        strictCase = alarm.strictTyping,
-                                        heading = "One more, then it stops",
-                                        accent = Type1,
-                                        onInteract = onInteract,
-                                        onSolved = advance
-                                    )
-                                }
-
-                                is ChallengeSpec.Maths -> MathStep(
-                                    difficulty = spec.difficulty,
-                                    count = spec.count,
-                                    heading = "${spec.difficulty.title} maths",
-                                    accent = Maths1,
-                                    onInteract = onInteract,
-                                    onSolved = advance
-                                )
-
-                                is ChallengeSpec.Typing -> TypingStep(
-                                    difficulty = spec.difficulty,
-                                    count = spec.count,
-                                    strictCase = alarm.strictTyping,
-                                    heading = "Type it exactly",
-                                    accent = Type1,
-                                    onInteract = onInteract,
-                                    onSolved = advance
-                                )
-
-                                null -> Box(modifier = Modifier.fillMaxSize())
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    fun battery(percent: Int) {
+        @Suppress("DEPRECATION")
+        context.sendStickyBroadcast(
+            Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_LEVEL, percent)
+                .putExtra(BatteryManager.EXTRA_SCALE, 100).putExtra(BatteryManager.EXTRA_PLUGGED, 0)
+        )
     }
 }
 
-/** First thing you see: the time, what you are in for, Dismiss and Snooze. */
-@Composable
-private fun Landing(
-    alarm: Alarm,
-    is24: Boolean,
-    nowMillis: Long,
-    ringingSince: Long,
-    onDismiss: () -> Unit,
-    onSnooze: () -> Unit
-) {
-    val snoozesLeft = alarm.maxSnoozes - AlarmStore.snoozesUsed(alarm.id)
-    val nowAlarm = Alarm(id = 0, hour = hourOf(nowMillis), minute = minuteOf(nowMillis))
-    val quote = remember { Quotes.random() }
-    val streak = remember { WakeStats.streak(AlarmStore.history.value) }
-    val accent = Wallpapers.accentOf(alarm.wallpaper)
+/** [day] of [month] 2027 (1 is January) at [hour]:[minute], Indian time. */
+fun at(month: Int, day: Int, hour: Int, minute: Int, second: Int = 0): Long =
+    Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).apply {
+        clear()
+        set(2027, month - 1, day, hour, minute, second)
+    }.timeInMillis
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(18.dp))
-        Text(
-            SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(nowMillis)),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White.copy(alpha = 0.85f)
-        )
-        Box(
-            modifier = Modifier.fillMaxWidth().height(170.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            BreathingGlow(color = accent, modifier = Modifier.size(330.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    nowAlarm.clockMain(is24),
-                    fontSize = 96.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-4).sp,
-                    color = TextHi
-                )
-                if (!is24) {
-                    Text(
-                        " " + nowAlarm.clockSuffix(is24),
-                        fontSize = 26.sp,
-                        color = TextMid,
-                        modifier = Modifier.padding(bottom = 20.dp)
-                    )
-                }
-            }
-        }
-        Text(
-            alarm.label.ifBlank { "Time to get up" },
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = TextHi,
-            textAlign = TextAlign.Center
-        )
-        if (ringingSince > 0) {
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "ringing for " + elapsedText(nowMillis - ringingSince),
-                fontSize = 13.sp,
-                color = accent
-            )
-        }
+val MATHS = ChallengeSpec.Maths(MathDifficulty.HARD, 3)
+val TYPING = ChallengeSpec.Typing(TypingDifficulty.HARD, 1)
+val CODE = ChallengeSpec.Barcode("8901030865275", "EAN 13", "Toothpaste, bathroom shelf")
 
-        Spacer(Modifier.height(18.dp))
-        GlassPanel(padding = 14.dp, alpha = 0.55f) {
-            Text(
-                "\u201c${quote.text}\u201d",
-                fontSize = 14.sp,
-                color = Color.White.copy(alpha = 0.92f),
-                lineHeight = 20.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text(
-                quote.by + (if (streak > 0) "   ·   $streak day streak on the line" else ""),
-                fontSize = 11.5.sp,
-                color = Color.White.copy(alpha = 0.6f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+fun alarm(hour: Int, minute: Int, label: String = "", id: Int = AlarmStore.newId()) =
+    Alarm(id = id, hour = hour, minute = minute, label = label)
 
-        Spacer(Modifier.height(18.dp))
-        if (alarm.challenges.isNotEmpty()) {
-            Text("To stop it", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.7f))
-            Spacer(Modifier.height(10.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                alarm.challenges.forEachIndexed { i, spec ->
-                    val (icon, color) = challengeLook(spec)
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(color.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(id = icon),
-                            contentDescription = null,
-                            tint = color,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(spec.shortLabel(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color)
-                    }
-                    if (i < alarm.challenges.lastIndex) Text("›", fontSize = 16.sp, color = TextLo)
-                }
-            }
-        }
-
-        Spacer(Modifier.weight(1f))
-
-        GradientButton(
-            text = if (alarm.challenges.isEmpty()) "Dismiss" else "Dismiss: start mission",
-            onClick = onDismiss,
-            from = accent,
-            to = Alarm2,
-            height = 64.dp,
-            modifier = Modifier.fillMaxWidth()
-        )
-        if (alarm.snoozeEnabled && snoozesLeft > 0) {
-            Spacer(Modifier.height(12.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Slate2.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
-                    .border(1.dp, Hairline, RoundedCornerShape(18.dp))
-                    .clickable { onSnooze() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "Snooze ${alarm.snoozeMinutes} min   ·   $snoozesLeft left",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextHi
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-    }
-}
-
-@Composable
-private fun MissionTopBar(
-    alarm: Alarm,
-    is24: Boolean,
-    stepIndex: Int,
-    accent: Color,
-    idleLeft: Float,
-    ducked: Boolean
-) {
-    val animatedIdle by animateFloatAsState(idleLeft)
-    GlassPanel(padding = 12.dp, alpha = 0.70f) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                alarm.clockFull(is24),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextHi,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                if (ducked) "Quieter while you work" else "Full volume. Keep going",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (ducked) Good else Alarm1
-            )
-        }
-        if (alarm.challenges.size > 1) {
-            StepBars(total = alarm.challenges.size, current = stepIndex, accent = accent)
-        }
-        // How long before the noise comes back if you stop.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(4.dp)
-                .clip(CircleShape)
-                .background(Slate2, CircleShape)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(animatedIdle)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(if (ducked) accent else Alarm1, CircleShape)
-            )
-        }
-    }
-}
-
-private fun hourOf(millis: Long): Int =
-    java.util.Calendar.getInstance().apply { timeInMillis = millis }.get(java.util.Calendar.HOUR_OF_DAY)
-
-private fun minuteOf(millis: Long): Int =
-    java.util.Calendar.getInstance().apply { timeInMillis = millis }.get(java.util.Calendar.MINUTE)
-
-private fun elapsedText(millis: Long): String {
-    val total = (millis.coerceAtLeast(0L) / 1000L).toInt()
-    return String.format(Locale.getDefault(), "%d:%02d", total / 60, total % 60)
-}
+fun woke(first: Long, seconds: Int, label: String = "Polity") = WakeEvent(first, label, "Woke up", seconds, first)
 ```
-
 
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/ring/Steps.kt`
+## `app/src/test/java/com/amrit/jaago/Pictures.kt`
 
 ```kotlin
-package com.amrit.jaago.ui.ring
+package com.amrit.jaago
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalTextToolbar
-import androidx.compose.ui.platform.TextToolbar
-import androidx.compose.ui.platform.TextToolbarStatus
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.amrit.jaago.challenge.MathChallenge
-import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.alarm.Ringing
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.TypingDifficulty
-import com.amrit.jaago.ui.BarcodeScannerView
-import com.amrit.jaago.ui.ScanFrame
-import com.amrit.jaago.ui.WithCameraPermission
-import com.amrit.jaago.ui.theme.Bad
-import com.amrit.jaago.ui.theme.Good
-import com.amrit.jaago.ui.theme.Hairline
-import com.amrit.jaago.ui.theme.Scan1
-import com.amrit.jaago.ui.theme.Slate
-import com.amrit.jaago.ui.theme.Slate2
-import com.amrit.jaago.ui.theme.TextHi
-import com.amrit.jaago.ui.theme.TextLo
-import com.amrit.jaago.ui.theme.TextMid
-import kotlinx.coroutines.delay
+import com.amrit.jaago.model.WakeEvent
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.ring.Phase
+import com.amrit.jaago.ui.ring.RingFlow
+import com.amrit.jaago.ui.ring.RingSession
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
+import org.robolectric.annotation.Config
 
-// ---------------------------------------------------------------------------
-// Maths
-// ---------------------------------------------------------------------------
+typealias Shot = Studio.() -> Unit
 
-@Composable
-fun MathStep(
-    difficulty: MathDifficulty,
-    count: Int,
-    heading: String,
-    accent: Color,
-    onInteract: () -> Unit,
-    onSolved: () -> Unit
-) {
-    var solved by remember(difficulty, count) { mutableStateOf(0) }
-    var question by remember(difficulty, count) { mutableStateOf(MathChallenge.generate(difficulty)) }
-    var input by remember(difficulty, count) { mutableStateOf("") }
-    var lockSeconds by remember(difficulty, count) { mutableStateOf(0) }
-    var message by remember(difficulty, count) { mutableStateOf<String?>(null) }
-    var wasRight by remember(difficulty, count) { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
+private fun shot(name: String, work: Shot): Pair<String, Shot> = name to work
 
-    LaunchedEffect(lockSeconds) {
-        if (lockSeconds > 0) {
-            delay(1000)
-            lockSeconds -= 1
-        }
-    }
+private fun Studio.home(hour: Int, minute: Int) {
+    phone.allow()
+    time(hour, minute)
+    alarms()
+    app(Screen.HOME)
+}
 
-    fun submit() {
-        if (lockSeconds > 0) return
-        val given = input.trim().toIntOrNull()
-        if (given == null) {
-            message = "Type a number first"
-            wasRight = false
-            return
-        }
-        if (given == question.answer) {
-            val next = solved + 1
-            if (next >= count) {
-                onSolved()
-                return
-            }
-            solved = next
-            question = MathChallenge.generate(difficulty)
-            input = ""
-            wasRight = true
-            message = "Correct. ${count - next} to go."
-        } else {
-            // A fresh question plus a short wait: guessing is slower than thinking.
-            wasRight = false
-            message = "Wrong. Here is another one."
-            lockSeconds = 3
-            question = MathChallenge.generate(difficulty)
-            input = ""
-        }
-    }
+/** The Set page for a 5:00 alarm that is already there. */
+private fun Studio.edit(hour: Int = 5, minute: Int = 0, change: (Alarm) -> Alarm = { it }) {
+    phone.allow()
+    time(22, 48)
+    val a = add(change(alarms().copy(hour = hour, minute = minute)))
+    app(Screen.HOME) { edit(a, false) }
+}
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        StepHeading(heading, "$solved of $count solved", accent)
+private fun Studio.missions(vararg list: ChallengeSpec) {
+    phone.allow()
+    time(22, 49)
+    val a = add(alarm(5, 0).copy(challenges = list.toList()))
+    app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS) }
+}
 
-        // The question and the answer, in one lit panel.
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(Slate, RoundedCornerShape(22.dp))
-                .border(1.dp, accent.copy(alpha = 0.3f), RoundedCornerShape(22.dp))
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = question.prompt,
-                fontSize = if (question.prompt.length > 34) 19.sp else 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextHi,
-                textAlign = TextAlign.Center,
-                lineHeight = 30.sp
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(accent.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = input.ifEmpty { "–" },
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = accent
-                )
-            }
-            message?.let { text ->
-                Text(
-                    text = if (lockSeconds > 0) "$text  wait $lockSeconds" else text,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (wasRight) Good else Bad,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+val PAGES: Map<String, Shot> = linkedMapOf(
+    shot("home_night") { home(22, 48) },
+    shot("home_dawn") { home(4, 52) },
+    shot("home_sunrise") { home(5, 31) },
+    shot("home_noon") { home(12, 30) },
+    shot("home_dusk") { home(19, 12) },
+    shot("home_buttons") { buttons = true; home(22, 48) },
+    shot("home_photo") {
+        phone.allow()
+        time(21, 5)
+        add(alarm(5, 0, "Polity").copy(challenges = listOf(MATHS), wallpaper = photo()))
+        app(Screen.HOME)
+    },
+    shot("home_empty") { phone.allow(); time(18, 40); app(Screen.HOME) },
+    shot("home_off") {
+        AlarmStore.userName = "Asha"
+        time(8, 40)
+        add(alarm(5, 0, "Polity").copy(enabled = false))
+        add(alarm(6, 0).copy(enabled = false, challenges = listOf(MATHS, TYPING)))
+        app(Screen.HOME)
+    },
+    shot("home_many") {
+        phone.allow()
+        time(22, 48)
+        alarms()
+        add(alarm(4, 15, "Current affairs, The Hindu and Yojana").copy(days = setOf(java.util.Calendar.SATURDAY), challenges = listOf(MATHS)))
+        add(alarm(8, 0).copy(challenges = listOf(MATHS, TYPING)))
+        add(alarm(12, 5).copy(days = Alarm.DAY_ORDER.toSet(), challenges = listOf(MATHS, TYPING, CODE)))
+        // Monday, Wednesday, Friday; then four days; then all but two
+        add(alarm(16, 45, "Answer writing").copy(days = setOf(2, 4, 6)))
+        add(alarm(19, 0).copy(days = setOf(2, 3, 5, 6), challenges = listOf(CODE)))
+        add(alarm(21, 30, "Revision").copy(days = setOf(2, 4, 5, 6, 7)))
+        app(Screen.HOME)
+        shoot()
+        scrollDown()
+        shoot("low")
+    },
+    shot("home_new") { home(22, 48); pressIcon("New alarm") },
+    shot("home_menu") { home(22, 48); hold("Sunday revision") },
+    shot("home_nap") { home(14, 10); pressIcon("New alarm"); press("25 min") },
 
-        Keypad(
-            enabled = lockSeconds == 0,
-            accent = accent,
-            onDigit = { digit ->
-                onInteract()
-                if (input.length < 9) {
-                    input += digit
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                }
-            },
-            onClear = {
-                onInteract()
-                input = ""
-            },
-            onSubmit = {
-                onInteract()
-                submit()
-            },
-            modifier = Modifier.weight(1f)
-        )
+    shot("edit") { edit() },
+    shot("edit_low") { edit(); scrollDown() },
+    shot("edit_day") { edit(12, 30) { it.copy(days = emptySet(), challenges = listOf(MATHS), snoozeMinutes = 0) } },
+    shot("edit_night") { edit(23, 15) { it.copy(challenges = emptyList(), label = "Revision") } },
+    shot("edit_photo") { val p = photo(); edit { it.copy(wallpaper = p) } },
+    shot("edit_time") {
+        edit()
+        pressIcon("5:00 am")
+        shoot()
+        key("6"); key("4"); key("5")
+        shoot("typed")
+    },
+    shot("edit_sound") { edit(); press("Full volume") },
+    shot("edit_snooze") { edit(); press("Each one costs") },
+    shot("edit_view") { edit(); press("What you wake up to") },
+    shot("edit_name") { edit(); press("Add a name") },
+    shot("edit_give_up") { edit(); press("Gives up after") },
+    shot("edit_leave") { edit(); key("pm"); pressIcon("Close") },
+
+    shot("missions") { missions(MATHS, TYPING, CODE) },
+    shot("missions_none") { missions() },
+    shot("missions_five") { missions(MATHS, TYPING, CODE, ChallengeSpec.Maths(MathDifficulty.EASY, 5), ChallengeSpec.Typing(TypingDifficulty.VERY_HARD, 2)); scrollDown() },
+    shot("missions_maths") { missions(MATHS, TYPING); press("3 hard questions") },
+    shot("missions_type") { missions(MATHS, TYPING); press("1 hard paragraph") },
+    shot("missions_code") { missions(MATHS, CODE); press("Toothpaste, bathroom shelf") },
+    shot("scan") { missions(MATHS); press("Barcode") },
+
+    shot("ready") { phone.allow(); time(22, 48); alarms(); app(Screen.HOME, Screen.READY) },
+    shot("ready_not") {
+        time(22, 48)
+        alarms().let { add(it.copy(volumePercent = 30)) }
+        phone.battery(9)
+        app(Screen.HOME, Screen.READY)
+    },
+    shot("ready_none") { phone.allow(); time(22, 48); app(Screen.HOME, Screen.READY) },
+    shot("setup") {
+        time(20, 10)
+        app(Screen.HOME, Screen.SETUP)
+        shoot()
+        press("App was denied access")
+        shoot("denied")
+    },
+    shot("setup_done") { phone.allow(); time(20, 10); app(Screen.HOME, Screen.SETUP) },
+
+    shot("settings") {
+        phone.allow(); time(22, 48); alarms()
+        AlarmStore.userName = "Asha"
+        app(Screen.HOME, Screen.SETTINGS)
+        shoot()
+        scrollDown()
+        shoot("low")
+    },
+    shot("settings_city") { phone.allow(); time(7, 10); app(Screen.HOME, Screen.SETTINGS); press("Sunrise") },
+    shot("settings_name") { phone.allow(); time(7, 10); app(Screen.HOME, Screen.SETTINGS); press("Your name") },
+    shot("passages") {
+        AlarmStore.addPassage("The Constitution is not a mere lawyers' document, it is a vehicle of life, and its spirit is always the spirit of the age.")
+        AlarmStore.addPassage("Article 32 is the heart and soul of the Constitution.")
+        time(20, 0)
+        app(Screen.HOME, Screen.PASSAGES)
+    },
+    shot("passages_none") { time(20, 0); app(Screen.HOME, Screen.PASSAGES) },
+    shot("licences") { time(20, 0); app(Screen.HOME, Screen.LICENCES) },
+
+    shot("mornings") {
+        phone.allow(); time(9, 20); alarms(); mornings()
+        app(Screen.MORNINGS)
+        shoot()
+        pressIcon("14 May")
+        shoot("day")
+    },
+    shot("mornings_none") { phone.allow(); time(9, 20); app(Screen.MORNINGS) }
+)
+
+// -------------------------------------------------------------------- ringing
+
+/** Every ring in the tests is another one. */
+private var rings = 0
+
+private fun Studio.ring(
+    alarm: Alarm = alarm(5, 0, "Polity, chapter 7").copy(challenges = listOf(MATHS, TYPING, CODE), snoozeMinutes = 5),
+    hour: Int = 5, minute: Int = 0, used: Int = 0, wake: Int? = null, prepare: RingSession.() -> Unit = {}
+): RingSession {
+    phone.allow()
+    time(hour, minute, 19)
+    val since = at(5, 19, 5, 0) + ++rings
+    val ringing = Ringing(alarm, since, alarm.missionsAfter(used), used)
+    AlarmService.pretend(ringing, wake?.let { WakeEvent(since, "Polity", "Woke up", it, since) })
+    return RingSession.of(context, ringing).apply(prepare)
+}
+
+private fun Studio.flow(pull: Float = 0f, typed: String? = null, passage: String? = null, keyboard: Boolean = false) =
+    show(keyboard) { RingFlow({}, pull, typed, passage) }
+
+private fun RingSession.at(step: Int) {
+    phase = Phase.MISSIONS
+    repeat(step) { next() }
+}
+
+private const val ARTICLE = "Article 21 says that no person shall be deprived of his life or personal liberty except according to procedure " +
+    "established by law, and the Supreme Court has read into these few words the right to privacy, to health and to a clean environment."
+
+private fun only(vararg missions: ChallengeSpec) = alarm(5, 0).copy(challenges = missions.toList())
+
+val RINGS: Map<String, Shot> = linkedMapOf(
+    shot("ring") { ring(); flow() },
+    shot("ring_quarter") { ring(); flow(.25f) },
+    shot("ring_half") { ring(); flow(.5f) },
+    shot("ring_most") { ring(); flow(.9f) },
+    shot("ring_last") { ring(used = 1); flow() },
+    shot("ring_plain") { ring(only()); flow() },
+    shot("ring_plain_half") { ring(only()); flow(.5f) },
+    shot("ring_photo") { ring(only(MATHS).copy(wallpaper = photo(), snoozeMinutes = 5)); flow() },
+    shot("ring_test") { ring(only().copy(id = Alarm.TEST_ID)); flow() },
+
+    shot("maths") { ring { at(0) }; flow(typed = "24") },
+    shot("maths_easy") { ring(only(ChallengeSpec.Maths(MathDifficulty.EASY, 3))) { at(0) }; seed = 3; flow() },
+    shot("maths_words") { ring(only(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3))) { at(0) }; seed = 21; flow(typed = "7") },
+    shot("maths_long") { ring(only(ChallengeSpec.Maths(MathDifficulty.HARD, 3))) { at(0) }; seed = 9; flow(typed = "118") },
+    shot("maths_wrong") {
+        ring { at(0) }
+        flow(typed = "1")
+        rule.mainClock.autoAdvance = false
+        pressIcon("Done")
+        pass(600)
+    },
+    shot("maths_second") { ring(only(MATHS, CODE)) { at(0) }; seed = 14; flow(typed = "340") },
+
+    shot("type") { ring { at(1) }; flow(typed = ARTICLE.take(61), passage = ARTICLE, keyboard = true) },
+    shot("type_start") { ring { at(1) }; flow(passage = ARTICLE, keyboard = true) },
+    shot("type_wrong") { ring { at(1) }; flow(typed = ARTICLE.take(140) + "xq", passage = ARTICLE, keyboard = true) },
+    shot("type_hindi") {
+        ring { at(1) }
+        val p = "संविधान की प्रस्तावना में भारत को संप्रभु, समाजवादी, पंथनिरपेक्ष, लोकतांत्रिक गणराज्य घोषित किया गया है।"
+        flow(typed = p.take(30), passage = p, keyboard = true)
+    },
+
+    shot("look_for") { ring { at(2) }; flow() },
+    shot("look_for_long") { ring { at(2); searched = 200 }; flow() },
+
+    shot("morning") {
+        AlarmStore.userName = "Asha"
+        mornings()
+        AlarmStore.logEvent(woke(at(5, 19, 5, 0), 380))
+        ring(minute = 6, wake = 380) { phase = Phase.MORNING }
+        flow()
+    },
+    shot("morning_first") {
+        AlarmStore.logEvent(woke(at(5, 19, 5, 0), 48))
+        ring(hour = 7, minute = 1, wake = 48) { phase = Phase.MORNING }
+        flow()
+    },
+    shot("snoozed") { ring { phase = Phase.SNOOZED }; flow() },
+    shot("tested") { ring(only().copy(id = Alarm.TEST_ID)) { phase = Phase.TESTED }; flow() }
+)
+
+private val SHORT = listOf(
+    "home_night", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan",
+    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "snoozed"
+)
+
+private fun names(shots: Collection<String>) = shots.map { arrayOf<Any>(it) }
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class PagePictures(private val name: String) : Studio(name) {
+    @Test fun picture() = run(PAGES.getValue(name))
+
+    companion object {
+        @JvmStatic @Parameters(name = "{0}") fun all() = names(PAGES.keys)
     }
 }
 
-@Composable
-private fun Keypad(
-    enabled: Boolean,
-    accent: Color,
-    onDigit: (Char) -> Unit,
-    onClear: () -> Unit,
-    onSubmit: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val rows = listOf(listOf("7", "8", "9"), listOf("4", "5", "6"), listOf("1", "2", "3"))
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        rows.forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                row.forEach { key ->
-                    Key(
-                        label = key,
-                        enabled = enabled,
-                        modifier = Modifier.weight(1f).fillMaxSize()
-                    ) { onDigit(key[0]) }
-                }
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Key(
-                label = "clear",
-                enabled = enabled,
-                small = true,
-                modifier = Modifier.weight(1f).fillMaxSize(),
-                onClick = onClear
-            )
-            Key(
-                label = "0",
-                enabled = enabled,
-                modifier = Modifier.weight(1f).fillMaxSize()
-            ) { onDigit('0') }
-            Key(
-                label = "enter",
-                enabled = enabled,
-                small = true,
-                fill = accent,
-                modifier = Modifier.weight(1f).fillMaxSize(),
-                onClick = onSubmit
-            )
-        }
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class RingPictures(private val name: String) : Studio(name) {
+    @Test fun picture() = run(RINGS.getValue(name))
+
+    companion object {
+        @JvmStatic @Parameters(name = "{0}") fun all() = names(RINGS.keys)
     }
 }
 
-@Composable
-private fun Key(
-    label: String,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    small: Boolean = false,
-    fill: Color? = null,
-    onClick: () -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.93f else 1f)
-    val shape = RoundedCornerShape(18.dp)
-    Box(
-        modifier = modifier
-            .scale(scale)
-            .clip(shape)
-            .background(fill ?: Slate2, shape)
-            .border(1.dp, if (fill == null) Hairline else Color.Transparent, shape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled
-            ) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            fontSize = if (small) 14.sp else 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (fill != null) Color(0xFF14060A) else if (enabled) TextHi else TextLo
-        )
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Typing
-// ---------------------------------------------------------------------------
-
-/** Kills the copy, paste and select all menu so the passage cannot be pasted in. */
-private object NoClipboardToolbar : TextToolbar {
-    override val status: TextToolbarStatus = TextToolbarStatus.Hidden
-    override fun hide() {}
-    override fun showMenu(
-        rect: Rect,
-        onCopyRequested: (() -> Unit)?,
-        onPasteRequested: (() -> Unit)?,
-        onCutRequested: (() -> Unit)?,
-        onSelectAllRequested: (() -> Unit)?
-    ) {
-    }
-}
-
-@Composable
-fun TypingStep(
-    difficulty: TypingDifficulty,
-    count: Int,
-    strictCase: Boolean,
-    heading: String,
-    accent: Color,
-    onInteract: () -> Unit,
-    onSolved: () -> Unit
-) {
-    var done by remember(difficulty, count) { mutableStateOf(0) }
-    var passage by remember(difficulty, count) { mutableStateOf(TypingChallenge.pick(difficulty)) }
-    var input by remember(difficulty, count) { mutableStateOf("") }
-    val focusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(passage) {
-        delay(220)
-        runCatching { focusRequester.requestFocus() }
+/** The same on a short old phone, 360 by 640. */
+@Config(qualifiers = "en-rIN-w360dp-h640dp-xhdpi")
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class ShortPictures(private val name: String) : Studio("short_$name") {
+    @Test fun picture() {
+        run(PAGES[name] ?: RINGS.getValue(name))
     }
 
-    LaunchedEffect(input, passage) {
-        if (input.isNotEmpty() && TypingChallenge.isComplete(input, passage, strictCase)) {
-            val next = done + 1
-            if (next >= count) {
-                onSolved()
-            } else {
-                done = next
-                passage = TypingChallenge.pick(difficulty)
-                input = ""
-            }
-        }
-    }
-
-    val correct = TypingChallenge.correctPrefixLength(input, passage, strictCase)
-    val mistakes = TypingChallenge.mistakeCount(input, passage, strictCase)
-    val progress = if (passage.isEmpty()) 0f else correct.toFloat() / passage.length
-
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        StepHeading(
-            heading,
-            if (count > 1) "${done} of $count done" else "No pasting, no shortcuts",
-            accent
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(Slate, RoundedCornerShape(20.dp))
-                .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(20.dp))
-                .padding(16.dp)
-        ) {
-            Text(
-                text = buildAnnotatedString {
-                    passage.forEachIndexed { index, target ->
-                        val typed = input.getOrNull(index)
-                        val style = when {
-                            typed == null && index == input.length ->
-                                SpanStyle(color = TextHi, background = accent.copy(alpha = 0.45f))
-                            typed == null -> SpanStyle(color = TextLo)
-                            TypingChallenge.charMatches(typed, target, strictCase) ->
-                                SpanStyle(color = Good)
-                            else -> SpanStyle(color = Color.White, background = Bad)
-                        }
-                        withStyle(style) { append(target) }
-                    }
-                },
-                fontSize = 16.sp,
-                lineHeight = 25.sp
-            )
-        }
-
-        ThinProgress(progress = progress, accent = accent)
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "$correct of ${passage.length}",
-                fontSize = 12.sp,
-                color = TextMid,
-                modifier = Modifier.weight(1f)
-            )
-            if (mistakes > 0) {
-                Text(
-                    "$mistakes wrong",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Bad
-                )
-            }
-        }
-
-        CompositionLocalProvider(LocalTextToolbar provides NoClipboardToolbar) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = {
-                    onInteract()
-                    input = it
-                },
-                label = { Text("Type it here") },
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrect = false,
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.None
-                ),
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    focusedBorderColor = accent.copy(alpha = 0.7f),
-                    unfocusedBorderColor = Hairline,
-                    focusedLabelColor = accent,
-                    unfocusedLabelColor = TextLo,
-                    cursorColor = accent,
-                    containerColor = Slate2
-                ),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(Slate2, RoundedCornerShape(12.dp))
-                .clickable { input = "" }
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-        ) {
-            Text("Start again", fontSize = 12.5.sp, color = TextMid)
-        }
-        Spacer(Modifier.height(150.dp))
-    }
-}
-
-@Composable
-private fun ThinProgress(progress: Float, accent: Color) {
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f))
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .clip(CircleShape)
-            .background(Slate2, CircleShape)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(animated)
-                .height(6.dp)
-                .clip(CircleShape)
-                .background(accent, CircleShape)
-        )
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Barcode
-// ---------------------------------------------------------------------------
-
-@Composable
-fun BarcodeStep(
-    spec: ChallengeSpec.Barcode,
-    onInteract: () -> Unit,
-    onSolved: () -> Unit,
-    onEscape: () -> Unit
-) {
-    var wrongCode by remember { mutableStateOf(false) }
-    var seconds by remember { mutableStateOf(0) }
-    // The scanner reports many frames a second; only the first match counts.
-    var alreadySolved by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000)
-            seconds += 1
-        }
-    }
-    LaunchedEffect(wrongCode) {
-        if (wrongCode) {
-            delay(1500)
-            wrongCode = false
-        }
-    }
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        StepHeading(
-            "Find your code",
-            if (spec.label.isBlank()) "The ${spec.format} you saved" else spec.label,
-            Scan1
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .clip(RoundedCornerShape(24.dp))
-                .background(Slate, RoundedCornerShape(24.dp))
-        ) {
-            WithCameraPermission {
-                BarcodeScannerView(modifier = Modifier.fillMaxSize()) { value, _ ->
-                    onInteract()
-                    if (value == spec.value) {
-                        if (!alreadySolved) {
-                            alreadySolved = true
-                            onSolved()
-                        }
-                    } else {
-                        wrongCode = true
-                    }
-                }
-                ScanFrame(
-                    accent = if (wrongCode) Bad else Scan1,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            if (wrongCode) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(16.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Bad, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        "Different code. Keep looking.",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1A0004)
-                    )
-                }
-            }
-        }
-
-        if (seconds >= 180) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Slate2, RoundedCornerShape(16.dp))
-                    .border(1.dp, Hairline, RoundedCornerShape(16.dp))
-                    .clickable { onEscape() }
-                    .padding(vertical = 13.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "Cannot find it: give me the hard way out",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextMid
-                )
-            }
-        } else {
-            Text(
-                text = "If the code is genuinely lost, a way out appears after three minutes.",
-                fontSize = 12.sp,
-                color = TextLo,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun StepHeading(title: String, subtitle: String, accent: Color) {
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = title,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            color = accent,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = subtitle,
-            fontSize = 12.sp,
-            color = TextLo,
-            textAlign = TextAlign.Center
-        )
+    companion object {
+        @JvmStatic @Parameters(name = "{0}") fun all() = names(SHORT)
     }
 }
 ```
 
-
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/theme/Design.kt`
+## `app/src/test/java/com/amrit/jaago/Studio.kt`
 
 ```kotlin
-package com.amrit.jaago.ui.theme
+package com.amrit.jaago
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.WakeEvent
+import com.amrit.jaago.ui.App
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.kit.Frame
+import com.amrit.jaago.ui.ring.LocalLuck
+import com.amrit.jaago.ui.scan.LocalPretendCamera
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.Paintings
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.robolectric.Shadows.shadowOf
+import java.io.File
+import kotlin.random.Random
 
-// ---------------------------------------------------------------------------
-// Containers
-// ---------------------------------------------------------------------------
+/**
+ * Opens the real screens on a make-believe phone and photographs them. The
+ * pictures land in build/shots; look at them after every change to the looks.
+ */
+abstract class Studio(private val file: String) {
 
-/** The one card shape used everywhere. An accent lights up its edge and fill. */
-@Composable
-fun GlassCard(
-    modifier: Modifier = Modifier,
-    accent: Color? = null,
-    lit: Boolean = false,
-    padding: Dp = 18.dp,
-    onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val shape = RoundedCornerShape(24.dp)
-    val borderColor by animateColorAsState(
-        if (lit && accent != null) accent.copy(alpha = 0.55f) else Hairline
-    )
-    var base = modifier
-        .fillMaxWidth()
-        .clip(shape)
-        .background(Slate, shape)
-    if (lit && accent != null) {
-        base = base.background(accentWash(accent), shape)
-    }
-    base = base.border(1.dp, borderColor, shape)
-    if (onClick != null) base = base.clickable { onClick() }
+    @get:Rule(order = 0) val phone = Phone()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<ComponentActivity>()
 
-    Column(
-        modifier = base.padding(padding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = content
-    )
-}
+    /** Where the questions come from. Another number, other questions. */
+    var seed = 7
 
-/** A translucent panel for content laid over a wallpaper. */
-@Composable
-fun GlassPanel(
-    modifier: Modifier = Modifier,
-    padding: Dp = 18.dp,
-    alpha: Float = 0.72f,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Slate.copy(alpha = alpha), shape)
-            .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
-            .padding(padding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = content
-    )
-}
+    /** Three buttons at the bottom instead of the gesture bar. */
+    var buttons = false
 
-@Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = TextLo) {
-    Text(
-        text = text.uppercase(),
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.4.sp,
-        color = color,
-        modifier = modifier
-    )
-}
+    private var shot = 0
 
-/** Screen title row with an optional back chevron and trailing slot. */
-@Composable
-fun ScreenHeader(
-    title: String,
-    subtitle: String? = null,
-    onBack: (() -> Unit)? = null,
-    trailing: @Composable RowScope.() -> Unit = {}
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (onBack != null) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Slate2, CircleShape)
-                    .clickable { onBack() },
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(modifier = Modifier.size(18.dp)) {
-                    val w = size.width
-                    val h = size.height
-                    drawLine(
-                        color = TextHi,
-                        start = Offset(w * 0.62f, h * 0.18f),
-                        end = Offset(w * 0.34f, h * 0.5f),
-                        strokeWidth = size.minDimension * 0.11f,
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                    )
-                    drawLine(
-                        color = TextHi,
-                        start = Offset(w * 0.34f, h * 0.5f),
-                        end = Offset(w * 0.62f, h * 0.82f),
-                        strokeWidth = size.minDimension * 0.11f,
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                    )
-                }
-            }
-            Spacer(Modifier.width(12.dp))
+    fun time(hour: Int, minute: Int, day: Int = 18) = phone.clock(at(5, day, hour, minute))
+
+    // ------------------------------------------------------------- the set
+
+    fun show(keyboard: Boolean = false, content: @Composable () -> Unit) {
+        (0..6).forEach { Paintings.loadNow(context, it) }
+        rule.setContent {
+            CompositionLocalProvider(
+                LocalStill provides true,
+                LocalLuck provides remember { Random(seed) },
+                LocalPretendCamera provides { Shelf(it) }
+            ) { Frame { content() } }
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = TextHi)
-            if (subtitle != null) {
-                Text(subtitle, fontSize = 13.sp, color = TextMid)
-            }
-        }
-        trailing()
+        bars(keyboard)
+        settle()
     }
-}
 
-// ---------------------------------------------------------------------------
-// Controls
-// ---------------------------------------------------------------------------
+    /** What the system bars and the keyboard cover, as on a tall phone with a camera hole. */
+    fun bars(keyboard: Boolean = false) = rule.runOnUiThread {
+        val px = rule.activity.resources.displayMetrics.density
+        val foot = if (buttons) 48 else 24
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (36 * px).toInt(), 0, 0))
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, (foot * px).toInt()))
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, if (keyboard) (316 * px).toInt() else 0))
+            .setVisible(WindowInsetsCompat.Type.ime(), keyboard)
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(rule.activity.findViewById(android.R.id.content), insets)
+    }
 
-/** Segmented pill, e.g. Easy / Medium / Hard. */
-@Composable
-fun PillSelector(
-    options: List<String>,
-    selectedIndex: Int,
-    accent: Color,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Slate2, RoundedCornerShape(16.dp))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        options.forEachIndexed { index, label ->
-            val selected = index == selectedIndex
-            val bg by animateColorAsState(if (selected) accent else Color.Transparent)
-            val fg by animateColorAsState(if (selected) Color(0xFF14060A) else TextMid)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(bg, RoundedCornerShape(13.dp))
-                    .clickable { onSelect(index) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    label,
-                    fontSize = 13.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = fg,
-                    textAlign = TextAlign.Center
-                )
-            }
+    fun app(vararg start: Screen, prepare: AppState.() -> Unit = {}): AppState {
+        val app = AppState(*start).apply(prepare)
+        show { App(app) }
+        return app
+    }
+
+    /** Pictures are loaded on other threads, so ask a few times. */
+    fun settle() {
+        repeat(5) {
+            rule.waitForIdle()
+            Thread.sleep(20)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        rule.waitForIdle()
+    }
+
+    /** Lets [millis] pass on the screen. */
+    fun pass(millis: Long) {
+        rule.mainClock.advanceTimeBy(millis)
+        settle()
+    }
+
+    fun press(words: String) {
+        val node = rule.onAllNodesWithText(words, substring = true, useUnmergedTree = true).onFirst()
+        runCatching { node.performScrollTo() }
+        node.performClick()
+        settle()
+    }
+
+    /** Something that says exactly this, and is on top. */
+    fun key(words: String) {
+        rule.onAllNodesWithText(words, useUnmergedTree = true).onLast().performClick()
+        settle()
+    }
+
+    fun pressIcon(name: String) {
+        val node = rule.onAllNodesWithContentDescription(name, substring = true).onFirst()
+        runCatching { node.performScrollTo() }
+        node.performClick()
+        settle()
+    }
+
+    fun hold(words: String) {
+        rule.onAllNodesWithText(words, substring = true).onFirst().performTouchInput { longClick() }
+        settle()
+    }
+
+    fun scrollDown(times: Int = 1) {
+        repeat(times) {
+            rule.onRoot().performTouchInput { swipeUp(startY = height * .8f, endY = height * .2f, durationMillis = 300) }
+            settle()
         }
     }
-}
 
-/** Compact [ - value + ] control. */
-@Composable
-fun StepperPill(
-    label: String,
-    value: Int,
-    range: IntRange,
-    accent: Color,
-    onChange: (Int) -> Unit,
-    suffix: String = ""
-) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, fontSize = 14.sp, color = TextMid, modifier = Modifier.weight(1f))
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(14.dp))
-                .background(Slate2, RoundedCornerShape(14.dp))
-                .padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StepKey("-", value > range.first) { onChange((value - 1).coerceIn(range)) }
-            Text(
-                text = value.toString() + suffix,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = accent,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.width(52.dp)
-            )
-            StepKey("+", value < range.last) { onChange((value + 1).coerceIn(range)) }
+    // ------------------------------------------------------------- the camera
+
+    /** One picture. [part] tells several from the same test apart. */
+    fun shoot(part: String = "") {
+        val name = if (part.isEmpty()) file else "${file}_$part"
+        settle()
+        val view = rule.activity.window.decorView
+        val picture = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        var result = -1
+        rule.runOnUiThread {
+            PixelCopy.request(rule.activity.window, picture, { result = it }, Handler(Looper.getMainLooper()))
         }
+        settle()
+        assertTrue("no picture: $result", result == PixelCopy.SUCCESS)
+        val folder = File(System.getProperty("arise.shots") ?: "build/shots")
+        save(picture, File(folder, "full/$name.jpg"), 92)
+        val half = Bitmap.createScaledBitmap(picture, picture.width / 2, picture.height / 2, true)
+        save(half, File(folder, "half/$name.jpg"), 84)
+        shot++
     }
-}
 
-@Composable
-private fun StepKey(glyph: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(32.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(if (enabled) Slate else Color.Transparent, RoundedCornerShape(11.dp))
-            .alpha(if (enabled) 1f else 0.35f)
-            .clickable(enabled = enabled) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(glyph, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextHi)
+    private fun save(picture: Bitmap, to: File, quality: Int) {
+        to.parentFile!!.mkdirs()
+        to.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, quality, it) }
     }
-}
 
-@Composable
-fun JaagoSwitch(checked: Boolean, accent: Color, onCheckedChange: (Boolean) -> Unit) {
-    Switch(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = Color(0xFF0D0D14),
-            checkedTrackColor = accent,
-            checkedBorderColor = accent,
-            uncheckedThumbColor = TextLo,
-            uncheckedTrackColor = Slate2,
-            uncheckedBorderColor = Hairline
+    fun run(work: Studio.() -> Unit) {
+        work()
+        if (shot == 0) shoot()
+    }
+
+    // ------------------------------------------------------------- the actors
+
+    fun add(alarm: Alarm): Alarm {
+        AlarmStore.upsert(alarm)
+        AlarmScheduler.schedule(context, alarm)
+        return alarm
+    }
+
+    /** The alarms of the approved pictures. */
+    fun alarms(): Alarm {
+        val main = add(
+            alarm(5, 0).copy(days = Alarm.WEEKDAYS + java.util.Calendar.SATURDAY, challenges = listOf(MATHS, TYPING, CODE), snoozeMinutes = 5)
         )
-    )
-}
+        add(alarm(6, 30, "Sunday revision").copy(days = setOf(java.util.Calendar.SUNDAY), challenges = listOf(MATHS)))
+        add(alarm(13, 45, "Power nap").copy(enabled = false))
+        return main
+    }
 
-@Composable
-fun ToggleRow(
-    title: String,
-    subtitle: String? = null,
-    checked: Boolean,
-    accent: Color = Alarm1,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = TextHi)
-            if (subtitle != null) {
-                Text(subtitle, fontSize = 12.5.sp, color = TextMid, lineHeight = 17.sp)
-            }
+    fun mornings() {
+        val luck = Random(12)
+        for (day in 1..30) if (day % 9 != 4) AlarmStore.logEvent(woke(at(4, day, 5, 0), 200 + luck.nextInt(900)))
+        for (day in 1..18) {
+            val sunday = day % 7 == 2
+            val ring = at(5, day, if (sunday) 6 else 5, if (sunday) 30 else 0)
+            if (day == 4) AlarmStore.logEvent(WakeEvent(ring, "Polity", "Missed, silenced automatically", 900, ring))
+            else AlarmStore.logEvent(woke(ring, 150 + luck.nextInt(620)))
         }
-        Spacer(Modifier.width(12.dp))
-        JaagoSwitch(checked = checked, accent = accent, onCheckedChange = onCheckedChange)
     }
-}
 
-/** Filled gradient button, with a press squash. */
-@Composable
-fun GradientButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    from: Color = Alarm1,
-    to: Color = Alarm2,
-    enabled: Boolean = true,
-    height: Dp = 54.dp
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f)
-    val shape = RoundedCornerShape(18.dp)
-    Box(
-        modifier = modifier
-            .height(height)
-            .scale(scale)
-            .alpha(if (enabled) 1f else 0.4f)
-            .clip(shape)
-            .background(accentGradient(from, to), shape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled
-            ) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF17060B))
-    }
-}
-
-@Composable
-fun GhostButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    color: Color = TextHi,
-    height: Dp = 50.dp
-) {
-    val shape = RoundedCornerShape(16.dp)
-    Box(
-        modifier = modifier
-            .height(height)
-            .clip(shape)
-            .background(Slate2, shape)
-            .border(1.dp, Hairline, shape)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = color)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Decoration
-// ---------------------------------------------------------------------------
-
-/** Rounded square holding an icon, washed in its accent. */
-@Composable
-fun IconBadge(
-    iconRes: Int,
-    from: Color,
-    to: Color,
-    modifier: Modifier = Modifier,
-    boxSize: Dp = 46.dp,
-    solid: Boolean = false
-) {
-    val shape = RoundedCornerShape(15.dp)
-    Box(
-        modifier = modifier
-            .size(boxSize)
-            .clip(shape)
-            .background(
-                if (solid) accentGradient(from, to) else accentWash(from),
-                shape
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            painter = painterResource(id = iconRes),
-            contentDescription = null,
-            tint = if (solid) Color(0xFF14060A) else from,
-            modifier = Modifier.size(boxSize * 0.5f)
+    /** A picture of the user's own: hills in the evening. */
+    fun photo(): String {
+        val b = Bitmap.createBitmap(900, 1600, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, 1600f, intArrayOf(0xFF365C7D.toInt(), 0xFFE58C5A.toInt(), 0xFF5A3A2E.toInt()), null, android.graphics.Shader.TileMode.CLAMP
         )
+        c.drawRect(0f, 0f, 900f, 1600f, p)
+        p.shader = null
+        listOf(0xFF6B4A44, 0xFF4A3735, 0xFF2C2425).forEachIndexed { i, colour ->
+            p.color = colour.toInt()
+            c.drawCircle(200f + 260 * i, 1700f + 60 * i, 760f - 90 * i, p)
+        }
+        val to = File(context.filesDir, "wallpapers/hills.jpg").apply { parentFile!!.mkdirs() }
+        to.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        return Alarm.PHOTO_PREFIX + to.name
     }
 }
 
-/** Small numbered chip showing the order a challenge runs in. */
+/** A bathroom shelf for the camera to look at. */
 @Composable
-fun OrderBadge(number: Int, accent: Color) {
-    Box(
-        modifier = Modifier
-            .size(24.dp)
-            .clip(CircleShape)
-            .background(accent, CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            number.toString(),
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF14060A)
-        )
-    }
-}
-
-/** A soft radial glow that breathes. Used behind the ringing clock. */
-@Composable
-fun BreathingGlow(color: Color, modifier: Modifier = Modifier, periodMs: Int = 1100) {
-    val transition = rememberInfiniteTransition()
-    val pulse by transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(periodMs), RepeatMode.Reverse)
-    )
-    Canvas(modifier = modifier) {
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(color.copy(alpha = 0.34f * pulse), Color.Transparent),
-                center = center,
-                radius = size.minDimension * 0.62f * (0.85f + 0.15f * pulse)
-            ),
-            radius = size.minDimension * 0.62f
-        )
-    }
-}
-
-/** Progress through a gauntlet: one bar per challenge. */
-@Composable
-fun StepBars(total: Int, current: Int, accent: Color, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        for (i in 0 until total) {
-            val target = when {
-                i < current -> Good
-                i == current -> accent
-                else -> Slate2
-            }
-            val c by animateColorAsState(target)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(5.dp)
-                    .clip(CircleShape)
-                    .background(c, CircleShape)
-            )
+private fun Shelf(modifier: Modifier) {
+    Canvas(modifier.fillMaxSize()) {
+        val u = size.width / 360f
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF5E564C), Color(0xFF8D8271), Color(0xFF4A4238))))
+        drawRect(Color(0xFF3B332B), Offset(0f, 560 * u), Size(size.width, 40 * u))
+        drawRoundRect(Color(0xFFB9D2D6), Offset(292 * u, 250 * u), Size(90 * u, 310 * u), CornerRadius(20 * u))
+        drawRoundRect(Color(0xFFF4F1EA), Offset(48 * u, 330 * u), Size(262 * u, 232 * u), CornerRadius(8 * u))
+        drawRect(Color(0xFFC8372D), Offset(48 * u, 330 * u), Size(262 * u, 58 * u))
+        val bars = Random(3)
+        var x = 96f
+        while (x < 262f) {
+            val w = 1.2f + bars.nextInt(4) * 1.1f
+            drawRect(Color(0xFF15120F), Offset(x * u, 412 * u), Size(w * u, 92 * u))
+            x += w + 1.4f + bars.nextInt(3) * 1.2f
         }
     }
 }
-
-@Composable
-fun StatPill(text: String, color: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(color.copy(alpha = 0.14f), RoundedCornerShape(10.dp))
-            .padding(horizontal = 9.dp, vertical = 5.dp)
-    ) {
-        Text(text, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = color)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Bottom navigation
-// ---------------------------------------------------------------------------
-
-enum class HomeTab(val title: String, val iconRes: Int) {
-    ALARMS("Alarm", com.amrit.jaago.R.drawable.ic_alarm),
-    LOG("Report", com.amrit.jaago.R.drawable.ic_log),
-    SETUP("Settings", com.amrit.jaago.R.drawable.ic_tune)
-}
-
-@Composable
-fun BottomNavBar(current: HomeTab, onSelect: (HomeTab) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth().background(Slate.copy(alpha = 0.96f)).navigationBarsPadding()) {
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Hairline))
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            HomeTab.values().forEach { tab ->
-                val selected = tab == current
-                val fg by animateColorAsState(if (selected) TextHi else TextLo)
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onSelect(tab) }
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = tab.iconRes),
-                        contentDescription = tab.title,
-                        tint = fg,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Text(
-                        tab.title,
-                        fontSize = 12.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        color = fg
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Bottom sheet: built from stable parts so it behaves the same on every version
-// ---------------------------------------------------------------------------
-
-@Composable
-fun BottomSheet(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    title: String? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    androidx.activity.compose.BackHandler(enabled = visible) { onDismiss() }
-    Box(modifier = Modifier.fillMaxSize()) {
-        androidx.compose.animation.AnimatedVisibility(
-            visible = visible,
-            enter = androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.fadeOut()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.62f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { onDismiss() }
-            )
-        }
-        androidx.compose.animation.AnimatedVisibility(
-            visible = visible,
-            enter = androidx.compose.animation.slideInVertically(initialOffsetY = { it }) +
-                androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.slideOutVertically(targetOffsetY = { it }) +
-                androidx.compose.animation.fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            val shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 680.dp)
-                    .clip(shape)
-                    .background(Slate, shape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { }
-                    .verticalScroll(rememberScrollState())
-                    .navigationBarsPadding()
-                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .size(width = 40.dp, height = 4.dp)
-                        .clip(CircleShape)
-                        .background(Hairline, CircleShape)
-                )
-                if (title != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            title,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextHi,
-                            modifier = Modifier.weight(1f)
-                        )
-                        CloseButton(onClick = onDismiss)
-                    }
-                }
-                content()
-            }
-        }
-    }
-}
-
-@Composable
-fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(38.dp)
-            .clip(CircleShape)
-            .background(Slate2, CircleShape)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(14.dp)) {
-            val w = size.minDimension * 0.14f
-            drawLine(TextHi, Offset(0f, 0f), Offset(size.width, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round)
-            drawLine(TextHi, Offset(size.width, 0f), Offset(0f, size.height), w, androidx.compose.ui.graphics.StrokeCap.Round)
-        }
-    }
-}
-
-/** Seven circular day toggles that fill in when picked. */
-@Composable
-fun DayDots(
-    days: Set<Int>,
-    accent: Color,
-    onToggle: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        com.amrit.jaago.model.Alarm.DISPLAY_ORDER.forEach { day ->
-            val on = days.contains(day)
-            val bg by animateColorAsState(if (on) accent else Slate2)
-            val fg by animateColorAsState(if (on) Color(0xFF14060A) else TextMid)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .aspectRatio(1f)
-                    .clip(CircleShape)
-                    .background(bg, CircleShape)
-                    .clickable { onToggle(day) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    com.amrit.jaago.model.Alarm.letterDayName(day),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = fg
-                )
-            }
-        }
-    }
-}
-
-/** Fills the screen behind content with the page colour plus a corner glow. */
-@Composable
-fun PageBackground(glow: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.fillMaxSize()) {
-        drawRect(color = Ink)
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(glow.copy(alpha = 0.17f), Color.Transparent),
-                center = Offset(size.width * 0.85f, -size.height * 0.04f),
-                radius = size.width * 0.95f
-            ),
-            radius = size.width * 0.95f,
-            center = Offset(size.width * 0.85f, -size.height * 0.04f)
-        )
-    }
-}
 ```
-
 
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/theme/Theme.kt`
+## `app/src/test/resources/robolectric.properties`
 
-```kotlin
-package com.amrit.jaago.ui.theme
-
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-
-// --- surfaces: deep navy rather than flat grey ------------------------------
-
-val Ink = Color(0xFF080A16)          // page
-val Slate = Color(0xFF121528)        // card
-val Slate2 = Color(0xFF1A1E36)       // raised, inputs
-val Hairline = Color(0xFF272C48)     // 1dp borders
-
-val TextHi = Color(0xFFF4F5FA)
-val TextMid = Color(0xFFA9AEC6)
-val TextLo = Color(0xFF6C7290)
-
-// --- accents: sunrise for the alarm, one colour per mission -----------------
-
-val Alarm1 = Color(0xFFFF6B57)       // coral
-val Alarm2 = Color(0xFFFFB45A)       // amber
-
-val Scan1 = Color(0xFF3DE3F0)
-val Scan2 = Color(0xFF2B96FF)
-
-val Maths1 = Color(0xFFFFC94A)
-val Maths2 = Color(0xFFFF8A3D)
-
-val Type1 = Color(0xFFB08DFF)
-val Type2 = Color(0xFF7C5CFF)
-
-val Good = Color(0xFF3DDC97)
-val Bad = Color(0xFFFF5F6D)
-
-// Kept for older call sites.
-val Danger = Bad
-val Warn = Maths1
-val Cool = Scan1
-
-fun accentGradient(a: Color, b: Color): Brush = Brush.linearGradient(listOf(a, b))
-
-/** A dark wash of an accent, for the fill behind a selected card. */
-fun accentWash(a: Color): Brush = Brush.verticalGradient(
-    listOf(a.copy(alpha = 0.16f), a.copy(alpha = 0.04f))
-)
-
-private val Scheme = darkColorScheme(
-    primary = Alarm1,
-    onPrimary = Color(0xFF2A0A05),
-    primaryContainer = Color(0xFF4A1A12),
-    onPrimaryContainer = Color(0xFFFFE0D6),
-    secondary = Scan1,
-    onSecondary = Color(0xFF00212B),
-    tertiary = Maths1,
-    onTertiary = Color(0xFF2A1D00),
-    background = Ink,
-    onBackground = TextHi,
-    surface = Slate,
-    onSurface = TextHi,
-    surfaceVariant = Slate2,
-    onSurfaceVariant = TextMid,
-    outline = Hairline,
-    error = Bad,
-    onError = Color(0xFF2A0000)
-)
-
-private val AriseType = Typography(
-    displayLarge = TextStyle(fontSize = 72.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp),
-    headlineLarge = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
-    headlineSmall = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal),
-    bodyMedium = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal),
-    bodySmall = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Normal, lineHeight = 17.sp),
-    labelLarge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-    labelMedium = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
-)
-
-@Composable
-fun JaagoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Scheme, typography = AriseType, content = content)
-}
+```properties
+sdk=34
+graphicsMode=NATIVE
+qualifiers=en-rIN-w360dp-h800dp-xxhdpi
+shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationManager
 ```
-
-
----
-
-## `app/src/main/res/drawable/ic_alarm.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M12,5 a8,8 0 1,0 0,16 a8,8 0 1,0 0,-16"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round"/>
-    <path android:pathData="M12,13 L12,9.5"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M12,13 L14.8,14.8"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M5.2,4.2 L7.6,6.2"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M18.8,4.2 L16.4,6.2"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_bell.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M12,3 a5.5,5.5 0 0,1 5.5,5.5 L17.5,13 L19.5,17 L4.5,17 L6.5,13 L6.5,8.5 A5.5,5.5 0 0,1 12,3 z"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineJoin="round"/>
-    <path android:pathData="M9.5,20 a2.5,2.5 0 0,0 5,0"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_calc.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M6.5,3 L17.5,3 a2,2 0 0,1 2,2 L19.5,19 a2,2 0 0,1 -2,2 L6.5,21 a2,2 0 0,1 -2,-2 L4.5,5 a2,2 0 0,1 2,-2 z"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000"/>
-    <path android:pathData="M8,7 L16,7"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M8.5,12 L8.51,12"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round"/>
-    <path android:pathData="M12,12 L12.01,12"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round"/>
-    <path android:pathData="M15.5,12 L15.51,12"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round"/>
-    <path android:pathData="M8.5,16.5 L8.51,16.5"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round"/>
-    <path android:pathData="M12,16.5 L12.01,16.5"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round"/>
-    <path android:pathData="M15.5,16.5 L15.51,16.5"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_keyboard.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M4,6 L20,6 a1.5,1.5 0 0,1 1.5,1.5 L21.5,16.5 a1.5,1.5 0 0,1 -1.5,1.5 L4,18 a1.5,1.5 0 0,1 -1.5,-1.5 L2.5,7.5 a1.5,1.5 0 0,1 1.5,-1.5 z"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000"/>
-    <path android:pathData="M6,10 L6.01,10"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round"/>
-    <path android:pathData="M10,10 L10.01,10"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round"/>
-    <path android:pathData="M14,10 L14.01,10"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round"/>
-    <path android:pathData="M18,10 L18.01,10"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round"/>
-    <path android:pathData="M8,14.5 L16,14.5"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_launcher_background.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M0,0 h108 v108 h-108 z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear"
-                android:startX="0" android:startY="0"
-                android:endX="108" android:endY="108">
-                <item android:offset="0" android:color="#2A1E6E"/>
-                <item android:offset="0.55" android:color="#141A3A"/>
-                <item android:offset="1" android:color="#080A16"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_launcher_foreground.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <!-- soft glow behind the sun -->
-    <path android:pathData="M54,62 m-30,0 a30,30 0 1,1 60,0 a30,30 0 1,1 -60,0">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="radial"
-                android:centerX="54" android:centerY="62" android:gradientRadius="30">
-                <item android:offset="0" android:color="#66FF8A5B"/>
-                <item android:offset="1" android:color="#00FF8A5B"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-    <!-- the sun, upper half -->
-    <path android:pathData="M34,62 A20,20 0 0 1 74,62 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear"
-                android:startX="54" android:startY="42"
-                android:endX="54" android:endY="62">
-                <item android:offset="0" android:color="#FFD36B"/>
-                <item android:offset="1" android:color="#FF5F62"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-    <!-- rays -->
-    <path android:pathData="M54,35 L54,28"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M72.4,43.6 L77.5,38.5"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M35.6,43.6 L30.5,38.5"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M79,54 L86,52"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M29,54 L22,52"
-        android:strokeColor="#FFC96B" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <!-- horizon and its echoes -->
-    <path android:pathData="M24,62 L84,62"
-        android:strokeColor="#FFE3B3" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M34,70.5 L74,70.5"
-        android:strokeColor="#99FFC96B" android:strokeWidth="3.2" android:strokeLineCap="round"/>
-    <path android:pathData="M43,78.5 L65,78.5"
-        android:strokeColor="#55FFC96B" android:strokeWidth="3" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_launcher_monochrome.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M34,62 A20,20 0 0 1 74,62 Z" android:fillColor="#FFFFFF"/>
-    <path android:pathData="M54,35 L54,28" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M72.4,43.6 L77.5,38.5" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M35.6,43.6 L30.5,38.5" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M79,54 L86,52" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M29,54 L22,52" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M24,62 L84,62" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
-    <path android:pathData="M34,70.5 L74,70.5" android:strokeColor="#99FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_log.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M12,4 a8,8 0 1,1 -7.6,5.6"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round"/>
-    <path android:pathData="M3,5.5 L4.2,9.8 L8.5,8.6"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M12,8.5 L12,12.5 L15,14"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_qr.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M4,9 L4,5.5 a1.5,1.5 0 0,1 1.5,-1.5 L9,4"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round"/>
-    <path android:pathData="M15,4 L18.5,4 a1.5,1.5 0 0,1 1.5,1.5 L20,9"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round"/>
-    <path android:pathData="M20,15 L20,18.5 a1.5,1.5 0 0,1 -1.5,1.5 L15,20"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round"/>
-    <path android:pathData="M9,20 L5.5,20 a1.5,1.5 0 0,1 -1.5,-1.5 L4,15"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
-        android:fillColor="#00000000" android:strokeLineCap="round"/>
-    <path android:pathData="M8.5,12 L15.5,12"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_stat_alarm.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M6.5,14.5 A5.5,5.5 0 0 1 17.5,14.5 Z" android:fillColor="#FFFFFF"/>
-    <path android:pathData="M12,6.5 L12,4" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M17,8.6 L18.8,6.8" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M7,8.6 L5.2,6.8" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M3.5,14.5 L20.5,14.5" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-    <path android:pathData="M6.5,18 L17.5,18" android:strokeColor="#99FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_tune.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M4,7 L20,7"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round"/>
-    <path android:pathData="M4,12 L20,12"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round"/>
-    <path android:pathData="M4,17 L20,17"
-        android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round"/>
-    <path android:pathData="M9,4.6 L9,9.4"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round"/>
-    <path android:pathData="M15.5,9.6 L15.5,14.4"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round"/>
-    <path android:pathData="M7.5,14.6 L7.5,19.4"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round"/>
-</vector>
-```
-
-
----
-
-## `app/src/main/res/drawable/ic_wave.xml`
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M3,10.5 L3,13.5"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"/>
-    <path android:pathData="M7.5,7 L7.5,17"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"/>
-    <path android:pathData="M12,3.5 L12,20.5"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"/>
-    <path android:pathData="M16.5,8 L16.5,16"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"/>
-    <path android:pathData="M21,11 L21,13"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"/>
-</vector>
-```
-
 
 ---
 
@@ -9938,7 +13022,6 @@ fun JaagoTheme(content: @Composable () -> Unit) {
 </adaptive-icon>
 ```
 
-
 ---
 
 ## `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`
@@ -9952,7 +13035,6 @@ fun JaagoTheme(content: @Composable () -> Unit) {
 </adaptive-icon>
 ```
 
-
 ---
 
 ## `app/src/main/res/values-v31/themes.xml`
@@ -9961,28 +13043,28 @@ fun JaagoTheme(content: @Composable () -> Unit) {
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Jaago" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#080A16</item>
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorAccent">@color/sun</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowSplashScreenBackground">#0B0F2A</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">#141A3A</item>
-    </style>
-
-    <style name="Theme.Jaago.Ring" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#080A16</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowShowWallpaper">false</item>
-        <item name="android:windowIsTranslucent">false</item>
-        <item name="android:windowSplashScreenBackground">#0B0F2A</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenBackground">@color/ground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_sun</item>
     </style>
 </resources>
 ```
 
+---
+
+## `app/src/main/res/values/colors.xml`
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#0A1820</color>
+    <color name="sun">#FFC062</color>
+</resources>
+```
 
 ---
 
@@ -9994,10 +13076,11 @@ fun JaagoTheme(content: @Composable () -> Unit) {
     <string name="channel_ring_name">Ringing alarm</string>
     <string name="channel_ring_desc">The full screen alarm that wakes you up</string>
     <string name="channel_info_name">Alarm status</string>
-    <string name="channel_info_desc">Upcoming alarms and missed alarms</string>
+    <string name="channel_info_desc">Missed alarms</string>
+    <string name="channel_check_name">Night check</string>
+    <string name="channel_check_desc">Tells you in the evening if something would stop your alarm</string>
 </resources>
 ```
-
 
 ---
 
@@ -10007,23 +13090,19 @@ fun JaagoTheme(content: @Composable () -> Unit) {
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Jaago" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#080A16</item>
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorAccent">@color/sun</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <style name="Theme.Jaago.Ring" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#080A16</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
+    <style name="Theme.Jaago.Ring">
         <item name="android:windowShowWallpaper">false</item>
         <item name="android:windowIsTranslucent">false</item>
     </style>
 </resources>
 ```
-
 
 ---
 
@@ -10035,7 +13114,6 @@ fun JaagoTheme(content: @Composable () -> Unit) {
     <exclude domain="sharedpref" path="." />
 </full-backup-content>
 ```
-
 
 ---
 
@@ -10053,57 +13131,156 @@ fun JaagoTheme(content: @Composable () -> Unit) {
 </data-extraction-rules>
 ```
 
-
 ---
 
-## `build.gradle.kts`
+## `app/src/main/res/drawable/`
 
-```kotlin
-plugins {
-    id("com.android.application") version "8.2.2" apply false
-    id("org.jetbrains.kotlin.android") version "1.9.22" apply false
-}
+```xml
+<!-- ic_add.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 13H6Q5.58 13 5.29 12.71Q5 12.42 5 12Q5 11.57 5.29 11.29Q5.58 11 6 11H11V6Q11 5.57 11.29 5.29Q11.58 5 12 5Q12.43 5 12.71 5.29Q13 5.57 13 6V11H18Q18.43 11 18.71 11.29Q19 11.57 19 12Q19 12.42 18.71 12.71Q18.43 13 18 13H13V18Q13 18.43 12.71 18.71Q12.43 19 12 19Q11.58 19 11.29 18.71Q11 18.43 11 18Z" /></vector>
+<!-- ic_alarm.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M13 12.6V9Q13 8.57 12.71 8.29Q12.43 8 12 8Q11.58 8 11.29 8.29Q11 8.57 11 9V12.97Q11 13.17 11.07 13.36Q11.15 13.55 11.3 13.7L14.1 16.5Q14.38 16.77 14.8 16.77Q15.23 16.77 15.5 16.5Q15.78 16.23 15.78 15.8Q15.78 15.38 15.5 15.1ZM3 13Q3 11.12 3.71 9.49Q4.42 7.85 5.64 6.64Q6.85 5.43 8.49 4.71Q10.12 4 12 4Q13.88 4 15.51 4.71Q17.15 5.43 18.36 6.64Q19.58 7.85 20.29 9.49Q21 11.12 21 13Q21 14.88 20.29 16.51Q19.58 18.15 18.36 19.36Q17.15 20.57 15.51 21.29Q13.88 22 12 22Q10.12 22 8.49 21.29Q6.85 20.57 5.64 19.36Q4.42 18.15 3.71 16.51Q3 14.88 3 13ZM12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13ZM2.05 7.3Q1.78 7.02 1.78 6.6Q1.78 6.18 2.05 5.9L4.9 3.05Q5.18 2.77 5.6 2.77Q6.03 2.77 6.3 3.05Q6.58 3.32 6.58 3.75Q6.58 4.17 6.3 4.45L3.45 7.3Q3.18 7.57 2.75 7.57Q2.33 7.57 2.05 7.3ZM21.95 7.3Q21.68 7.57 21.25 7.57Q20.83 7.57 20.55 7.3L17.7 4.45Q17.43 4.17 17.43 3.75Q17.43 3.32 17.7 3.05Q17.98 2.77 18.4 2.77Q18.82 2.77 19.1 3.05L21.95 5.9Q22.23 6.18 22.23 6.6Q22.23 7.02 21.95 7.3ZM12 20Q14.93 20 16.96 17.96Q19 15.92 19 13Q19 10.07 16.96 8.04Q14.93 6 12 6Q9.08 6 7.04 8.04Q5 10.07 5 13Q5 15.92 7.04 17.96Q9.08 20 12 20Z" /></vector>
+<!-- ic_alarm_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M13 12.6V9Q13 8.57 12.71 8.29Q12.43 8 12 8Q11.58 8 11.29 8.29Q11 8.57 11 9V12.97Q11 13.17 11.07 13.36Q11.15 13.55 11.3 13.7L14.1 16.5Q14.38 16.77 14.8 16.77Q15.23 16.77 15.5 16.5Q15.78 16.23 15.78 15.8Q15.78 15.38 15.5 15.1ZM3 13Q3 11.12 3.71 9.49Q4.42 7.85 5.64 6.64Q6.85 5.43 8.49 4.71Q10.12 4 12 4Q13.88 4 15.51 4.71Q17.15 5.43 18.36 6.64Q19.58 7.85 20.29 9.49Q21 11.12 21 13Q21 14.88 20.29 16.51Q19.58 18.15 18.36 19.36Q17.15 20.57 15.51 21.29Q13.88 22 12 22Q10.12 22 8.49 21.29Q6.85 20.57 5.64 19.36Q4.42 18.15 3.71 16.51Q3 14.88 3 13ZM2.05 7.3Q1.78 7.02 1.78 6.6Q1.78 6.18 2.05 5.9L4.9 3.05Q5.18 2.77 5.6 2.77Q6.03 2.77 6.3 3.05Q6.58 3.32 6.58 3.75Q6.58 4.17 6.3 4.45L3.45 7.3Q3.18 7.57 2.75 7.57Q2.33 7.57 2.05 7.3ZM21.95 7.3Q21.68 7.57 21.25 7.57Q20.83 7.57 20.55 7.3L17.7 4.45Q17.43 4.17 17.43 3.75Q17.43 3.32 17.7 3.05Q17.98 2.77 18.4 2.77Q18.82 2.77 19.1 3.05L21.95 5.9Q22.23 6.18 22.23 6.6Q22.23 7.02 21.95 7.3Z" /></vector>
+<!-- ic_alarm_on_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.95 13.7 9.53 12.27Q9.22 11.97 8.82 11.97Q8.43 11.97 8.12 12.27Q7.83 12.57 7.83 12.99Q7.83 13.4 8.12 13.7L10.25 15.85Q10.55 16.15 10.95 16.15Q11.35 16.15 11.65 15.85L15.9 11.6Q16.2 11.3 16.2 10.89Q16.2 10.47 15.9 10.18Q15.6 9.88 15.19 9.88Q14.78 9.88 14.48 10.17ZM3 13Q3 11.12 3.71 9.49Q4.42 7.85 5.64 6.64Q6.85 5.43 8.49 4.71Q10.12 4 12 4Q13.88 4 15.51 4.71Q17.15 5.43 18.36 6.64Q19.58 7.85 20.29 9.49Q21 11.12 21 13Q21 14.88 20.29 16.51Q19.58 18.15 18.36 19.36Q17.15 20.57 15.51 21.29Q13.88 22 12 22Q10.12 22 8.49 21.29Q6.85 20.57 5.64 19.36Q4.42 18.15 3.71 16.51Q3 14.88 3 13ZM2.05 7.3Q1.78 7.02 1.78 6.6Q1.78 6.18 2.05 5.9L4.9 3.05Q5.18 2.77 5.6 2.77Q6.03 2.77 6.3 3.05Q6.58 3.32 6.58 3.75Q6.58 4.17 6.3 4.45L3.45 7.3Q3.18 7.57 2.75 7.57Q2.33 7.57 2.05 7.3ZM21.95 7.3Q21.68 7.57 21.25 7.57Q20.83 7.57 20.55 7.3L17.7 4.45Q17.43 4.17 17.43 3.75Q17.43 3.32 17.7 3.05Q17.98 2.77 18.4 2.77Q18.82 2.77 19.1 3.05L21.95 5.9Q22.23 6.18 22.23 6.6Q22.23 7.02 21.95 7.3Z" /></vector>
+<!-- ic_arrow_back.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7.83 13 12.73 17.9Q13.03 18.2 13.01 18.6Q13 19 12.7 19.3Q12.4 19.57 12 19.59Q11.6 19.6 11.3 19.3L4.7 12.7Q4.55 12.55 4.49 12.38Q4.42 12.2 4.42 12Q4.42 11.8 4.49 11.62Q4.55 11.45 4.7 11.3L11.3 4.7Q11.58 4.42 11.99 4.42Q12.4 4.42 12.7 4.7Q13 5 13 5.41Q13 5.82 12.7 6.12L7.83 11H19Q19.43 11 19.71 11.29Q20 11.57 20 12Q20 12.42 19.71 12.71Q19.43 13 19 13Z" /></vector>
+<!-- ic_arrow_downward.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 16.18V5Q11 4.57 11.29 4.29Q11.58 4 12 4Q12.43 4 12.71 4.29Q13 4.57 13 5V16.18L17.9 11.27Q18.2 10.97 18.6 10.99Q19 11 19.3 11.3Q19.58 11.6 19.59 12Q19.6 12.4 19.3 12.7L12.7 19.3Q12.55 19.45 12.38 19.51Q12.2 19.57 12 19.57Q11.8 19.57 11.62 19.51Q11.45 19.45 11.3 19.3L4.7 12.7Q4.42 12.42 4.42 12.01Q4.42 11.6 4.7 11.3Q5 11 5.41 11Q5.83 11 6.12 11.3Z" /></vector>
+<!-- ic_arrow_forward.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M16.18 13H5Q4.58 13 4.29 12.71Q4 12.42 4 12Q4 11.57 4.29 11.29Q4.58 11 5 11H16.18L11.28 6.1Q10.98 5.8 10.99 5.4Q11 5 11.3 4.7Q11.6 4.42 12 4.41Q12.4 4.4 12.7 4.7L19.3 11.3Q19.45 11.45 19.51 11.62Q19.58 11.8 19.58 12Q19.58 12.2 19.51 12.38Q19.45 12.55 19.3 12.7L12.7 19.3Q12.43 19.57 12.01 19.57Q11.6 19.57 11.3 19.3Q11 19 11 18.59Q11 18.18 11.3 17.88Z" /></vector>
+<!-- ic_arrow_upward.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 7.82 6.1 12.72Q5.8 13.02 5.4 13.01Q5 13 4.7 12.7Q4.42 12.4 4.41 12Q4.4 11.6 4.7 11.3L11.3 4.7Q11.45 4.55 11.62 4.49Q11.8 4.42 12 4.42Q12.2 4.42 12.38 4.49Q12.55 4.55 12.7 4.7L19.3 11.3Q19.58 11.57 19.58 11.99Q19.58 12.4 19.3 12.7Q19 13 18.59 13Q18.18 13 17.88 12.7L13 7.82V19Q13 19.43 12.71 19.71Q12.43 20 12 20Q11.58 20 11.29 19.71Q11 19.43 11 19Z" /></vector>
+<!-- ic_backspace.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M14 13.4 15.9 15.3Q16.18 15.57 16.6 15.57Q17.03 15.57 17.3 15.3Q17.57 15.03 17.57 14.6Q17.57 14.17 17.3 13.9L15.4 12L17.3 10.1Q17.57 9.82 17.57 9.4Q17.57 8.97 17.3 8.7Q17.03 8.42 16.6 8.42Q16.18 8.42 15.9 8.7L14 10.6L12.1 8.7Q11.83 8.42 11.4 8.42Q10.98 8.42 10.7 8.7Q10.43 8.97 10.43 9.4Q10.43 9.82 10.7 10.1L12.6 12L10.7 13.9Q10.43 14.17 10.43 14.6Q10.43 15.03 10.7 15.3Q10.98 15.57 11.4 15.57Q11.83 15.57 12.1 15.3ZM9 20Q8.53 20 8.1 19.79Q7.68 19.57 7.4 19.2L2.9 13.2Q2.5 12.67 2.5 12Q2.5 11.32 2.9 10.8L7.4 4.8Q7.68 4.42 8.1 4.21Q8.53 4 9 4H20Q20.83 4 21.41 4.59Q22 5.18 22 6V18Q22 18.82 21.41 19.41Q20.83 20 20 20ZM9 18H20Q20 18 20 18Q20 18 20 18V6Q20 6 20 6Q20 6 20 6H9Q9 6 9 6Q9 6 9 6L4.5 12Q4.5 12 4.5 12Q4.5 12 4.5 12L9 18Q9 18 9 18Q9 18 9 18ZM12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Z" /></vector>
+<!-- ic_barcode_scanner.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 21H2Q1.58 21 1.29 20.71Q1 20.43 1 20V17Q1 16.57 1.29 16.29Q1.58 16 2 16Q2.43 16 2.71 16.29Q3 16.57 3 17V19H5Q5.43 19 5.71 19.29Q6 19.57 6 20Q6 20.43 5.71 20.71Q5.43 21 5 21ZM23 17V20Q23 20.43 22.71 20.71Q22.43 21 22 21H19Q18.57 21 18.29 20.71Q18 20.43 18 20Q18 19.57 18.29 19.29Q18.57 19 19 19H21V17Q21 16.57 21.29 16.29Q21.58 16 22 16Q22.43 16 22.71 16.29Q23 16.57 23 17ZM4.5 18Q4.3 18 4.15 17.85Q4 17.7 4 17.5V6.5Q4 6.3 4.15 6.15Q4.3 6 4.5 6H5.5Q5.7 6 5.85 6.15Q6 6.3 6 6.5V17.5Q6 17.7 5.85 17.85Q5.7 18 5.5 18ZM7 17.5V6.5Q7 6.3 7.15 6.15Q7.3 6 7.5 6Q7.7 6 7.85 6.15Q8 6.3 8 6.5V17.5Q8 17.7 7.85 17.85Q7.7 18 7.5 18Q7.3 18 7.15 17.85Q7 17.7 7 17.5ZM10.5 18Q10.3 18 10.15 17.85Q10 17.7 10 17.5V6.5Q10 6.3 10.15 6.15Q10.3 6 10.5 6H11.5Q11.7 6 11.85 6.15Q12 6.3 12 6.5V17.5Q12 17.7 11.85 17.85Q11.7 18 11.5 18ZM13.5 18Q13.3 18 13.15 17.85Q13 17.7 13 17.5V6.5Q13 6.3 13.15 6.15Q13.3 6 13.5 6H15.5Q15.7 6 15.85 6.15Q16 6.3 16 6.5V17.5Q16 17.7 15.85 17.85Q15.7 18 15.5 18ZM17 17.5V6.5Q17 6.3 17.15 6.15Q17.3 6 17.5 6Q17.7 6 17.85 6.15Q18 6.3 18 6.5V17.5Q18 17.7 17.85 17.85Q17.7 18 17.5 18Q17.3 18 17.15 17.85Q17 17.7 17 17.5ZM19 17.5V6.5Q19 6.3 19.15 6.15Q19.3 6 19.5 6Q19.7 6 19.85 6.15Q20 6.3 20 6.5V17.5Q20 17.7 19.85 17.85Q19.7 18 19.5 18Q19.3 18 19.15 17.85Q19 17.7 19 17.5ZM5 5H3V7Q3 7.43 2.71 7.71Q2.43 8 2 8Q1.58 8 1.29 7.71Q1 7.43 1 7V4Q1 3.57 1.29 3.29Q1.58 3 2 3H5Q5.43 3 5.71 3.29Q6 3.57 6 4Q6 4.42 5.71 4.71Q5.43 5 5 5ZM19 3H22Q22.43 3 22.71 3.29Q23 3.57 23 4V7Q23 7.43 22.71 7.71Q22.43 8 22 8Q21.58 8 21.29 7.71Q21 7.43 21 7V5H19Q18.57 5 18.29 4.71Q18 4.42 18 4Q18 3.57 18.29 3.29Q18.57 3 19 3Z" /></vector>
+<!-- ic_battery_alert_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 22Q7.58 22 7.29 21.71Q7 21.43 7 21V5Q7 4.57 7.29 4.29Q7.58 4 8 4H10V3Q10 2.57 10.29 2.29Q10.58 2 11 2H13Q13.43 2 13.71 2.29Q14 2.57 14 3V4H16Q16.43 4 16.71 4.29Q17 4.57 17 5V21Q17 21.43 16.71 21.71Q16.43 22 16 22ZM13 13V9Q13 8.57 12.71 8.29Q12.43 8 12 8Q11.58 8 11.29 8.29Q11 8.57 11 9V13Q11 13.42 11.29 13.71Q11.58 14 12 14Q12.43 14 12.71 13.71Q13 13.42 13 13ZM12 18Q12.43 18 12.71 17.71Q13 17.43 13 17Q13 16.57 12.71 16.29Q12.43 16 12 16Q11.58 16 11.29 16.29Q11 16.57 11 17Q11 17.43 11.29 17.71Q11.58 18 12 18Z" /></vector>
+<!-- ic_battery_charging_full_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M16.5 19H14.95Q14.65 19 14.51 18.74Q14.38 18.48 14.55 18.23L17.05 14.65Q17.18 14.5 17.34 14.55Q17.5 14.6 17.5 14.8V17H19.05Q19.35 17 19.49 17.26Q19.62 17.52 19.45 17.77L16.95 21.35Q16.82 21.5 16.66 21.45Q16.5 21.4 16.5 21.2ZM8 22Q7.58 22 7.29 21.71Q7 21.43 7 21V5Q7 4.57 7.29 4.29Q7.58 4 8 4H10V3Q10 2.57 10.29 2.29Q10.58 2 11 2H13Q13.43 2 13.71 2.29Q14 2.57 14 3V4H16Q16.43 4 16.71 4.29Q17 4.57 17 5V11.32Q17 11.6 16.8 11.8Q16.6 12 16.32 12.05Q15.28 12.17 14.38 12.61Q13.48 13.05 12.78 13.75Q11.98 14.55 11.49 15.64Q11 16.73 11 18Q11 18.75 11.18 19.45Q11.35 20.15 11.7 20.8Q11.9 21.23 11.7 21.61Q11.5 22 11.08 22Z" /></vector>
+<!-- ic_bedtime_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12.1 22Q10 22 8.16 21.2Q6.33 20.4 4.96 19.04Q3.6 17.68 2.8 15.84Q2 14 2 11.9Q2 8.7 3.8 6.1Q5.6 3.5 8.62 2.45Q9.18 2.25 9.65 2.59Q10.12 2.92 10.1 3.5Q10.03 5.62 10.78 7.55Q11.53 9.47 13.03 10.97Q14.53 12.47 16.45 13.22Q18.38 13.97 20.5 13.9Q21.15 13.88 21.46 14.34Q21.78 14.8 21.58 15.38Q20.48 18.38 17.89 20.19Q15.3 22 12.1 22Z" /></vector>
+<!-- ic_bolt.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.55 18.2 15.73 12H11.73L12.45 6.32L7.83 13H11.3ZM9 15H5.9Q5.3 15 5.01 14.46Q4.73 13.92 5.08 13.42L12.55 2.67Q12.8 2.32 13.2 2.19Q13.6 2.05 14.03 2.2Q14.45 2.35 14.65 2.72Q14.85 3.1 14.8 3.52L14 10H17.88Q18.53 10 18.79 10.57Q19.05 11.15 18.62 11.65L10.4 21.5Q10.12 21.82 9.73 21.92Q9.33 22.02 8.95 21.85Q8.58 21.68 8.36 21.31Q8.15 20.95 8.2 20.52ZM11.78 12.25Z" /></vector>
+<!-- ic_bolt_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9 15H5.9Q5.3 15 5.01 14.46Q4.73 13.92 5.08 13.42L12.55 2.67Q12.8 2.32 13.2 2.19Q13.6 2.05 14.03 2.2Q14.45 2.35 14.65 2.72Q14.85 3.1 14.8 3.52L14 10H17.88Q18.53 10 18.79 10.57Q19.05 11.15 18.62 11.65L10.4 21.5Q10.12 21.82 9.73 21.92Q9.33 22.02 8.95 21.85Q8.58 21.68 8.36 21.31Q8.15 20.95 8.2 20.52Z" /></vector>
+<!-- ic_calculate.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 16V17.25Q8 17.57 8.21 17.79Q8.43 18 8.75 18Q9.08 18 9.29 17.79Q9.5 17.57 9.5 17.25V16H10.75Q11.08 16 11.29 15.79Q11.5 15.57 11.5 15.25Q11.5 14.92 11.29 14.71Q11.08 14.5 10.75 14.5H9.5V13.25Q9.5 12.92 9.29 12.71Q9.08 12.5 8.75 12.5Q8.43 12.5 8.21 12.71Q8 12.92 8 13.25V14.5H6.75Q6.43 14.5 6.21 14.71Q6 14.92 6 15.25Q6 15.57 6.21 15.79Q6.43 16 6.75 16ZM13.75 17.25H17.25Q17.57 17.25 17.79 17.04Q18 16.82 18 16.5Q18 16.18 17.79 15.96Q17.57 15.75 17.25 15.75H13.75Q13.43 15.75 13.21 15.96Q13 16.18 13 16.5Q13 16.82 13.21 17.04Q13.43 17.25 13.75 17.25ZM13.75 14.75H17.25Q17.57 14.75 17.79 14.54Q18 14.32 18 14Q18 13.67 17.79 13.46Q17.57 13.25 17.25 13.25H13.75Q13.43 13.25 13.21 13.46Q13 13.67 13 14Q13 14.32 13.21 14.54Q13.43 14.75 13.75 14.75ZM7 9.2H10.5Q10.83 9.2 11.04 8.99Q11.25 8.77 11.25 8.45Q11.25 8.12 11.04 7.91Q10.83 7.7 10.5 7.7H7Q6.68 7.7 6.46 7.91Q6.25 8.12 6.25 8.45Q6.25 8.77 6.46 8.99Q6.68 9.2 7 9.2ZM5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM5 19H19Q19 19 19 19Q19 19 19 19V5Q19 5 19 5Q19 5 19 5H5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19ZM5 5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19Q5 19 5 19Q5 19 5 19V5Q5 5 5 5Q5 5 5 5ZM15.5 9.55 16.38 10.42Q16.6 10.65 16.9 10.65Q17.2 10.65 17.43 10.42Q17.62 10.22 17.64 9.91Q17.65 9.6 17.45 9.38L16.55 8.45L17.43 7.57Q17.65 7.35 17.65 7.05Q17.65 6.75 17.43 6.52Q17.2 6.3 16.9 6.3Q16.6 6.3 16.38 6.52L15.5 7.4L14.62 6.52Q14.4 6.3 14.1 6.3Q13.8 6.3 13.58 6.53Q13.35 6.75 13.35 7.05Q13.35 7.35 13.58 7.57L14.45 8.45L13.55 9.38Q13.35 9.6 13.35 9.9Q13.35 10.2 13.58 10.42Q13.8 10.65 14.1 10.65Q14.4 10.65 14.62 10.42Z" /></vector>
+<!-- ic_calculate_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 16V17.25Q8 17.57 8.21 17.79Q8.43 18 8.75 18Q9.08 18 9.29 17.79Q9.5 17.57 9.5 17.25V16H10.75Q11.08 16 11.29 15.79Q11.5 15.57 11.5 15.25Q11.5 14.92 11.29 14.71Q11.08 14.5 10.75 14.5H9.5V13.25Q9.5 12.92 9.29 12.71Q9.08 12.5 8.75 12.5Q8.43 12.5 8.21 12.71Q8 12.92 8 13.25V14.5H6.75Q6.43 14.5 6.21 14.71Q6 14.92 6 15.25Q6 15.57 6.21 15.79Q6.43 16 6.75 16ZM13.75 17.25H17.25Q17.57 17.25 17.79 17.04Q18 16.82 18 16.5Q18 16.18 17.79 15.96Q17.57 15.75 17.25 15.75H13.75Q13.43 15.75 13.21 15.96Q13 16.18 13 16.5Q13 16.82 13.21 17.04Q13.43 17.25 13.75 17.25ZM13.75 14.75H17.25Q17.57 14.75 17.79 14.54Q18 14.32 18 14Q18 13.67 17.79 13.46Q17.57 13.25 17.25 13.25H13.75Q13.43 13.25 13.21 13.46Q13 13.67 13 14Q13 14.32 13.21 14.54Q13.43 14.75 13.75 14.75ZM7 9.2H10.5Q10.83 9.2 11.04 8.99Q11.25 8.77 11.25 8.45Q11.25 8.12 11.04 7.91Q10.83 7.7 10.5 7.7H7Q6.68 7.7 6.46 7.91Q6.25 8.12 6.25 8.45Q6.25 8.77 6.46 8.99Q6.68 9.2 7 9.2ZM5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM15.5 9.55 16.38 10.42Q16.6 10.65 16.9 10.65Q17.2 10.65 17.43 10.42Q17.62 10.22 17.64 9.91Q17.65 9.6 17.45 9.38L16.55 8.45L17.43 7.57Q17.65 7.35 17.65 7.05Q17.65 6.75 17.43 6.52Q17.2 6.3 16.9 6.3Q16.6 6.3 16.38 6.52L15.5 7.4L14.62 6.52Q14.4 6.3 14.1 6.3Q13.8 6.3 13.58 6.53Q13.35 6.75 13.35 7.05Q13.35 7.35 13.58 7.57L14.45 8.45L13.55 9.38Q13.35 9.6 13.35 9.9Q13.35 10.2 13.58 10.42Q13.8 10.65 14.1 10.65Q14.4 10.65 14.62 10.42Z" /></vector>
+<!-- ic_check.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.55 15.15 18.03 6.68Q18.32 6.38 18.73 6.38Q19.12 6.38 19.43 6.67Q19.73 6.97 19.73 7.39Q19.73 7.8 19.43 8.1L10.25 17.3Q9.95 17.6 9.55 17.6Q9.15 17.6 8.85 17.3L4.55 13Q4.25 12.7 4.26 12.29Q4.28 11.88 4.58 11.57Q4.88 11.27 5.29 11.27Q5.7 11.27 6 11.57Z" /></vector>
+<!-- ic_check_circle_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.6 13.8 8.45 11.65Q8.18 11.38 7.75 11.38Q7.33 11.38 7.05 11.65Q6.78 11.92 6.78 12.35Q6.78 12.77 7.05 13.05L9.9 15.9Q10.2 16.2 10.6 16.2Q11 16.2 11.3 15.9L16.95 10.25Q17.23 9.97 17.23 9.55Q17.23 9.12 16.95 8.85Q16.68 8.57 16.25 8.57Q15.83 8.57 15.55 8.85ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Z" /></vector>
+<!-- ic_chevron_right.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12.6 12 8.7 8.1Q8.43 7.82 8.43 7.4Q8.43 6.97 8.7 6.7Q8.97 6.43 9.4 6.43Q9.83 6.43 10.1 6.7L14.7 11.3Q14.85 11.45 14.91 11.62Q14.98 11.8 14.98 12Q14.98 12.2 14.91 12.38Q14.85 12.55 14.7 12.7L10.1 17.3Q9.83 17.57 9.4 17.57Q8.97 17.57 8.7 17.3Q8.43 17.02 8.43 16.6Q8.43 16.18 8.7 15.9Z" /></vector>
+<!-- ic_close.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 13.4 7.1 18.3Q6.83 18.57 6.4 18.57Q5.98 18.57 5.7 18.3Q5.43 18.02 5.43 17.6Q5.43 17.18 5.7 16.9L10.6 12L5.7 7.1Q5.43 6.82 5.43 6.4Q5.43 5.97 5.7 5.7Q5.98 5.43 6.4 5.43Q6.83 5.43 7.1 5.7L12 10.6L16.9 5.7Q17.18 5.43 17.6 5.43Q18.03 5.43 18.3 5.7Q18.57 5.97 18.57 6.4Q18.57 6.82 18.3 7.1L13.4 12L18.3 16.9Q18.57 17.18 18.57 17.6Q18.57 18.02 18.3 18.3Q18.03 18.57 17.6 18.57Q17.18 18.57 16.9 18.3Z" /></vector>
+<!-- ic_content_copy.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9 18Q8.18 18 7.59 17.41Q7 16.82 7 16V4Q7 3.17 7.59 2.59Q8.18 2 9 2H18Q18.82 2 19.41 2.59Q20 3.17 20 4V16Q20 16.82 19.41 17.41Q18.82 18 18 18ZM9 16H18Q18 16 18 16Q18 16 18 16V4Q18 4 18 4Q18 4 18 4H9Q9 4 9 4Q9 4 9 4V16Q9 16 9 16Q9 16 9 16ZM5 22Q4.17 22 3.59 21.41Q3 20.82 3 20V7Q3 6.57 3.29 6.29Q3.58 6 4 6Q4.42 6 4.71 6.29Q5 6.57 5 7V20Q5 20 5 20Q5 20 5 20H15Q15.43 20 15.71 20.29Q16 20.57 16 21Q16 21.43 15.71 21.71Q15.43 22 15 22ZM9 16Q9 16 9 16Q9 16 9 16V4Q9 4 9 4Q9 4 9 4Q9 4 9 4Q9 4 9 4V16Q9 16 9 16Q9 16 9 16Z" /></vector>
+<!-- ic_delete.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 21Q6.18 21 5.59 20.41Q5 19.82 5 19V6Q4.58 6 4.29 5.71Q4 5.43 4 5Q4 4.57 4.29 4.29Q4.58 4 5 4H9Q9 3.57 9.29 3.29Q9.58 3 10 3H14Q14.43 3 14.71 3.29Q15 3.57 15 4H19Q19.43 4 19.71 4.29Q20 4.57 20 5Q20 5.43 19.71 5.71Q19.43 6 19 6V19Q19 19.82 18.41 20.41Q17.82 21 17 21ZM17 6H7V19Q7 19 7 19Q7 19 7 19H17Q17 19 17 19Q17 19 17 19ZM11 16V9Q11 8.57 10.71 8.29Q10.43 8 10 8Q9.58 8 9.29 8.29Q9 8.57 9 9V16Q9 16.43 9.29 16.71Q9.58 17 10 17Q10.43 17 10.71 16.71Q11 16.43 11 16ZM15 16V9Q15 8.57 14.71 8.29Q14.43 8 14 8Q13.58 8 13.29 8.29Q13 8.57 13 9V16Q13 16.43 13.29 16.71Q13.58 17 14 17Q14.43 17 14.71 16.71Q15 16.43 15 16ZM7 6V19Q7 19 7 19Q7 19 7 19Q7 19 7 19Q7 19 7 19Z" /></vector>
+<!-- ic_delete_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 21Q6.18 21 5.59 20.41Q5 19.82 5 19V6Q4.58 6 4.29 5.71Q4 5.43 4 5Q4 4.57 4.29 4.29Q4.58 4 5 4H9Q9 3.57 9.29 3.29Q9.58 3 10 3H14Q14.43 3 14.71 3.29Q15 3.57 15 4H19Q19.43 4 19.71 4.29Q20 4.57 20 5Q20 5.43 19.71 5.71Q19.43 6 19 6V19Q19 19.82 18.41 20.41Q17.82 21 17 21ZM11 16V9Q11 8.57 10.71 8.29Q10.43 8 10 8Q9.58 8 9.29 8.29Q9 8.57 9 9V16Q9 16.43 9.29 16.71Q9.58 17 10 17Q10.43 17 10.71 16.71Q11 16.43 11 16ZM15 16V9Q15 8.57 14.71 8.29Q14.43 8 14 8Q13.58 8 13.29 8.29Q13 8.57 13 9V16Q13 16.43 13.29 16.71Q13.58 17 14 17Q14.43 17 14.71 16.71Q15 16.43 15 16Z" /></vector>
+<!-- ic_do_not_disturb_off_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 10.5 2.42 9.11Q2.85 7.72 3.65 6.5L2.08 4.93Q1.78 4.62 1.78 4.21Q1.78 3.8 2.08 3.5Q2.38 3.2 2.79 3.2Q3.2 3.2 3.5 3.5L20.5 20.5Q20.8 20.8 20.8 21.2Q20.8 21.6 20.5 21.9Q20.2 22.2 19.79 22.2Q19.38 22.2 19.07 21.9L17.5 20.35Q16.28 21.15 14.89 21.57Q13.5 22 12 22ZM8.15 11H8Q7.58 11 7.29 11.29Q7 11.57 7 12Q7 12.42 7.28 12.71Q7.55 13 7.98 13H10.15ZM19.18 16.32 15.85 13H16Q16.43 13 16.71 12.71Q17 12.42 17 12Q17 11.57 16.73 11.29Q16.45 11 16.03 11H13.85L7.68 4.82Q7.23 4.38 7.31 3.75Q7.4 3.12 7.98 2.85Q8.93 2.42 9.94 2.21Q10.95 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 13.05 21.79 14.06Q21.58 15.07 21.15 16.02Q20.88 16.6 20.26 16.7Q19.65 16.8 19.18 16.32Z" /></vector>
+<!-- ic_do_not_disturb_on_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 13H16Q16.43 13 16.71 12.71Q17 12.42 17 12Q17 11.57 16.71 11.29Q16.43 11 16 11H8Q7.58 11 7.29 11.29Q7 11.57 7 12Q7 12.42 7.29 12.71Q7.58 13 8 13ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Z" /></vector>
+<!-- ic_edit.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19H6.43L16.2 9.22L14.78 7.8L5 17.57ZM4 21Q3.58 21 3.29 20.71Q3 20.43 3 20V17.57Q3 17.18 3.15 16.81Q3.3 16.45 3.58 16.18L16.2 3.57Q16.5 3.3 16.86 3.15Q17.23 3 17.62 3Q18.03 3 18.4 3.15Q18.78 3.3 19.05 3.6L20.43 5Q20.73 5.27 20.86 5.65Q21 6.02 21 6.4Q21 6.8 20.86 7.16Q20.73 7.52 20.43 7.82L7.83 20.43Q7.55 20.7 7.19 20.85Q6.83 21 6.43 21ZM19 6.4 17.6 5ZM15.48 8.52 14.78 7.8 16.2 9.22Z" /></vector>
+<!-- ic_error_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17Q12.43 17 12.71 16.71Q13 16.43 13 16Q13 15.57 12.71 15.29Q12.43 15 12 15Q11.58 15 11.29 15.29Q11 15.57 11 16Q11 16.43 11.29 16.71Q11.58 17 12 17ZM13 12V8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8V12Q11 12.42 11.29 12.71Q11.58 13 12 13Q12.43 13 12.71 12.71Q13 12.42 13 12ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Z" /></vector>
+<!-- ic_expand_more.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11.3 14.67 6.7 10.07Q6.43 9.8 6.43 9.38Q6.43 8.95 6.7 8.67Q6.98 8.4 7.4 8.4Q7.83 8.4 8.1 8.67L12 12.57L15.9 8.67Q16.18 8.4 16.6 8.4Q17.03 8.4 17.3 8.67Q17.57 8.95 17.57 9.38Q17.57 9.8 17.3 10.07L12.7 14.67Q12.55 14.82 12.38 14.89Q12.2 14.95 12 14.95Q11.8 14.95 11.62 14.89Q11.45 14.82 11.3 14.67Z" /></vector>
+<!-- ic_flashlight_on_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 5V4Q6 3.17 6.59 2.59Q7.18 2 8 2H16Q16.82 2 17.41 2.59Q18 3.17 18 4V5ZM12 15.5Q12.62 15.5 13.06 15.06Q13.5 14.62 13.5 14Q13.5 13.38 13.06 12.94Q12.62 12.5 12 12.5Q11.38 12.5 10.94 12.94Q10.5 13.38 10.5 14Q10.5 14.62 10.94 15.06Q11.38 15.5 12 15.5ZM8 20V11L6.33 8.5Q6.15 8.25 6.08 7.97Q6 7.7 6 7.4V7H18V7.4Q18 7.7 17.93 7.97Q17.85 8.25 17.68 8.5L16 11V20Q16 20.82 15.41 21.41Q14.83 22 14 22H10Q9.18 22 8.59 21.41Q8 20.82 8 20Z" /></vector>
+<!-- ic_gavel.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19H15Q15.43 19 15.71 19.29Q16 19.57 16 20Q16 20.43 15.71 20.71Q15.43 21 15 21H5Q4.58 21 4.29 20.71Q4 20.43 4 20Q4 19.57 4.29 19.29Q4.58 19 5 19ZM8.22 14.72 5.4 11.9Q4.83 11.32 4.81 10.49Q4.8 9.65 5.38 9.07L6.1 8.35L11.8 14L11.08 14.72Q10.5 15.3 9.65 15.3Q8.8 15.3 8.22 14.72ZM16 9.8 10.35 4.1 11.08 3.38Q11.65 2.8 12.49 2.81Q13.33 2.82 13.9 3.4L16.73 6.22Q17.3 6.8 17.3 7.65Q17.3 8.5 16.73 9.07ZM19.9 19.3 7.55 6.95 8.95 5.55 21.3 17.9Q21.58 18.18 21.58 18.6Q21.58 19.02 21.3 19.3Q21.03 19.57 20.6 19.57Q20.18 19.57 19.9 19.3Z" /></vector>
+<!-- ic_history.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 21Q8.85 21 6.42 19.09Q4 17.18 3.28 14.2Q3.18 13.82 3.43 13.51Q3.68 13.2 4.1 13.15Q4.5 13.1 4.83 13.3Q5.15 13.5 5.28 13.9Q5.88 16.15 7.75 17.57Q9.62 19 12 19Q14.93 19 16.96 16.96Q19 14.92 19 12Q19 9.07 16.96 7.04Q14.93 5 12 5Q10.28 5 8.78 5.8Q7.28 6.6 6.25 8H8Q8.43 8 8.71 8.29Q9 8.57 9 9Q9 9.42 8.71 9.71Q8.43 10 8 10H4Q3.58 10 3.29 9.71Q3 9.42 3 9V5Q3 4.57 3.29 4.29Q3.58 4 4 4Q4.42 4 4.71 4.29Q5 4.57 5 5V6.35Q6.28 4.75 8.11 3.88Q9.95 3 12 3Q13.88 3 15.51 3.71Q17.15 4.42 18.36 5.64Q19.58 6.85 20.29 8.49Q21 10.12 21 12Q21 13.88 20.29 15.51Q19.58 17.15 18.36 18.36Q17.15 19.57 15.51 20.29Q13.88 21 12 21ZM13 11.6 15.5 14.1Q15.78 14.38 15.78 14.8Q15.78 15.22 15.5 15.5Q15.23 15.78 14.8 15.78Q14.38 15.78 14.1 15.5L11.3 12.7Q11.15 12.55 11.07 12.36Q11 12.17 11 11.97V8Q11 7.57 11.29 7.29Q11.58 7 12 7Q12.43 7 12.71 7.29Q13 7.57 13 8Z" /></vector>
+<!-- ic_image.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM5 19H19Q19 19 19 19Q19 19 19 19V5Q19 5 19 5Q19 5 19 5H5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19ZM5 19Q5 19 5 19Q5 19 5 19V5Q5 5 5 5Q5 5 5 5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19ZM7 17H17Q17.3 17 17.45 16.73Q17.6 16.45 17.4 16.2L14.65 12.52Q14.5 12.32 14.25 12.32Q14 12.32 13.85 12.52L11.25 16L9.4 13.52Q9.25 13.32 9 13.32Q8.75 13.32 8.6 13.52L6.6 16.2Q6.4 16.45 6.55 16.73Q6.7 17 7 17Z" /></vector>
+<!-- ic_image_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM7 17H17Q17.3 17 17.45 16.73Q17.6 16.45 17.4 16.2L14.65 12.52Q14.5 12.32 14.25 12.32Q14 12.32 13.85 12.52L11.25 16L9.4 13.52Q9.25 13.32 9 13.32Q8.75 13.32 8.6 13.52L6.6 16.2Q6.4 16.45 6.55 16.73Q6.7 17 7 17Z" /></vector>
+<!-- ic_info.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M13 16V12Q13 11.57 12.71 11.29Q12.43 11 12 11Q11.58 11 11.29 11.29Q11 11.57 11 12V16Q11 16.43 11.29 16.71Q11.58 17 12 17Q12.43 17 12.71 16.71Q13 16.43 13 16ZM13 8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8Q11 8.42 11.29 8.71Q11.58 9 12 9Q12.43 9 12.71 8.71Q13 8.42 13 8ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22ZM12 20Q15.35 20 17.68 17.68Q20 15.35 20 12Q20 8.65 17.68 6.32Q15.35 4 12 4Q8.65 4 6.33 6.32Q4 8.65 4 12Q4 15.35 6.33 17.68Q8.65 20 12 20ZM12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Z" /></vector>
+<!-- ic_keyboard.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M4 19Q3.18 19 2.59 18.41Q2 17.82 2 17V7Q2 6.18 2.59 5.59Q3.18 5 4 5H20Q20.83 5 21.41 5.59Q22 6.18 22 7V17Q22 17.82 21.41 18.41Q20.83 19 20 19ZM4 17H20Q20 17 20 17Q20 17 20 17V7Q20 7 20 7Q20 7 20 7H4Q4 7 4 7Q4 7 4 7V17Q4 17 4 17Q4 17 4 17ZM9 16H15Q15.43 16 15.71 15.71Q16 15.42 16 15Q16 14.57 15.71 14.29Q15.43 14 15 14H9Q8.58 14 8.29 14.29Q8 14.57 8 15Q8 15.42 8.29 15.71Q8.58 16 9 16ZM4 17Q4 17 4 17Q4 17 4 17V7Q4 7 4 7Q4 7 4 7Q4 7 4 7Q4 7 4 7V17Q4 17 4 17Q4 17 4 17ZM6 10Q6.43 10 6.71 9.71Q7 9.42 7 9Q7 8.57 6.71 8.29Q6.43 8 6 8Q5.58 8 5.29 8.29Q5 8.57 5 9Q5 9.42 5.29 9.71Q5.58 10 6 10ZM9 10Q9.43 10 9.71 9.71Q10 9.42 10 9Q10 8.57 9.71 8.29Q9.43 8 9 8Q8.58 8 8.29 8.29Q8 8.57 8 9Q8 9.42 8.29 9.71Q8.58 10 9 10ZM12 10Q12.43 10 12.71 9.71Q13 9.42 13 9Q13 8.57 12.71 8.29Q12.43 8 12 8Q11.58 8 11.29 8.29Q11 8.57 11 9Q11 9.42 11.29 9.71Q11.58 10 12 10ZM15 10Q15.43 10 15.71 9.71Q16 9.42 16 9Q16 8.57 15.71 8.29Q15.43 8 15 8Q14.58 8 14.29 8.29Q14 8.57 14 9Q14 9.42 14.29 9.71Q14.58 10 15 10ZM18 10Q18.43 10 18.71 9.71Q19 9.42 19 9Q19 8.57 18.71 8.29Q18.43 8 18 8Q17.57 8 17.29 8.29Q17 8.57 17 9Q17 9.42 17.29 9.71Q17.57 10 18 10ZM6 13Q6.43 13 6.71 12.71Q7 12.42 7 12Q7 11.57 6.71 11.29Q6.43 11 6 11Q5.58 11 5.29 11.29Q5 11.57 5 12Q5 12.42 5.29 12.71Q5.58 13 6 13ZM9 13Q9.43 13 9.71 12.71Q10 12.42 10 12Q10 11.57 9.71 11.29Q9.43 11 9 11Q8.58 11 8.29 11.29Q8 11.57 8 12Q8 12.42 8.29 12.71Q8.58 13 9 13ZM12 13Q12.43 13 12.71 12.71Q13 12.42 13 12Q13 11.57 12.71 11.29Q12.43 11 12 11Q11.58 11 11.29 11.29Q11 11.57 11 12Q11 12.42 11.29 12.71Q11.58 13 12 13ZM15 13Q15.43 13 15.71 12.71Q16 12.42 16 12Q16 11.57 15.71 11.29Q15.43 11 15 11Q14.58 11 14.29 11.29Q14 11.57 14 12Q14 12.42 14.29 12.71Q14.58 13 15 13ZM18 13Q18.43 13 18.71 12.71Q19 12.42 19 12Q19 11.57 18.71 11.29Q18.43 11 18 11Q17.57 11 17.29 11.29Q17 11.57 17 12Q17 12.42 17.29 12.71Q17.57 13 18 13Z" /></vector>
+<!-- ic_keyboard_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M4 19Q3.18 19 2.59 18.41Q2 17.82 2 17V7Q2 6.18 2.59 5.59Q3.18 5 4 5H20Q20.83 5 21.41 5.59Q22 6.18 22 7V17Q22 17.82 21.41 18.41Q20.83 19 20 19ZM9 16H15Q15.43 16 15.71 15.71Q16 15.42 16 15Q16 14.57 15.71 14.29Q15.43 14 15 14H9Q8.58 14 8.29 14.29Q8 14.57 8 15Q8 15.42 8.29 15.71Q8.58 16 9 16ZM6 10Q6.43 10 6.71 9.71Q7 9.42 7 9Q7 8.57 6.71 8.29Q6.43 8 6 8Q5.58 8 5.29 8.29Q5 8.57 5 9Q5 9.42 5.29 9.71Q5.58 10 6 10ZM9 10Q9.43 10 9.71 9.71Q10 9.42 10 9Q10 8.57 9.71 8.29Q9.43 8 9 8Q8.58 8 8.29 8.29Q8 8.57 8 9Q8 9.42 8.29 9.71Q8.58 10 9 10ZM12 10Q12.43 10 12.71 9.71Q13 9.42 13 9Q13 8.57 12.71 8.29Q12.43 8 12 8Q11.58 8 11.29 8.29Q11 8.57 11 9Q11 9.42 11.29 9.71Q11.58 10 12 10ZM15 10Q15.43 10 15.71 9.71Q16 9.42 16 9Q16 8.57 15.71 8.29Q15.43 8 15 8Q14.58 8 14.29 8.29Q14 8.57 14 9Q14 9.42 14.29 9.71Q14.58 10 15 10ZM18 10Q18.43 10 18.71 9.71Q19 9.42 19 9Q19 8.57 18.71 8.29Q18.43 8 18 8Q17.57 8 17.29 8.29Q17 8.57 17 9Q17 9.42 17.29 9.71Q17.57 10 18 10ZM6 13Q6.43 13 6.71 12.71Q7 12.42 7 12Q7 11.57 6.71 11.29Q6.43 11 6 11Q5.58 11 5.29 11.29Q5 11.57 5 12Q5 12.42 5.29 12.71Q5.58 13 6 13ZM9 13Q9.43 13 9.71 12.71Q10 12.42 10 12Q10 11.57 9.71 11.29Q9.43 11 9 11Q8.58 11 8.29 11.29Q8 11.57 8 12Q8 12.42 8.29 12.71Q8.58 13 9 13ZM12 13Q12.43 13 12.71 12.71Q13 12.42 13 12Q13 11.57 12.71 11.29Q12.43 11 12 11Q11.58 11 11.29 11.29Q11 11.57 11 12Q11 12.42 11.29 12.71Q11.58 13 12 13ZM15 13Q15.43 13 15.71 12.71Q16 12.42 16 12Q16 11.57 15.71 11.29Q15.43 11 15 11Q14.58 11 14.29 11.29Q14 11.57 14 12Q14 12.42 14.29 12.71Q14.58 13 15 13ZM18 13Q18.43 13 18.71 12.71Q19 12.42 19 12Q19 11.57 18.71 11.29Q18.43 11 18 11Q17.57 11 17.29 11.29Q17 11.57 17 12Q17 12.42 17.29 12.71Q17.57 13 18 13Z" /></vector>
+<!-- ic_label.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M4 20Q3.18 20 2.59 19.41Q2 18.82 2 18V6Q2 5.18 2.59 4.59Q3.18 4 4 4H15Q15.48 4 15.9 4.21Q16.32 4.42 16.6 4.8L21.1 10.8Q21.5 11.32 21.5 12Q21.5 12.67 21.1 13.2L16.6 19.2Q16.32 19.57 15.9 19.79Q15.48 20 15 20ZM4 18H15Q15 18 15 18Q15 18 15 18L19.5 12Q19.5 12 19.5 12Q19.5 12 19.5 12L15 6Q15 6 15 6Q15 6 15 6H4Q4 6 4 6Q4 6 4 6V18Q4 18 4 18Q4 18 4 18ZM11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Q11.75 12 11.75 12Z" /></vector>
+<!-- ic_label_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M4 20Q3.18 20 2.59 19.41Q2 18.82 2 18V6Q2 5.18 2.59 4.59Q3.18 4 4 4H15Q15.48 4 15.9 4.21Q16.32 4.42 16.6 4.8L21.1 10.8Q21.5 11.32 21.5 12Q21.5 12.67 21.1 13.2L16.6 19.2Q16.32 19.57 15.9 19.79Q15.48 20 15 20Z" /></vector>
+<!-- ic_landscape_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M2.2 16.4 6.2 11.07Q6.35 10.88 6.56 10.77Q6.78 10.67 7 10.67Q7.23 10.67 7.44 10.77Q7.65 10.88 7.8 11.07L11.2 15.6Q11.35 15.8 11.55 15.9Q11.75 16 12 16Q12.62 16 12.9 15.44Q13.18 14.88 12.8 14.38L10.7 11.6Q10.5 11.32 10.5 11Q10.5 10.67 10.7 10.4L13.2 7.07Q13.35 6.88 13.56 6.78Q13.78 6.68 14 6.68Q14.23 6.68 14.44 6.78Q14.65 6.88 14.8 7.07L21.8 16.4Q22.18 16.9 21.9 17.45Q21.62 18 21 18H3Q2.38 18 2.1 17.45Q1.83 16.9 2.2 16.4Z" /></vector>
+<!-- ic_launcher_background.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:pathData="M0,0h108v108h-108z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="54" android:startY="18" android:endX="54" android:endY="90"><item android:offset="0" android:color="#FF14405E" /><item android:offset="0.42" android:color="#FF5E6F8C" /><item android:offset="0.66" android:color="#FFF0906A" /><item android:offset="0.86" android:color="#FFFFC062" /><item android:offset="1" android:color="#FFFFC062" /></gradient></aapt:attr></path></vector>
+<!-- ic_launcher_foreground.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:pathData="M34.56,50.40a19.44,19.44 0 1,0 38.88,0a19.44,19.44 0 1,0 -38.88,0Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="54.0" android:startY="30.96" android:endX="54.0" android:endY="69.84"><item android:offset="0" android:color="#FFFFFBEF" /><item android:offset="1" android:color="#FFFFD48A" /></gradient></aapt:attr></path><path android:pathData="M0.00,108.00L0.00,91.44L15.12,78.48L30.96,62.64L37.44,68.40L56.88,46.80L77.04,68.40L82.80,63.36L92.88,72.72L108.00,85.68L108.00,108.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="15" android:startY="46" android:endX="93" android:endY="93"><item android:offset="0" android:color="#FF17384B" /><item android:offset="1" android:color="#FF0A1C27" /></gradient></aapt:attr></path><path android:fillColor="#FFFFF6E4" android:pathData="M56.88,46.80L68.76,59.54L63.72,63.72L59.76,59.40L55.80,65.52L51.12,60.12L46.22,62.50L44.06,61.06Z" /></vector>
+<!-- ic_launcher_monochrome.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFFFF" android:pathData="M73.44,50.4L73.37,52.09L73.14,53.78L72.78,55.43L72.27,57.05L71.62,58.62L71.27,59.29L58.34,45.44Q58.28,45.37 58.22,45.31Q57.6,44.76 56.77,44.8Q55.95,44.85 55.39,45.46L39.41,63.22L39.11,62.9L38.08,61.55L37.16,60.12L36.38,58.62L35.73,57.05L35.22,55.43L34.86,53.78L34.63,52.09L34.56,50.4L34.63,48.71L34.86,47.02L35.22,45.37L35.73,43.75L36.38,42.18L37.16,40.68L38.08,39.25L39.11,37.9L40.25,36.65L41.5,35.51L42.85,34.48L44.28,33.56L45.78,32.78L47.35,32.13L48.97,31.62L50.62,31.26L52.31,31.03L54,30.96L55.69,31.03L57.38,31.26L59.03,31.62L60.65,32.13L62.22,32.78L63.72,33.56L65.15,34.48L66.5,35.51L67.75,36.65L68.89,37.9L69.92,39.25L70.84,40.68L71.62,42.18L72.27,43.75L72.78,45.37L73.14,47.02L73.37,48.71Z" /><path android:fillColor="#FFFFFFFF" android:pathData="M0,108L0,91.44L15.12,78.48L30.96,62.64L37.44,68.4L56.88,46.8L77.04,68.4L82.8,63.36L92.88,72.72L108,85.68L108,108ZM56.88,46.8L44.06,61.06L46.22,62.5L51.12,60.12L55.8,65.52L59.76,59.4L63.72,63.72L68.76,59.54L56.88,46.8Z" /></vector>
+<!-- ic_light_mode_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17Q9.93 17 8.46 15.54Q7 14.07 7 12Q7 9.92 8.46 8.46Q9.93 7 12 7Q14.08 7 15.54 8.46Q17 9.92 17 12Q17 14.07 15.54 15.54Q14.08 17 12 17ZM2 13Q1.58 13 1.29 12.71Q1 12.42 1 12Q1 11.57 1.29 11.29Q1.58 11 2 11H4Q4.42 11 4.71 11.29Q5 11.57 5 12Q5 12.42 4.71 12.71Q4.42 13 4 13ZM20 13Q19.58 13 19.29 12.71Q19 12.42 19 12Q19 11.57 19.29 11.29Q19.58 11 20 11H22Q22.43 11 22.71 11.29Q23 11.57 23 12Q23 12.42 22.71 12.71Q22.43 13 22 13ZM11 4V2Q11 1.57 11.29 1.29Q11.58 1 12 1Q12.43 1 12.71 1.29Q13 1.57 13 2V4Q13 4.42 12.71 4.71Q12.43 5 12 5Q11.58 5 11.29 4.71Q11 4.42 11 4ZM11 22V20Q11 19.57 11.29 19.29Q11.58 19 12 19Q12.43 19 12.71 19.29Q13 19.57 13 20V22Q13 22.43 12.71 22.71Q12.43 23 12 23Q11.58 23 11.29 22.71Q11 22.43 11 22ZM5.65 7.05 4.58 6Q4.28 5.72 4.29 5.3Q4.3 4.88 4.58 4.57Q4.88 4.27 5.3 4.27Q5.73 4.27 6 4.57L7.05 5.65Q7.33 5.95 7.33 6.35Q7.33 6.75 7.05 7.05Q6.78 7.35 6.36 7.34Q5.95 7.32 5.65 7.05ZM18 19.43 16.95 18.35Q16.68 18.05 16.68 17.64Q16.68 17.23 16.95 16.95Q17.23 16.65 17.64 16.66Q18.05 16.68 18.35 16.95L19.43 18Q19.73 18.27 19.71 18.7Q19.7 19.12 19.43 19.43Q19.12 19.73 18.7 19.73Q18.28 19.73 18 19.43ZM16.95 7.05Q16.65 6.77 16.66 6.36Q16.68 5.95 16.95 5.65L18 4.57Q18.28 4.27 18.7 4.29Q19.12 4.3 19.43 4.57Q19.73 4.88 19.73 5.3Q19.73 5.72 19.43 6L18.35 7.05Q18.05 7.32 17.65 7.32Q17.25 7.32 16.95 7.05ZM4.58 19.43Q4.28 19.12 4.28 18.7Q4.28 18.27 4.58 18L5.65 16.95Q5.95 16.68 6.36 16.68Q6.78 16.68 7.05 16.95Q7.35 17.23 7.34 17.64Q7.33 18.05 7.05 18.35L6 19.43Q5.73 19.73 5.3 19.71Q4.88 19.7 4.58 19.43Z" /></vector>
+<!-- ic_lock.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 22Q5.18 22 4.59 21.41Q4 20.82 4 20V10Q4 9.17 4.59 8.59Q5.18 8 6 8H7V6Q7 3.92 8.46 2.46Q9.93 1 12 1Q14.08 1 15.54 2.46Q17 3.92 17 6V8H18Q18.82 8 19.41 8.59Q20 9.17 20 10V20Q20 20.82 19.41 21.41Q18.82 22 18 22ZM6 20H18Q18 20 18 20Q18 20 18 20V10Q18 10 18 10Q18 10 18 10H6Q6 10 6 10Q6 10 6 10V20Q6 20 6 20Q6 20 6 20ZM14 15Q14 14.17 13.41 13.59Q12.83 13 12 13Q11.18 13 10.59 13.59Q10 14.17 10 15Q10 15.82 10.59 16.41Q11.18 17 12 17Q12.83 17 13.41 16.41Q14 15.82 14 15ZM9 8H15V6Q15 4.75 14.12 3.88Q13.25 3 12 3Q10.75 3 9.88 3.88Q9 4.75 9 6ZM6 20Q6 20 6 20Q6 20 6 20V10Q6 10 6 10Q6 10 6 10Q6 10 6 10Q6 10 6 10V20Q6 20 6 20Q6 20 6 20Z" /></vector>
+<!-- ic_lock_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 22Q5.18 22 4.59 21.41Q4 20.82 4 20V10Q4 9.17 4.59 8.59Q5.18 8 6 8H7V6Q7 3.92 8.46 2.46Q9.93 1 12 1Q14.08 1 15.54 2.46Q17 3.92 17 6V8H18Q18.82 8 19.41 8.59Q20 9.17 20 10V20Q20 20.82 19.41 21.41Q18.82 22 18 22ZM14 15Q14 14.17 13.41 13.59Q12.83 13 12 13Q11.18 13 10.59 13.59Q10 14.17 10 15Q10 15.82 10.59 16.41Q11.18 17 12 17Q12.83 17 13.41 16.41Q14 15.82 14 15ZM9 8H15V6Q15 4.75 14.12 3.88Q13.25 3 12 3Q10.75 3 9.88 3.88Q9 4.75 9 6Z" /></vector>
+<!-- ic_mail.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M4 20Q3.18 20 2.59 19.41Q2 18.82 2 18V6Q2 5.18 2.59 4.59Q3.18 4 4 4H20Q20.83 4 21.41 4.59Q22 5.18 22 6V18Q22 18.82 21.41 19.41Q20.83 20 20 20ZM20 8 12.53 12.67Q12.4 12.75 12.26 12.79Q12.12 12.82 12 12.82Q11.88 12.82 11.74 12.79Q11.6 12.75 11.48 12.67L4 8V18Q4 18 4 18Q4 18 4 18H20Q20 18 20 18Q20 18 20 18ZM12 11 20 6H4ZM4 8V8.25Q4 8.12 4 7.94Q4 7.75 4 7.52Q4 7.02 4 6.77Q4 6.52 4 6.8V6V6.8Q4 6.52 4 6.79Q4 7.05 4 7.52Q4 7.77 4 7.96Q4 8.15 4 8.25V8V18Q4 18 4 18Q4 18 4 18Q4 18 4 18Q4 18 4 18Z" /></vector>
+<!-- ic_menu_book.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6.5 16Q7.68 16 8.79 16.26Q9.9 16.52 11 17.05V7.2Q9.98 6.6 8.83 6.3Q7.68 6 6.5 6Q5.6 6 4.71 6.17Q3.83 6.35 3 6.7Q3 6.7 3 6.7Q3 6.7 3 6.7V16.6Q3 16.6 3 16.6Q3 16.6 3 16.6Q3.88 16.3 4.74 16.15Q5.6 16 6.5 16ZM13 17.05Q14.1 16.52 15.21 16.26Q16.32 16 17.5 16Q18.4 16 19.26 16.15Q20.12 16.3 21 16.6Q21 16.6 21 16.6Q21 16.6 21 16.6V6.7Q21 6.7 21 6.7Q21 6.7 21 6.7Q20.18 6.35 19.29 6.17Q18.4 6 17.5 6Q16.32 6 15.18 6.3Q14.03 6.6 13 7.2ZM10.75 19.15Q9.78 18.57 8.7 18.29Q7.62 18 6.5 18Q5.45 18 4.44 18.27Q3.43 18.55 2.5 19.05Q1.98 19.32 1.49 19.02Q1 18.73 1 18.15V6.1Q1 5.82 1.14 5.57Q1.28 5.32 1.55 5.2Q2.7 4.6 3.95 4.3Q5.2 4 6.5 4Q7.95 4 9.34 4.38Q10.73 4.75 12 5.5Q13.28 4.75 14.66 4.38Q16.05 4 17.5 4Q18.8 4 20.05 4.3Q21.3 4.6 22.45 5.2Q22.73 5.32 22.86 5.57Q23 5.82 23 6.1V18.15Q23 18.73 22.51 19.02Q22.03 19.32 21.5 19.05Q20.58 18.55 19.56 18.27Q18.55 18 17.5 18Q16.38 18 15.3 18.29Q14.23 18.57 13.25 19.15Q12.98 19.3 12.66 19.39Q12.35 19.48 12 19.48Q11.65 19.48 11.34 19.39Q11.03 19.3 10.75 19.15ZM7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65ZM14 8.77Q14 8.55 14.16 8.31Q14.33 8.07 14.53 8Q15.25 7.75 15.97 7.62Q16.7 7.5 17.5 7.5Q18 7.5 18.49 7.56Q18.98 7.62 19.45 7.72Q19.68 7.77 19.84 7.97Q20 8.17 20 8.42Q20 8.85 19.73 9.05Q19.45 9.25 19.03 9.15Q18.68 9.07 18.29 9.04Q17.9 9 17.5 9Q16.85 9 16.23 9.12Q15.6 9.25 15.03 9.45Q14.58 9.62 14.29 9.43Q14 9.22 14 8.77ZM14 14.27Q14 14.05 14.16 13.81Q14.33 13.57 14.53 13.5Q15.25 13.25 15.97 13.12Q16.7 13 17.5 13Q18 13 18.49 13.06Q18.98 13.12 19.45 13.22Q19.68 13.27 19.84 13.47Q20 13.67 20 13.92Q20 14.35 19.73 14.55Q19.45 14.75 19.03 14.65Q18.68 14.57 18.29 14.54Q17.9 14.5 17.5 14.5Q16.85 14.5 16.23 14.61Q15.6 14.72 15.03 14.92Q14.58 15.1 14.29 14.91Q14 14.72 14 14.27ZM14 11.52Q14 11.3 14.16 11.06Q14.33 10.82 14.53 10.75Q15.25 10.5 15.97 10.38Q16.7 10.25 17.5 10.25Q18 10.25 18.49 10.31Q18.98 10.38 19.45 10.47Q19.68 10.52 19.84 10.72Q20 10.92 20 11.17Q20 11.6 19.73 11.8Q19.45 12 19.03 11.9Q18.68 11.82 18.29 11.79Q17.9 11.75 17.5 11.75Q16.85 11.75 16.23 11.88Q15.6 12 15.03 12.2Q14.58 12.38 14.29 12.18Q14 11.97 14 11.52Z" /></vector>
+<!-- ic_mobile.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 23Q6.18 23 5.59 22.41Q5 21.82 5 21V3Q5 2.17 5.59 1.59Q6.18 1 7 1H17Q17.82 1 18.41 1.59Q19 2.17 19 3V6.1Q19.45 6.27 19.73 6.65Q20 7.02 20 7.5V9.5Q20 9.97 19.73 10.35Q19.45 10.72 19 10.9V21Q19 21.82 18.41 22.41Q17.82 23 17 23ZM7 21H17Q17 21 17 21Q17 21 17 21V3Q17 3 17 3Q17 3 17 3H7Q7 3 7 3Q7 3 7 3V21Q7 21 7 21Q7 21 7 21ZM7 21Q7 21 7 21Q7 21 7 21V3Q7 3 7 3Q7 3 7 3Q7 3 7 3Q7 3 7 3V21Q7 21 7 21Q7 21 7 21ZM12 6Q12.43 6 12.71 5.71Q13 5.43 13 5Q13 4.57 12.71 4.29Q12.43 4 12 4Q11.58 4 11.29 4.29Q11 4.57 11 5Q11 5.43 11.29 5.71Q11.58 6 12 6Z" /></vector>
+<!-- ic_mobile_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 23Q6.18 23 5.59 22.41Q5 21.82 5 21V3Q5 2.17 5.59 1.59Q6.18 1 7 1H17Q17.82 1 18.41 1.59Q19 2.17 19 3V6.1Q19.45 6.27 19.73 6.65Q20 7.02 20 7.5V9.5Q20 9.97 19.73 10.35Q19.45 10.72 19 10.9V21Q19 21.82 18.41 22.41Q17.82 23 17 23ZM12 6Q12.43 6 12.71 5.71Q13 5.43 13 5Q13 4.57 12.71 4.29Q12.43 4 12 4Q11.58 4 11.29 4.29Q11 4.57 11 5Q11 5.43 11.29 5.71Q11.58 6 12 6Z" /></vector>
+<!-- ic_mobile_vibrate.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 21Q7.18 21 6.59 20.41Q6 19.82 6 19V5Q6 4.17 6.59 3.59Q7.18 3 8 3H16Q16.82 3 17.41 3.59Q18 4.17 18 5V19Q18 19.82 17.41 20.41Q16.82 21 16 21ZM16 19V5Q16 5 16 5Q16 5 16 5H8Q8 5 8 5Q8 5 8 5V19Q8 19 8 19Q8 19 8 19H16Q16 19 16 19Q16 19 16 19ZM12 8Q12.43 8 12.71 7.71Q13 7.43 13 7Q13 6.57 12.71 6.29Q12.43 6 12 6Q11.58 6 11.29 6.29Q11 6.57 11 7Q11 7.43 11.29 7.71Q11.58 8 12 8ZM0 14V10Q0 9.57 0.29 9.29Q0.58 9 1 9Q1.43 9 1.71 9.29Q2 9.57 2 10V14Q2 14.42 1.71 14.71Q1.43 15 1 15Q0.58 15 0.29 14.71Q0 14.42 0 14ZM3 16V8Q3 7.57 3.29 7.29Q3.58 7 4 7Q4.42 7 4.71 7.29Q5 7.57 5 8V16Q5 16.43 4.71 16.71Q4.42 17 4 17Q3.58 17 3.29 16.71Q3 16.43 3 16ZM22 14V10Q22 9.57 22.29 9.29Q22.58 9 23 9Q23.43 9 23.71 9.29Q24 9.57 24 10V14Q24 14.42 23.71 14.71Q23.43 15 23 15Q22.58 15 22.29 14.71Q22 14.42 22 14ZM19 16V8Q19 7.57 19.29 7.29Q19.58 7 20 7Q20.43 7 20.71 7.29Q21 7.57 21 8V16Q21 16.43 20.71 16.71Q20.43 17 20 17Q19.58 17 19.29 16.71Q19 16.43 19 16ZM8 19Q8 19 8 19Q8 19 8 19Q8 19 8 19Q8 19 8 19V5Q8 5 8 5Q8 5 8 5Q8 5 8 5Q8 5 8 5Z" /></vector>
+<!-- ic_notifications_active_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19Q4.58 19 4.29 18.71Q4 18.43 4 18Q4 17.57 4.29 17.29Q4.58 17 5 17H6V10Q6 7.93 7.25 6.31Q8.5 4.7 10.5 4.2V3.5Q10.5 2.88 10.94 2.44Q11.38 2 12 2Q12.62 2 13.06 2.44Q13.5 2.88 13.5 3.5V4.2Q15.5 4.7 16.75 6.31Q18 7.93 18 10V17H19Q19.43 17 19.71 17.29Q20 17.57 20 18Q20 18.43 19.71 18.71Q19.43 19 19 19ZM12 22Q11.18 22 10.59 21.41Q10 20.82 10 20H14Q14 20.82 13.41 21.41Q12.83 22 12 22ZM3 10Q2.58 10 2.29 9.68Q2 9.35 2.05 8.92Q2.25 7.05 3.1 5.44Q3.95 3.82 5.28 2.62Q5.6 2.35 6.01 2.37Q6.43 2.4 6.68 2.75Q6.93 3.1 6.88 3.5Q6.83 3.9 6.5 4.2Q5.53 5.12 4.9 6.35Q4.28 7.57 4.08 9Q4.03 9.42 3.73 9.71Q3.43 10 3 10ZM21 10Q20.58 10 20.28 9.71Q19.98 9.42 19.93 9Q19.73 7.57 19.1 6.35Q18.48 5.12 17.5 4.2Q17.18 3.9 17.12 3.5Q17.07 3.1 17.32 2.75Q17.57 2.4 17.99 2.37Q18.4 2.35 18.73 2.62Q20.05 3.82 20.9 5.44Q21.75 7.05 21.95 8.92Q22 9.35 21.71 9.68Q21.43 10 21 10Z" /></vector>
+<!-- ic_pause_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M16 19Q15.18 19 14.59 18.41Q14 17.82 14 17V7Q14 6.18 14.59 5.59Q15.18 5 16 5Q16.82 5 17.41 5.59Q18 6.18 18 7V17Q18 17.82 17.41 18.41Q16.82 19 16 19ZM8 19Q7.18 19 6.59 18.41Q6 17.82 6 17V7Q6 6.18 6.59 5.59Q7.18 5 8 5Q8.83 5 9.41 5.59Q10 6.18 10 7V17Q10 17.82 9.41 18.41Q8.83 19 8 19Z" /></vector>
+<!-- ic_person.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 12Q10.35 12 9.18 10.82Q8 9.65 8 8Q8 6.35 9.18 5.17Q10.35 4 12 4Q13.65 4 14.82 5.17Q16 6.35 16 8Q16 9.65 14.82 10.82Q13.65 12 12 12ZM4 18V17.2Q4 16.35 4.44 15.64Q4.88 14.92 5.6 14.55Q7.15 13.77 8.75 13.39Q10.35 13 12 13Q13.65 13 15.25 13.39Q16.85 13.77 18.4 14.55Q19.12 14.92 19.56 15.64Q20 16.35 20 17.2V18Q20 18.82 19.41 19.41Q18.82 20 18 20H6Q5.18 20 4.59 19.41Q4 18.82 4 18ZM6 18H18V17.2Q18 16.93 17.86 16.7Q17.73 16.48 17.5 16.35Q16.15 15.67 14.78 15.34Q13.4 15 12 15Q10.6 15 9.23 15.34Q7.85 15.67 6.5 16.35Q6.28 16.48 6.14 16.7Q6 16.93 6 17.2ZM12 10Q12.83 10 13.41 9.41Q14 8.82 14 8Q14 7.18 13.41 6.59Q12.83 6 12 6Q11.18 6 10.59 6.59Q10 7.18 10 8Q10 8.82 10.59 9.41Q11.18 10 12 10ZM12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8ZM12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Z" /></vector>
+<!-- ic_place.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 19.35Q15.05 16.55 16.52 14.26Q18 11.97 18 10.2Q18 7.47 16.26 5.74Q14.53 4 12 4Q9.47 4 7.74 5.74Q6 7.47 6 10.2Q6 11.97 7.48 14.26Q8.95 16.55 12 19.35ZM10.68 20.82Q9.05 19.32 7.8 17.9Q6.55 16.48 5.71 15.14Q4.88 13.8 4.44 12.56Q4 11.32 4 10.2Q4 6.45 6.41 4.22Q8.83 2 12 2Q15.18 2 17.59 4.22Q20 6.45 20 10.2Q20 11.32 19.56 12.56Q19.12 13.8 18.29 15.14Q17.45 16.48 16.2 17.9Q14.95 19.32 13.33 20.82Q13.05 21.07 12.7 21.2Q12.35 21.32 12 21.32Q11.65 21.32 11.3 21.2Q10.95 21.07 10.68 20.82ZM12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10ZM12 12Q12.83 12 13.41 11.41Q14 10.82 14 10Q14 9.17 13.41 8.59Q12.83 8 12 8Q11.18 8 10.59 8.59Q10 9.17 10 10Q10 10.82 10.59 11.41Q11.18 12 12 12Z" /></vector>
+<!-- ic_place_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.68 20.82Q9.05 19.32 7.8 17.9Q6.55 16.48 5.71 15.14Q4.88 13.8 4.44 12.56Q4 11.32 4 10.2Q4 6.45 6.41 4.22Q8.83 2 12 2Q15.18 2 17.59 4.22Q20 6.45 20 10.2Q20 11.32 19.56 12.56Q19.12 13.8 18.29 15.14Q17.45 16.48 16.2 17.9Q14.95 19.32 13.33 20.82Q13.05 21.07 12.7 21.2Q12.35 21.32 12 21.32Q11.65 21.32 11.3 21.2Q10.95 21.07 10.68 20.82ZM12 12Q12.83 12 13.41 11.41Q14 10.82 14 10Q14 9.17 13.41 8.59Q12.83 8 12 8Q11.18 8 10.59 8.59Q10 9.17 10 10Q10 10.82 10.59 11.41Q11.18 12 12 12Z" /></vector>
+<!-- ic_play_arrow_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 17.18V6.82Q8 6.4 8.3 6.11Q8.6 5.82 9 5.82Q9.12 5.82 9.26 5.86Q9.4 5.9 9.53 5.97L17.68 11.15Q17.9 11.3 18.01 11.52Q18.12 11.75 18.12 12Q18.12 12.25 18.01 12.47Q17.9 12.7 17.68 12.85L9.53 18.02Q9.4 18.1 9.26 18.14Q9.12 18.18 9 18.18Q8.6 18.18 8.3 17.89Q8 17.6 8 17.18Z" /></vector>
+<!-- ic_restart_alt.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.83 20.7Q7.25 19.98 5.62 17.86Q4 15.75 4 13Q4 11.57 4.47 10.29Q4.95 9 5.83 7.93Q6.1 7.62 6.5 7.61Q6.9 7.6 7.23 7.93Q7.5 8.2 7.51 8.6Q7.53 9 7.25 9.35Q6.65 10.12 6.33 11.05Q6 11.97 6 13Q6 15.03 7.19 16.61Q8.38 18.2 10.25 18.77Q10.58 18.88 10.79 19.15Q11 19.43 11 19.75Q11 20.25 10.65 20.54Q10.3 20.82 9.83 20.7ZM14.18 20.7Q13.7 20.82 13.35 20.52Q13 20.23 13 19.73Q13 19.43 13.21 19.15Q13.43 18.88 13.75 18.77Q15.62 18.18 16.81 16.6Q18 15.03 18 13Q18 10.5 16.25 8.75Q14.5 7 12 7H11.93L12.33 7.4Q12.6 7.68 12.6 8.1Q12.6 8.52 12.33 8.8Q12.05 9.07 11.62 9.07Q11.2 9.07 10.93 8.8L8.83 6.7Q8.68 6.55 8.61 6.38Q8.55 6.2 8.55 6Q8.55 5.8 8.61 5.62Q8.68 5.45 8.83 5.3L10.93 3.2Q11.2 2.92 11.62 2.92Q12.05 2.92 12.33 3.2Q12.6 3.47 12.6 3.9Q12.6 4.32 12.33 4.6L11.93 5H12Q15.35 5 17.68 7.32Q20 9.65 20 13Q20 15.72 18.38 17.85Q16.75 19.98 14.18 20.7Z" /></vector>
+<!-- ic_schedule.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M13 11.6V8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8V11.97Q11 12.17 11.07 12.36Q11.15 12.55 11.3 12.7L14.6 16Q14.88 16.27 15.3 16.27Q15.73 16.27 16 16Q16.28 15.72 16.28 15.3Q16.28 14.88 16 14.6ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22ZM12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12ZM12 20Q15.33 20 17.66 17.66Q20 15.32 20 12Q20 8.67 17.66 6.34Q15.33 4 12 4Q8.68 4 6.34 6.34Q4 8.67 4 12Q4 15.32 6.34 17.66Q8.68 20 12 20Z" /></vector>
+<!-- ic_search.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.5 16Q6.78 16 4.89 14.11Q3 12.22 3 9.5Q3 6.77 4.89 4.89Q6.78 3 9.5 3Q12.23 3 14.11 4.89Q16 6.77 16 9.5Q16 10.6 15.65 11.57Q15.3 12.55 14.7 13.3L20.3 18.9Q20.58 19.18 20.58 19.6Q20.58 20.02 20.3 20.3Q20.03 20.57 19.6 20.57Q19.18 20.57 18.9 20.3L13.3 14.7Q12.55 15.3 11.58 15.65Q10.6 16 9.5 16ZM9.5 14Q11.38 14 12.69 12.69Q14 11.38 14 9.5Q14 7.62 12.69 6.31Q11.38 5 9.5 5Q7.62 5 6.31 6.31Q5 7.62 5 9.5Q5 11.38 6.31 12.69Q7.62 14 9.5 14Z" /></vector>
+<!-- ic_snooze.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11.7 14.15 14.38 11.15Q14.4 11.12 14.5 10.8V10.4Q14.5 10.07 14.29 9.86Q14.08 9.65 13.75 9.65H10.25Q9.93 9.65 9.71 9.86Q9.5 10.07 9.5 10.4Q9.5 10.72 9.71 10.94Q9.93 11.15 10.25 11.15H12.35L9.62 14.2Q9.6 14.22 9.5 14.55V14.9Q9.5 15.22 9.71 15.44Q9.93 15.65 10.25 15.65H13.75Q14.08 15.65 14.29 15.44Q14.5 15.22 14.5 14.9Q14.5 14.57 14.29 14.36Q14.08 14.15 13.75 14.15ZM3 13Q3 11.12 3.71 9.49Q4.42 7.85 5.64 6.64Q6.85 5.43 8.49 4.71Q10.12 4 12 4Q13.88 4 15.51 4.71Q17.15 5.43 18.36 6.64Q19.58 7.85 20.29 9.49Q21 11.12 21 13Q21 14.88 20.29 16.51Q19.58 18.15 18.36 19.36Q17.15 20.57 15.51 21.29Q13.88 22 12 22Q10.12 22 8.49 21.29Q6.85 20.57 5.64 19.36Q4.42 18.15 3.71 16.51Q3 14.88 3 13ZM12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13ZM2.05 7.3Q1.78 7.02 1.78 6.6Q1.78 6.18 2.05 5.9L4.9 3.05Q5.18 2.77 5.6 2.77Q6.03 2.77 6.3 3.05Q6.58 3.32 6.58 3.75Q6.58 4.17 6.3 4.45L3.45 7.3Q3.18 7.57 2.75 7.57Q2.33 7.57 2.05 7.3ZM21.95 7.3Q21.68 7.57 21.25 7.57Q20.83 7.57 20.55 7.3L17.7 4.45Q17.43 4.17 17.43 3.75Q17.43 3.32 17.7 3.05Q17.98 2.77 18.4 2.77Q18.82 2.77 19.1 3.05L21.95 5.9Q22.23 6.18 22.23 6.6Q22.23 7.02 21.95 7.3ZM12 20Q14.93 20 16.96 17.96Q19 15.92 19 13Q19 10.07 16.96 8.04Q14.93 6 12 6Q9.08 6 7.04 8.04Q5 10.07 5 13Q5 15.92 7.04 17.96Q9.08 20 12 20Z" /></vector>
+<!-- ic_stat_alarm.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M18.1,10.77L18.08,11.3L18.01,11.82L17.89,12.34L17.73,12.85L17.53,13.34L17.47,13.45L13.66,9.37Q13.63,9.33 13.59,9.3Q13.24,8.98 12.76,9Q12.28,9.03 11.97,9.38L7.26,14.6L7,14.26L6.72,13.81L6.47,13.34L6.27,12.85L6.11,12.34L5.99,11.82L5.92,11.3L5.9,10.77L5.92,10.23L5.99,9.71L6.11,9.19L6.27,8.68L6.47,8.19L6.72,7.72L7,7.27L7.33,6.84L7.69,6.45L8.08,6.09L8.5,5.77L8.95,5.48L9.42,5.24L9.91,5.03L10.42,4.87L10.94,4.76L11.47,4.69L12,4.66L12.53,4.69L13.06,4.76L13.58,4.87L14.09,5.03L14.58,5.24L15.05,5.48L15.5,5.77L15.92,6.09L16.31,6.45L16.67,6.84L17,7.27L17.28,7.72L17.53,8.19L17.73,8.68L17.89,9.19L18.01,9.71L18.08,10.23Z" /><path android:fillColor="#FFFFFFFF" android:pathData="M1.54,19.17L5.44,14.66L7.28,16.3L12.82,10.15L18.56,16.3L20.2,14.86L22.45,17.12L22.45,19.99L1.54,19.99Z" /></vector>
+<!-- ic_stop_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 16V8Q6 7.18 6.59 6.59Q7.18 6 8 6H16Q16.82 6 17.41 6.59Q18 7.18 18 8V16Q18 16.82 17.41 17.41Q16.82 18 16 18H8Q7.18 18 6.59 17.41Q6 16.82 6 16Z" /></vector>
+<!-- ic_timer.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10 3Q9.58 3 9.29 2.71Q9 2.42 9 2Q9 1.57 9.29 1.29Q9.58 1 10 1H14Q14.43 1 14.71 1.29Q15 1.57 15 2Q15 2.42 14.71 2.71Q14.43 3 14 3ZM13 13V9Q13 8.57 12.71 8.29Q12.43 8 12 8Q11.58 8 11.29 8.29Q11 8.57 11 9V13Q11 13.42 11.29 13.71Q11.58 14 12 14Q12.43 14 12.71 13.71Q13 13.42 13 13ZM12 4Q13.55 4 14.98 4.5Q16.4 5 17.65 5.95L18.35 5.25Q18.62 4.97 19.05 4.97Q19.48 4.97 19.75 5.25Q20.03 5.52 20.03 5.95Q20.03 6.38 19.75 6.65L19.05 7.35Q20 8.6 20.5 10.02Q21 11.45 21 13Q21 14.85 20.29 16.49Q19.58 18.12 18.35 19.35Q17.12 20.57 15.49 21.29Q13.85 22 12 22Q10.15 22 8.51 21.29Q6.88 20.57 5.65 19.35Q4.42 18.12 3.71 16.49Q3 14.85 3 13Q3 11.15 3.71 9.51Q4.42 7.88 5.65 6.65Q6.88 5.43 8.51 4.71Q10.15 4 12 4ZM12 20Q14.9 20 16.95 17.95Q19 15.9 19 13Q19 10.1 16.95 8.05Q14.9 6 12 6Q9.1 6 7.05 8.05Q5 10.1 5 13Q5 15.9 7.05 17.95Q9.1 20 12 20ZM12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Z" /></vector>
+<!-- ic_touch_app.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.48 22Q9.78 22 9.16 21.7Q8.55 21.4 8.12 20.85L3.1 14.47Q2.9 14.25 2.93 13.94Q2.95 13.62 3.15 13.42Q3.65 12.9 4.35 12.8Q5.05 12.7 5.65 13.07L7.5 14.2V6Q7.5 5.57 7.79 5.29Q8.08 5 8.5 5Q8.93 5 9.23 5.29Q9.53 5.57 9.53 6V16Q9.53 16.57 9.01 16.86Q8.5 17.15 8 16.85L7.1 16.3L9.7 19.62Q9.85 19.8 10.05 19.9Q10.25 20 10.48 20H16Q16.82 20 17.41 19.41Q18 18.82 18 18V14Q18 13.57 17.71 13.29Q17.43 13 17 13H12.53Q12.1 13 11.81 12.71Q11.53 12.42 11.53 12Q11.53 11.57 11.81 11.29Q12.1 11 12.53 11H17Q18.25 11 19.12 11.88Q20 12.75 20 14V18Q20 19.65 18.83 20.82Q17.65 22 16 22ZM12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5ZM11.98 9Q11.55 9 11.26 8.71Q10.98 8.42 10.98 8Q10.98 7.95 11.1 7.5Q11.3 7.15 11.4 6.79Q11.5 6.43 11.5 6Q11.5 4.75 10.62 3.88Q9.75 3 8.5 3Q7.25 3 6.38 3.88Q5.5 4.75 5.5 6Q5.5 6.43 5.6 6.79Q5.7 7.15 5.9 7.5Q5.98 7.62 6 7.75Q6.03 7.88 6.03 8Q6.03 8.42 5.75 8.71Q5.48 9 5.05 9Q4.78 9 4.54 8.85Q4.3 8.7 4.17 8.47Q3.85 7.93 3.67 7.3Q3.5 6.68 3.5 6Q3.5 3.92 4.96 2.46Q6.43 1 8.5 1Q10.58 1 12.04 2.46Q13.5 3.92 13.5 6Q13.5 6.68 13.32 7.3Q13.15 7.93 12.83 8.47Q12.7 8.7 12.48 8.85Q12.25 9 11.98 9Z" /></vector>
+<!-- ic_tune.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 20V16Q11 15.57 11.29 15.29Q11.58 15 12 15Q12.43 15 12.71 15.29Q13 15.57 13 16V17H20Q20.43 17 20.71 17.29Q21 17.57 21 18Q21 18.43 20.71 18.71Q20.43 19 20 19H13V20Q13 20.43 12.71 20.71Q12.43 21 12 21Q11.58 21 11.29 20.71Q11 20.43 11 20ZM4 19Q3.58 19 3.29 18.71Q3 18.43 3 18Q3 17.57 3.29 17.29Q3.58 17 4 17H8Q8.43 17 8.71 17.29Q9 17.57 9 18Q9 18.43 8.71 18.71Q8.43 19 8 19ZM7 14V13H4Q3.58 13 3.29 12.71Q3 12.42 3 12Q3 11.57 3.29 11.29Q3.58 11 4 11H7V10Q7 9.57 7.29 9.29Q7.58 9 8 9Q8.43 9 8.71 9.29Q9 9.57 9 10V14Q9 14.42 8.71 14.71Q8.43 15 8 15Q7.58 15 7.29 14.71Q7 14.42 7 14ZM12 13Q11.58 13 11.29 12.71Q11 12.42 11 12Q11 11.57 11.29 11.29Q11.58 11 12 11H20Q20.43 11 20.71 11.29Q21 11.57 21 12Q21 12.42 20.71 12.71Q20.43 13 20 13ZM15 8V4Q15 3.57 15.29 3.29Q15.58 3 16 3Q16.43 3 16.71 3.29Q17 3.57 17 4V5H20Q20.43 5 20.71 5.29Q21 5.57 21 6Q21 6.43 20.71 6.71Q20.43 7 20 7H17V8Q17 8.42 16.71 8.71Q16.43 9 16 9Q15.58 9 15.29 8.71Q15 8.42 15 8ZM4 7Q3.58 7 3.29 6.71Q3 6.43 3 6Q3 5.57 3.29 5.29Q3.58 5 4 5H12Q12.43 5 12.71 5.29Q13 5.57 13 6Q13 6.43 12.71 6.71Q12.43 7 12 7Z" /></vector>
+<!-- ic_volume_up.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19 11.97Q19 9.9 17.9 8.19Q16.8 6.47 14.95 5.62Q14.58 5.45 14.4 5.09Q14.23 4.72 14.35 4.35Q14.5 3.95 14.89 3.77Q15.28 3.6 15.68 3.77Q18.1 4.85 19.55 7.06Q21 9.27 21 11.97Q21 14.67 19.55 16.89Q18.1 19.1 15.68 20.18Q15.28 20.35 14.89 20.18Q14.5 20 14.35 19.6Q14.23 19.23 14.4 18.86Q14.58 18.5 14.95 18.32Q16.8 17.48 17.9 15.76Q19 14.05 19 11.97ZM7 15H4Q3.58 15 3.29 14.71Q3 14.42 3 14V10Q3 9.57 3.29 9.29Q3.58 9 4 9H7L10.3 5.7Q10.78 5.22 11.39 5.49Q12 5.75 12 6.43V17.57Q12 18.25 11.39 18.51Q10.78 18.77 10.3 18.3ZM16.5 12Q16.5 13.05 16.02 13.99Q15.55 14.92 14.78 15.53Q14.53 15.67 14.26 15.54Q14 15.4 14 15.1V8.85Q14 8.55 14.26 8.41Q14.53 8.27 14.78 8.42Q15.55 9.05 16.02 10Q16.5 10.95 16.5 12ZM10 8.85 7.85 11H5V13H7.85L10 15.15ZM7.5 12Z" /></vector>
+<!-- ic_volume_up_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19 11.97Q19 9.9 17.9 8.19Q16.8 6.47 14.95 5.62Q14.58 5.45 14.4 5.09Q14.23 4.72 14.35 4.35Q14.5 3.95 14.89 3.77Q15.28 3.6 15.68 3.77Q18.1 4.85 19.55 7.06Q21 9.27 21 11.97Q21 14.67 19.55 16.89Q18.1 19.1 15.68 20.18Q15.28 20.35 14.89 20.18Q14.5 20 14.35 19.6Q14.23 19.23 14.4 18.86Q14.58 18.5 14.95 18.32Q16.8 17.48 17.9 15.76Q19 14.05 19 11.97ZM7 15H4Q3.58 15 3.29 14.71Q3 14.42 3 14V10Q3 9.57 3.29 9.29Q3.58 9 4 9H7L10.3 5.7Q10.78 5.22 11.39 5.49Q12 5.75 12 6.43V17.57Q12 18.25 11.39 18.51Q10.78 18.77 10.3 18.3ZM16.5 12Q16.5 13.05 16.02 13.99Q15.55 14.92 14.78 15.53Q14.53 15.67 14.26 15.54Q14 15.4 14 15.1V8.85Q14 8.55 14.26 8.41Q14.53 8.27 14.78 8.42Q15.55 9.05 16.02 10Q16.5 10.95 16.5 12Z" /></vector>
+<!-- ic_warning_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M2.73 21Q2.45 21 2.23 20.86Q2 20.73 1.88 20.5Q1.75 20.27 1.74 20.01Q1.73 19.75 1.88 19.5L11.12 3.5Q11.28 3.25 11.51 3.12Q11.75 3 12 3Q12.25 3 12.49 3.12Q12.73 3.25 12.88 3.5L22.12 19.5Q22.28 19.75 22.26 20.01Q22.25 20.27 22.12 20.5Q22 20.73 21.77 20.86Q21.55 21 21.28 21ZM12 18Q12.43 18 12.71 17.71Q13 17.43 13 17Q13 16.57 12.71 16.29Q12.43 16 12 16Q11.58 16 11.29 16.29Q11 16.57 11 17Q11 17.43 11.29 17.71Q11.58 18 12 18ZM13 14V11Q13 10.57 12.71 10.29Q12.43 10 12 10Q11.58 10 11.29 10.29Q11 10.57 11 11V14Q11 14.42 11.29 14.71Q11.58 15 12 15Q12.43 15 12.71 14.71Q13 14.42 13 14Z" /></vector>
+<!-- ic_wb_twilight.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19.8 7.25Q20.08 7.52 20.08 7.95Q20.08 8.38 19.8 8.65L19.07 9.38Q18.78 9.67 18.36 9.67Q17.95 9.67 17.65 9.38Q17.35 9.07 17.36 8.66Q17.38 8.25 17.68 7.95L18.4 7.22Q18.7 6.95 19.11 6.96Q19.53 6.97 19.8 7.25ZM3 20Q2.58 20 2.29 19.71Q2 19.43 2 19Q2 18.57 2.29 18.29Q2.58 18 3 18H21Q21.43 18 21.71 18.29Q22 18.57 22 19Q22 19.43 21.71 19.71Q21.43 20 21 20ZM13 5V6Q13 6.43 12.71 6.71Q12.43 7 12 7Q11.58 7 11.29 6.71Q11 6.43 11 6V5Q11 4.57 11.29 4.29Q11.58 4 12 4Q12.43 4 12.71 4.29Q13 4.57 13 5ZM4.25 7.2Q4.53 6.93 4.95 6.93Q5.38 6.93 5.65 7.2L6.38 7.93Q6.68 8.22 6.68 8.64Q6.68 9.05 6.38 9.35Q6.08 9.62 5.65 9.62Q5.23 9.62 4.95 9.32L4.23 8.6Q3.95 8.3 3.96 7.89Q3.98 7.47 4.25 7.2ZM7.43 14H16.57Q16 12.65 14.78 11.82Q13.55 11 12 11Q10.45 11 9.23 11.82Q8 12.65 7.43 14ZM5 16Q5 13.07 7.04 11.04Q9.08 9 12 9Q14.93 9 16.96 11.04Q19 13.07 19 16ZM12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Z" /></vector>
+<!-- ic_wb_twilight_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19.8 7.25Q20.08 7.52 20.08 7.95Q20.08 8.38 19.8 8.65L19.07 9.38Q18.78 9.67 18.36 9.67Q17.95 9.67 17.65 9.38Q17.35 9.07 17.36 8.66Q17.38 8.25 17.68 7.95L18.4 7.22Q18.7 6.95 19.11 6.96Q19.53 6.97 19.8 7.25ZM3 20Q2.58 20 2.29 19.71Q2 19.43 2 19Q2 18.57 2.29 18.29Q2.58 18 3 18H21Q21.43 18 21.71 18.29Q22 18.57 22 19Q22 19.43 21.71 19.71Q21.43 20 21 20ZM13 5V6Q13 6.43 12.71 6.71Q12.43 7 12 7Q11.58 7 11.29 6.71Q11 6.43 11 6V5Q11 4.57 11.29 4.29Q11.58 4 12 4Q12.43 4 12.71 4.29Q13 4.57 13 5ZM4.25 7.2Q4.53 6.93 4.95 6.93Q5.38 6.93 5.65 7.2L6.38 7.93Q6.68 8.22 6.68 8.64Q6.68 9.05 6.38 9.35Q6.08 9.62 5.65 9.62Q5.23 9.62 4.95 9.32L4.23 8.6Q3.95 8.3 3.96 7.89Q3.98 7.47 4.25 7.2ZM5 16Q5 13.07 7.04 11.04Q9.08 9 12 9Q14.93 9 16.96 11.04Q19 13.07 19 16Z" /></vector>
+<!-- splash_sun.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFC062" android:pathData="M54,54m-17,0a17,17 0,1 1,34 0a17,17 0,1 1,-34 0" /></vector>
 ```
-
-
----
-
-## `gradle.properties`
-
-```properties
-org.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8
-android.useAndroidX=true
-android.nonTransitiveRClass=true
-kotlin.code.style=official
-org.gradle.parallel=true
-org.gradle.caching=true
-```
-
-
----
-
-## `settings.gradle.kts`
-
-```kotlin
-pluginManagement {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-
-rootProject.name = "JaagoAlarm"
-include(":app")
-```
-
 
 ---
 
@@ -10140,6 +13317,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.5'
+          cache-read-only: false
 
       - name: Build debug APK
         working-directory: alarm-app
@@ -10159,4 +13337,52 @@ jobs:
           path: alarm-app/out/Jaago-Alarm-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  # Does it ring, and how does it look? Every screen is opened and photographed.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+          cache-read-only: false
+
+      - name: Keep the make-believe Android between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-4.14.1-sdk34
+
+      - name: Run the checks
+        working-directory: alarm-app
+        run: gradle testDebugUnitTest --no-daemon --continue
+
+      - name: Print the pictures
+        if: always()
+        working-directory: alarm-app/app/build
+        run: |
+          ls shots/half | wc -l
+          echo "=====PICTURES"
+          tar cf - -C shots half | base64 -w 6000
+          echo "=====END"
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arise-screens
+          path: alarm-app/app/build/shots/full
+          retention-days: 14
 ```

@@ -200,7 +200,7 @@ internal fun TypeStep(
                 alert = good < typed.length || loud
             )
             Spacer(Modifier.height(9.dp))
-            Box(Modifier.weight(1f).fillMaxWidth().softEdges(scroll).padding(horizontal = 24.dp).verticalScroll(scroll)) {
+            Box(Modifier.weight(1f).fillMaxWidth().softEdges(scroll).padding(horizontal = 21.dp).verticalScroll(scroll)) {
                 val bright = edge(passage, good)
                 val wrong = edge(passage, caret).coerceAtLeast(bright)
                 Text(
@@ -210,7 +210,8 @@ internal fun TypeStep(
                         addStyle(SpanStyle(color = Hue.Rose, background = Hue.Rose.copy(alpha = .2f)), bright, wrong)
                         addStyle(SpanStyle(color = Hue.Snow.copy(alpha = .42f)), wrong, passage.length)
                     },
-                    Modifier.fillMaxWidth().padding(bottom = 12.dp).drawBehind {
+                    // Three units inside what scrolls, or the caret at the start of a line is cut in half.
+                    Modifier.fillMaxWidth().padding(start = 3.dp, end = 3.dp, bottom = 12.dp).drawBehind {
                         val l = laid ?: return@drawBehind
                         if (caret > l.layoutInput.text.length || done) return@drawBehind
                         val c = l.getCursorRect(caret)

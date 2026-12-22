@@ -111,8 +111,10 @@ fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
     val rhythm = remember(history) { WakeStats.rhythm(history) }
     val scroll = rememberScrollState()
     val photo = remember(now) { AlarmScheduler.nextUp(now)?.first?.photo }
+    // One digit stretched over the whole space would read as a letter.
+    val wide = if (streak < 10) 104f else if (streak < 100) 150f else 182f
     scene.Show(
-        Stage(Light.at(Say.minuteOf(now), SunTimes.at(now, place)), "$streak", Look.Mornings, kind = "streak", photo = photo),
+        Stage(Light.at(Say.minuteOf(now), SunTimes.at(now, place)), "$streak", Look.Mornings.copy(width = wide), kind = "streak", photo = photo),
         active, scroll
     )
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
@@ -130,7 +132,7 @@ fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 24.dp)) {
             Box(Modifier.fillMaxWidth().height(306.dp)) {
-                Column(Modifier.padding(start = 158.dp, top = 104.dp).graphicsLayer {
+                Column(Modifier.padding(start = (wide + 8f).dp, top = 104.dp).graphicsLayer {
                     alpha = 1f - (scroll.value / 90.dp.toPx()).coerceIn(0f, 1f)
                 }) {
                     Text(
@@ -292,13 +294,13 @@ private fun Dots(rhythm: Rhythm, sunrise: Int, is24: Boolean) {
         fun y(minute: Int) = 9 * u + (minute - low) / (high - low).toFloat() * (size.height - 24 * u)
 
         drawLine(Hue.Snow30, Offset(0f, y(rhythm.usual)), Offset(right, y(rhythm.usual)), 1.5f * u, StrokeCap.Round)
-        side(measurer, Say.clock(rhythm.usual, is24), right + 8 * u, y(rhythm.usual), Hue.Snow70, u)
+        side(measurer, Say.clock(rhythm.usual, is24), right + 8 * u, y(rhythm.usual), Hue.Snow70)
         if (withSun) {
             drawLine(
                 Hue.SunSoft.copy(alpha = .6f), Offset(0f, y(sunrise)), Offset(right, y(sunrise)), 1.5f * u,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * u, 4 * u))
             )
-            side(measurer, "Sun ${Say.clock(sunrise, is24)}", right + 8 * u, y(sunrise), Hue.SunSoft, u)
+            side(measurer, "Sun ${Say.clock(sunrise, is24)}", right + 8 * u, y(sunrise), Hue.SunSoft)
         }
         val n = rhythm.recent.size
         val step = (right - 12 * u) / (n - 1).coerceAtLeast(1)
@@ -310,7 +312,7 @@ private fun Dots(rhythm: Rhythm, sunrise: Int, is24: Boolean) {
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.side(m: TextMeasurer, text: String, x: Float, y: Float, color: Color, u: Float) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.side(m: TextMeasurer, text: String, x: Float, y: Float, color: Color) {
     val laid = m.measure(text, Type.of(12.5, 560, 1.2), maxLines = 1, softWrap = false)
     drawText(laid, color, Offset(x, y - laid.size.height / 2f))
 }

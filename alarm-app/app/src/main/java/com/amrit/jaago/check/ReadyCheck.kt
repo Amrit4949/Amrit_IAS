@@ -39,7 +39,7 @@ object ReadyCheck {
         volume(context, alarm),
         battery(context, alarm, ringsAt, now),
         doNotDisturb(context),
-        restart(context)
+        restart()
     )
 
     private fun lockScreen(context: Context): Check {
@@ -144,7 +144,7 @@ object ReadyCheck {
         )
     }
 
-    private fun restart(context: Context): Check {
+    private fun restart(): Check {
         val needsAutoStart = Perms.oem() != null && !AlarmStore.oemStepConfirmed
         val ok = AlarmStore.hasMoved && !needsAutoStart
         return Check(

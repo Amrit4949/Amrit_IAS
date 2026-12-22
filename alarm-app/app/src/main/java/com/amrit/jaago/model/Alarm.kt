@@ -11,12 +11,12 @@ enum class SoundProfile(
     val title: String,
     val blurb: String
 ) {
-    SCREECH("screech", "Dissonant screech", "Two clashing tones. The nastiest one."),
-    SIREN("siren", "Rising siren", "Climbs and drops like an air-raid siren."),
-    STAB("stab", "Pulse stab", "Hard pulses where the ear is most sensitive."),
+    SCREECH("screech", "Dissonant screech", "Two clashing tones. The worst."),
+    SIREN("siren", "Rising siren", "Up and down, like an air raid."),
+    STAB("stab", "Pulse stab", "Hard pulses, right in the ear."),
     KLAXON("klaxon", "Klaxon", "A two-note factory horn."),
     AIRHORN("airhorn", "Air horn", "A fat blast, like at a stadium."),
-    SYSTEM("system", "The phone’s own tone", "Your normal ringtone. The merciful option.");
+    SYSTEM("system", "The phone’s own tone", "Your usual ringtone. Merciful.");
 
     companion object {
         fun from(id: String?): SoundProfile = values().firstOrNull { it.id == id } ?: SCREECH

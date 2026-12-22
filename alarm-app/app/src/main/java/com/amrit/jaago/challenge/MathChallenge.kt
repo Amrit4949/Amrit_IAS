@@ -2,6 +2,7 @@ package com.amrit.jaago.challenge
 
 import com.amrit.jaago.model.MathDifficulty
 import kotlin.random.Random
+import java.util.Locale
 
 /**
  * Every question has a single whole number answer, so the keypad can stay numeric
@@ -123,7 +124,7 @@ object MathChallenge {
             val rate = r.nextInt(2, 13)
             val years = r.nextInt(2, 6)
             Question(
-                "Simple interest on Rs $principal at $rate% a year for $years years",
+                "Simple interest on Rs ${"%,d".format(Locale.ENGLISH, principal)} at $rate% a year for $years years",
                 principal * rate * years / 100
             )
         }

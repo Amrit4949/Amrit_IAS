@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -141,8 +140,8 @@ fun LicencesPage(app: AppState) {
 }
 
 private val PARTS = listOf(
-    Triple("Google Sans Flex", "Letters and numerals. SIL Open Font License", "GoogleSansFlex-OFL.txt"),
-    Triple("Tiro Devanagari Sanskrit", "The verse in the morning. SIL Open Font License", "TiroDevanagariSanskrit-OFL.txt"),
+    Triple("Google Sans Flex", "Letters and numerals. SIL OFL 1.1", "GoogleSansFlex-OFL.txt"),
+    Triple("Tiro Devanagari Sanskrit", "The verse in the morning. SIL OFL 1.1", "TiroDevanagariSanskrit-OFL.txt"),
     Triple("Material Symbols", "Icons. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
     Triple("AndroidX, Kotlin and CameraX", "Building blocks. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt")
 )

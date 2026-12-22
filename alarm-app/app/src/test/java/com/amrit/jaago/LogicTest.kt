@@ -175,6 +175,10 @@ class LogicTest {
         assertEquals(5 * 60, r.usual)
         assertEquals(6, r.within)
         assertNull(WakeStats.rhythm(h.take(2)))
+        // Days with a later alarm are no slips of the early one.
+        val late = listOf(12, 13, 15).map { woke(at(5, it, 6, 30), 60) }
+        assertEquals(r.recent, WakeStats.rhythm(late + h)!!.recent)
+        assertNull(WakeStats.rhythm(late.take(2) + h.take(2)))
         val month = WakeStats.month(h, 2027, 4)
         assertEquals(setOf(14, 16, 17, 18, 19), month.keys)
         assertEquals(5 * 60 + 6, month.getValue(19).up)

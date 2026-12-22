@@ -339,7 +339,7 @@ private fun BoxScope.SetupSheet(setup: Setup?, app: AppState, alarm: Alarm, onCh
             is ChallengeSpec.Typing -> {
                 Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
                 Spacer(Modifier.height(12.dp))
-                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty) })
+                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty).take(84).substringBeforeLast(' ') + " …" })
                 Spacer(Modifier.height(12.dp))
                 Stepper(now.count, 1..5, "${now.count} paragraph" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
                 Spacer(Modifier.height(6.dp))

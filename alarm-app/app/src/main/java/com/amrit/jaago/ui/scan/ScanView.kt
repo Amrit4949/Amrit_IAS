@@ -55,6 +55,10 @@ import com.amrit.jaago.ui.kit.Type
 import com.amrit.jaago.ui.kit.tap
 import com.amrit.jaago.ui.scene.LocalStill
 
+/** The button of the torch, and the room the words at the very bottom need. */
+private val LAMP = 68.dp
+private val FOOT = 62.dp
+
 /** What the frame around the code says. */
 enum class ScanMood { LOOKING, WRONG, FOUND }
 
@@ -86,9 +90,12 @@ fun ScanView(
 
     Box(Modifier.fillMaxSize().background(Color(0xFF0A1014))) {
         val top = page.height * .365f
+        // On a short phone the window gives way, so that the lamp and the words below it have room.
+        val below = page.height - page.bottom - FOOT - LAMP - top
+        val tall = minOf(270.dp, below - 44.dp)
         if (leave.granted && !broken) {
             CodeCamera(torch, Modifier.fillMaxSize(), onFailure = { broken = true; onFailure() }, onCode = onCode)
-            Finder(mood, top.value)
+            Finder(mood, top.value, tall.value)
         }
         Column(
             Modifier.fillMaxWidth().padding(top = page.top + page.height * .15f, start = 24.dp, end = 24.dp),
@@ -119,7 +126,7 @@ fun ScanView(
         if (leave.granted && torch.exists && !broken) {
             val back by animateColorAsState(if (torch.on) Hue.Sun else Color(0xB30A1820), label = "torch")
             Box(
-                Modifier.align(Alignment.TopCenter).padding(top = top + 328.dp).size(68.dp)
+                Modifier.align(Alignment.TopCenter).padding(top = top + tall + minOf(58.dp, below - tall)).size(LAMP)
                     .tap(if (torch.on) "Torch off" else "Torch on", dip = .92f) { torch.toggle() }
                     .background(back, CircleShape),
                 contentAlignment = Alignment.Center
@@ -134,7 +141,7 @@ fun ScanView(
 
 /** Darkens everything but a window, marks its corners, and sweeps a line of sun across it. */
 @Composable
-private fun Finder(mood: ScanMood, top: Float) {
+private fun Finder(mood: ScanMood, top: Float, tall: Float) {
     val still = LocalStill.current
     val sweep = if (still) .5f else {
         val t by rememberInfiniteTransition(label = "finder").animateFloat(
@@ -151,7 +158,7 @@ private fun Finder(mood: ScanMood, top: Float) {
     )
     Canvas(Modifier.fillMaxSize()) {
         val u = size.width / 360f
-        val w = Rect(60 * u, top * u, 300 * u, (top + 270) * u)
+        val w = Rect(60 * u, top * u, 300 * u, (top + tall) * u)
         val hole = Path().apply { addRoundRect(RoundRect(w, CornerRadius(26 * u))) }
         clipPath(hole, ClipOp.Difference) { drawRect(Color(0xFF071015), alpha = .56f) }
         corners(w, u, frame)

@@ -2,6 +2,7 @@ package com.amrit.jaago.ui
 
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.WakeEvent
+import kotlin.math.abs
 import java.util.Calendar
 
 /** What the wake-up log says about one day. */
@@ -17,6 +18,9 @@ class Rhythm(val usual: Int, val within: Int, val recent: List<Int>)
 
 /** Numbers derived from the wake-up log. */
 object WakeStats {
+
+    /** Rings this many minutes apart still belong to the same habit. */
+    private const val SAME_ALARM = 40
 
     private fun minuteOf(millis: Long): Int =
         Calendar.getInstance().apply { timeInMillis = millis }.let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
@@ -42,18 +46,21 @@ object WakeStats {
 
     /**
      * The usual time of the first ring, and how close to it the last mornings
-     * were. Null until there are three. Naps in the afternoon do not count.
+     * were. Null until there are three. Naps in the afternoon do not count, and
+     * neither does the day with an alarm of its own, like a late one on Sunday.
      */
     fun rhythm(history: List<WakeEvent>, take: Int = 12): Rhythm? {
         val mornings = history.filter { it.woke }.groupBy { dayKey(it.atMillis) }.values
             .map { day -> day.minByOrNull { it.atMillis }!! }
             .filter { minuteOf(it.firstRingMillis) in 120..719 }
-            .sortedByDescending { it.atMillis }.take(take).reversed()
+            .sortedByDescending { it.atMillis }
         if (mornings.size < 3) return null
-        val rings = mornings.map { minuteOf(it.firstRingMillis) }.sorted()
+        val rings = mornings.take(take).map { minuteOf(it.firstRingMillis) }.sorted()
         val usual = rings[rings.size / 2]
-        val ups = mornings.map { minuteOf(it.upMillis) }
-        val off = ups.map { kotlin.math.abs(it - usual) }.sorted()
+        val ups = mornings.filter { abs(minuteOf(it.firstRingMillis) - usual) <= SAME_ALARM }
+            .take(take).reversed().map { minuteOf(it.upMillis) }
+        if (ups.size < 3) return null
+        val off = ups.map { abs(it - usual) }.sorted()
         return Rhythm(usual, off[((off.size - 1) * .8).toInt()].coerceAtLeast(1), ups)
     }
 

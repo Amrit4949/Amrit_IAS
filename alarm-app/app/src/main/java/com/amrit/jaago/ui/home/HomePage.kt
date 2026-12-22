@@ -180,7 +180,7 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
         }
 
         AlarmMenu(menu, app, is24) { menu = null }
-        NewSheet(adding, app, now, is24) { adding = false }
+        NewSheet(adding, app, is24) { adding = false }
     }
 }
 
@@ -315,7 +315,7 @@ private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onC
             onClose()
             AlarmService.ring(context, alarm.id)
         })
-        OptionRow(R.drawable.ic_lock_fill, "Try it on the lock screen", "Rings in one minute, so you can lock the phone", onClick = {
+        OptionRow(R.drawable.ic_lock_fill, "Try it on the lock screen", "Rings in one minute. Lock it now.", onClick = {
             onClose()
             AlarmScheduler.scheduleTest(context, alarm)
             notices.show("Rings in one minute. Lock your phone now.", R.drawable.ic_lock_fill)
@@ -333,11 +333,11 @@ private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onC
 }
 
 @Composable
-private fun BoxScope.NewSheet(open: Boolean, app: AppState, now: Long, is24: Boolean, onClose: () -> Unit) {
+private fun BoxScope.NewSheet(open: Boolean, app: AppState, is24: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val notices = LocalNotices.current
     Sheet(if (open) Unit else null, onClose = onClose) {
-        OptionRow(R.drawable.ic_alarm_fill, "New alarm", "For mornings. Pick a time and missions", onClick = {
+        OptionRow(R.drawable.ic_alarm_fill, "New alarm", "Pick a time and missions", onClick = {
             onClose()
             app.newAlarm()
         })

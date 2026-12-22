@@ -1,7 +1,6 @@
 package com.amrit.jaago.ui.settings
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -106,7 +105,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
                 R.drawable.ic_person, name.ifBlank { "Your name" }, "So it can greet you by name",
                 onClick = { panel = SettingsPanel.NAME }
             )
-            SwitchRow(R.drawable.ic_bedtime_fill, "Night check", "Tells you in the evening if something is wrong", nightCheck) {
+            SwitchRow(R.drawable.ic_bedtime_fill, "Night check", "Warns you if something is wrong", nightCheck) {
                 nightCheck = it
                 AlarmStore.nightCheck = it
                 NightCheck.plan(context)
@@ -123,7 +122,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
             OptionRow(
                 R.drawable.ic_menu_book, "My own paragraphs",
                 when {
-                    passages.isEmpty() -> "Turn your notes into the typing mission"
+                    passages.isEmpty() -> "Type your notes in the morning"
                     AlarmStore.useCustomPassages -> "${passages.size} saved, used for typing"
                     else -> "${passages.size} saved, not used now"
                 },
