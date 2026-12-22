@@ -1,0 +1,7 @@
+# rendered from the scripts, too large to keep in git
+/art/*.png
+/art/*.npz
+/art/__pycache__/
+/out/
+/boards/
+/ui/node_modules/

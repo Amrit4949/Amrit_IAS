@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="ui.css"><script src="lib.js"></script>
+<style>
+.dev{font-family:Tiro;font-size:27px;line-height:1.25;letter-spacing:0}
+.prog{left:24px;right:24px;top:52px;display:flex;align-items:center;gap:8px}
+.prog i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:rgba(8,20,28,.42);color:var(--snow)}
+.prog i.d{background:var(--leaf);color:#0B2A17}.prog i.n{background:var(--snow);color:#10212A}.prog i.s{background:rgba(255,192,98,.25);color:var(--sun)}
+.prog b{flex:1;height:0;border-top:2.5px dotted rgba(247,241,230,.45)}
+.land{left:0;right:0;bottom:0;background:#0A1820}
+.key{border-radius:22px;background:#152C37;display:grid;place-items:center;font-size:30px;font-weight:600}
+.key.go{background:var(--sun);color:var(--sunk)}.key.dim{background:#0F222B;color:var(--s70)}
+.q{height:62px;border-radius:20px;background:#152C37;display:flex;align-items:center;padding:0 18px;gap:14px;font-size:18px;font-weight:600}
+.q u{width:32px;height:32px;border-radius:50%;background:#26424E;display:grid;place-items:center;text-decoration:none;font-size:15px;font-weight:680}
+.tgt{display:flex;gap:14px;align-items:flex-start;padding:11px 0;font-size:16px;font-weight:580;line-height:1.25}.tgt span{display:block;font-size:14px;color:var(--s50);font-weight:480}
+.tgt .ic{font-size:24px;color:var(--s50)}
+</style>
+<div class="scr" id="ring">
+  <div class="bg" style="background-image:url(../art/him_sky_first.png)"></div>
+  <div class="num lit moonlit" id="r1" style="left:19px;top:196px;padding:8px 0;background-image:linear-gradient(180deg,#FFF9EA 0%,#FFE9C6 40%,#F39A62 88%)">5:00</div>
+  <div class="bg" style="background-image:url(../art/him_land_first.png)"></div>
+  <div class="fade" style="height:380px;background:linear-gradient(180deg,rgba(6,18,30,0),rgba(6,18,30,.55) 30%,rgba(6,18,30,.90) 100%)"></div>
+  <script>document.write(statusbar('5:00',81))</script>
+  <div style="left:24px;top:50px;right:24px"><div class="dev">उत्तिष्ठत जाग्रत</div><div style="font-size:16px;font-weight:520;color:var(--s70)">Arise, awake. It’s Wednesday.</div></div>
+  <svg style="left:0;top:470px" width="360" height="230" viewBox="0 0 360 230"><defs><radialGradient id="g1"><stop offset="0" stop-color="#FFC46B" stop-opacity=".60"/><stop offset=".45" stop-color="#FF9E55" stop-opacity=".22"/><stop offset="1" stop-color="#FF9E55" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="180" cy="128" r="102" fill="url(#g1)"/><g stroke="#FFD79A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M167 27l13-12 13 12" opacity=".35"/><path d="M167 46l13-12 13 12" opacity=".62"/><path d="M167 65l13-12 13 12"/></g>
+    <circle cx="180" cy="128" r="46" fill="#FFC062"/><circle cx="180" cy="128" r="46" fill="none" stroke="#FFE7BC" stroke-width="2.500" opacity=".8"/></svg>
+  <div style="left:0;right:0;top:652px;text-align:center;font-size:22px;font-weight:640;letter-spacing:-.02em">Pull the sun up</div>
+  <div style="left:20px;right:20px;top:706px;height:58px;border-radius:29px;background:rgba(26,49,60,.86);display:flex;align-items:center;justify-content:center;gap:9px;font-size:16.5px;font-weight:600"><i class="ic">snooze</i>Snooze 5 min <span style="color:var(--s50);font-weight:500">+1 question</span></div>
+  <div class="home"></div>
+</div>
+
+<div class="scr" id="light">
+  <div class="bg" style="background-image:url(../art/him_sky_first.png)"></div><div class="bg" style="background-image:url(../art/him_land_first.png)"></div>
+  <div style="left:0;top:0;width:360px;height:800px;background:radial-gradient(circle at 180px 330px,rgba(255,186,98,.36),rgba(255,160,80,.10) 38%,rgba(6,18,30,.0) 60%),linear-gradient(180deg,rgba(6,18,30,.10),rgba(6,18,30,.55) 52%,rgba(6,18,30,.94) 78%)"></div>
+  <script>document.write(statusbar('5:00',81))</script>
+  <div class="prog"><i class="ic f n">lightbulb</i><b></b><i class="ic">calculate</i><b></b><i class="ic">barcode_scanner</i><b></b><i class="ic f s">light_mode</i></div>
+  <svg style="left:40px;top:190px" width="280" height="280" viewBox="0 0 280 280"><defs><clipPath id="cp"><circle cx="140" cy="140" r="104"/></clipPath><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF9A55"/><stop offset="1" stop-color="#FFD98C"/></linearGradient></defs>
+    <g id="rays" stroke="#FFD08A" stroke-width="6" stroke-linecap="round"></g>
+    <circle cx="140" cy="140" r="104" fill="#0D2230" opacity=".78"/>
+    <g clip-path="url(#cp)"><path d="M30 184 C70 168 104 196 142 182 S214 166 250 184 V260 H30 Z" fill="url(#lg)"/><path d="M30 190 C74 206 110 176 150 190 S220 202 250 188 V260 H30 Z" fill="#FFE3AE" opacity=".35"/></g>
+    <circle cx="140" cy="140" r="104" fill="none" stroke="#FFE7BC" stroke-width="3" opacity=".9"/></svg>
+  <div style="left:0;right:0;top:254px;text-align:center;line-height:1"><span class="num" style="font-size:78px;font-weight:640;letter-spacing:-.04em">38</span><div style="font-size:16px;font-weight:600;margin-top:16px;color:var(--snow)">of 120 lux</div></div>
+  <div style="left:24px;right:24px;top:506px;text-align:center"><h1>Switch on the light</h1><div class="sub" style="margin-top:9px">Reach the switch and let the phone see it.<br>The sun fills as the room brightens.</div></div>
+  <div style="left:20px;right:20px;top:706px;height:58px;border-radius:29px;background:rgba(26,49,60,.86);display:flex;align-items:center;justify-content:center;gap:9px;font-size:16.5px;font-weight:600"><i class="ic">bolt</i>Power cut? Do 20 squats</div>
+  <div class="home"></div>
+</div>
+
+<div class="scr" id="maths">
+  <div class="bg" style="background-image:url(../art/him_sky_civil.png)"></div>
+  <div class="num lit moonlit" id="r3" style="left:122px;top:104px;padding:8px 0;background-image:linear-gradient(180deg,#FFFDF5 0%,#FFF1DA 55%,#FFC9A0 100%)">5:01</div>
+  <div class="bg" style="background-image:url(../art/him_land_civil.png);top:-108px"></div>
+  <div class="bg" style="background-image:linear-gradient(180deg,rgba(10,24,32,0) 292px,#0A1820 372px)"></div>
+  <script>document.write(statusbar('5:01',81))</script>
+  <div class="prog"><i class="ic d">check</i><b></b><i class="ic n">calculate</i><b></b><i class="ic">barcode_scanner</i><b></b><i class="ic f s">light_mode</i></div>
+  <div style="left:24px;right:24px;top:362px;display:flex;justify-content:space-between;font-size:15px;font-weight:560;color:var(--s70)"><span>Question 2 of 3</span><span>Hard</span></div>
+  <div class="num" id="mq" style="left:24px;top:396px;color:var(--snow);line-height:.9">47×8−129</div>
+  <div style="left:24px;right:24px;top:462px;height:50px;display:flex;align-items:center;font-size:40px;font-weight:640;color:var(--sun);letter-spacing:-.02em">24<span style="width:3px;height:36px;border-radius:2px;background:var(--sun);margin-left:4px"></span></div>
+  <div style="left:20px;right:20px;bottom:26px;height:248px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="kp"></div>
+  <div class="home"></div>
+</div>
+
+<div class="scr" id="quiz">
+  <div class="bg" style="background-image:url(../art/him_sky_civil.png)"></div>
+  <div class="num lit moonlit" id="r4" style="left:122px;top:104px;padding:8px 0;background-image:linear-gradient(180deg,#FFFDF5 0%,#FFF1DA 55%,#FFC9A0 100%)">5:02</div>
+  <div class="bg" style="background-image:url(../art/him_land_civil.png);top:-108px"></div>
+  <div class="bg" style="background-image:linear-gradient(180deg,rgba(10,24,32,0) 292px,#0A1820 372px)"></div>
+  <script>document.write(statusbar('5:02',81))</script>
+  <div class="prog"><i class="ic d">check</i><b></b><i class="ic n">quiz</i><b></b><i class="ic">barcode_scanner</i><b></b><i class="ic f s">light_mode</i></div>
+  <div style="left:24px;right:20px;top:352px"><div style="font-size:15px;font-weight:560;color:var(--s70);margin-bottom:8px">Polity, 1 of 2</div><div style="font-size:21px;font-weight:620;line-height:1.26;letter-spacing:-.015em">Which Article lets a citizen move the Supreme Court directly to enforce Fundamental Rights?</div></div>
+  <div style="left:20px;right:20px;top:496px;display:grid;gap:8px"><div class="q"><u>A</u>Article 14</div><div class="q"><u>B</u>Article 21</div><div class="q" style="background:var(--leaf);color:#0B2A17"><u style="background:#0B2A17;color:var(--leaf)">C</u>Article 32<i class="ic f" style="margin-left:auto">check_circle</i></div><div class="q"><u>D</u>Article 226</div></div>
+  <div class="home"></div>
+</div>
+
+<div class="scr" id="morning">
+  <div class="bg" style="background-image:url(../art/him_sky_morning.png)"></div>
+  <div class="num lit" id="r5" style="left:19px;top:126px;padding:8px 0;background-image:linear-gradient(180deg,#0F3A55 0%,#1B4C68 55%,#7FA0AC 100%)">5:06</div>
+  <div class="bg" style="background-image:url(../art/him_land_morning.png)"></div>
+  <div class="fade" style="height:400px;background:linear-gradient(180deg,rgba(14,32,38,0),rgba(14,32,38,.70) 26%,#0E2026 46%)"></div>
+  <script>document.write(statusbar('5:06',81,'#0F3044'))</script>
+  <div style="left:24px;top:52px;right:24px;color:#0F3044"><h1>Good morning</h1></div>
+  <div style="left:24px;right:20px;top:426px;display:flex;justify-content:space-between"><div><div style="font-size:30px;font-weight:660;letter-spacing:-.03em;line-height:1">6 min</div><div style="font-size:14px;color:var(--s70);margin-top:4px">to get up</div></div><div><div style="font-size:30px;font-weight:660;letter-spacing:-.03em;line-height:1">14</div><div style="font-size:14px;color:var(--s70);margin-top:4px">mornings in a row</div></div><div><div style="font-size:30px;font-weight:660;letter-spacing:-.03em;line-height:1">5 h 40</div><div style="font-size:14px;color:var(--s70);margin-top:4px">slept</div></div></div>
+  <div style="left:24px;right:20px;top:512px"><div style="font-size:18px;font-weight:660;letter-spacing:-.01em;margin-bottom:3px">Today, as you planned last night</div>
+   <div class="tgt"><i class="ic">radio_button_unchecked</i><div>Polity: Fundamental Rights<span>2 h, before breakfast</span></div></div>
+   <div class="tgt" style="padding-top:5px"><i class="ic">radio_button_unchecked</i><div>GS-2: write two answers<span>40 min</span></div></div>
+   <div class="tgt" style="padding-top:5px"><i class="ic">radio_button_unchecked</i><div>Current affairs notes<span>45 min</span></div></div></div>
+  <div class="btn" style="left:20px;right:20px;bottom:30px"><i class="ic f">play_arrow</i>Start first session</div>
+  <div class="home"></div>
+</div>
+<script>
+kp.innerHTML=['1','2','3','4','5','6','7','8','9'].map(k=>`<div class="key">${k}</div>`).join('')+'<div class="key dim"><i class="ic" style="font-size:26px">backspace</i></div><div class="key">0</div><div class="key go"><i class="ic" style="font-size:30px;font-weight:600">check</i></div>';
+(()=>{let s='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2-Math.PI/2,on=i<8;s+=`<line x1="${140+118*Math.cos(a)}" y1="${140+118*Math.sin(a)}" x2="${140+(on?133:127)*Math.cos(a)}" y2="${140+(on?133:127)*Math.sin(a)}" opacity="${on?1:.28}"/>`}rays.innerHTML=s})();
+document.fonts.ready.then(()=>{fitNum(r1,322,240,620);fitNum(r3,218,150,640);fitNum(r4,218,150,640);fitNum(r5,322,240,620);fitNum(mq,298,62,640)});
+</script>

@@ -1,0 +1,15 @@
+@font-face{font-family:GSF;src:url(node_modules/@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-full-normal.woff2) format('woff2');font-weight:1 1000;font-stretch:25% 151%}
+@font-face{font-family:Tiro;src:url(node_modules/@fontsource/tiro-devanagari-sanskrit/files/tiro-devanagari-sanskrit-devanagari-400-normal.woff2) format('woff2')}
+@font-face{font-family:Sym;src:url(node_modules/material-symbols/material-symbols-rounded.woff2) format('woff2');font-weight:100 700}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{--ink:#08131A;--land:#0B1920;--l2:#12242D;--l3:#1B323D;--l4:#27434F;--snow:#F7F1E6;--s70:rgba(247,241,230,.72);--s50:rgba(247,241,230,.52);--s20:rgba(247,241,230,.18);--sun:#FFC062;--sunk:#2A1803;--rose:#FF9477;--leaf:#A5D6AE}
+body{background:#000;font-family:GSF,sans-serif;font-variation-settings:'ROND' 100;color:var(--snow)}
+.scr{position:relative;width:360px;height:800px;overflow:hidden;background:var(--land);font-size:15px;line-height:1.3;letter-spacing:-.005em}
+.scr>*{position:absolute}
+.bg{left:0;top:0;width:360px;height:800px;background-size:360px 800px}
+.num{font-family:GSF;font-variation-settings:'ROND' 100,'opsz' 144;line-height:.72;white-space:nowrap;letter-spacing:-.03em;font-feature-settings:'tnum' 0}
+.ic{font-family:Sym;font-weight:400;font-size:24px;line-height:1;display:inline-block;font-variation-settings:'FILL' 0,'GRAD' 0,'opsz' 24;letter-spacing:0;font-style:normal;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:'liga'}
+.ic.f{font-variation-settings:'FILL' 1,'GRAD' 0,'opsz' 24}
+.sb{left:0;right:0;top:0;height:36px;padding:0 18px 0 22px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;z-index:9}
+.sb .r{display:flex;gap:5px;align-items:center}.sb .ic{font-size:16px}
+.home{left:126px;bottom:7px;width:108px;height:4px;border-radius:4px;background:currentColor;opacity:.75;z-index:9}

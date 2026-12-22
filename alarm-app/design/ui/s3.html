@@ -1,0 +1,97 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="ui.css"><script src="lib.js"></script>
+<style>
+.prog{left:24px;right:24px;top:52px;display:flex;align-items:center;gap:8px}
+.prog i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:rgba(8,20,28,.42);color:var(--snow)}
+.prog i.d{background:var(--leaf);color:#0B2A17}.prog i.n{background:var(--snow);color:#10212A}.prog i.s{background:rgba(255,192,98,.25);color:var(--sun)}
+.prog b{flex:1;height:0;border-top:2.5px dotted rgba(247,241,230,.45)}
+.kb{left:0;right:0;bottom:0;height:252px;background:#0F222B;padding:9px 4px 0}
+.kb div{display:flex;justify-content:center;gap:5px;margin-bottom:8px}.kb u{text-decoration:none;height:44px;width:30.4px;border-radius:9px;background:#23404C;display:grid;place-items:center;font-size:19px;font-weight:520}
+.kb u.w{width:46px;background:#17303B}.kb u.sp{width:170px}.kb u.go{width:62px;background:var(--sun);color:var(--sunk);border-radius:22px}
+.fd{width:56px;text-align:center;font-size:13px;font-weight:560;color:var(--s70)}.fd div{height:124px;border-radius:28px;background:#1A2F3A;position:relative;overflow:hidden;margin-bottom:7px}
+.fd div b{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#FFB9A0,#E8849A)}.fd .ic{position:absolute;left:0;right:0;bottom:14px;font-size:26px;color:#2A1420}.fd.z .ic{color:var(--s50)}#sleep .fd div{background:#2B2C45}
+.snd{display:flex;align-items:center;gap:14px;height:58px}.snd .p{width:44px;height:44px;border-radius:50%;background:#17313C;display:grid;place-items:center}.snd b{display:block;font-size:16px;font-weight:600;line-height:1.2}.snd span{font-size:13.5px;color:var(--s50)}
+.sect{font-size:14px;font-weight:620;color:var(--s70)}
+</style>
+<div class="scr" id="type">
+  <div class="bg" style="background-image:url(../art/him_sky_civil.png)"></div>
+  <div class="num lit moonlit" id="t1" style="left:122px;top:98px;padding:8px 0;background-image:linear-gradient(180deg,#FFFDF5 0%,#FFF1DA 55%,#FFC9A0 100%)">5:03</div>
+  <div class="bg" style="background-image:url(../art/him_land_civil.png);top:-146px"></div>
+  <div class="bg" style="background-image:linear-gradient(180deg,rgba(10,24,32,0) 222px,#0A1820 304px)"></div>
+  <script>document.write(statusbar('5:03',81))</script>
+  <div class="prog"><i class="ic d">check</i><b></b><i class="ic n">keyboard</i><b></b><i class="ic">barcode_scanner</i><b></b><i class="ic f s">light_mode</i></div>
+  <div style="left:24px;right:24px;top:300px;display:flex;justify-content:space-between;font-size:15px;font-weight:560;color:var(--s70)"><span>The Preamble</span><span>Hard</span></div>
+  <div style="left:24px;right:18px;top:329px;font-size:20.5px;font-weight:600;line-height:1.36;letter-spacing:-.01em;color:rgba(247,241,230,.42)"><span style="color:var(--snow)">WE, THE PEOPLE OF INDIA, having solemnly resolved to constitute In</span><span style="border-left:2.5px solid var(--sun);padding-left:1px">dia into a SOVEREIGN SOCIALIST SECULAR DEMOCRATIC REPUBLIC and to secure to all its citizens:</span></div>
+  <div style="left:24px;right:24px;top:524px;height:6px;border-radius:3px;background:#1B323D"><div style="width:43%;height:6px;border-radius:3px;background:var(--sun)"></div></div>
+  <div class="kb"><div>${'qwertyuiop'}</div></div>
+</div>
+
+<div class="scr" id="scan" style="background:#0A0F12">
+  <svg style="left:0;top:0" width="360" height="800" viewBox="0 0 360 800"><defs>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C6A68"/><stop offset=".5" stop-color="#3A4748"/><stop offset="1" stop-color="#182226"/></linearGradient>
+    <filter id="b1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter><filter id="b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.45"/></filter>
+    <radialGradient id="lamp" cx=".22" cy=".10" r=".75"><stop offset="0" stop-color="#FFE3B0" stop-opacity=".85"/><stop offset=".35" stop-color="#FFC98A" stop-opacity=".30"/><stop offset="1" stop-color="#FFC98A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ct" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9F3EF"/><stop offset=".7" stop-color="#CFE0DB"/><stop offset="1" stop-color="#9FB5B1"/></linearGradient></defs>
+    <rect width="360" height="800" fill="url(#w)"/><g filter="url(#b1)"><g stroke="#2E3A3C" stroke-width="5" opacity=".65"><path d="M0 120H360M0 270H360M0 420H360M80 0V480M200 0V480M320 0V480"/></g>
+      <rect x="-20" y="560" width="400" height="34" fill="#C9C2B4"/><rect x="-20" y="594" width="400" height="230" fill="#20292B"/>
+      <rect x="6" y="380" width="58" height="184" rx="18" fill="#2E7B8B"/><rect x="18" y="346" width="34" height="40" rx="8" fill="#E8E3D6"/>
+      <rect x="292" y="330" width="70" height="236" rx="20" fill="#C86A4A"/><rect x="306" y="292" width="42" height="44" rx="9" fill="#2A2F33"/></g>
+    <rect width="360" height="800" fill="url(#lamp)"/>
+    <g transform="rotate(-5 180 420)" filter="url(#b2)"><path d="M52 318H308V532H52Z" fill="url(#ct)"/><path d="M52 318H308V356H52Z" fill="#157A78"/><text x="70" y="345" font-size="21" font-weight="720" fill="#F2FBF8" font-family="GSF" style="font-variation-settings:'ROND' 100">Mint paste 150 g</text>
+      <rect x="96" y="378" width="172" height="128" rx="6" fill="#fff"/><g id="bars" fill="#101517"></g><text x="182" y="498" text-anchor="middle" font-size="14.500" font-weight="560" fill="#101517" font-family="GSF" letter-spacing="1.200">8 901030 865275</text></g>
+    <path d="M0 0H360V800H0ZM60 318a26 26 0 0 1 26-26H274a26 26 0 0 1 26 26V536a26 26 0 0 1-26 26H86a26 26 0 0 1-26-26Z" fill="#071015" fill-rule="evenodd" opacity=".56"/>
+    <path d="M60 352V318a26 26 0 0 1 26-26h34M240 292h34a26 26 0 0 1 26 26v34M300 502v34a26 26 0 0 1-26 26h-34M120 562H86a26 26 0 0 1-26-26v-34" stroke="#FFF6E2" stroke-width="5.500" fill="none" stroke-linecap="round"/>
+    <rect x="72" y="425" width="216" height="3.500" rx="1.750" fill="#FFC062"/><rect x="72" y="398" width="216" height="28" fill="#FFC062" opacity=".16"/></svg>
+  <script>document.write(statusbar('5:05',81))</script>
+  <div class="prog"><i class="ic d">check</i><b></b><i class="ic d">check</i><b></b><i class="ic n">barcode_scanner</i><b></b><i class="ic f s">light_mode</i></div>
+  <div style="left:24px;right:24px;top:128px;text-align:center"><h1 style="font-size:31px">Scan the toothpaste</h1><div class="sub" style="margin-top:8px;color:rgba(247,241,230,.86)">On your bathroom shelf</div></div>
+  <div style="left:0;right:0;top:620px;display:flex;justify-content:center"><div style="width:68px;height:68px;border-radius:50%;background:rgba(12,24,30,.78);display:grid;place-items:center"><i class="ic f" style="font-size:30px">flashlight_on</i></div></div>
+  <div style="left:0;right:0;top:716px;text-align:center;font-size:15px;font-weight:560;color:rgba(247,241,230,.8)">Lost the pack? Use another mission</div>
+  <div class="home"></div>
+</div>
+
+<div class="scr" id="sound" style="background:#0A1820">
+  <script>document.write(statusbar('10:50',84))</script>
+  <div style="left:12px;top:44px"><i class="ic ib">arrow_back</i></div>
+  <div style="left:24px;top:92px"><h1>Gentle, then serious</h1></div>
+  <svg style="left:0;top:136px" width="360" height="206" viewBox="0 0 360 206" id="curve"></svg>
+  <div style="left:24px;right:20px;top:356px"><div class="sect">For the first minute</div>
+    <div class="snd"><div class="p" style="background:var(--sun);color:var(--sunk)"><i class="ic f">pause</i></div><div style="flex:1"><b>Temple bells</b><svg width="190" height="16" viewBox="0 0 190 16" id="wv1"></svg></div><i class="ic f" style="color:var(--sun)">check_circle</i></div>
+    <div class="snd"><div class="p"><i class="ic f">play_arrow</i></div><div style="flex:1"><b>Raga Bhairav</b><span>Tanpura and flute, for daybreak</span></div></div></div>
+  <div style="left:24px;right:20px;top:512px"><div class="sect">If you are still in bed</div>
+    <div class="snd"><div class="p"><i class="ic f">play_arrow</i></div><div style="flex:1"><b>Siren</b><span>Low, rough tone for deep sleep</span></div><i class="ic f" style="color:var(--rose)">check_circle</i></div></div>
+  <div style="left:24px;right:20px;top:616px;display:grid;gap:4px">
+    <div class="snd" style="height:48px"><i class="ic" style="width:26px">record_voice_over</i><b style="flex:1">Speak the time and targets</b><div class="tg"></div></div>
+    <div class="snd" style="height:48px"><i class="ic" style="width:26px">flash_on</i><b style="flex:1">Flash the torch</b><div class="tg"></div></div>
+    <div class="snd" style="height:48px"><i class="ic" style="width:26px">headset_off</i><b style="flex:1">Speaker, not earphones</b><div class="tg"></div></div></div>
+  <div class="home"></div>
+</div>
+
+<div class="scr" id="sleep">
+  <div class="bg" style="background-image:url(../art/him_sky_dusk.png)"></div>
+  <div class="num lit duskl" id="t2" style="left:19px;top:160px;padding:8px 0">10:00</div>
+  <div class="bg" style="background-image:url(../art/him_land_dusk.png)"></div>
+  <div class="fade" style="background:linear-gradient(180deg,rgba(18,18,30,0),rgba(18,18,30,.70) 24%,#12131F 46%)"></div>
+  <script>document.write(statusbar('8:55',71))</script>
+  <div class="hd"><div><b>Lights out</b><span>7 hours before 5:00</span></div><i class="ic ib" style="color:var(--s70)">tune</i></div>
+  <div class="rings"><div><b>1 h 5 min from now</b><span>You are 40 minutes short this week</span></div></div>
+  <div style="left:20px;right:20px;top:494px;display:flex;justify-content:space-between"><div class="fd"><div><b style="height:72%"></b><i class="ic f">rainy</i></div>Rain</div><div class="fd"><div><b style="height:38%"></b><i class="ic f">water</i></div>River</div><div class="fd"><div><b style="height:55%"></b><i class="ic f">music_note</i></div>Tanpura</div><div class="fd z"><div><b style="height:0"></b><i class="ic f">forest</i></div>Forest</div><div class="fd z"><div><b style="height:0"></b><i class="ic f">mode_fan</i></div>Fan</div></div>
+  <div class="btn" style="left:20px;right:20px;top:654px;height:50px;font-size:16.5px;background:#FFB9A0;color:#33141C"><i class="ic f">bedtime</i>Wind down for 30 minutes</div>
+  <div class="nav" style="background:#272A40;bottom:22px"><div><i class="ic">alarm</i></div><div class="on"><i class="ic f">bedtime</i>Sleep</div><div><i class="ic">wb_twilight</i></div></div><div class="add" style="bottom:22px;background:#3B3C5C;color:var(--snow)"><i class="ic" style="font-size:27px;font-weight:400">nightlight</i></div><div class="home"></div>
+</div>
+
+<div class="scr" id="bedside" style="background:#03080D">
+  <div class="bg" style="background-image:url(../art/hanleF.png);opacity:.86"></div>
+  <div class="num" id="t3" style="left:20px;top:86px;padding:8px 0;color:#F0B173;opacity:.92">11:42</div>
+  <div style="left:24px;right:24px;bottom:34px;display:flex;justify-content:space-between;align-items:flex-end;color:#D9A271"><div><div style="font-size:21px;font-weight:560">Rings at 5:00</div><div style="font-size:14.5px;opacity:.75;font-weight:460">5 h 18 min of sleep left</div></div><div style="display:flex;align-items:center;gap:5px;font-size:15px;font-weight:560"><i class="ic f" style="font-size:20px">bolt</i>92%</div></div>
+</div>
+<script>
+document.querySelector('.kb').innerHTML=['qwertyuiop','asdfghjkl'].map(r=>`<div>${[...r].map(k=>`<u>${k}</u>`).join('')}</div>`).join('')+`<div><u class="w"><i class="ic" style="font-size:21px">shift</i></u>${[...'zxcvbnm'].map(k=>`<u>${k}</u>`).join('')}<u class="w"><i class="ic" style="font-size:21px">backspace</i></u></div><div><u class="w">?12</u><u>,</u><u class="sp"></u><u>.</u><u class="go"><i class="ic">keyboard_return</i></u></div>`;
+(()=>{let s='',x=108;const w=[3,1.5,2,4,1.5,3,1.5,5,2,1.5,3,1.5,4,1.5,2,3,1.5,4.5,1.5,2,3,1.5,2,4,1.5,3];w.forEach((q,i)=>{s+=`<rect x="${x}" y="388" width="${q}" height="96"/>`;x+=q+(i%3===0?3.4:i%3===1?2:2.8)});bars.innerHTML=s})();
+(()=>{let s='';for(let i=0;i<48;i++){const v=2+13*Math.exp(-((i%16)/5.5))*(.7+.3*Math.sin(i*2.3))*(i%16<13?1:.3);s+=`<rect x="${i*4}" y="${8-v/2}" width="2.2" height="${v}" rx="1.1" fill="#FFC062" opacity="${i<17?1:.38}"/>`}wv1.innerHTML=s})();
+// loudness curve
+(()=>{const X=t=>24+t/3*312,Y=v=>166-v*132;const f=t=>t<1?.08+.44*Math.pow(t,1.35):t<1.12?.52+(t-1)/.12*.46:.98;let d='';for(let t=0;t<=3.001;t+=.02)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1);
+curve.innerHTML=`<defs><linearGradient id="ca" x1="0" x2="1"><stop offset="0" stop-color="#FFC062"/><stop offset=".33" stop-color="#FFC062"/><stop offset=".40" stop-color="#FF9477"/><stop offset="1" stop-color="#FF9477"/></linearGradient></defs><path d="${d}L336 166L24 166Z" fill="url(#ca)" opacity=".16"/><rect x="24" y="166" width="312" height="1" fill="#F7F1E6" opacity=".22"/><path d="${d}" stroke="url(#ca)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="${X(.36)}" cy="${Y(f(.36))}" r="7" fill="#FFC062" stroke="#0A1820" stroke-width="3"/>
+<g font-size="13.500" font-weight="560" fill="#F7F1E6" font-family="GSF" style="font-variation-settings:'ROND' 100"><text x="24" y="188" opacity=".6">5:00</text><text x="${X(1)}" y="188" text-anchor="middle" opacity=".6">5:01</text><text x="${X(2)}" y="188" text-anchor="middle" opacity=".6">5:02</text><text x="336" y="188" text-anchor="end" opacity=".6">5:03</text><text x="336" y="24" text-anchor="end" font-size="15" font-weight="620">Siren, full volume</text><text x="24" y="${Y(.62)}" font-size="15" font-weight="620">Temple bells</text></g>`})();
+document.fonts.ready.then(()=>{fitNum(t1,218,132,640);fitNum(t2,322,240,560);fitNum(t3,320,250,150)});
+</script>

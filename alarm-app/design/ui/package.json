@@ -1,0 +1,10 @@
+{
+  "name": "arise-design",
+  "private": true,
+  "description": "Mock-up screens and plan boards for the Arise redesign",
+  "dependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
+    "@fontsource/tiro-devanagari-sanskrit": "^5.3.1",
+    "material-symbols": "^0.51.0"
+  }
+}

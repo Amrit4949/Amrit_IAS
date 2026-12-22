@@ -1,0 +1,103 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="boards.css"><script src="lib.js"></script><script src="missions.js"></script><script src="icon.js"></script>
+<style>
+#b1{height:1920px}#b1 .f{position:absolute;left:0;top:-250px;width:1080px;height:2400px;background-size:cover}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:42px 34px;margin-top:58px}.mg .a{height:236px;border-radius:52px;overflow:hidden;margin-bottom:18px}.mg svg{width:100%;height:100%;display:block}.mg b{font-size:37px;font-weight:660;letter-spacing:-.025em;line-height:1.1;display:block;margin-bottom:7px}.mg span{font-size:29px;line-height:1.28;color:rgba(247,241,230,.74);display:block}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:28px}.pl>div{height:760px;border-radius:52px;position:relative;overflow:hidden;background-size:cover}.pl>div>div{position:absolute;left:0;right:0;bottom:0;padding:120px 34px 32px;background:linear-gradient(180deg,rgba(6,16,22,0),rgba(6,16,22,.80));color:var(--snow)}.pl b{font-size:45px;font-weight:680;letter-spacing:-.03em;display:block;line-height:1.08}.pl span{font-size:29px;line-height:1.28;color:rgba(247,241,230,.86);display:block;margin-top:7px}
+.tb{display:grid;grid-template-columns:1fr 204px 196px 204px;font-size:31px;margin-top:50px;line-height:1.22}.tb>div{padding:23px 10px 23px 0;border-bottom:1.5px solid rgba(18,48,63,.15);display:flex;align-items:center;font-weight:560}.tb .h{font-size:29px;font-weight:660;align-items:flex-end;padding-top:0}.tb .c{justify-content:center;text-align:center;padding-right:0;font-weight:560}.tb .n{background:#12303F;color:var(--snow);border-bottom-color:rgba(255,255,255,.12);font-weight:640}.tb .y{font-size:44px;font-weight:640}.tb .no{color:rgba(18,48,63,.50)}
+.stg{display:flex;gap:34px;align-items:flex-start;padding:34px 0;border-bottom:1.5px solid rgba(18,48,63,.16)}.stg i{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:46px;font-weight:700}.stg b{font-size:43px;font-weight:680;letter-spacing:-.03em;display:block;line-height:1.1}.stg span{font-size:31px;line-height:1.34;color:rgba(18,48,63,.80);display:block;margin-top:9px}
+.dc{background:#12303F;color:var(--snow);border-radius:48px;padding:40px 42px;margin-top:26px}.dc b{font-size:40px;font-weight:670;letter-spacing:-.025em;display:block;line-height:1.12}.dc span{font-size:31px;color:rgba(247,241,230,.80);display:block;margin-top:10px;line-height:1.34}
+</style>
+
+<section class="b" id="b1">
+  <div class="f" style="background-image:url(../art/him_sky_civil.png)"></div>
+  <div class="num lit" id="wm" style="position:absolute;left:56px;top:258px;padding:80px 0 20px;background-image:linear-gradient(180deg,#FFFDF5 0%,#FFF1DA 50%,#FFBE92 100%)">Arise</div>
+  <div class="f" style="background-image:url(../art/him_land_civil.png)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,22,30,0) 1000px,rgba(9,22,30,.72) 1290px,#0A1820 1560px)"></div>
+  <div style="position:absolute;left:64px;top:70px;display:flex;align-items:center;gap:26px"><div style="width:124px;height:124px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.28))" class="icn"></div><div style="font-family:Tiro;font-size:60px;line-height:1.2;letter-spacing:0">उत्तिष्ठत जाग्रत</div></div>
+  <div style="position:absolute;left:64px;right:64px;bottom:76px"><h2 style="font-size:100px">The time rises<br>with the sun</h2><div class="lead" style="font-size:40px">Your alarm stands inside a living landscape. Each mission you solve lifts the sun, until it is morning and you are up.</div><div style="font-size:31px;color:rgba(247,241,230,.62);margin-top:34px;font-weight:520">Design plan for your approval</div></div>
+</section>
+
+<section class="b" id="b2"><div class="in">
+  <h2>Home follows<br>the real sky</h2><div class="lead">Open it at night and there are stars. Open it at sunrise and the peaks are lit.</div>
+  <div class="row2" style="margin-top:62px;align-items:center;gap:52px"><div class="ph" style="--w:548px"><img src="../out/home.png"></div>
+   <div><div class="co"><b>Time behind the peaks</b><span>Big enough to read from across the room. It climbs higher as the hour gets closer.</span></div><div class="co"><b>A green “Ready”</b><span>Appears each night once battery, volume and permissions have been checked.</span></div><div class="co"><b>The path to the sun</b><span>Your missions, in the order you will face them.</span></div><div class="co" style="margin:0"><b>Sun and moon switches</b><span>On is a sunrise. Off is a set moon.</span></div></div></div>
+  <div class="row3" style="margin-top:76px"><div><div class="ph" style="--w:296px"><img src="../out/h_dawn.png"></div><div class="cap" style="text-align:center;margin-top:22px"><b>5:40 am</b></div></div><div><div class="ph" style="--w:296px"><img src="../out/h_noon.png"></div><div class="cap" style="text-align:center;margin-top:22px"><b>1:18 pm</b></div></div><div><div class="ph" style="--w:296px"><img src="../out/h_dusk.png"></div><div class="cap" style="text-align:center;margin-top:22px"><b>7:14 pm</b></div></div></div>
+</div></section>
+
+<section class="b" id="b3" style="background:#0B1C27"><div class="in">
+  <h2>Slide the sun<br>to set the time</h2><div class="lead">The sky changes under your finger, so you see how early that hour really is.</div>
+  <div class="row3" style="margin-top:58px"><div class="crop" style="--w:302px;height:436px"><img src="../out/set_a.png"></div><div class="crop" style="--w:302px;height:436px"><img src="../out/set_b.png"></div><div class="crop" style="--w:302px;height:436px"><img src="../out/set_c.png"></div></div>
+  <div class="row2" style="margin-top:76px;align-items:flex-start;justify-content:space-between"><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/set.png"></div><div class="cap" style="margin-top:30px"><b>Everything on one screen</b><span>Days, missions, sound, snooze and place. Tap the big time if you prefer to type it. Sunrise is worked out for your city, without internet.</span></div></div>
+  <div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/tweak.png"></div><div class="cap" style="margin-top:30px"><b>Only tomorrow <span class="new" style="display:inline-block;color:var(--sunk)">New</span></b><span>Late night? Move or skip a single day, or pause for a trip. Your routine comes back by itself.</span></div></div></div>
+</div></section>
+
+<section class="b" id="b4"><div class="in">
+  <h2>12 missions</h2><div class="lead">Today the app has 3. Put up to five on one alarm, in any order, and change the mix when it gets too easy.</div>
+  <div class="mg" id="mg"></div>
+</div></section>
+
+<section class="b" id="b5" style="background:#0B1C27"><div class="in">
+  <h2>Missions,<br>up close</h2><div class="lead">Large targets and few words, because you are half asleep.</div>
+  <div class="row2" style="margin-top:58px;justify-content:space-between"><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/light.png"></div><div class="cap" style="margin-top:30px"><b>Switch on the light</b><span>The phone feels the room get brighter. You have to leave the bed to do it.</span></div></div><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/quiz.png"></div><div class="cap" style="margin-top:30px"><b>Prelims-style quiz</b><span>Polity, history, geography, economy. Wrong ones return another morning.</span></div></div></div>
+  <div class="row3" style="margin-top:70px"><div style="width:296px"><div class="ph" style="--w:296px"><img src="../out/maths.png"></div><div class="cap" style="margin-top:24px"><b style="font-size:35px">Maths</b><span style="font-size:29px">Easy, medium or hard</span></div></div><div style="width:296px"><div class="ph" style="--w:296px"><img src="../out/type.png"></div><div class="cap" style="margin-top:24px"><b style="font-size:35px">Type it out</b><span style="font-size:29px">The Preamble, or your own notes</span></div></div><div style="width:296px"><div class="ph" style="--w:296px"><img src="../out/scan.png"></div><div class="cap" style="margin-top:24px"><b style="font-size:35px">Barcode</b><span style="font-size:29px">Scan the pack you chose at night</span></div></div></div>
+</div></section>
+
+<section class="b" id="b6" style="background:linear-gradient(180deg,#07131F,#0C2436 60%,#123447)"><div class="in">
+  <h2>Solve a mission,<br>raise the sun</h2><div class="lead">It fills the screen even when the phone is locked.</div>
+  <div class="row2" style="margin-top:58px;gap:44px"><div class="ph" style="--w:560px"><img src="../out/ring.png"></div><div style="display:flex;flex-direction:column;justify-content:space-between;width:348px"><div class="crop" style="--w:348px;height:392px"><img src="../out/q2.png"></div><div class="crop" style="--w:348px;height:392px"><img src="../out/q3.png"></div><div class="crop" style="--w:348px;height:392px"><img src="../out/q4.png"></div></div></div>
+  <div class="row2" style="margin-top:78px;gap:48px;align-items:center"><div class="ph" style="--w:430px"><img src="../out/sound.png"></div><div><div class="co"><b>Soft, then serious <span class="new" style="display:inline-block;color:var(--sunk)">New</span></b><span>One minute of melody. If you are still in bed, a low, rough siren at full volume.</span></div><div class="co"><b>Tuned for deep sleep</b><span>In smoke-alarm studies, a low 520 Hz tone woke people from deep sleep better than a high-pitched one.</span></div><div class="co"><b>Snooze has a price</b><span>Each snooze adds one more question.</span></div><div class="co" style="margin:0"><b>Torch and voice</b><span>The torch flashes, and it speaks the time and your targets.</span></div></div></div>
+</div></section>
+
+<section class="b lt" id="b7" style="background:linear-gradient(180deg,#A9D2E8,#F3E9D6 62%,#F7EFDF)"><div class="in">
+  <h2>Then the day<br>begins</h2><div class="lead">The alarm does not just stop. It hands you your morning.</div>
+  <div class="row2" style="margin-top:58px;justify-content:space-between"><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/morning.png"></div><div class="cap" style="margin-top:32px"><b>Good morning</b><span>The targets you wrote last night are waiting. One tap starts your first study session.</span></div></div><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/check.png"></div><div class="cap" style="margin-top:32px"><b>Still up?</b><span>Five minutes later it checks on you. No answer in 100 seconds, and the alarm rings again. Alarmy charges for this.</span></div></div></div>
+</div></section>
+
+<section class="b" id="b8" style="background:linear-gradient(180deg,#2B2A4A,#17182B 55%,#0B0D18)"><div class="in">
+  <h2>A quiet way<br>into the night</h2><div class="lead">Getting up at 5:00 starts with sleeping on time.</div>
+  <div class="row2" style="margin-top:58px;justify-content:space-between"><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/sleep.png"></div><div class="cap" style="margin-top:32px"><b>Lights out</b><span>It works back from your alarm and tells you when to sleep. Mix rain, river and tanpura. The sound fades out by itself.</span></div></div><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/bedside.png"></div><div class="cap" style="margin-top:32px"><b>Bedside clock</b><span>A thin, dim clock under the Milky Way while the phone charges beside you.</span></div></div></div>
+</div></section>
+
+<section class="b lt" id="b9" style="background:linear-gradient(180deg,#F6C9A4,#F7E3C8 34%,#F7EFDF)"><div class="in">
+  <h2>Every morning<br>leaves a colour</h2><div class="lead">Each day is painted with the sky at the minute you got up. Early days glow. Missed days stay empty.</div>
+  <div class="row2" style="margin-top:58px;justify-content:space-between"><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/mornings.png"></div><div class="cap" style="margin-top:32px"><b>Sky calendar</b><span>It rewards a steady hour, not only a streak. Studies of students link regular sleep with better grades.</span></div></div><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/dawns.png"></div><div class="cap" style="margin-top:32px"><b>Places you earn</b><span>Every seven mornings a new place opens. Your own photo works too.</span></div></div></div>
+</div></section>
+
+<section class="b" id="b10"><div class="in" style="padding-bottom:64px">
+  <h2>Six dawns<br>of India</h2><div class="lead" style="margin-bottom:52px">Original artwork made for this app. Each one changes from night to day.</div>
+  <div class="pl"><div style="background:url(../art/him_land_civil.png) 50% 40%/cover,url(../art/him_sky_civil.png) 50% 40%/cover"><div><b>Himalaya</b><span>Fold mountains, raised where two plates collide</span></div></div><div style="background-image:url(../art/kanF_sunrise.png);background-position:50% 34%"><div><b>Kanyakumari</b><span>The southern tip of mainland India</span></div></div><div style="background-image:url(../art/tharF_dusk.png);background-position:50% 44%"><div><b>Thar</b><span>The Great Indian Desert</span></div></div><div style="background-image:url(../art/ghatsF_monsoon.png);background-position:50% 48%"><div><b>Western Ghats</b><span>UNESCO World Heritage since 2012</span></div></div><div style="background-image:url(../art/rannF.png);background-position:50% 48%"><div><b>White Rann</b><span>Kutch’s salt marsh under a full moon</span></div></div><div style="background-image:url(../art/hanleF.png);background-position:50% 78%"><div><b>Hanle, Ladakh</b><span>India’s first dark sky reserve</span></div></div></div>
+</div></section>
+
+<section class="b" id="b11"><div class="in">
+  <h2>It will ring.<br>You can check.</h2><div class="lead">A beautiful alarm that fails once is useless, so this comes first in the build.</div>
+  <div class="row2" style="margin-top:60px;gap:52px;align-items:center"><div class="ph" style="--w:500px"><img src="../out/ready.png"></div><div><div class="co"><b>Checked every night</b><span>Six checks when you plug in. If something is wrong, it tells you before you sleep.</span></div><div class="co"><b>Restart-safe <span class="new" style="display:inline-block;color:var(--sunk)">New</span></b><span>If the phone updates at 2 am, it still rings before you unlock. Today’s version cannot do this.</span></div><div class="co" style="margin:0"><b>Battery warning <span class="new" style="display:inline-block;color:var(--sunk)">New</span></b><span>Your screenshots showed 8% battery. It will warn you if the phone may not last the night.</span></div></div></div>
+  <div class="row2" style="margin-top:76px;justify-content:space-between"><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/lock.png"></div><div class="cap" style="margin-top:30px"><b>On the lock screen</b><span>See the next ring. Skip it or change it.</span></div></div><div style="width:456px"><div class="ph" style="--w:456px"><img src="../out/widgets.png"></div><div class="cap" style="margin-top:30px"><b>On the home screen</b><span>Widgets for the next ring, a nap and your streak.</span></div></div></div>
+</div></section>
+
+<section class="b lt" id="b12" style="background:#F7EFDF"><div class="in">
+  <h2>Compared<br>with Alarmy</h2>
+  <div class="tb" id="tb"></div>
+  <div style="font-size:26px;line-height:1.38;color:rgba(18,48,63,.70);margin-top:36px">Alarmy’s column comes from your screenshots and from search summaries of its website, help pages and Play Store page, December 2026. I could not open those pages directly. “Not found” means I could not confirm it.</div>
+</div></section>
+
+<section class="b lt" id="b13" style="background:linear-gradient(180deg,#BFDDEB,#F7EFDF 40%)"><div class="in">
+  <h2>How we build it</h2><div class="lead">Four stages. You get an app to install after each one, over the old app, with your alarms kept.</div>
+  <div style="margin-top:34px">
+   <div class="stg"><i style="background:#12303F;color:#FFF3DC">1</i><div><b>The new look and a safe ring</b><span>Landscapes, Home, Set alarm, ringing with the rising sun, restart safety, night check, new icon</span></div></div>
+   <div class="stg"><i style="background:#C9705A;color:#FFF3DC">2</i><div><b>All 12 missions</b><span>Light, quiz, memory, targets, steps, shake, squats, photo spot, find it</span></div></div>
+   <div class="stg"><i style="background:#FFC062;color:#2A1803">3</i><div><b>Night and morning</b><span>Two-stage sound, voice and torch, Good morning, Still up?, wind-down sounds, bedside clock</span></div></div>
+   <div class="stg" style="border:0"><i style="background:#7FB9DC;color:#12303F">4</i><div><b>Progress and extras</b><span>Sky calendar, all six places, widgets, lock-screen card, skip one day</span></div></div></div>
+  <div style="font-size:33px;line-height:1.36;margin-top:8px;font-weight:540">From now on I will render every real screen and look at it before you get the file. I had not done that before, and it showed.</div>
+  <div style="font-size:52px;font-weight:680;letter-spacing:-.035em;margin-top:58px">Two choices for you</div>
+  <div class="dc"><b>1. Stay fully offline?</b><span>I suggest yes: private, no ads, nothing to load. Weather or Spotify would need internet access.</span></div>
+  <div class="dc"><b>2. Start with Himalaya?</b><span>It would be the first thing you see. Any of the six can take its place.</span></div>
+</div></section>
+<script>
+const D={'Light on':['Turn on the room light',1],'Barcode':['Scan a pack in another room',0],'Photo spot':['Photograph your washbasin',1],'Maths':['Easy, medium or hard',0],'Type it out':['Hard or very hard passages',0],'Quiz':['Answer UPSC questions',1],'Memory':['Repeat the lit tiles',1],'Targets':['Write today’s three targets',1],'Steps':['Walk 30 steps or more',1],'Shake':['Shake until the ring fills',1],'Squats':['The phone counts each one',1],'Find it':['Point the camera at the item it names',1]};
+mg.innerHTML=MISSIONS.map(m=>`<div><div class="a" style="background:${m[1]}"><svg viewBox="0 0 104 92" preserveAspectRatio="xMidYMid ${'slice'}">${m[2]}</svg></div><b>${m[0]}${D[m[0]][1]?'<i class="new" style="font-style:normal">New</i>':''}</b><span>${D[m[0]][0]}</span></div>`).join('');
+const y='<i class="ic y">check</i>',n='<span class="no">No</span>';
+const rows=[['Wake-up missions','9 to 14, some paid','3','12'],['Several missions on one alarm','Paid',y,y],['Checks you stayed awake','Paid',n,y],['Boosted loudness','Paid',y,y],['Ads','In the free app','None','None'],['Rings after a restart, before you unlock','Not on some phones',n,y],['Skip or move just one day','Not found',n,y],['Sunrise that follows your progress','Not found',n,y],['UPSC quiz and daily targets','Not found',n,y],['Sleep sounds',y,n,y],['Snore recording','Yes, unlimited is paid',n,'No'],['Price','Free, or a paid plan','Free','Free']];
+tb.innerHTML=`<div class="h"></div><div class="h c">Alarmy</div><div class="h c">Arise today</div><div class="h c n" style="border-radius:34px 34px 0 0;padding:26px 0 18px;align-items:center">New Arise</div>`+rows.map((r,i)=>`<div>${r[0]}</div><div class="c">${r[1]}</div><div class="c">${r[2]}</div><div class="c n" ${i===rows.length-1?'style="border-radius:0 0 34px 34px;border:0"':''}>${r[3].replace('class="no"','')}</div>`).join('');
+document.querySelectorAll('.icn').forEach((e,i)=>e.innerHTML=ICON('bn'+i,27));
+document.fonts.ready.then(()=>{fitNum(wm,952,600,660);document.querySelectorAll('.b').forEach(e=>{e.style.height=Math.ceil(e.getBoundingClientRect().height)+'px'})});
+</script>
