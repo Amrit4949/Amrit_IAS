@@ -39,9 +39,14 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("jaago")
         }
+        // The one that is handed over. Compose stutters in a debug build, and without
+        // the unused parts of the libraries the file is much smaller.
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("jaago")
+            // Phones have one of these two; the others are for emulators and old tablets.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
