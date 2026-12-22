@@ -153,7 +153,7 @@ jobs:
       - name: Switch the phone on
         run: |
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-snapshot -no-boot-anim -no-audio \
-            -gpu swiftshader_indirect -camera-back virtualscene > alarm-app/out/emulator.log 2>&1 &
+            -gpu swiftshader_indirect -camera-back virtualscene -timezone Asia/Kolkata > alarm-app/out/emulator.log 2>&1 &
           timeout 120 adb wait-for-device || (cat alarm-app/out/emulator.log; exit 1)
 
       - name: Live with it for two nights
@@ -164,7 +164,7 @@ jobs:
         working-directory: alarm-app/out
         run: |
           tail -20 emulator.log
-          tail -150 phone/log.txt || true
+          cat phone/log.txt || true
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image
@@ -177,6 +177,6 @@ jobs:
                   print(p.name, e)
           PY
           cp phone/*.mp4 half/ || true
-          echo "=====PICTURES"
+          printf '\n=====PICTURES\n'
           tar cf - half | base64 -w 6000
           echo "=====END"

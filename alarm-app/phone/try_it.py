@@ -12,8 +12,10 @@ lives through two nights with it on an Android 15 emulator:
   4. every page opens in the shrunk release build.
 
 Usage: python3 try_it.py NEW.apk OLD.apk OUT_FOLDER   (an emulator must be running,
-started with the poster of make_poster.py in front of its camera)
+started with -timezone Asia/Kolkata and with the poster of make_poster.py in front of
+its camera, see .github/workflows/alarm-apk.yml)
 """
+import contextlib
 import datetime
 import json
 import re
@@ -109,6 +111,19 @@ class Node:
     def middle(self):
         a, b, c, d = self.box
         return (a + c) // 2, (b + d) // 2
+
+
+def keep_log(part):
+    """What the phone wrote down about the app. It forgets that at every restart."""
+    lines = [l for l in sh("logcat -d -v time").splitlines() if re.search("arise|jaago|AndroidRuntime|FATAL", l, re.I)]
+    with open(out / "log.txt", "a", encoding="utf-8") as f:
+        f.write(f"--- {part}\n" + "\n".join(l[:300] for l in lines[-160:]) + "\n")
+
+
+def first_picture(activity):
+    """How long Android waited for the first picture of a screen."""
+    lines = [l for l in sh("logcat -d -s ActivityTaskManager:I").splitlines() if "Displayed " in l and activity in l]
+    return lines[-1].split("Displayed ")[1] if lines else "not written down"
 
 
 def nodes():
@@ -235,18 +250,24 @@ def unlock():
 
 # --------------------------------------------------------------- getting up
 
-def rings(at, wait=45):
+def rings(at, wait=45, film=None):
     """Waits for the ringing screen to stand in front, by itself."""
     if at is not None:
         clock(at - datetime.timedelta(seconds=14))
-    if not check("the ringing screen comes by itself", until(lambda: RING in top(), wait), top()):
+    if film:
+        time.sleep(8)
+    with Film(film, 11) if film else contextlib.nullcontext():
+        came = until(lambda: RING in top(), wait)
+        late = now() - at.timestamp() if at is not None else 0
+    if not check("the ringing screen comes by itself", came, top()):
         shoot("no_ring")
         return False
     if at is not None:
-        check("it comes on the minute", now() - at.timestamp() < 12, f"{now() - at.timestamp():.1f} s after, looking included")
-    time.sleep(1.5)
+        check("it comes on the minute", late < 12, f"{late:.1f} s after, looking included")
     check("the alarm is being played", until(noise, 10))
     check("the screen is on", "Awake" in sh("dumpsys power | grep mWakefulness="))
+    check("it can be used", look("Pull the sun up to", 30))
+    say("first picture: " + first_picture(RING))
     return True
 
 
@@ -316,17 +337,21 @@ def maths(count, picture=None):
         time.sleep(.8)
 
 
-def typing(picture=None):
+def typing(picture=None, film=None):
     text = until(lambda: max((n.text for n in nodes()), key=len, default="") if look("Type it out", 1) else None, 15)
     if not check("there is a paragraph to type", text and len(text) > 60, (text or "")[:60]):
         return
-    words = text.split(" ")
-    for i, word in enumerate(words):
-        piece = word if i == len(words) - 1 else word + "%s"
+    def write(piece):
         sh("input text '" + piece.replace("'", "'\\''") + "'")
+
+    *words, last = text.split(" ")
+    for i, word in enumerate(words):
+        write(word + "%s")
         if picture and i == len(words) // 3:
             time.sleep(.5)
             shoot(picture)
+    with Film(film, 9) if film else contextlib.nullcontext():
+        write(last)
     check("the paragraph counts as typed", until(lambda: not look("Type it out", 1), 8), f"{len(text)} characters")
     time.sleep(.8)
 
@@ -413,10 +438,10 @@ def evening():
 
     for op in hidden:
         sh(f"appops set {APP} {op} deny")
-    say(sh(f"cmd jobscheduler run -f {APP} 7001"))
+    check("the check of the evening is planned", until(lambda: "Running" in sh(f"cmd jobscheduler run -f {APP} 7001"), 15, 1))
     check("it says so in the evening", until(warned, 10))
     sh("cmd statusbar expand-notifications")
-    time.sleep(1.5)
+    time.sleep(4)
     shoot("warning")
     sh("cmd statusbar collapse")
     for op in hidden:
@@ -433,7 +458,7 @@ def first_night():
     sh("dumpsys battery unplug")
     lock()
     say("deep sleep: " + sh("dumpsys deviceidle force-idle deep"))
-    if not rings(morning(1)):
+    if not rings(morning(1), film="film_rings"):
         return
     shoot("rings_locked")
     now_, most = alarm_volume()
@@ -450,14 +475,15 @@ def first_night():
     pull_sun("film_pull")
     check("a snooze costs a question", look("Question 1 of 2", 8))
     maths(2, "maths")
-    typing("typing")
-    scan("scanning")
+    typing("typing", film="film_scan")
+    scan()
     up("good_morning")
     check("the volume is back where it was", until(lambda: alarm_volume()[0] == 2, 5), alarm_volume())
     check("nothing is left in the notifications", APP not in sh("dumpsys notification | grep 'NotificationRecord('"))
     check("the next morning is set", next_alarm() == morning(2), next_alarm())
     sh("dumpsys deviceidle unforce")
     sh("dumpsys battery reset")
+    keep_log("the first night")
 
 
 def move_alarm(id, at):
@@ -488,7 +514,10 @@ def second_night():
     restart()
     state = user_state()
     check("the phone is up but still locked", "RUNNING_LOCKED" in state, state)
-    got = until(lambda: next_alarm() if first < datetime.datetime.now(IST) or next_alarm() == first else None, 40, 1)
+    zone = sh("getprop persist.sys.timezone")
+    check("it is still on Indian time", zone == "Asia/Kolkata", zone)
+    until(lambda: next_alarm() == first or datetime.datetime.now(IST) > first, 60, 1)
+    got = next_alarm()
     check("the alarm is set again before the first unlock", got == first, f"{got}, wanted {first:%H:%M}")
     lock()
     if not rings(None, 300):
@@ -497,9 +526,10 @@ def second_night():
     check("it comes on the minute", 0 <= late < 14, f"{late:.1f} s after, looking included")
     shoot("rings_before_unlock")
     check("still locked", "RUNNING_LOCKED" in user_state())
+    keep_log("the second night")
     say("--- somebody restarts the phone to get out of it")
     restart()
-    if not rings(None, 60):
+    if not rings(None, 120):
         return
     shoot("rings_again")
     check("still locked", "RUNNING_LOCKED" in user_state())
@@ -610,16 +640,19 @@ def every_day():
 
 
 def health():
-    crashes = [l for l in sh("logcat -d -b crash").splitlines() if APP in l]
-    check("no crash", not crashes, "\n".join(crashes[:12]))
-    freezes = [l for l in sh("logcat -d -b system").splitlines() if "ANR in " + APP in l]
-    check("no freeze", not freezes, "\n".join(freezes[:4]))
+    keep_log("the days after")
+    for what, tag in (("crash", "data_app_crash"), ("crash of a library", "data_app_native_crash"), ("freeze", "data_app_anr")):
+        # Kept over restarts, unlike the log.
+        reports = [r for r in sh(f"dumpsys dropbox --print {tag}").split("=" * 40) if f"Process: {APP}" in r]
+        check(f"no {what}", not reports, "\n".join(r.strip()[:1500] for r in reports[:3]))
 
 
 def main():
     boot()
     say(f"Android {sh('getprop ro.build.version.release')}, {sh('getprop ro.product.cpu.abilist')}, storage {sh('getprop ro.crypto.type')}, {sh('wm size')}")
     sh("cmd alarm set-timezone Asia/Kolkata")
+    # The emulator is slow after a restart, and Android's own complaints about that would lie on top.
+    sh("settings put global hide_error_dialogs 1")
     sh("settings put global auto_time 0")
     sh("settings put system time_12_24 12")
     sh("settings put system screen_off_timeout 600000")
@@ -631,7 +664,6 @@ def main():
         except Exception as e:  # one broken part must not hide what the others find
             check(f"{part.__name__} runs to its end", False, f"{type(e).__name__}: {e}")
             shoot(f"stopped_in_{part.__name__}")
-    (out / "log.txt").write_text(sh("logcat -d -v time | grep -iE 'arise|jaago|AndroidRuntime' | tail -400"))
     print("\n".join(["", "=" * 60, f"{len(failures)} things went wrong"] + failures), flush=True)
     sys.exit(1 if failures else 0)
 
