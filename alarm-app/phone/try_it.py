@@ -68,6 +68,26 @@ def shoot(name):
     (out / f"{shots:02d}_{name}.png").write_bytes(data)
 
 
+class Film:
+    """Records the screen for as long as the block lasts, at half its size."""
+
+    def __init__(self, name, seconds):
+        self.name, self.seconds = name, seconds
+
+    def __enter__(self):
+        self.camera = subprocess.Popen([
+            "adb", "shell", f"screenrecord --size 540x1200 --bit-rate 2500000 --time-limit {self.seconds} /data/local/tmp/film.mp4"
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.2)
+
+    def __exit__(self, *_):
+        try:
+            self.camera.wait(self.seconds + 20)
+        except subprocess.TimeoutExpired:
+            self.camera.kill()
+        adb("pull", "/data/local/tmp/film.mp4", str(out / f"{self.name}.mp4"))
+
+
 def until(test, wait, step=.5):
     end = time.time() + wait
     while True:
@@ -230,15 +250,23 @@ def rings(at, wait=45):
     return True
 
 
-def pull_sun():
+def pull_sun(film=None):
     n = look("Pull the sun up to")
     if not check("the sun waits to be pulled", n):
         return
     a, b, c, d = n.box
     x, y = (a + c) // 2, b + (d - b) * 150 // 232
     unit = (c - a) / 360
-    swipe(x, y, x, int(y - 300 * unit), 650)
-    time.sleep(1.6)
+
+    def pull():
+        swipe(x, y, x, int(y - 300 * unit), 900)
+        time.sleep(1.6)
+
+    if film:
+        with Film(film, 6):
+            pull()
+    else:
+        pull()
 
 
 def solve(question):
@@ -376,6 +404,27 @@ def update():
     check("the 5:00 alarm is set without opening the app", got == morning(1), f"{got}")
 
 
+def evening():
+    say("--- the evening before: something would hide the alarm")
+    hidden = ("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT")
+
+    def warned():
+        return "needs you" in sh("dumpsys notification --noredact | grep android.title")
+
+    for op in hidden:
+        sh(f"appops set {APP} {op} deny")
+    say(sh(f"cmd jobscheduler run -f {APP} 7001"))
+    check("it says so in the evening", until(warned, 10))
+    sh("cmd statusbar expand-notifications")
+    time.sleep(1.5)
+    shoot("warning")
+    sh("cmd statusbar collapse")
+    for op in hidden:
+        sh(f"appops set {APP} {op} allow")
+    sh(f"cmd jobscheduler run -f {APP} 7001")
+    check("the warning goes away once it is fixed", until(lambda: not warned(), 10))
+
+
 def first_night():
     say("--- the first night: locked, silent, in Do Not Disturb, on battery, asleep")
     sh(f"locksettings set-pin {PIN}")
@@ -398,7 +447,7 @@ def first_night():
     lock()
     if not rings(morning(1, 5, 5)):
         return
-    pull_sun()
+    pull_sun("film_pull")
     check("a snooze costs a question", look("Question 1 of 2", 8))
     maths(2, "maths")
     typing("typing")
@@ -411,18 +460,41 @@ def first_night():
     sh("dumpsys battery reset")
 
 
+def move_alarm(id, at):
+    """Changes the time of an alarm behind the app's back, where the app keeps it."""
+    path = f"/data/user_de/0/{APP}/shared_prefs/jaago_store.xml"
+    sh(f"kill -9 $(pidof {APP})")
+    store = ET.fromstring(sh(f"cat {path}"))
+    entry = next(e for e in store if e.get("name") == "alarms")
+    alarms = json.loads(entry.text)
+    for a in alarms:
+        if a["id"] == id:
+            a["hour"], a["minute"] = at.hour, at.minute
+    entry.text = json.dumps(alarms)
+    subprocess.run(
+        ["adb", "shell", f"cat > {path}"],
+        input=b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + ET.tostring(store), timeout=30, check=True)
+    sh("sync")
+
+
 def second_night():
     say("--- the second night: the phone restarts by itself, nobody types the PIN")
+    # An emulator may take the time of its computer when it restarts, so both get the
+    # same time now, and the alarm goes to that time instead of the clock to the alarm.
+    clock(datetime.datetime.now(IST))
+    time.sleep(3)
+    first = datetime.datetime.now(IST).replace(second=0, microsecond=0) + datetime.timedelta(minutes=4)
+    move_alarm(1, first)
     restart()
     state = user_state()
     check("the phone is up but still locked", "RUNNING_LOCKED" in state, state)
-    got = until(next_alarm, 40, 1)
-    check("the alarm is set again before the first unlock", got and (got.hour, got.minute) == (5, 0), f"{got}")
-    day = datetime.datetime.fromtimestamp(now(), IST).date()
-    first = datetime.datetime(day.year, day.month, day.day, 5, 0, tzinfo=IST) + datetime.timedelta(days=1)
+    got = until(lambda: next_alarm() if first < datetime.datetime.now(IST) or next_alarm() == first else None, 40, 1)
+    check("the alarm is set again before the first unlock", got == first, f"{got}, wanted {first:%H:%M}")
     lock()
-    if not rings(first):
+    if not rings(None, 300):
         return
+    late = now() - first.timestamp()
+    check("it comes on the minute", 0 <= late < 14, f"{late:.1f} s after, looking included")
     shoot("rings_before_unlock")
     check("still locked", "RUNNING_LOCKED" in user_state())
     say("--- somebody restarts the phone to get out of it")
@@ -471,8 +543,10 @@ def pages():
     tap("Wake")
     tap("New alarm")
     shoot("new")
-    tap("Pick a time and missions")
-    time.sleep(1.2)
+    with Film("film_set_alarm", 8):
+        tap("Pick a time and missions")
+        swipe(540, 1295, 240, 1295, 900)
+        swipe(240, 1295, 500, 1295, 700)
     shoot("set_alarm")
     tap("Mission")
     tap("Barcode")
@@ -512,7 +586,7 @@ def main():
     sh("settings put system screen_off_timeout 600000")
     sh("logcat -G 8M")
     clock(NIGHTS[0])
-    for part in (before, update, first_night, second_night, pages, health):
+    for part in (before, update, evening, first_night, second_night, pages, health):
         try:
             part()
         except Exception as e:  # one broken part must not hide what the others find

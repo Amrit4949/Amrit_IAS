@@ -46,6 +46,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Print the APK
+        working-directory: alarm-app/out
+        run: |
+          sha256sum Arise.apk
+          echo "=====APK"
+          base64 -w 6000 Arise.apk
+          echo "=====DONE"
+
   # Does it ring, and how does it look? Every screen is opened and photographed.
   check:
     runs-on: ubuntu-latest
@@ -168,6 +176,7 @@ jobs:
               except OSError as e:
                   print(p.name, e)
           PY
+          cp phone/*.mp4 half/ || true
           echo "=====PICTURES"
           tar cf - half | base64 -w 6000
           echo "=====END"
