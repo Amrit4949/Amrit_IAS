@@ -33,7 +33,7 @@ jobs:
       - name: Build the APK
         working-directory: alarm-app
         run: |
-          gradle assembleRelease --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk out/Arise.apk
           ls -l out

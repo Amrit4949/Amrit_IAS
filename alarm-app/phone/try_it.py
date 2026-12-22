@@ -110,6 +110,14 @@ def look(words, wait=12):
     return until(once, wait, .3)
 
 
+def see(*words, wait=12):
+    """Which of these is on the screen first?"""
+    def once():
+        seen = [x for n in nodes() for x in (n.text, n.desc)]
+        return next((w for w in words if any(w in x for x in seen)), None)
+    return until(once, wait, .2)
+
+
 def tap(words, wait=12):
     n = look(words, wait)
     if n is None:
@@ -296,11 +304,11 @@ def typing(picture=None):
 
 
 def scan(picture=None):
-    check("the camera opens over the lock screen", look("Scan the toothpaste", 10))
+    # It may be read before the first look at the screen is over.
+    check("the camera opens over the lock screen", see("Scan the toothpaste", "That’s it", "Good morning"))
     if picture:
-        time.sleep(1)
         shoot(picture)
-    check("the real barcode is read", until(lambda: look("Good morning", 1), 40))
+    check("the real barcode is read", see("Good morning", wait=40))
 
 
 def up(picture=None):

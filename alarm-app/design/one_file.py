@@ -59,7 +59,9 @@ folder; the GitHub workflow at the end lies at the top of the repository.
 
 `gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze, sums
 and typing, and photographs every screen on a make-believe phone into `app/build/shots`.
-Look at the pictures before giving anyone an APK.
+Look at the pictures before giving anyone an APK. `phone/try_it.py` installs the finished
+release APK on an Android 15 emulator and lives through two nights with it: locked, asleep,
+snoozed, and restarted before the first unlock.
 
 ## What comes next
 
@@ -92,7 +94,7 @@ paths listed below.
 """
 
 LANG = {".kt": "kotlin", ".kts": "kotlin", ".xml": "xml", ".md": "markdown", ".yml": "yaml",
-        ".pro": "text", ".properties": "properties"}
+        ".pro": "text", ".properties": "properties", ".py": "python"}
 TEXT = set(LANG)
 
 

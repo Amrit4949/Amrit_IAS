@@ -1,0 +1,4 @@
+# Android compiles these parts ahead while the phone charges, instead of working them
+# out again at every start. For this small app that is simply everything of its own.
+HSPLcom/amrit/jaago/**->**(**)**
+Lcom/amrit/jaago/**;

@@ -85,6 +85,8 @@ android {
                 it.maxParallelForks = 3
                 // Screens of one class must not wait for what another class left behind.
                 it.setForkEvery(1L)
+                it.systemProperty("robolectric.dependency.repo.id", "google-copy")
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
                 // Where the photographs of the screens go.
                 it.systemProperty("arise.shots", layout.buildDirectory.dir("shots").get().asFile.path)
                 it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }

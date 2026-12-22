@@ -71,10 +71,10 @@ phone from the city you pick; the app never asks for your location.
 
 ## Getting the APK
 
-1. Push to `main` or to a `ccr-*` branch, or run **Build Jaago Alarm APK** by hand in the
+1. Push to `main` or to a `ccr-*` branch, or run **Build Arise APK** by hand in the
    repository's **Actions** tab.
-2. Open the finished run and download **Jaago-Alarm-APK**.
-3. Unzip it, copy `Jaago-Alarm-debug.apk` to the phone and tap it.
+2. Open the finished run and download **Arise-APK**.
+3. Unzip it, copy `Arise.apk` to the phone and tap it.
 
 Every build is signed with the same key (`app/jaago.keystore`), so a new APK installs over
 the old one. That key is in this public repository on purpose, so builds need no setup.
@@ -84,13 +84,22 @@ install APKs built from this repository.
 ## Checks and pictures
 
     cd alarm-app
-    gradle assembleDebug        # needs JDK 17 and the Android SDK, platform 34
+    gradle assembleRelease      # needs JDK 17 and the Android SDK, platform 34
     gradle testDebugUnitTest    # no phone needed
 
 The tests cover the scheduler, the move from the old storage, restarts, snooze, the night
 check, sums and typing. They also open every screen on a make-believe phone and photograph
 it into `app/build/shots`. Look at those pictures before an APK is handed over. In GitHub
 Actions they are the **Arise-screens** download.
+
+`phone/try_it.py` then takes the finished APK to an Android 15 emulator, installs it over
+the version from before the redesign, and lives through two nights with it: ringing on a
+locked and sleeping phone, a snooze, a sum, a typed paragraph, a real barcode in front of
+the camera, a restart that nobody unlocks, and every page once. GitHub Actions runs it for
+every push.
+
+What no test here can tell: how loud a real speaker is, and how one maker's phone treats
+apps in the background. That needs a night with the phone itself.
 
 ## Where things are
 
