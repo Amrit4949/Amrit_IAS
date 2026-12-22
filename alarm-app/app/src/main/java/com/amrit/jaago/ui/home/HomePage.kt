@@ -43,6 +43,7 @@ import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.check.ReadyCheck
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.SoundProfile
 import com.amrit.jaago.sky.Light
 import com.amrit.jaago.sky.SunPhrase
@@ -58,7 +59,6 @@ import com.amrit.jaago.ui.kit.IconButton
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
 import com.amrit.jaago.ui.kit.NavPill
-import com.amrit.jaago.ui.kit.Now
 import com.amrit.jaago.ui.kit.OptionRow
 import com.amrit.jaago.ui.kit.Say
 import com.amrit.jaago.ui.kit.Sheet
@@ -158,7 +158,7 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (next != null) Say.day(next.second, now) else Say.greeting(Say.minuteOf(now), AlarmStore.userName),
+                    if (next != null) Say.whenIsIt(next.second, now) else Say.greeting(Say.minuteOf(now), AlarmStore.userName),
                     style = Type.Header, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Text(Say.date(next?.second ?: now), style = Type.Note, color = ink.copy(alpha = .74f))
@@ -282,7 +282,7 @@ private fun AlarmRow(alarm: Alarm, is24: Boolean, now: Long, onOpen: () -> Unit,
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    alarm.label.ifBlank { Say.effort(alarm.challenges) },
+                    alarm.label.ifBlank { Say.missions(alarm.challenges) },
                     style = Type.of(15.0, 560, 1.25), color = Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Text(Say.days(alarm, at, now), style = Type.Small, color = Hue.Snow50, maxLines = 1, overflow = TextOverflow.Ellipsis)

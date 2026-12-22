@@ -14,20 +14,13 @@ import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.TypingDifficulty
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-
-/** The clock every screen reads. Tests and pictures can stop it. */
-object Now {
-    @Volatile
-    var fixed: Long? = null
-
-    fun millis(): Long = fixed ?: System.currentTimeMillis()
-}
 
 /** The time now, fresh on every full minute and whenever the app comes back. */
 @Composable
@@ -38,7 +31,7 @@ fun rememberNow(): State<Long> {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 now.longValue = Now.millis()
-                delay(60_000L - System.currentTimeMillis() % 60_000L + 30L)
+                delay(60_000L - Now.millis() % 60_000L + 30L)
             }
         }
     }
@@ -92,6 +85,29 @@ object Say {
         0 -> "Today"
         1 -> "Tomorrow"
         else -> if (d in 2..6) weekday(at) else text("d MMMM", at)
+    }
+
+    /**
+     * "Tomorrow morning", "Tonight", "Thursday afternoon": when the next alarm is, the
+     * way people say it. The hours after midnight belong to the night before.
+     */
+    fun whenIsIt(at: Long, now: Long): String {
+        val hour = minuteOf(at) / 60
+        val small = hour < 4
+        val days = daysAway(at, now) - if (small) 1 else 0
+        val part = when (hour) {
+            in 4..11 -> "morning"
+            in 12..16 -> "afternoon"
+            in 17..20 -> "evening"
+            else -> "night"
+        }
+        return when {
+            days <= 0 -> if (part == "night") "Tonight" else "This $part"
+            days == 1 -> "Tomorrow $part"
+            days >= 7 -> "Next ${weekday(at)}"
+            small -> "Early ${weekday(at)}"
+            else -> "${weekday(at)} $part"
+        }
     }
 
     fun weekday(at: Long): String = text("EEEE", at)
@@ -149,6 +165,17 @@ object Say {
         }
         is ChallengeSpec.Typing -> c.count * (if (c.difficulty == TypingDifficulty.VERY_HARD) 110 else 60)
         is ChallengeSpec.Barcode -> 45
+    }
+
+    /** What an alarm asks for, where there is little room: "Maths and barcode", "3 missions". */
+    fun missions(list: List<ChallengeSpec>): String {
+        val kinds = list.map { if (it is ChallengeSpec.Typing) "Typing" else name(it) }
+        return when {
+            kinds.isEmpty() -> "No missions"
+            kinds.size == 1 -> kinds[0]
+            kinds.size == 2 && kinds[0] != kinds[1] -> kinds[0] + " and " + kinds[1].lowercase(Locale.ENGLISH)
+            else -> "${kinds.size} missions"
+        }
     }
 
     /** "2 missions, about 3 min". */

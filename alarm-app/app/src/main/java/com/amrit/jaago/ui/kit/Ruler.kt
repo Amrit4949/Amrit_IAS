@@ -289,5 +289,8 @@ private fun DrawScope.horizon(x: Float, u: Float, color: Color) {
 
 private fun DrawScope.label(measurer: TextMeasurer, text: String, x: Float, u: Float, color: Color, alpha: Float) {
     val laid = measurer.measure(text, Type.of(14.0, 560, 1.2))
-    drawText(laid, color, Offset(x - laid.size.width / 2f, 53 * u), alpha)
+    // They fade before the edge of the screen can cut them.
+    val room = (minOf(x, size.width - x) - laid.size.width / 2f) / u
+    val here = alpha * ((room - 2f) / 16f).coerceIn(0f, 1f)
+    if (here > 0f) drawText(laid, color, Offset(x - laid.size.width / 2f, 53 * u), here)
 }

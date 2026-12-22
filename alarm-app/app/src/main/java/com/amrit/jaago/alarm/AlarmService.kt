@@ -21,6 +21,7 @@ import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.WakeEvent
 import com.amrit.jaago.ui.ring.RingActivity
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,7 +95,7 @@ class AlarmService : Service() {
     private fun resumeOrStop() {
         AlarmStore.init(this)
         val alarm = AlarmStore.get(AlarmStore.ringingId)
-        val age = System.currentTimeMillis() - AlarmStore.ringingSince
+        val age = Now.millis() - AlarmStore.ringingSince
         val limit = (alarm?.autoSilenceMinutes?.takeIf { it > 0 } ?: 20) * 60_000L
         if (alarm != null && age in 0..limit) startRinging(alarm.id) else stopEverything()
     }
@@ -117,7 +118,7 @@ class AlarmService : Service() {
         player?.stop()
         player = null
 
-        val now = System.currentTimeMillis()
+        val now = Now.millis()
         val used = if (alarm.id == Alarm.TEST_ID) 0 else AlarmStore.snoozesUsed(alarm.id)
         val ringing = Ringing(alarm, now, alarm.missionsAfter(used), used)
         current = ringing
@@ -218,7 +219,7 @@ class AlarmService : Service() {
             atMillis = ringing.since,
             label = ringing.alarm.label.ifBlank { ringing.alarm.clockFull(AlarmNotifications.is24(this)) },
             outcome = outcome,
-            secondsTaken = ((System.currentTimeMillis() - ringing.since) / 1000L).toInt().coerceAtLeast(0),
+            secondsTaken = ((Now.millis() - ringing.since) / 1000L).toInt().coerceAtLeast(0),
             firstRingMillis = AlarmStore.firstRingAt(ringing.alarm.id).takeIf { it > 0L } ?: ringing.since
         )
         AlarmStore.logEvent(event)

@@ -11,6 +11,7 @@ import com.amrit.jaago.MainActivity
 import com.amrit.jaago.check.NightCheck
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.WakeEvent
 import java.util.Calendar
 
@@ -66,7 +67,7 @@ object AlarmScheduler {
         }
 
     /** The next moment this alarm should go off by its own schedule. */
-    fun nextTrigger(alarm: Alarm, from: Long = System.currentTimeMillis()): Long {
+    fun nextTrigger(alarm: Alarm, from: Long = Now.millis()): Long {
         val base = Calendar.getInstance().apply {
             timeInMillis = from
             set(Calendar.HOUR_OF_DAY, alarm.hour)
@@ -92,14 +93,14 @@ object AlarmScheduler {
     }
 
     /** When this alarm will actually ring next: a pending snooze or test wins. */
-    fun effectiveNext(alarm: Alarm, from: Long = System.currentTimeMillis()): Long? {
+    fun effectiveNext(alarm: Alarm, from: Long = Now.millis()): Long? {
         val override = AlarmStore.overrideAt(alarm.id)
         if (override > from) return override
         return if (alarm.enabled) nextTrigger(alarm, from) else null
     }
 
     /** The alarm that will ring first, and when. */
-    fun nextUp(from: Long = System.currentTimeMillis()): Pair<Alarm, Long>? =
+    fun nextUp(from: Long = Now.millis()): Pair<Alarm, Long>? =
         AlarmStore.all()
             .mapNotNull { alarm -> effectiveNext(alarm, from)?.let { alarm to it } }
             .minByOrNull { it.second }
@@ -115,7 +116,7 @@ object AlarmScheduler {
     }
 
     private fun arm(context: Context, alarm: Alarm): Long {
-        val now = System.currentTimeMillis()
+        val now = Now.millis()
         if (!alarm.enabled) {
             cancel(context, alarm.id)
             AlarmStore.clearOverride(alarm.id)
@@ -134,7 +135,7 @@ object AlarmScheduler {
     }
 
     fun scheduleSnooze(context: Context, alarm: Alarm, minutes: Int): Long {
-        val at = System.currentTimeMillis() + minutes * 60_000L
+        val at = Now.millis() + minutes * 60_000L
         AlarmStore.setOverride(alarm.id, at)
         armAt(context, alarm.id, at, snoozed = true, test = false)
         return at
@@ -146,7 +147,7 @@ object AlarmScheduler {
      * that it will appear on a locked screen.
      */
     fun scheduleTest(context: Context, alarm: Alarm, delayMs: Long = 60_000L): Long {
-        val at = System.currentTimeMillis() + delayMs
+        val at = Now.millis() + delayMs
         AlarmStore.setOverride(alarm.id, at)
         armAt(context, alarm.id, at, snoozed = true, test = true)
         return at
@@ -157,7 +158,7 @@ object AlarmScheduler {
      * [like]. Takes the same road as a real alarm and never shows up in the list.
      */
     fun scheduleShortTest(context: Context, like: Alarm?, delayMs: Long = 4_000L): Long {
-        val at = System.currentTimeMillis() + delayMs
+        val at = Now.millis() + delayMs
         val clock = Calendar.getInstance().apply { timeInMillis = at }
         AlarmStore.setTestAlarm(
             (like ?: Alarm(id = Alarm.TEST_ID, hour = 0, minute = 0)).copy(
@@ -206,7 +207,7 @@ object AlarmScheduler {
     /** Re-arms every alarm. Used after boot, an app update and clock changes. */
     fun rescheduleAll(context: Context) {
         if (AlarmStore.noteBoot(bootCount(context))) catchUp(context)
-        val now = System.currentTimeMillis()
+        val now = Now.millis()
         AlarmStore.all().forEach { alarm ->
             val override = AlarmStore.overrideAt(alarm.id)
             when {
@@ -230,7 +231,7 @@ object AlarmScheduler {
      * interrupted, or whose time passed while the phone was off, rings now if that
      * is less than an hour ago. Anything older is written down as missed.
      */
-    fun catchUp(context: Context, now: Long = System.currentTimeMillis()) {
+    fun catchUp(context: Context, now: Long = Now.millis()) {
         AlarmStore.all().forEach { alarm ->
             val snooze = AlarmStore.overrideAt(alarm.id)
             val due = when {
@@ -261,7 +262,7 @@ object AlarmScheduler {
     private const val LATE_DELAY_MS = 4_000L
 
     /** "Rings in 6 h 12 min". */
-    fun ringsInText(at: Long, from: Long = System.currentTimeMillis()): String =
+    fun ringsInText(at: Long, from: Long = Now.millis()): String =
         "Rings in " + lengthText(at - from)
 
     /** "6 h 12 min", "2 days 3 h", "less than a minute". */

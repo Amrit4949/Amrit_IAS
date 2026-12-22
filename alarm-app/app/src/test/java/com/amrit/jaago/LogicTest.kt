@@ -195,6 +195,47 @@ class LogicTest {
         assertEquals("Good morning, Asha", Say.greeting(5 * 60, "Asha"))
     }
 
+    @Test fun `the next alarm is named the way people say it`() {
+        // Tuesday 18 May 2027, a quarter to eleven at night
+        val now = at(5, 18, 22, 45)
+        assertEquals("Tonight", Say.whenIsIt(at(5, 18, 23, 30), now))
+        assertEquals("Tonight", Say.whenIsIt(at(5, 19, 2, 0), now))
+        assertEquals("Tomorrow morning", Say.whenIsIt(at(5, 19, 5, 0), now))
+        assertEquals("Tomorrow afternoon", Say.whenIsIt(at(5, 19, 13, 45), now))
+        assertEquals("Tomorrow evening", Say.whenIsIt(at(5, 19, 18, 0), now))
+        assertEquals("Tomorrow night", Say.whenIsIt(at(5, 20, 1, 0), now))
+        assertEquals("Thursday morning", Say.whenIsIt(at(5, 20, 5, 0), now))
+        assertEquals("Early Saturday", Say.whenIsIt(at(5, 22, 3, 0), now))
+        assertEquals("Next Tuesday", Say.whenIsIt(at(5, 25, 5, 0), now))
+        // Awake after midnight: the same day's morning is this one.
+        assertEquals("This morning", Say.whenIsIt(at(5, 19, 5, 0), at(5, 19, 1, 10)))
+        assertEquals("This evening", Say.whenIsIt(at(5, 19, 18, 0), at(5, 19, 9, 0)))
+    }
+
+    @Test fun `the days of an alarm fit on one line`() {
+        fun days(vararg d: Int) = Alarm(1, 5, 0, days = d.toSet()).daysText()
+        // 1 is Sunday, 7 is Saturday.
+        assertEquals("Once", days())
+        assertEquals("Every Sunday", days(1))
+        assertEquals("Sat and Sun", days(1, 7))
+        assertEquals("Mon and Thu", days(2, 5))
+        assertEquals("Mon, Wed, Fri", days(2, 4, 6))
+        assertEquals("Mon to Wed", days(2, 3, 4))
+        assertEquals("Fri to Sun", days(1, 6, 7))
+        assertEquals("Sat to Mon", days(1, 2, 7))
+        assertEquals("Mon Tue Thu Fri", days(2, 3, 5, 6))
+        assertEquals("Mon to Fri", days(2, 3, 4, 5, 6))
+        assertEquals("All but Tue and Sun", days(2, 4, 5, 6, 7))
+        assertEquals("Mon to Sat", days(2, 3, 4, 5, 6, 7))
+        assertEquals("Every day but Wed", days(1, 2, 3, 5, 6, 7))
+        assertEquals("Every day", days(1, 2, 3, 4, 5, 6, 7))
+        assertEquals("No missions", Say.missions(emptyList()))
+        assertEquals("Maths", Say.missions(listOf(MATHS)))
+        assertEquals("Typing and barcode", Say.missions(listOf(TYPING, CODE)))
+        assertEquals("2 missions", Say.missions(listOf(MATHS, MATHS)))
+        assertEquals("3 missions", Say.missions(listOf(MATHS, TYPING, CODE)))
+    }
+
     @Test fun `what to scan is said like a person would`() {
         assertEquals("the toothpaste", Thing.of("Toothpaste, bathroom shelf")!!.name)
         assertEquals("Bathroom shelf", Thing.of("Toothpaste, bathroom shelf")!!.place)

@@ -24,23 +24,23 @@ private fun shot(name: String, work: Shot): Pair<String, Shot> = name to work
 
 private fun Studio.home(hour: Int, minute: Int) {
     phone.allow()
-    alarms()
     time(hour, minute)
+    alarms()
     app(Screen.HOME)
 }
 
 /** The Set page for a 5:00 alarm that is already there. */
 private fun Studio.edit(hour: Int = 5, minute: Int = 0, change: (Alarm) -> Alarm = { it }) {
     phone.allow()
-    val a = add(change(alarms().copy(hour = hour, minute = minute)))
     time(22, 48)
+    val a = add(change(alarms().copy(hour = hour, minute = minute)))
     app(Screen.HOME) { edit(a, false) }
 }
 
 private fun Studio.missions(vararg list: ChallengeSpec) {
     phone.allow()
-    val a = add(alarm(5, 0).copy(challenges = list.toList()))
     time(22, 49)
+    val a = add(alarm(5, 0).copy(challenges = list.toList()))
     app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS) }
 }
 
@@ -53,27 +53,29 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("home_buttons") { buttons = true; home(22, 48) },
     shot("home_photo") {
         phone.allow()
-        add(alarm(5, 0, "Polity").copy(challenges = listOf(MATHS), wallpaper = photo()))
         time(21, 5)
+        add(alarm(5, 0, "Polity").copy(challenges = listOf(MATHS), wallpaper = photo()))
         app(Screen.HOME)
     },
     shot("home_empty") { phone.allow(); time(18, 40); app(Screen.HOME) },
     shot("home_off") {
         AlarmStore.userName = "Asha"
+        time(8, 40)
         add(alarm(5, 0, "Polity").copy(enabled = false))
         add(alarm(6, 0).copy(enabled = false, challenges = listOf(MATHS, TYPING)))
-        time(8, 40)
         app(Screen.HOME)
     },
     shot("home_many") {
         phone.allow()
+        time(22, 48)
         alarms()
         add(alarm(4, 15, "Current affairs, The Hindu and Yojana").copy(days = setOf(java.util.Calendar.SATURDAY), challenges = listOf(MATHS)))
         add(alarm(8, 0).copy(challenges = listOf(MATHS, TYPING)))
-        add(alarm(12, 5).copy(days = Alarm.DAY_ORDER.toSet()))
-        add(alarm(16, 45, "Answer writing").copy(days = Alarm.WEEKDAYS))
-        add(alarm(21, 30, "Revision").copy(days = Alarm.WEEKDAYS))
-        time(22, 48)
+        add(alarm(12, 5).copy(days = Alarm.DAY_ORDER.toSet(), challenges = listOf(MATHS, TYPING, CODE)))
+        // Monday, Wednesday, Friday; then four days; then all but two
+        add(alarm(16, 45, "Answer writing").copy(days = setOf(2, 4, 6)))
+        add(alarm(19, 0).copy(days = setOf(2, 3, 5, 6), challenges = listOf(CODE)))
+        add(alarm(21, 30, "Revision").copy(days = setOf(2, 4, 5, 6, 7)))
         app(Screen.HOME)
         shoot()
         scrollDown()
@@ -96,7 +98,7 @@ val PAGES: Map<String, Shot> = linkedMapOf(
         shoot("typed")
     },
     shot("edit_sound") { edit(); press("Full volume") },
-    shot("edit_snooze") { edit(); press("Snooze once") },
+    shot("edit_snooze") { edit(); press("Each one costs") },
     shot("edit_view") { edit(); press("What you wake up to") },
     shot("edit_name") { edit(); press("Add a name") },
     shot("edit_give_up") { edit(); press("Gives up after") },
@@ -110,11 +112,11 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("missions_code") { missions(MATHS, CODE); press("Toothpaste, bathroom shelf") },
     shot("scan") { missions(MATHS); press("Barcode") },
 
-    shot("ready") { phone.allow(); alarms(); time(22, 48); app(Screen.HOME, Screen.READY) },
+    shot("ready") { phone.allow(); time(22, 48); alarms(); app(Screen.HOME, Screen.READY) },
     shot("ready_not") {
+        time(22, 48)
         alarms().let { add(it.copy(volumePercent = 30)) }
         phone.battery(9)
-        time(22, 48)
         app(Screen.HOME, Screen.READY)
     },
     shot("ready_none") { phone.allow(); time(22, 48); app(Screen.HOME, Screen.READY) },
@@ -128,7 +130,7 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("setup_done") { phone.allow(); time(20, 10); app(Screen.HOME, Screen.SETUP) },
 
     shot("settings") {
-        phone.allow(); alarms(); time(22, 48)
+        phone.allow(); time(22, 48); alarms()
         AlarmStore.userName = "Asha"
         app(Screen.HOME, Screen.SETTINGS)
         shoot()
@@ -147,7 +149,7 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("licences") { time(20, 0); app(Screen.HOME, Screen.LICENCES) },
 
     shot("mornings") {
-        phone.allow(); alarms(); mornings(); time(9, 20)
+        phone.allow(); time(9, 20); alarms(); mornings()
         app(Screen.MORNINGS)
         shoot()
         pressIcon("14 May")

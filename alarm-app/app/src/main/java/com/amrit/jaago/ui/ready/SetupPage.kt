@@ -96,20 +96,20 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
         Need(R.drawable.ic_notifications_active_fill, "Notifications", "Without them Android hides the alarm.", state.notifications, "Allow notifications") {
             if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else Perms.openNotificationSettings(context)
         },
-        Need(R.drawable.ic_mobile_fill, "Full screen", "Opens by itself when the phone is locked.", state.fullScreen, "Allow full screen") {
+        Need(R.drawable.ic_mobile_fill, "Full screen", "Opens by itself when locked.", state.fullScreen, "Allow full screen") {
             Perms.openFullScreen(context)
         },
-        Need(R.drawable.ic_alarm_on_fill, "Exact alarms", "Rings on the minute, even in deep sleep.", state.exact, "Allow exact alarms") {
+        Need(R.drawable.ic_alarm_on_fill, "Exact alarms", "Rings on the minute, always.", state.exact, "Allow exact alarms") {
             Perms.openExact(context)
         },
-        Need(R.drawable.ic_bolt_fill, "Show over other apps", "Jumps in front of whatever is open.", state.overlay, "Allow showing over apps") {
+        Need(R.drawable.ic_bolt_fill, "Show over other apps", "Jumps in front of open apps.", state.overlay, "Allow showing over apps") {
             Perms.openOverlay(context)
         },
         Need(R.drawable.ic_battery_charging_full_fill, "Unrestricted battery", "Battery saving cannot stop it.", state.battery, "Allow full battery use") {
             Perms.openBattery(context)
         },
         oem?.let {
-            Need(R.drawable.ic_restart_alt, "Auto-start", "${it.label} phones have a switch of their own.", state.oemConfirmed, "Open the switch") {
+            Need(R.drawable.ic_restart_alt, "Auto-start", "${it.label} has a switch of its own.", state.oemConfirmed, "Open the switch") {
                 maker = true
             }
         }
@@ -126,7 +126,7 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(112.dp + page.top))
             Text(
-                if (next == null) "Nothing can hide it now" else "Let the alarm reach you",
+                if (next == null) "Nothing can hide it now" else "Let the alarm\nreach you",
                 style = Type.of(33.0, 660, 1.1, -.03), color = Hue.Snow
             )
             Spacer(Modifier.height(6.dp))
@@ -146,7 +146,7 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
             }
             Spacer(Modifier.height(112.dp + page.bottom))
         }
-        TopFade({ scene.ground }, scroll)
+        TopFade({ scene.ground }, scroll, buttons = true, after = 20.dp)
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 20.dp, top = 40.dp + page.top), verticalAlignment = Alignment.CenterVertically) {
             IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { leave() }
         }
@@ -176,10 +176,10 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
                 }
             }
             Spacer(Modifier.height(16.dp))
-            BigButton("Open the app's page") { denied = false; Perms.openAppDetails(context) }
+            BigButton("Open the app’s page") { denied = false; Perms.openAppDetails(context) }
         }
         Sheet(
-            if (maker) Unit else null, title = { "Your phone's own switches" },
+            if (maker) Unit else null, title = { "Your phone’s own switches" },
             sub = {
                 "Turn on auto-start" + (if (Perms.hasOemPopupScreen()) ", showing on the lock screen and pop-ups in the background" else "") +
                     " for Arise. Android cannot tell us whether they are on, so tick it yourself."

@@ -16,6 +16,7 @@ import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmJson
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.ui.ring.RingSession
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
@@ -38,7 +39,7 @@ class AlarmTest {
     @get:Rule val phone = Phone()
 
     private val system get() = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    private val now get() = System.currentTimeMillis()
+    private val now get() = Now.millis()
 
     private fun lock(locked: Boolean) =
         shadowOf(context.getSystemService(Context.USER_SERVICE) as UserManager).setUserUnlocked(!locked)
@@ -204,8 +205,8 @@ class AlarmTest {
         val at = AlarmScheduler.nextUp()!!.second
         val wrong = ReadyCheck.run(context, a, at).filter { !it.ok }.map { it.title }
         // A fresh phone has not allowed anything yet.
-        assertTrue(wrong.toString(), "Shows over the lock screen" in wrong)
-        assertFalse(wrong.toString(), "Exact alarms allowed" in wrong)
+        assertTrue(wrong.toString(), "Lock screen" in wrong)
+        assertFalse(wrong.toString(), "Exact alarms" in wrong)
         assertTrue(NightCheck.run(context).isNotEmpty())
         val shade = shadowOf(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
         val told = shade.allNotifications.size

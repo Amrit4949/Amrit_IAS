@@ -4,6 +4,7 @@ import android.icu.text.BreakIterator
 import android.view.View
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,13 +32,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -56,6 +61,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -148,12 +154,13 @@ internal fun TypeStep(
     val scroll = rememberScrollState()
     var laid by remember { mutableStateOf<TextLayoutResult?>(null) }
     val caret = minOf(typed.length, passage.length)
-    // Keep the line being typed in sight, with the one before it.
-    LaunchedEffect(caret, laid) {
+    // Keep the line being typed in sight, with the one before it. The room counts too:
+    // the keyboard takes its part of the screen only after the text has been laid out.
+    LaunchedEffect(caret, laid, scroll.maxValue) {
         val l = laid ?: return@LaunchedEffect
         if (caret > l.layoutInput.text.length) return@LaunchedEffect
-        val line = l.getLineForOffset(caret)
-        scroll.animateScrollTo(l.getLineTop((line - 1).coerceAtLeast(0)).toInt())
+        val to = l.getLineTop((l.getLineForOffset(caret) - 1).coerceAtLeast(0)).toInt()
+        if (still) scroll.scrollTo(to) else scroll.animateScrollTo(to)
     }
 
     Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { open() } }) {
@@ -193,7 +200,7 @@ internal fun TypeStep(
                 alert = good < typed.length || loud
             )
             Spacer(Modifier.height(9.dp))
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp).verticalScroll(scroll)) {
+            Box(Modifier.weight(1f).fillMaxWidth().softEdges(scroll).padding(horizontal = 24.dp).verticalScroll(scroll)) {
                 val bright = edge(passage, good)
                 val wrong = edge(passage, caret).coerceAtLeast(bright)
                 Text(
@@ -209,9 +216,9 @@ internal fun TypeStep(
                         val c = l.getCursorRect(caret)
                         val u = 1.dp.toPx()
                         val middle = (c.top + c.bottom) / 2
-                        drawRoundRect(Hue.Sun, Offset(c.left - 1.2f * u, middle - 13 * u), Size(2.6f * u, 26 * u), CornerRadius(1.3f * u))
+                        drawRoundRect(Hue.Sun, Offset(c.left - 1.9f * u, middle - 13 * u), Size(2.6f * u, 26 * u), CornerRadius(1.3f * u))
                     },
-                    style = Type.of(20.5, 600, 1.36, -.012), onTextLayout = { laid = it }
+                    style = Type.of(20.5, 600, 1.36, -.012).copy(lineBreak = LineBreak.Simple), onTextLayout = { laid = it }
                 )
             }
             if (stuck) Text(
@@ -232,6 +239,24 @@ internal fun TypeStep(
         }
     }
 }
+
+/** Lines come and go softly at the edges of a scrolling text instead of being cut in half. */
+private fun Modifier.softEdges(scroll: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val foot = 30.dp.toPx()
+        val below = ((scroll.maxValue - scroll.value) / foot).coerceIn(0f, 1f)
+        if (below > 0f) drawRect(
+            Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 1f - below)), size.height - foot, size.height),
+            Offset(0f, size.height - foot), Size(size.width, foot), blendMode = BlendMode.DstIn
+        )
+        val head = 9.dp.toPx()
+        val above = (scroll.value / head).coerceIn(0f, 1f)
+        if (above > 0f) drawRect(
+            Brush.verticalGradient(listOf(Color.Black.copy(alpha = 1f - above), Color.Black), 0f, head),
+            Offset.Zero, Size(size.width, head), blendMode = BlendMode.DstIn
+        )
+    }
 
 private fun keyboardClosed(view: View): Boolean =
     ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == false

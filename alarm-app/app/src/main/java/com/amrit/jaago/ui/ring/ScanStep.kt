@@ -63,7 +63,7 @@ internal fun ScanStep(
     val thing = remember(spec) { Thing.of(spec.label) }
     ScanView(
         title = when (mood) {
-            ScanMood.FOUND -> "That's it"
+            ScanMood.FOUND -> "That’s it"
             ScanMood.WRONG -> "Not this one"
             ScanMood.LOOKING -> if (thing == null) "Scan your code" else "Scan ${thing.name}"
         },
@@ -92,7 +92,7 @@ internal fun ScanStep(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                if (left <= 0) "Lost it? Solve maths and typing instead" else "Solve maths and typing instead",
+                if (left <= 0) "Lost it? Solve something else" else "Solve something else instead",
                 style = Type.of(15.5, 640, 1.3, align = TextAlign.Center), color = Hue.Sun
             )
         } else Text(
@@ -113,7 +113,7 @@ internal class Thing private constructor(val name: String, val place: String?) {
             // "Toothpaste" becomes "the toothpaste", but NCERT stays as it is.
             val word = first.substringBefore(' ')
             val name = if (word.drop(1).none { it.isUpperCase() || it.isDigit() }) first.replaceFirstChar { it.lowercase(Locale.ENGLISH) } else first
-            val owned = name.split(' ').first() in setOf("my", "the", "our", "a", "an", "mum's", "mom's", "dad's")
+            val owned = name.split(' ').first().replace('’', '\'') in setOf("my", "the", "our", "a", "an", "mum's", "mom's", "dad's")
             return Thing(if (owned) name else "the $name", place)
         }
     }

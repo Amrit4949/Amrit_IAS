@@ -28,6 +28,7 @@ import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.SoundProfile
 import com.amrit.jaago.sky.Light
 import com.amrit.jaago.sky.SunTimes
@@ -40,7 +41,6 @@ import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
 import com.amrit.jaago.ui.kit.NoticeHost
 import com.amrit.jaago.ui.kit.Notices
-import com.amrit.jaago.ui.kit.Now
 import com.amrit.jaago.ui.kit.Say
 import com.amrit.jaago.ui.kit.rememberIs24
 import com.amrit.jaago.ui.mornings.MorningsPage

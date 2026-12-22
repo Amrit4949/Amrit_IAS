@@ -9,12 +9,14 @@ import android.os.BatteryManager
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.core.app.ApplicationProvider
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.TypingDifficulty
 import com.amrit.jaago.model.WakeEvent
 import org.junit.rules.ExternalResource
@@ -32,6 +34,9 @@ class Phone : ExternalResource() {
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"))
         clock(at(5, 18, 0, 5))
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        HonestNotificationManager.fullScreen = false
+        // What an earlier test left unsaid would keep the next screen waiting for ever.
+        Snapshot.sendApplyNotifications()
         AlarmStore.forget()
         AlarmStore.init(context)
         // Lets a bare window be opened without putting one into the real app.
@@ -46,11 +51,14 @@ class Phone : ExternalResource() {
     override fun after() {
         AlarmService.pretend(null)
         AlarmStore.forget()
+        Now.fixed = null
+        Snapshot.sendApplyNotifications()
     }
 
-    /** Puts the phone's clock forward. */
+    /** Sets the phone's clock. It stands still until it is set again. */
     fun clock(to: Long) {
         SystemClock.setCurrentTimeMillis(to)
+        Now.fixed = to
     }
 
     /** Everything an alarm needs, allowed and in order. */
@@ -60,6 +68,7 @@ class Phone : ExternalResource() {
             Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.CAMERA, Manifest.permission.USE_FULL_SCREEN_INTENT
         )
         ShadowSettings.setCanDrawOverlays(true)
+        HonestNotificationManager.fullScreen = true
         shadowOf(context.getSystemService(Context.POWER_SERVICE) as PowerManager)
             .setIgnoringBatteryOptimizations(context.packageName, true)
         battery(84)

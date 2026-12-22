@@ -264,11 +264,9 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
 private fun BoxScope.Landing(s: RingSession, scene: SceneState, pull: Float, now: Long, page: Page, onSnooze: () -> Unit) {
     val calm by animateFloatAsState((1f - pull * 2.4f).coerceIn(0f, 1f), label = "calm")
     val rest = sunRest(s, page)
-    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 50.dp + page.top)) {
-        Text("उत्तिष्ठत जाग्रत", style = androidx.compose.ui.text.TextStyle(
-            fontFamily = Type.Sanskrit, fontSize = Type.Big.fontSize, lineHeight = Type.Big.fontSize * 1.32f
-        ), color = Hue.Snow)
-        Text("Arise, awake. It's ${Say.weekday(now)}.", style = Type.of(16.0, 520, 1.3), color = Hue.Snow70)
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 45.dp + page.top)) {
+        Text("उत्तिष्ठत जाग्रत", style = Type.Sanskrit, color = Hue.Snow, maxLines = 1)
+        Text("Arise, awake. It’s ${Say.weekday(now)}.", style = Type.of(16.0, 520, 1.3), color = Hue.Snow70)
         if (s.alarm.label.isNotBlank() && !s.ringing.isTest) {
             Spacer(Modifier.height(4.dp))
             Text(s.alarm.label, style = Type.of(16.0, 640, 1.3), color = Hue.Snow, maxLines = 2)
@@ -322,16 +320,16 @@ private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, i
             style = Type.of(16.0, 560, 1.3), color = ink.copy(alpha = .78f)
         )
     }
-    Column(Modifier.align(Alignment.BottomCenter).padding(start = 24.dp, end = 24.dp, bottom = page.bottom + 6.dp)) {
+    Column(Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp)) {
         val streak = remember(history) { WakeStats.streak(history, now) }
         val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             if (seconds != null) Stat(Say.took(seconds), "to get up")
             Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
             Stat(Say.clock(sun.sunrise, is24), "sunrise")
         }
         Spacer(Modifier.height(26.dp))
-        BigButton("Start the day", Modifier.offset(x = (-4).dp).width(page.width - 40.dp), onClick = onDone)
+        BigButton("Start the day", onClick = onDone)
     }
 }
 

@@ -41,6 +41,7 @@ import com.amrit.jaago.check.Fix
 import com.amrit.jaago.check.ReadyCheck
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.sky.Light
 import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.AppState
@@ -52,7 +53,6 @@ import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.IconButton
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
-import com.amrit.jaago.ui.kit.Now
 import com.amrit.jaago.ui.kit.Say
 import com.amrit.jaago.ui.kit.Sym
 import com.amrit.jaago.ui.kit.Tint
@@ -147,7 +147,7 @@ fun ReadyPage(app: AppState, scene: SceneState, active: Boolean) {
             checks.forEach { CheckRow(it) { fix(it) } }
             Spacer(Modifier.height(112.dp + page.bottom))
         }
-        TopFade({ scene.ground }, scroll)
+        TopFade({ scene.ground }, scroll, buttons = true, after = 4.dp)
         Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
             IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
         }

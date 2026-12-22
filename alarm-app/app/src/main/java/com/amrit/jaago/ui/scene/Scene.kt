@@ -183,7 +183,7 @@ class SceneState(first: Stage, private val still: Boolean = false) {
     /** The colour the land sinks into right now. */
     val ground: Color get() = Blend(light).ground
 
-    // How far the dark at the foot has been scrolled up, in pixels.
+    // How far the page has been scrolled up, in pixels. The dark at the foot goes with it.
     private var liftFrom by mutableFloatStateOf(0f)
     private var liftNow by mutableStateOf(NO_LIFT)
     internal val lift: Float get() = liftFrom + (liftNow() - liftFrom) * travel
@@ -194,7 +194,7 @@ class SceneState(first: Stage, private val still: Boolean = false) {
         if (!still) scope.launch { sink.animateTo(0f, tween(900, easing = Glide)) }
     }
 
-    /** Ties the dark at the foot to a scrolling page. */
+    /** Ties the picture to a scrolling page. */
     fun follow(lift: () -> Float) {
         liftNow = lift
     }
@@ -320,9 +320,13 @@ fun Scene(
             behindLand?.invoke(this, u)
             val look = state.look
             val sunk = state.sunk
-            if (sunk < 1f) {
+            // A page that scrolls takes them along, slower, and they are gone before
+            // the list gets there.
+            val lift = state.lift
+            val stay = 1f - ((lift / u - 8f) / 100f).coerceIn(0f, 1f)
+            if (sunk < 1f && stay > 0f) {
                 val pad = 8f * u
-                val top = look.top * u
+                val top = look.top * u - lift * .35f
                 val s = look.size * u
                 val drop = sunk * (if (photo == null) 150f else 26f) * u
                 val fade = if (photo == null) (1f - ((sunk - .75f) / .25f).coerceIn(0f, 1f)) else 1f - sunk
@@ -331,7 +335,7 @@ fun Scene(
                     numerals.draw(
                         it.nativeCanvas, state.digits, look.left * u,
                         Numerals.baseline(top, s, pad) + drop, s, look.width * u, look.weight,
-                        Numerals.gradient(top + drop, s, pad, colours, NUMERAL_STOPS), fade
+                        Numerals.gradient(top + drop, s, pad, colours, NUMERAL_STOPS), fade * stay
                     )
                 }
             }
@@ -372,7 +376,7 @@ fun Scene(
 private val StarColour = Color(0xFFF4F6FF)
 private val PHOTO_INK = intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFFAF0.toInt(), 0xFFF3E6D2.toInt())
 
-private const val SKY_HEIGHT = 1176f / 3f
+private const val SKY_HEIGHT = 1172f / 3f
 private const val LAND_TOP = 896f / 3f
 private const val LAND_HEIGHT = 1504f / 3f
 
@@ -410,8 +414,8 @@ private class Star(val x: Float, val y: Float, val r: Float, val a: Float, val s
 
 /** The same sky every night. */
 private val STARS: List<Star> = Random(11).let { rnd ->
-    List(170) { i ->
-        val bright = i < 26
+    List(260) { i ->
+        val bright = i < 34
         val y = rnd.nextFloat().let { it * it * .55f + it * .45f } * 372f
         Star(
             x = rnd.nextFloat() * 360f,

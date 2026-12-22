@@ -99,14 +99,14 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
             Text("Settings", style = Type.of(33.0, 660, 1.1, -.03), color = Hue.Snow)
             Spacer(Modifier.height(20.dp))
             OptionRow(
-                R.drawable.ic_place_fill, "Sunrise in ${place.name}", "${Say.full(sun.sunrise, is24)} today. The sky in the app follows it",
+                R.drawable.ic_place_fill, "Sunrise in ${place.name}", "${Say.full(sun.sunrise, is24)} today",
                 onClick = { panel = SettingsPanel.CITY }
             )
             OptionRow(
-                R.drawable.ic_person, name.ifBlank { "Your name" }, "So it can say good morning to you",
+                R.drawable.ic_person, name.ifBlank { "Your name" }, "So it can greet you by name",
                 onClick = { panel = SettingsPanel.NAME }
             )
-            SwitchRow(R.drawable.ic_bedtime_fill, "Night check", "Speaks up in the evening if something would stop your alarm", nightCheck) {
+            SwitchRow(R.drawable.ic_bedtime_fill, "Night check", "Tells you in the evening if something is wrong", nightCheck) {
                 nightCheck = it
                 AlarmStore.nightCheck = it
                 NightCheck.plan(context)
@@ -116,7 +116,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
                 if (missing == 0) "Everything is allowed" else if (missing == 1) "1 thing is not allowed yet" else "$missing things are not allowed yet",
                 tint = if (missing == 0) Hue.Sun else Hue.Rose, onClick = { app.open(Screen.SETUP) }
             )
-            OptionRow(R.drawable.ic_play_arrow_fill, "Ring a 10-second test", "The real screen and sound, a few seconds from now", onClick = {
+            OptionRow(R.drawable.ic_play_arrow_fill, "Ring a 10-second test", "The real screen, with its real sound", onClick = {
                 shortTest(context, AlarmScheduler.nextUp()?.first)
                 notices.show("Lock your phone now. It rings in 6 seconds.", R.drawable.ic_lock_fill)
             })
@@ -146,7 +146,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
             )
             Spacer(Modifier.height(30.dp + page.bottom))
         }
-        TopFade({ scene.ground }, scroll)
+        TopFade({ scene.ground }, scroll, buttons = true, after = 12.dp)
         Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
             IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
         }
@@ -162,7 +162,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
             },
             sub = {
                 when (it) {
-                    SettingsPanel.CITY -> "Only used to work out the sunrise. Arise never asks for your location."
+                    SettingsPanel.CITY -> "The sky in the app follows the sun there. Arise never asks for your location."
                     SettingsPanel.NAME -> null
                     SettingsPanel.CLEAR -> "The calendar and the streak start again from nothing. Your alarms stay."
                 }

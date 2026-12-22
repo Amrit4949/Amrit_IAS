@@ -1,5 +1,6 @@
 package com.amrit.jaago.ui
 
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.WakeEvent
 import java.util.Calendar
 
@@ -74,7 +75,7 @@ object WakeStats {
      * Consecutive days, counting back from today or yesterday, on which at least
      * one alarm was beaten. A missed alarm on a day breaks it.
      */
-    fun streak(history: List<WakeEvent>, now: Long = System.currentTimeMillis()): Int {
+    fun streak(history: List<WakeEvent>, now: Long = Now.millis()): Int {
         if (history.isEmpty()) return 0
         val byDay = HashMap<Int, MutableList<WakeEvent>>()
         for (e in history) byDay.getOrPut(dayKey(e.atMillis)) { mutableListOf() }.add(e)

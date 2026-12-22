@@ -4,6 +4,7 @@ import android.content.Context
 import com.amrit.jaago.alarm.AlarmScheduler
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.SoundProfile
 import java.util.Calendar
 
@@ -14,7 +15,7 @@ import java.util.Calendar
  */
 object QuickAlarms {
 
-    fun targetFor(minutesFromNow: Int, now: Long = System.currentTimeMillis()): Calendar =
+    fun targetFor(minutesFromNow: Int, now: Long = Now.millis()): Calendar =
         Calendar.getInstance().apply {
             timeInMillis = now + minutesFromNow * 60_000L
             if (get(Calendar.SECOND) > 0 || get(Calendar.MILLISECOND) > 0) add(Calendar.MINUTE, 1)

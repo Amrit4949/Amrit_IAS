@@ -113,7 +113,7 @@ fun ScanView(
             }
             if (!broken && asked) {
                 Spacer(Modifier.height(10.dp))
-                BigButton("Open the app's settings", tint = Tint.QUIET) { Perms.openAppDetails(context) }
+                BigButton("Open the app’s settings", tint = Tint.QUIET) { Perms.openAppDetails(context) }
             }
         }
         if (leave.granted && torch.exists && !broken) {

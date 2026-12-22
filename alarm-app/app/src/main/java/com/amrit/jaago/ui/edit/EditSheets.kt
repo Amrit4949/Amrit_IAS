@@ -257,7 +257,7 @@ private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
     Text("Gets loud slowly", style = Type.Row, color = Hue.Snow)
     Spacer(Modifier.height(9.dp))
     Choices(
-        listOf(0 to "At once", 30 to "30 s", 60 to "1 min", 120 to "2 min", 300 to "5 min"), alarm.rampSeconds
+        listOf(0 to "Off", 30 to "30 s", 60 to "1 min", 120 to "2 min", 300 to "5 min"), alarm.rampSeconds
     ) { onChange(alarm.copy(rampSeconds = it)) }
     Spacer(Modifier.height(10.dp))
     SwitchRow(R.drawable.ic_volume_up_fill, "Extra loud", "Pushes the tone until it bites", alarm.extraLoud) {

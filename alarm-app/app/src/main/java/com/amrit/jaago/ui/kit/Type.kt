@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontLoadingStrategy
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.em
@@ -37,7 +38,15 @@ object Type {
 
     val Text: FontFamily = cut(15f)
     val Heading: FontFamily = cut(30f)
-    val Sanskrit: FontFamily = FontFamily(Font(R.font.arise_sanskrit))
+
+    /** The verse on the ringing screen. Its marks stand high, so the line has to be tall. */
+    val Sanskrit = TextStyle(
+        fontFamily = FontFamily(Font(R.font.arise_sanskrit)),
+        fontSize = 27.sp,
+        lineHeight = 38.sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+    )
 
     fun of(
         size: Double,
@@ -55,7 +64,9 @@ object Type {
         letterSpacing = track.em,
         textAlign = align ?: TextAlign.Unspecified,
         platformStyle = PlatformTextStyle(includeFontPadding = false),
-        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+        // Headings that need two lines share the words out evenly.
+        lineBreak = if (size >= 20) LineBreak.Heading else LineBreak.Simple
     )
 
     val Title = of(30.0, 660, 1.08, -.03)

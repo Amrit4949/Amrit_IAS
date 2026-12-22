@@ -72,7 +72,7 @@ fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, on
                     .padding(horizontal = 7.dp).semantics { contentDescription = "Mission " + places.joinToString(" and ") },
                 contentAlignment = Alignment.Center
             ) {
-                Text(places.joinToString(" "), style = Type.of(13.5, 700, 1.0, align = TextAlign.Center), color = Hue.Snow, maxLines = 1)
+                Text(places.joinToString(", "), style = Type.of(13.5, 700, 1.0, align = TextAlign.Center), color = Hue.Snow, maxLines = 1)
             }
         }
         Spacer(Modifier.height(7.dp))

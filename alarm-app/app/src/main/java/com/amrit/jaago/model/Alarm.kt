@@ -11,12 +11,12 @@ enum class SoundProfile(
     val title: String,
     val blurb: String
 ) {
-    SCREECH("screech", "Dissonant screech", "Two clashing tones beating against each other. The nastiest one."),
-    SIREN("siren", "Rising siren", "A square wave that climbs and drops. Air-raid energy."),
-    STAB("stab", "Pulse stab", "Hard 3 kHz pulses, right where the human ear is most sensitive."),
-    KLAXON("klaxon", "Klaxon", "Two-note industrial honk that will not blend into a dream."),
-    AIRHORN("airhorn", "Air horn", "Fat, overdriven, stadium-sized blast."),
-    SYSTEM("system", "Phone's own alarm tone", "Your normal ringtone. The merciful option.");
+    SCREECH("screech", "Dissonant screech", "Two clashing tones. The nastiest one."),
+    SIREN("siren", "Rising siren", "Climbs and drops like an air-raid siren."),
+    STAB("stab", "Pulse stab", "Hard pulses where the ear is most sensitive."),
+    KLAXON("klaxon", "Klaxon", "A two-note factory horn."),
+    AIRHORN("airhorn", "Air horn", "A fat blast, like at a stadium."),
+    SYSTEM("system", "The phone’s own tone", "Your normal ringtone. The merciful option.");
 
     companion object {
         fun from(id: String?): SoundProfile = values().firstOrNull { it.id == id } ?: SCREECH
@@ -147,12 +147,24 @@ data class Alarm(
     fun clockFull(is24: Boolean): String =
         clockMain(is24) + clockSuffix(is24).let { if (it.isEmpty()) "" else " $it" }
 
+    /** "Mon to Fri", "Every Sunday", "Mon, Wed, Fri": short enough for one line of a list. */
     fun daysText(): String {
-        if (days.isEmpty()) return "Once"
-        if (days.size == 7) return "Every day"
-        if (days == WEEKDAYS) return "Mon to Fri"
-        if (days == WEEKEND) return "Weekends"
-        return DAY_ORDER.filter { days.contains(it) }.joinToString(" ") { shortDayName(it) }
+        val on = DAY_ORDER.filter { it in days }
+        val names = on.map { shortDayName(it) }
+        // The first day of an unbroken run, also one that goes round the weekend.
+        val start = on.singleOrNull { DAY_ORDER[(DAY_ORDER.indexOf(it) + 6) % 7] !in days }
+        return when {
+            on.isEmpty() -> "Once"
+            on.size == 7 -> "Every day"
+            on.size == 1 -> "Every " + longDayName(on[0])
+            on.size == 2 -> names.joinToString(" and ")
+            on.size == 6 && start != Calendar.MONDAY && start != Calendar.TUESDAY ->
+                "Every day but " + shortDayName(DAY_ORDER.first { it !in days })
+            start != null -> shortDayName(start) + " to " + shortDayName(DAY_ORDER[(DAY_ORDER.indexOf(start) + on.size - 1) % 7])
+            on.size == 3 -> names.joinToString(", ")
+            on.size == 4 -> names.joinToString(" ")
+            else -> "All but " + DAY_ORDER.filter { it !in days }.joinToString(" and ") { shortDayName(it) }
+        }
     }
 
     companion object {
@@ -195,6 +207,16 @@ data class Alarm(
             Calendar.FRIDAY -> "Fri"
             Calendar.SATURDAY -> "Sat"
             else -> "Sun"
+        }
+
+        fun longDayName(day: Int): String = when (day) {
+            Calendar.MONDAY -> "Monday"
+            Calendar.TUESDAY -> "Tuesday"
+            Calendar.WEDNESDAY -> "Wednesday"
+            Calendar.THURSDAY -> "Thursday"
+            Calendar.FRIDAY -> "Friday"
+            Calendar.SATURDAY -> "Saturday"
+            else -> "Sunday"
         }
     }
 }

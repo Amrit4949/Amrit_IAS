@@ -12,6 +12,7 @@ import com.amrit.jaago.R
 import com.amrit.jaago.alarm.AlarmScheduler
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.ui.Perms
 import kotlin.math.ceil
 
@@ -32,7 +33,7 @@ data class Check(
 /** Everything that could keep tomorrow's alarm from waking you, looked at one by one. */
 object ReadyCheck {
 
-    fun run(context: Context, alarm: Alarm, ringsAt: Long, now: Long = System.currentTimeMillis()): List<Check> = listOf(
+    fun run(context: Context, alarm: Alarm, ringsAt: Long, now: Long = Now.millis()): List<Check> = listOf(
         lockScreen(context),
         exact(context, ringsAt),
         volume(context, alarm),
@@ -45,12 +46,12 @@ object ReadyCheck {
         val p = Perms.read(context)
         val ok = p.notifications && p.overlay && p.fullScreen
         return Check(
-            R.drawable.ic_mobile_fill, "Shows over the lock screen",
+            R.drawable.ic_mobile_fill, "Lock screen",
             when {
-                ok -> "On"
+                ok -> "Opens by itself when it rings"
                 !p.notifications -> "Notifications are switched off"
-                !p.overlay -> "\"Display over other apps\" is off"
-                else -> "Full-screen alarms are switched off"
+                !p.overlay -> "“Display over other apps” is off"
+                else -> "Full screen is switched off"
             },
             ok, Fix.LOCK_SCREEN,
             "It may ring without showing up on the screen."
@@ -68,11 +69,11 @@ object ReadyCheck {
         }
         val armed = next != null && next <= ringsAt
         return Check(
-            R.drawable.ic_alarm_on_fill, "Exact alarms allowed",
+            R.drawable.ic_alarm_on_fill, "Exact alarms",
             when {
                 !allowed -> "Off, so it can ring late"
                 !armed -> "Android has not stored the alarm"
-                else -> "On"
+                else -> "Rings on the minute"
             },
             allowed && armed, Fix.EXACT,
             "Android may ring it late. Allow exact alarms."

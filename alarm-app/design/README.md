@@ -1,7 +1,7 @@
 # Arise redesign: design plan
 
-Status: **waiting for approval. Nothing here is built into the app yet.**
-The pictures and the clip in `plan/` are mock-ups, not the real app.
+Status: **approved. Stage 1 is built into the app (version 2.0); stages 2 to 4 are not yet.**
+The pictures and the clip in `plan/` are the mock-ups that were approved, not the real app.
 
 ## The idea
 
@@ -26,8 +26,8 @@ each solved mission lifts the sun and the numerals, until it is morning.
 
 ## Build stages
 
-1. New look (landscapes, Home, Set alarm, ringing with the rising sun, icon), alarms that
-   survive a restart before the first unlock, night check.
+1. **Built.** New look (Himalaya, Home, Set alarm, ringing with the rising sun, icon), alarms
+   that survive a restart before the first unlock, night check.
 2. The nine new missions: light, quiz, memory, targets, steps, shake, squats, photo spot, find it.
 3. Two-stage sound, voice and torch, Good morning, Still up?, wind-down sounds, bedside clock.
 4. Sky calendar, all six places, widgets, lock-screen card, skip or move one day.

@@ -13,6 +13,7 @@ import android.content.Intent
 import com.amrit.jaago.alarm.AlarmNotifications
 import com.amrit.jaago.alarm.AlarmScheduler
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 
 /**
  * Looks at the phone in the evening, while there is still time to fix something.
@@ -57,7 +58,7 @@ object NightCheck {
         )
         val next = AlarmScheduler.nextUp()?.second
         val at = (next ?: 0L) - EIGHT_HOURS
-        if (!AlarmStore.nightCheck || next == null || at <= System.currentTimeMillis()) {
+        if (!AlarmStore.nightCheck || next == null || at <= Now.millis()) {
             am.cancel(operation)
             return
         }
@@ -66,7 +67,7 @@ object NightCheck {
     }
 
     /** Checks tonight's alarm. Returns what is wrong, if anything. */
-    fun run(context: Context, now: Long = System.currentTimeMillis()): List<Check> {
+    fun run(context: Context, now: Long = Now.millis()): List<Check> {
         AlarmStore.init(context)
         if (!AlarmStore.nightCheck) return emptyList()
         val (alarm, at) = AlarmScheduler.nextUp(now) ?: return emptyList()

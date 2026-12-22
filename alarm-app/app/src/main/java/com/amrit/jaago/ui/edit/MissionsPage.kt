@@ -76,6 +76,7 @@ import com.amrit.jaago.ui.kit.Sheet
 import com.amrit.jaago.ui.kit.Stepper
 import com.amrit.jaago.ui.kit.Sym
 import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.TopFade
 import com.amrit.jaago.ui.kit.Type
 import com.amrit.jaago.ui.kit.tap
 import com.amrit.jaago.ui.ring.pretty
@@ -93,6 +94,7 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
     val notices = LocalNotices.current
     val missions = alarm.challenges
     var setup by remember { mutableStateOf(openWith) }
+    val scroll = rememberScrollState()
 
     fun change(list: List<ChallengeSpec>) { app.draft = (app.draft ?: alarm).copy(challenges = list) }
 
@@ -109,11 +111,8 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
     }
 
     Box(Modifier.fillMaxSize().background(Hue.Ground)) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.padding(start = 14.dp, top = 44.dp + page.top)) {
-                IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
-            }
-            Text("How will you wake?", Modifier.padding(start = 24.dp, top = 4.dp), style = Type.Title, color = Hue.Snow)
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Text("How will you wake?", Modifier.padding(start = 24.dp, top = 92.dp + page.top), style = Type.Title, color = Hue.Snow)
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Kind.values().forEach { kind ->
@@ -141,6 +140,10 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
             Spacer(Modifier.height(150.dp + page.bottom))
         }
 
+        TopFade({ Hue.Ground }, scroll, buttons = true, after = 4.dp)
+        Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
+        }
         Tray(missions, Modifier.align(Alignment.BottomCenter)) { app.back() }
 
         SetupSheet(setup, app, alarm, onChange = { app.draft = it }, onClose = { setup = null })
@@ -288,8 +291,10 @@ private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onDone: () -
             Spacer(Modifier.height(7.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (missions.isEmpty()) Text("One pull and it stops", style = Type.Small, color = Hue.Snow70)
+                // Five of them have to stand closer together.
+                val gap = if (missions.size > 4) 2.dp else 6.dp
                 missions.forEachIndexed { i, c ->
-                    if (i > 0) Sym(R.drawable.ic_arrow_forward, 15.dp, Hue.Snow50, modifier = Modifier.padding(horizontal = 6.dp).size(15.dp))
+                    if (i > 0) Sym(R.drawable.ic_arrow_forward, 15.dp, Hue.Snow50, modifier = Modifier.padding(horizontal = gap).size(15.dp))
                     Sym(Say.icon(c, filled = true), 22.dp, Hue.Sun)
                 }
             }

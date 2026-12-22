@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -74,6 +76,7 @@ import com.amrit.jaago.ui.scene.Show
 import com.amrit.jaago.ui.scene.Stage
 import com.amrit.jaago.ui.scene.Thumb
 import com.amrit.jaago.ui.scene.inkColour
+import kotlin.math.abs
 
 /** The panels that open over the Set page. */
 enum class Panel { TIME, SOUND, SNOOZE, VIEW, NAME, GIVE_UP, LEAVE }
@@ -99,6 +102,11 @@ fun EditPage(app: AppState, scene: SceneState, active: Boolean, openWith: Panel?
         Stage(light, Say.clock(alarm.minuteOfDay, is24), Look.Set, quick = held, photo = alarm.photo), active, scroll
     )
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
+    // Once the numerals have scrolled away, the bar on top says the time instead.
+    val density = LocalDensity.current
+    val away by remember { derivedStateOf { scroll.value > with(density) { 84.dp.toPx() } } }
+    val covered by remember { derivedStateOf { scroll.value > with(density) { 260.dp.toPx() } } }
+    val swap by animateFloatAsState(if (away) 1f else 0f, tween(240), label = "swap")
     val quiet by animateFloatAsState(if (held) 0f else 1f, tween(170), label = "quiet")
 
     fun change(to: Alarm) { app.draft = to }
@@ -160,15 +168,21 @@ fun EditPage(app: AppState, scene: SceneState, active: Boolean, openWith: Panel?
             }
         }
 
-        TopFade({ scene.ground }, scroll, 112.dp)
+        TopFade({ scene.ground }, scroll, buttons = true, after = 230.dp)
         Row(
             Modifier.fillMaxWidth().padding(top = 44.dp + page.top, start = 14.dp, end = 20.dp).height(44.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val bar = if (scroll.value > 700) Hue.Snow else ink
+            val bar = if (covered) Hue.Snow else ink
             Box(Modifier.weight(1f)) { IconButton(R.drawable.ic_close, "Close", bar) { leave() } }
-            if (!is24) HalfDay(alarm.hour >= 12, bar) { pm ->
-                setMinute((alarm.minuteOfDay + if (pm) 720 else -720).mod(1440))
+            Box(Modifier.graphicsLayer { alpha = abs(swap - .5f) * 2f }, contentAlignment = Alignment.Center) {
+                if (swap > .5f) Box(
+                    Modifier.height(44.dp).tap("Type the time", dip = .94f) { panel = Panel.TIME }.padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) { Text(Say.full(alarm.minuteOfDay, is24), style = Type.of(19.0, 660, 1.2), color = bar) }
+                else if (!is24) HalfDay(alarm.hour >= 12, bar) { pm ->
+                    setMinute((alarm.minuteOfDay + if (pm) 720 else -720).mod(1440))
+                }
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { Pill("Save") { save() } }
         }
@@ -215,7 +229,7 @@ private fun Days(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
                 Box(Modifier.size(40.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {
                     Text(
                         Alarm.letterDayName(day),
-                        style = Type.of(15.0, 680, 1.2, align = TextAlign.Center), color = if (on) Hue.Ink else Hue.Snow50
+                        style = Type.of(15.0, 680, 1.2, align = TextAlign.Center), color = if (on) Hue.Ink else Hue.Snow70
                     )
                 }
             }
