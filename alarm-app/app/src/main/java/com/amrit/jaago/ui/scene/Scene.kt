@@ -296,10 +296,13 @@ fun Scene(
             if (photo != null) {
                 drawCover(photo)
             } else {
-                val shift = state.look.skyShift * u
+                val look = state.look
+                val shift = look.skyShift * u
+                // Where the mountains stand lower, the sky has to reach further down behind them.
+                val reach = (SKY_HEIGHT + maxOf(0f, look.landShift - look.skyShift)) * u
                 val b = blend
-                drawSky(Paintings.sky(b.from) ?: Paintings.sky(b.to), u, shift, 1f)
-                if (b.t > 0f) drawSky(Paintings.sky(b.to), u, shift, b.t)
+                drawSky(Paintings.sky(b.from) ?: Paintings.sky(b.to), reach, shift, 1f)
+                if (b.t > 0f) drawSky(Paintings.sky(b.to), reach, shift, b.t)
             }
         }
         // Stars
@@ -379,11 +382,11 @@ private const val SKY_HEIGHT = 1172f / 3f
 private const val LAND_TOP = 896f / 3f
 private const val LAND_HEIGHT = 1504f / 3f
 
-private fun DrawScope.drawSky(image: ImageBitmap?, u: Float, shift: Float, alpha: Float) {
+private fun DrawScope.drawSky(image: ImageBitmap?, reach: Float, shift: Float, alpha: Float) {
     if (image == null) return
     drawImage(
         image, IntOffset.Zero, IntSize(image.width, image.height),
-        IntOffset(0, shift.roundToInt()), IntSize(size.width.roundToInt(), (SKY_HEIGHT * u).roundToInt()),
+        IntOffset(0, shift.roundToInt()), IntSize(size.width.roundToInt(), reach.roundToInt()),
         alpha, filterQuality = FilterQuality.Low
     )
 }

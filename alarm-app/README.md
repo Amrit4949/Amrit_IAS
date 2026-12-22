@@ -98,8 +98,8 @@ every push:
 
 - `nights`: ringing on a locked and sleeping phone, a snooze, a sum, a typed paragraph, a real
   barcode in front of the camera, and a restart that nobody unlocks.
-- `days`: every page once, a new alarm, the ten-second test, a nap, and the first start on a
-  phone that has never seen the app.
+- `days`: every page once, a new alarm, the ten-second test, a nap, a morning on which the
+  camera was never allowed, and the first start on a phone that has never seen the app.
 
 What no test here can tell: how loud a real speaker is, and how one maker's phone treats
 apps in the background. That needs a night with the phone itself.

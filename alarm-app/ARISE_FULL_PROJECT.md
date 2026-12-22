@@ -45,7 +45,10 @@ folder; the GitHub workflow at the end lies at the top of the repository.
 
 `gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze, sums
 and typing, and photographs every screen on a make-believe phone into `app/build/shots`.
-Look at the pictures before giving anyone an APK.
+Look at the pictures before giving anyone an APK. `phone/try_it.py` installs the finished
+release APK on an Android 15 emulator and lives with it: two nights (locked, asleep,
+snoozed, and restarted before the first unlock) and the days between (every page, a nap,
+the first start on a new phone).
 
 ## What comes next
 
@@ -57,8 +60,8 @@ Look at the pictures before giving anyone an APK.
 
 ## What is not in this file
 
-Pictures, fonts and the signing key are not text. They are in the repository at the paths
-listed under "Files that are not text".
+Pictures, fonts, the signing key and the licence texts are only in the repository, at the
+paths listed below.
 
 - `app/jaago.keystore` signs every build (PKCS12, alias `jaago`, password
   `jaago-public-key`). Without it, make your own with `keytool -genkeypair -keystore
@@ -77,12 +80,13 @@ listed under "Files that are not text".
   switched on. The setup screen explains it.
 
 
-## Files that are not text
+## Files that are only in the repository
 
 - `app/jaago.keystore` (3 KB)
 - `app/src/main/assets/licenses/GoogleSansFlex-OFL.txt` (4 KB)
 - `app/src/main/assets/licenses/MaterialSymbols-Apache-2.0.txt` (11 KB)
 - `app/src/main/assets/licenses/TiroDevanagariSanskrit-OFL.txt` (4 KB)
+- `app/src/main/baseline-prof.txt` (0 KB)
 - `app/src/main/res/drawable-nodpi/him_land_civil.webp` (120 KB)
 - `app/src/main/res/drawable-nodpi/him_land_day.webp` (162 KB)
 - `app/src/main/res/drawable-nodpi/him_land_dusk.webp` (121 KB)
@@ -145,6 +149,7 @@ listed under "Files that are not text".
 - `app/src/main/java/com/amrit/jaago/ui/kit/Fades.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Frame.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Hue.kt`
+- `app/src/main/java/com/amrit/jaago/ui/kit/OneLine.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Pad.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Ruler.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Say.kt`
@@ -187,7 +192,9 @@ listed under "Files that are not text".
 - `app/src/main/res/values/themes.xml`
 - `app/src/main/res/xml/backup_rules.xml`
 - `app/src/main/res/xml/data_extraction_rules.xml`
-- `app/src/main/res/drawable/` (72 icons, one line each)
+- `phone/make_poster.py`
+- `phone/try_it.py`
+- `app/src/main/res/drawable/` (55 icons, one line each)
 - `.github/workflows/alarm-apk.yml`
 
 ---
@@ -268,10 +275,10 @@ phone from the city you pick; the app never asks for your location.
 
 ## Getting the APK
 
-1. Push to `main` or to a `ccr-*` branch, or run **Build Jaago Alarm APK** by hand in the
+1. Push to `main` or to a `ccr-*` branch, or run **Build Arise APK** by hand in the
    repository's **Actions** tab.
-2. Open the finished run and download **Jaago-Alarm-APK**.
-3. Unzip it, copy `Jaago-Alarm-debug.apk` to the phone and tap it.
+2. Open the finished run and download **Arise-APK**.
+3. Unzip it, copy `Arise.apk` to the phone and tap it.
 
 Every build is signed with the same key (`app/jaago.keystore`), so a new APK installs over
 the old one. That key is in this public repository on purpose, so builds need no setup.
@@ -281,13 +288,25 @@ install APKs built from this repository.
 ## Checks and pictures
 
     cd alarm-app
-    gradle assembleDebug        # needs JDK 17 and the Android SDK, platform 34
+    gradle assembleRelease      # needs JDK 17 and the Android SDK, platform 34
     gradle testDebugUnitTest    # no phone needed
 
 The tests cover the scheduler, the move from the old storage, restarts, snooze, the night
 check, sums and typing. They also open every screen on a make-believe phone and photograph
 it into `app/build/shots`. Look at those pictures before an APK is handed over. In GitHub
 Actions they are the **Arise-screens** download.
+
+`phone/try_it.py` then takes the finished APK to an Android 15 emulator and installs it over
+the version from before the redesign. It has two stories, and GitHub Actions runs both for
+every push:
+
+- `nights`: ringing on a locked and sleeping phone, a snooze, a sum, a typed paragraph, a real
+  barcode in front of the camera, and a restart that nobody unlocks.
+- `days`: every page once, a new alarm, the ten-second test, a nap, a morning on which the
+  camera was never allowed, and the first start on a phone that has never seen the app.
+
+What no test here can tell: how loud a real speaker is, and how one maker's phone treats
+apps in the background. That needs a night with the phone itself.
 
 ## Where things are
 
@@ -309,9 +328,12 @@ Actions they are the **Arise-screens** download.
 ## `settings.gradle.kts`
 
 ```kotlin
+// Google's copy of Maven Central comes first: the original turns build machines away
+// when too many of them ask at once.
 pluginManagement {
     repositories {
         google()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -320,6 +342,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }
@@ -398,9 +421,14 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("jaago")
         }
+        // The one that is handed over. Compose stutters in a debug build, and without
+        // the unused parts of the libraries the file is much smaller.
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("jaago")
+            // Phones have one of these two; the others are for emulators and old tablets.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -439,6 +467,8 @@ android {
                 it.maxParallelForks = 3
                 // Screens of one class must not wait for what another class left behind.
                 it.setForkEvery(1L)
+                it.systemProperty("robolectric.dependency.repo.id", "google-copy")
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
                 // Where the photographs of the screens go.
                 it.systemProperty("arise.shots", layout.buildDirectory.dir("shots").get().asFile.path)
                 it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
@@ -487,9 +517,18 @@ dependencies {
 ## `app/proguard-rules.pro`
 
 ```text
-# Debug builds are not minified. Rules kept for future release builds.
+# The project is public, so nothing is renamed: a crash report stays readable.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
+
+# The barcode scanner. Its parts are looked up by name, and its fields are read
+# and filled from C++, which the shrinker cannot see.
 -keep class com.google.mlkit.** { *; }
--keep class com.amrit.jaago.model.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode_bundled.** { *; }
+-keep class com.google.android.libraries.barhopper.** { *; }
+-keep class com.google.photos.vision.barhopper.** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
 ```
 
 ---
@@ -1225,6 +1264,7 @@ import android.content.Intent
 import android.util.Log
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
 
 /** Fired by AlarmManager. Starts the ringing service, then re-arms. */
 class AlarmReceiver : BroadcastReceiver() {
@@ -1243,6 +1283,13 @@ class AlarmReceiver : BroadcastReceiver() {
         // Whatever time brought us here has now been used.
         AlarmStore.clearOverride(alarmId)
         AlarmStore.clearArmedAt(alarmId)
+        if (!wasSnooze && !wasTest) {
+            // Its own time has come: a new morning with all its snoozes, even if the
+            // phone was switched off in the middle of the last one.
+            AlarmStore.resetSnoozes(alarmId)
+            // A nap is no morning: it is not written down.
+            if (!alarm.isQuick) AlarmStore.setFirstRingAt(alarmId, Now.millis())
+        }
 
         try {
             AlarmService.ring(context, alarmId)
@@ -1402,6 +1449,7 @@ object AlarmScheduler {
         if (!alarm.enabled) {
             cancel(context, alarm.id)
             AlarmStore.clearOverride(alarm.id)
+            if (AlarmStore.ringingId != alarm.id) endMorning(alarm.id)
             return 0L
         }
         val override = AlarmStore.overrideAt(alarm.id)
@@ -1504,6 +1552,12 @@ object AlarmScheduler {
         NightCheck.plan(context)
     }
 
+    /** Forgets a morning that was never finished: its snoozes and when it began. */
+    private fun endMorning(alarmId: Int) {
+        AlarmStore.resetSnoozes(alarmId)
+        AlarmStore.clearFirstRing(alarmId)
+    }
+
     private fun bootCount(context: Context): Int = runCatching {
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT)
     }.getOrDefault(0)
@@ -1516,9 +1570,10 @@ object AlarmScheduler {
     fun catchUp(context: Context, now: Long = Now.millis()) {
         AlarmStore.all().forEach { alarm ->
             val snooze = AlarmStore.overrideAt(alarm.id)
+            val interrupted = AlarmStore.ringingId == alarm.id || snooze in 1..now
             val due = when {
                 AlarmStore.ringingId == alarm.id -> AlarmStore.ringingSince
-                snooze in 1..now -> snooze
+                interrupted -> snooze
                 alarm.enabled -> AlarmStore.armedAt(alarm.id)
                 else -> 0L
             }
@@ -1528,12 +1583,20 @@ object AlarmScheduler {
             if (alarm.days.isEmpty() && alarm.enabled) AlarmStore.upsert(alarm.copy(enabled = false))
             if (now - due <= LATE_LIMIT_MS) {
                 AlarmStore.setOverride(alarm.id, now + LATE_DELAY_MS)
+                if (!interrupted) {
+                    endMorning(alarm.id)
+                    if (!alarm.isQuick) AlarmStore.setFirstRingAt(alarm.id, now + LATE_DELAY_MS)
+                }
             } else {
+                val onlyTried = interrupted && AlarmStore.firstRingAt(alarm.id) == 0L
                 AlarmStore.clearOverride(alarm.id)
-                AlarmStore.logEvent(
-                    WakeEvent(due, alarm.label.ifBlank { alarm.clockFull(false) }, "Missed, the phone was off", 0)
-                )
-                AlarmNotifications.missed(context, alarm, "The phone was switched off at that time.")
+                endMorning(alarm.id)
+                if (!onlyTried) {
+                    if (!alarm.isQuick) AlarmStore.logEvent(
+                        WakeEvent(due, alarm.label.ifBlank { alarm.clockFull(false) }, "Missed, the phone was off", 0)
+                    )
+                    AlarmNotifications.missed(context, alarm, "The phone was switched off at that time.")
+                }
                 if (alarm.isQuick) AlarmStore.delete(alarm.id)
             }
         }
@@ -1687,7 +1750,15 @@ class AlarmService : Service() {
             return
         }
 
-        // A different alarm arriving mid-ring takes over from the first.
+        current?.let { first ->
+            // A test must not end a real alarm after ten seconds.
+            if (alarm.id == Alarm.TEST_ID && !first.isTest) return
+            // A different alarm arriving mid-ring takes over from the first.
+            if (!first.isTest) {
+                AlarmStore.resetSnoozes(first.alarm.id)
+                AlarmStore.clearFirstRing(first.alarm.id)
+            }
+        }
         player?.stop()
         player = null
 
@@ -1700,10 +1771,7 @@ class AlarmService : Service() {
         // Must happen within a few seconds of the service starting.
         startForegroundCompat(ringing)
 
-        if (!ringing.isTest) {
-            AlarmStore.markRinging(alarm.id, now)
-            if (used == 0 || AlarmStore.firstRingAt(alarm.id) == 0L) AlarmStore.setFirstRingAt(alarm.id, now)
-        }
+        if (!ringing.isTest) AlarmStore.markRinging(alarm.id, now)
 
         acquireCpuLock(alarm)
         wakeScreen()
@@ -1748,7 +1816,8 @@ class AlarmService : Service() {
     }
 
     private fun handleSnooze() {
-        val ringing = current ?: return stopEverything()
+        // Pressed on a notification that outlived its process: carry on ringing.
+        val ringing = current ?: return resumeOrStop()
         val alarm = ringing.alarm
         if (!ringing.canSnooze) {
             Log.w(TAG, "Snooze refused for alarm ${alarm.id}")
@@ -1788,14 +1857,16 @@ class AlarmService : Service() {
     }
 
     private fun logEvent(ringing: Ringing, outcome: String): WakeEvent {
+        val first = AlarmStore.firstRingAt(ringing.alarm.id)
         val event = WakeEvent(
             atMillis = ringing.since,
             label = ringing.alarm.label.ifBlank { ringing.alarm.clockFull(AlarmNotifications.is24(this)) },
             outcome = outcome,
             secondsTaken = ((Now.millis() - ringing.since) / 1000L).toInt().coerceAtLeast(0),
-            firstRingMillis = AlarmStore.firstRingAt(ringing.alarm.id).takeIf { it > 0L } ?: ringing.since
+            firstRingMillis = if (first > 0L) first else ringing.since
         )
-        AlarmStore.logEvent(event)
+        // Neither a nap nor an alarm that was only tried by hand is a morning.
+        if (first > 0L) AlarmStore.logEvent(event)
         return event
     }
 
@@ -2186,6 +2257,7 @@ package com.amrit.jaago.challenge
 
 import com.amrit.jaago.model.MathDifficulty
 import kotlin.random.Random
+import java.util.Locale
 
 /**
  * Every question has a single whole number answer, so the keypad can stay numeric
@@ -2307,7 +2379,7 @@ object MathChallenge {
             val rate = r.nextInt(2, 13)
             val years = r.nextInt(2, 6)
             Question(
-                "Simple interest on Rs $principal at $rate% a year for $years years",
+                "Simple interest on Rs ${"%,d".format(Locale.ENGLISH, principal)} at $rate% a year for $years years",
                 principal * rate * years / 100
             )
         }
@@ -2640,24 +2712,28 @@ class NightCheckReceiver : BroadcastReceiver() {
 ```kotlin
 package com.amrit.jaago.check
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import com.amrit.jaago.R
 import com.amrit.jaago.alarm.AlarmScheduler
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.ui.Perms
 import kotlin.math.ceil
 
 /** Where a tap on a failed check leads. */
-enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, DO_NOT_DISTURB, AUTO_START }
+enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, CAMERA, DO_NOT_DISTURB, AUTO_START }
 
 /** One line of the evening check. [detail] is the state in plain words. */
 data class Check(
@@ -2673,13 +2749,14 @@ data class Check(
 /** Everything that could keep tomorrow's alarm from waking you, looked at one by one. */
 object ReadyCheck {
 
-    fun run(context: Context, alarm: Alarm, ringsAt: Long, now: Long = Now.millis()): List<Check> = listOf(
+    fun run(context: Context, alarm: Alarm, ringsAt: Long, now: Long = Now.millis()): List<Check> = listOfNotNull(
         lockScreen(context),
         exact(context, ringsAt),
         volume(context, alarm),
+        camera(context, alarm),
         battery(context, alarm, ringsAt, now),
         doNotDisturb(context),
-        restart(context)
+        restart()
     )
 
     private fun lockScreen(context: Context): Check {
@@ -2737,6 +2814,21 @@ object ReadyCheck {
         )
     }
 
+    /**
+     * Only for an alarm with a code to scan. Somebody who answered "Only this time"
+     * when saving it has to be told: Android takes that back within minutes.
+     */
+    private fun camera(context: Context, alarm: Alarm): Check? {
+        if (alarm.challenges.none { it is ChallengeSpec.Barcode }) return null
+        val ok = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        return Check(
+            R.drawable.ic_barcode_scanner, "Camera",
+            if (ok) "Can read your code" else "Not allowed. Choose “While using the app”",
+            ok, Fix.CAMERA,
+            "The camera is not allowed, so your code cannot be scanned."
+        )
+    }
+
     /** What an idle phone may use up overnight, with some to spare. */
     fun batteryNeeded(hours: Double): Int = ceil(5 + hours * 1.5).toInt().coerceAtMost(60)
 
@@ -2784,7 +2876,7 @@ object ReadyCheck {
         )
     }
 
-    private fun restart(context: Context): Check {
+    private fun restart(): Check {
         val needsAutoStart = Perms.oem() != null && !AlarmStore.oemStepConfirmed
         val ok = AlarmStore.hasMoved && !needsAutoStart
         return Check(
@@ -2819,12 +2911,12 @@ enum class SoundProfile(
     val title: String,
     val blurb: String
 ) {
-    SCREECH("screech", "Dissonant screech", "Two clashing tones. The nastiest one."),
-    SIREN("siren", "Rising siren", "Climbs and drops like an air-raid siren."),
-    STAB("stab", "Pulse stab", "Hard pulses where the ear is most sensitive."),
+    SCREECH("screech", "Dissonant screech", "Two clashing tones. The worst."),
+    SIREN("siren", "Rising siren", "Up and down, like an air raid."),
+    STAB("stab", "Pulse stab", "Hard pulses, right in the ear."),
     KLAXON("klaxon", "Klaxon", "A two-note factory horn."),
     AIRHORN("airhorn", "Air horn", "A fat blast, like at a stadium."),
-    SYSTEM("system", "The phone’s own tone", "Your normal ringtone. The merciful option.");
+    SYSTEM("system", "The phone’s own tone", "Your usual ringtone. Merciful.");
 
     companion object {
         fun from(id: String?): SoundProfile = values().firstOrNull { it.id == id } ?: SCREECH
@@ -3332,7 +3424,10 @@ object AlarmStore {
         prefs.edit().remove("ringing_id").remove("ringing_since").apply()
     }
 
-    /** When this alarm first rang this morning, before any snooze. 0 when it has not. */
+    /**
+     * When this alarm's own time came this morning, before any snooze. 0 when it has
+     * not, or when somebody only tries the alarm by hand.
+     */
     fun firstRingAt(alarmId: Int): Long = prefs.getLong("first_ring_$alarmId", 0L)
 
     fun setFirstRingAt(alarmId: Int, at: Long) {
@@ -3659,14 +3754,14 @@ object Places {
         Place("Bhopal", "Madhya Pradesh", 23.26, 77.41),
         Place("Bhubaneswar", "Odisha", 20.30, 85.82),
         Place("Bilaspur", "Chhattisgarh", 22.08, 82.14),
-        Place("Chandigarh", "Chandigarh", 30.73, 76.78),
+        Place("Chandigarh", "Union Territory", 30.73, 76.78),
         Place("Chennai", "Tamil Nadu", 13.08, 80.27),
         Place("Coimbatore", "Tamil Nadu", 11.02, 76.96),
         Place("Cuttack", "Odisha", 20.46, 85.88),
         Place("Darbhanga", "Bihar", 26.15, 85.90),
         Place("Daman", "Daman and Diu", 20.40, 72.83),
         Place("Dehradun", "Uttarakhand", 30.32, 78.03),
-        Place("Delhi", "Delhi", 28.61, 77.21),
+        Place("Delhi", "National Capital Territory", 28.61, 77.21),
         Place("Dhanbad", "Jharkhand", 23.80, 86.43),
         Place("Dibrugarh", "Assam", 27.47, 94.91),
         Place("Faridabad", "Haryana", 28.41, 77.31),
@@ -3709,7 +3804,7 @@ object Places {
         Place("Panaji", "Goa", 15.49, 73.83),
         Place("Patna", "Bihar", 25.59, 85.14),
         Place("Prayagraj", "Uttar Pradesh", 25.44, 81.85),
-        Place("Puducherry", "Puducherry", 11.94, 79.81),
+        Place("Puducherry", "Union Territory", 11.94, 79.81),
         Place("Pune", "Maharashtra", 18.52, 73.86),
         Place("Raipur", "Chhattisgarh", 21.25, 81.63),
         Place("Rajkot", "Gujarat", 22.30, 70.80),
@@ -4101,6 +4196,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -4190,6 +4286,10 @@ object Perms {
     }
 
     fun openOverlay(context: Context) {
+        // Since Android 11 this opens the list of all apps, without a word of help.
+        if (Build.VERSION.SDK_INT >= 30) {
+            Toast.makeText(context, "Find Arise in the list and switch it on", Toast.LENGTH_LONG).show()
+        }
         val ok = launch(context, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri(context)))
         if (!ok && !launch(context, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))) {
             openAppDetails(context)
@@ -4341,16 +4441,15 @@ import com.amrit.jaago.model.SoundProfile
 import java.util.Calendar
 
 /**
- * One-off alarms a few minutes out, for naps and for proving the alarm reaches
- * a locked screen. Rounded up to the next whole minute, so the stored hour and
- * minute are exactly when it rings and re-arming after a reboot is exact.
+ * One-off alarms a few minutes out, for naps. They ring on a whole minute, so the
+ * stored hour and minute are exactly when it rings and setting it again after a
+ * restart is exact. A nap is never longer than what was asked for.
  */
 object QuickAlarms {
 
     fun targetFor(minutesFromNow: Int, now: Long = Now.millis()): Calendar =
         Calendar.getInstance().apply {
             timeInMillis = now + minutesFromNow * 60_000L
-            if (get(Calendar.SECOND) > 0 || get(Calendar.MILLISECOND) > 0) add(Calendar.MINUTE, 1)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
@@ -4433,6 +4532,7 @@ package com.amrit.jaago.ui
 
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.WakeEvent
+import kotlin.math.abs
 import java.util.Calendar
 
 /** What the wake-up log says about one day. */
@@ -4448,6 +4548,9 @@ class Rhythm(val usual: Int, val within: Int, val recent: List<Int>)
 
 /** Numbers derived from the wake-up log. */
 object WakeStats {
+
+    /** Rings this many minutes apart still belong to the same habit. */
+    private const val SAME_ALARM = 40
 
     private fun minuteOf(millis: Long): Int =
         Calendar.getInstance().apply { timeInMillis = millis }.let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
@@ -4473,18 +4576,21 @@ object WakeStats {
 
     /**
      * The usual time of the first ring, and how close to it the last mornings
-     * were. Null until there are three. Naps in the afternoon do not count.
+     * were. Null until there are three. Naps in the afternoon do not count, and
+     * neither does the day with an alarm of its own, like a late one on Sunday.
      */
     fun rhythm(history: List<WakeEvent>, take: Int = 12): Rhythm? {
         val mornings = history.filter { it.woke }.groupBy { dayKey(it.atMillis) }.values
             .map { day -> day.minByOrNull { it.atMillis }!! }
             .filter { minuteOf(it.firstRingMillis) in 120..719 }
-            .sortedByDescending { it.atMillis }.take(take).reversed()
+            .sortedByDescending { it.atMillis }
         if (mornings.size < 3) return null
-        val rings = mornings.map { minuteOf(it.firstRingMillis) }.sorted()
+        val rings = mornings.take(take).map { minuteOf(it.firstRingMillis) }.sorted()
         val usual = rings[rings.size / 2]
-        val ups = mornings.map { minuteOf(it.upMillis) }
-        val off = ups.map { kotlin.math.abs(it - usual) }.sorted()
+        val ups = mornings.filter { abs(minuteOf(it.firstRingMillis) - usual) <= SAME_ALARM }
+            .take(take).reversed().map { minuteOf(it.upMillis) }
+        if (ups.size < 3) return null
+        val off = ups.map { abs(it - usual) }.sorted()
         return Rhythm(usual, off[((off.size - 1) * .8).toInt()].coerceAtLeast(1), ups)
     }
 
@@ -4503,22 +4609,22 @@ object WakeStats {
     }
 
     /**
-     * Consecutive days, counting back from today or yesterday, on which at least
-     * one alarm was beaten. A missed alarm on a day breaks it.
+     * The days with an alarm that came to an end, and whether the morning was won.
+     * The first alarm of the day decides: one that is missed in the afternoon, or
+     * while somebody who is already up stands under the shower, takes nothing away.
      */
+    private fun won(history: List<WakeEvent>): Map<Int, Boolean> =
+        history.filter { it.woke || it.missed }.groupBy { dayKey(it.atMillis) }
+            .mapValues { (_, day) -> day.minByOrNull { it.atMillis }!!.woke }
+
+    /** Mornings won in a row, counting back from today. */
     fun streak(history: List<WakeEvent>, now: Long = Now.millis()): Int {
-        if (history.isEmpty()) return 0
-        val byDay = HashMap<Int, MutableList<WakeEvent>>()
-        for (e in history) byDay.getOrPut(dayKey(e.atMillis)) { mutableListOf() }.add(e)
-        fun beaten(day: Int): Boolean {
-            val events = byDay[day] ?: return false
-            return events.any { it.outcome.startsWith("Woke") } && events.none { it.outcome.startsWith("Missed") }
-        }
+        val days = won(history)
         var day = dayKey(now)
-        // Today may not have had its alarm yet; start from yesterday in that case.
-        if (!beaten(day)) day = previousDay(day)
+        // Before today's alarm the streak of yesterday still stands.
+        if (day !in days) day = previousDay(day)
         var count = 0
-        while (beaten(day)) {
+        while (days[day] == true) {
             count++
             day = previousDay(day)
         }
@@ -4526,24 +4632,13 @@ object WakeStats {
     }
 
     fun bestStreak(history: List<WakeEvent>): Int {
-        if (history.isEmpty()) return 0
-        val days = history
-            .filter { it.outcome.startsWith("Woke") }
-            .map { dayKey(it.atMillis) }
-            .toSortedSet()
-        val missed = history.filter { it.outcome.startsWith("Missed") }.map { dayKey(it.atMillis) }.toSet()
         var best = 0
         var run = 0
-        var prev = -1
-        for (d in days) {
-            if (d in missed) {
-                run = 0
-                prev = -1
-                continue
-            }
-            run = if (prev != -1 && previousDay(d) == prev) run + 1 else 1
+        var before = -1
+        for ((day, woke) in won(history).toSortedMap()) {
+            run = if (!woke) 0 else if (previousDay(day) == before) run + 1 else 1
             best = maxOf(best, run)
-            prev = d
+            before = day
         }
         return best
     }
@@ -4940,7 +5035,7 @@ internal fun BoxScope.EditSheets(
         },
         sub = {
             when (it) {
-                Panel.SNOOZE -> "Every snooze adds one question to your missions."
+                Panel.SNOOZE -> "Every snooze adds one more question."
                 Panel.GIVE_UP -> "It stops by itself after this long and is written down as missed."
                 Panel.LEAVE -> if (app.isNew) "This alarm is not saved yet." else "They are not saved yet."
                 else -> null
@@ -5084,7 +5179,12 @@ private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
                 Modifier.size(44.dp).tap(if (on) "Stop" else "Listen", dip = .9f) { toggle(s) }
                     .background(if (on) Hue.Sun else Hue.High, CircleShape),
                 contentAlignment = Alignment.Center
-            ) { Sym(if (on) R.drawable.ic_stop_fill else R.drawable.ic_play_arrow_fill, 24.dp, if (on) Hue.OnSun else Hue.Snow) }
+            ) {
+                Sym(
+                    if (on) R.drawable.ic_stop_fill else R.drawable.ic_play_arrow_fill, 24.dp,
+                    if (on) Hue.OnSun else Hue.Snow, if (on) "Stop ${s.title}" else "Listen to ${s.title}"
+                )
+            }
         }
     }
     Spacer(Modifier.height(14.dp))
@@ -5095,7 +5195,7 @@ private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
     SunSlider((alarm.volumePercent - 10) / 90f, "Volume", 9) { v ->
         onChange(alarm.copy(volumePercent = 10 + (v * 9).roundToInt() * 10))
     }
-    Text("Your phone is set to this while it rings, and put back after.", style = Type.Small, color = Hue.Snow50)
+    Text("Set while it rings, then put back.", style = Type.Small, color = Hue.Snow50)
     Spacer(Modifier.height(18.dp))
     Text("Gets loud slowly", style = Type.Row, color = Hue.Snow)
     Spacer(Modifier.height(9.dp))
@@ -5566,7 +5666,7 @@ private fun BoxScope.SetupSheet(setup: Setup?, app: AppState, alarm: Alarm, onCh
             is ChallengeSpec.Typing -> {
                 Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
                 Spacer(Modifier.height(12.dp))
-                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty) })
+                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty).take(84).substringBeforeLast(' ') + " …" })
                 Spacer(Modifier.height(12.dp))
                 Stepper(now.count, 1..5, "${now.count} paragraph" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
                 Spacer(Modifier.height(6.dp))
@@ -5574,8 +5674,9 @@ private fun BoxScope.SetupSheet(setup: Setup?, app: AppState, alarm: Alarm, onCh
                 SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
                     onChange(draft.copy(strictTyping = it))
                 }
+                // What was chosen here is kept, so nothing is lost on the way back.
                 OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
-                    onClose()
+                    keep()
                     app.open(Screen.PASSAGES)
                 })
             }
@@ -6064,7 +6165,7 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
         }
 
         AlarmMenu(menu, app, is24) { menu = null }
-        NewSheet(adding, app, now, is24) { adding = false }
+        NewSheet(adding, app, is24) { adding = false }
     }
 }
 
@@ -6199,7 +6300,7 @@ private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onC
             onClose()
             AlarmService.ring(context, alarm.id)
         })
-        OptionRow(R.drawable.ic_lock_fill, "Try it on the lock screen", "Rings in one minute, so you can lock the phone", onClick = {
+        OptionRow(R.drawable.ic_lock_fill, "Try it on the lock screen", "Rings in one minute. Lock it now.", onClick = {
             onClose()
             AlarmScheduler.scheduleTest(context, alarm)
             notices.show("Rings in one minute. Lock your phone now.", R.drawable.ic_lock_fill)
@@ -6217,11 +6318,11 @@ private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onC
 }
 
 @Composable
-private fun BoxScope.NewSheet(open: Boolean, app: AppState, now: Long, is24: Boolean, onClose: () -> Unit) {
+private fun BoxScope.NewSheet(open: Boolean, app: AppState, is24: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val notices = LocalNotices.current
     Sheet(if (open) Unit else null, onClose = onClose) {
-        OptionRow(R.drawable.ic_alarm_fill, "New alarm", "For mornings. Pick a time and missions", onClick = {
+        OptionRow(R.drawable.ic_alarm_fill, "New alarm", "Pick a time and missions", onClick = {
             onClose()
             app.newAlarm()
         })
@@ -6961,6 +7062,38 @@ object Hue {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/ui/kit/OneLine.kt`
+
+```kotlin
+package com.amrit.jaago.ui.kit
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+
+/** One line of a heading. A long name makes it smaller instead of pushing it into a second line. */
+@Composable
+fun OneLine(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val wide = remember(text, style, LocalDensity.current) {
+            measurer.measure(text, style, maxLines = 1, softWrap = false).size.width
+        }
+        val k = if (wide > 0) ((constraints.maxWidth - 1f) / wide).coerceIn(.62f, 1f) else 1f
+        Text(text, style = style.copy(fontSize = style.fontSize * k), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/ui/kit/Pad.kt`
 
 ```kotlin
@@ -7515,13 +7648,13 @@ object Say {
         is ChallengeSpec.Barcode -> 45
     }
 
-    /** What an alarm asks for, where there is little room: "Maths and barcode", "3 missions". */
+    /** What an alarm asks for, where there is little room: "Maths, barcode", "3 missions". */
     fun missions(list: List<ChallengeSpec>): String {
         val kinds = list.map { if (it is ChallengeSpec.Typing) "Typing" else name(it) }
         return when {
             kinds.isEmpty() -> "No missions"
             kinds.size == 1 -> kinds[0]
-            kinds.size == 2 && kinds[0] != kinds[1] -> kinds[0] + " and " + kinds[1].lowercase(Locale.ENGLISH)
+            kinds.size == 2 && kinds[0] != kinds[1] -> kinds[0] + ", " + kinds[1].lowercase(Locale.ENGLISH)
             else -> "${kinds.size} missions"
         }
     }
@@ -8039,15 +8172,18 @@ fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
     val rhythm = remember(history) { WakeStats.rhythm(history) }
     val scroll = rememberScrollState()
     val photo = remember(now) { AlarmScheduler.nextUp(now)?.first?.photo }
+    // One digit stretched over the whole space would read as a letter.
+    val wide = if (streak < 10) 104f else if (streak < 100) 150f else 182f
     scene.Show(
-        Stage(Light.at(Say.minuteOf(now), SunTimes.at(now, place)), "$streak", Look.Mornings, kind = "streak", photo = photo),
+        Stage(Light.at(Say.minuteOf(now), SunTimes.at(now, place)), "$streak", Look.Mornings.copy(width = wide), kind = "streak", photo = photo),
         active, scroll
     )
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
     var back by remember { mutableIntStateOf(0) }
     var chosen by remember { mutableStateOf<Pair<Long, Morning>?>(null) }
 
-    val shown = remember(back, now / 86_400_000L) {
+    val month = Say.calendar(now).let { it.get(Calendar.YEAR) * 12 + it.get(Calendar.MONTH) }
+    val shown = remember(back, month) {
         Say.calendar(now).apply {
             set(Calendar.DAY_OF_MONTH, 1)
             set(Calendar.HOUR_OF_DAY, 12)
@@ -8058,7 +8194,7 @@ fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 24.dp)) {
             Box(Modifier.fillMaxWidth().height(306.dp)) {
-                Column(Modifier.padding(start = 158.dp, top = 104.dp).graphicsLayer {
+                Column(Modifier.padding(start = (wide + 8f).dp, top = 104.dp).graphicsLayer {
                     alpha = 1f - (scroll.value / 90.dp.toPx()).coerceIn(0f, 1f)
                 }) {
                     Text(
@@ -8220,13 +8356,13 @@ private fun Dots(rhythm: Rhythm, sunrise: Int, is24: Boolean) {
         fun y(minute: Int) = 9 * u + (minute - low) / (high - low).toFloat() * (size.height - 24 * u)
 
         drawLine(Hue.Snow30, Offset(0f, y(rhythm.usual)), Offset(right, y(rhythm.usual)), 1.5f * u, StrokeCap.Round)
-        side(measurer, Say.clock(rhythm.usual, is24), right + 8 * u, y(rhythm.usual), Hue.Snow70, u)
+        side(measurer, Say.clock(rhythm.usual, is24), right + 8 * u, y(rhythm.usual), Hue.Snow70)
         if (withSun) {
             drawLine(
                 Hue.SunSoft.copy(alpha = .6f), Offset(0f, y(sunrise)), Offset(right, y(sunrise)), 1.5f * u,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * u, 4 * u))
             )
-            side(measurer, "Sun ${Say.clock(sunrise, is24)}", right + 8 * u, y(sunrise), Hue.SunSoft, u)
+            side(measurer, "Sun ${Say.clock(sunrise, is24)}", right + 8 * u, y(sunrise), Hue.SunSoft)
         }
         val n = rhythm.recent.size
         val step = (right - 12 * u) / (n - 1).coerceAtLeast(1)
@@ -8238,7 +8374,7 @@ private fun Dots(rhythm: Rhythm, sunrise: Int, is24: Boolean) {
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.side(m: TextMeasurer, text: String, x: Float, y: Float, color: Color, u: Float) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.side(m: TextMeasurer, text: String, x: Float, y: Float, color: Color) {
     val laid = m.measure(text, Type.of(12.5, 560, 1.2), maxLines = 1, softWrap = false)
     drawText(laid, color, Offset(x, y - laid.size.height / 2f))
 }
@@ -8251,9 +8387,12 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.side(m: TextMeasure
 ```kotlin
 package com.amrit.jaago.ui.ready
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8350,12 +8489,17 @@ fun ReadyPage(app: AppState, scene: SceneState, active: Boolean) {
         }
     }
     val wrong = checks.count { !it.ok }
+    // Refused twice, Android does not ask again. Its settings are the only way then.
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) Perms.openAppDetails(context)
+    }
 
     fun fix(check: Check) {
         when (check.fix) {
             Fix.LOCK_SCREEN, Fix.AUTO_START -> app.open(Screen.SETUP)
             Fix.EXACT -> Perms.openExact(context)
             Fix.VOLUME -> next?.first?.let { app.edit(it, false) }
+            Fix.CAMERA -> camera.launch(Manifest.permission.CAMERA)
             Fix.DO_NOT_DISTURB -> openDoNotDisturb(context)
             Fix.NONE -> Unit
         }
@@ -8552,23 +8696,23 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
     val oem = Perms.oem()
 
     val needs = listOfNotNull(
-        Need(R.drawable.ic_notifications_active_fill, "Notifications", "Without them Android hides the alarm.", state.notifications, "Allow notifications") {
+        Need(R.drawable.ic_notifications_active_fill, "Notifications", "So Android cannot hide it.", state.notifications, "Allow notifications") {
             if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else Perms.openNotificationSettings(context)
         },
-        Need(R.drawable.ic_mobile_fill, "Full screen", "Opens by itself when locked.", state.fullScreen, "Allow full screen") {
+        Need(R.drawable.ic_mobile_fill, "Full screen", "Opens even when locked.", state.fullScreen, "Allow full screen") {
             Perms.openFullScreen(context)
         },
-        Need(R.drawable.ic_alarm_on_fill, "Exact alarms", "Rings on the minute, always.", state.exact, "Allow exact alarms") {
+        Need(R.drawable.ic_alarm_on_fill, "Exact alarms", "Rings on the minute.", state.exact, "Allow exact alarms") {
             Perms.openExact(context)
         },
-        Need(R.drawable.ic_bolt_fill, "Show over other apps", "Jumps in front of open apps.", state.overlay, "Allow showing over apps") {
+        Need(R.drawable.ic_bolt_fill, "Show over other apps", "Jumps in front of them.", state.overlay, "Allow showing over apps") {
             Perms.openOverlay(context)
         },
-        Need(R.drawable.ic_battery_charging_full_fill, "Unrestricted battery", "Battery saving cannot stop it.", state.battery, "Allow full battery use") {
+        Need(R.drawable.ic_battery_charging_full_fill, "Unrestricted battery", "Never put to sleep.", state.battery, "Allow full battery use") {
             Perms.openBattery(context)
         },
         oem?.let {
-            Need(R.drawable.ic_restart_alt, "Auto-start", "${it.label} has a switch of its own.", state.oemConfirmed, "Open the switch") {
+            Need(R.drawable.ic_restart_alt, "Auto-start", "${it.label} has its own switch.", state.oemConfirmed, "Open the switch") {
                 maker = true
             }
         }
@@ -8590,15 +8734,15 @@ fun SetupPage(app: AppState, scene: SceneState, active: Boolean, pretend: PermSt
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                if (next == null) "Your phone lets Arise ring, open and stay awake."
-                else "Phones quiet down apps to save battery. An alarm must not be one of them. This takes a minute, once.",
+                if (next == null) "Your phone lets Arise through."
+                else "Phones put apps to sleep to save battery. An alarm has to stay awake.",
                 style = Type.Note, color = Hue.Snow70
             )
             Spacer(Modifier.height(20.dp))
             needs.forEach { need ->
                 NeedRow(need, isNext = need === next)
                 if (need.title == "Show over other apps" && !need.done && Build.VERSION.SDK_INT >= 33) Text(
-                    "Does the phone say “App was denied access”?",
+                    "“App was denied access”? Tap here",
                     Modifier.tap("Show how to allow it") { denied = true }.padding(start = 50.dp, top = 2.dp, bottom = 12.dp),
                     style = Type.of(14.0, 600, 1.3), color = Hue.Sun
                 )
@@ -8942,6 +9086,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.ui.kit.Frame
+import com.amrit.jaago.ui.scan.CameraLeave
 import com.amrit.jaago.ui.scene.LocalStill
 import com.amrit.jaago.ui.scene.rememberStill
 
@@ -8994,10 +9139,12 @@ class RingActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         isShowing = true
+        CameraLeave.asking = false
     }
 
     override fun onPause() {
-        isShowing = false
+        // With Android's question about the camera on top it is still there, behind it.
+        isShowing = CameraLeave.asking
         super.onPause()
     }
 
@@ -9022,11 +9169,18 @@ class RingActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Pressed home while it is still ringing: come straight back. This works
-        // when "Display over other apps" is granted; otherwise the service's own
-        // retry loop and the notification take over within a few seconds.
+        isShowing = false
+        CameraLeave.asking = false
+        if (isFinishing || isChangingConfigurations) return
         val ringing = AlarmService.ringing.value
-        if (!isFinishing && ringing != null && AlarmService.canPopUp(this)) {
+        if (ringing == null) {
+            // The noise is over and the phone was put away on "Good morning". Nobody
+            // wants to find that page on top of the lock screen an hour later.
+            finish()
+        } else if (AlarmService.canPopUp(this)) {
+            // Pressed home while it is still ringing: come straight back. This works
+            // when "Display over other apps" is granted; otherwise the service's own
+            // retry loop and the notification take over within a few seconds.
             runCatching { startActivity(AlarmService.ringIntent(this, ringing.alarm.id)) }
         }
     }
@@ -9050,6 +9204,7 @@ package com.amrit.jaago.ui.ring
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
@@ -9094,6 +9249,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.alarm.AlarmService
@@ -9106,6 +9262,7 @@ import com.amrit.jaago.ui.WakeStats
 import com.amrit.jaago.ui.kit.BigButton
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.OneLine
 import com.amrit.jaago.ui.kit.Page
 import com.amrit.jaago.ui.kit.ProgressTrail
 import com.amrit.jaago.ui.kit.Say
@@ -9221,7 +9378,7 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
         ) { spot ->
             Box(Modifier.fillMaxSize()) {
                 when (spot.phase) {
-                    Phase.LANDING -> Landing(s, scene, pull, now, page) {
+                    Phase.LANDING -> Landing(s, pull, now, page) {
                         AlarmService.snooze(context)
                         s.phase = Phase.SNOOZED
                     }
@@ -9245,7 +9402,10 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
             }
         }
 
-        if (s.phase == Phase.MISSIONS) {
+        AnimatedVisibility(
+            s.phase == Phase.MISSIONS,
+            enter = EnterTransition.None, exit = if (still) ExitTransition.None else fadeOut(tween(170)), label = "trail"
+        ) {
             // A bright sky behind it turns the road dark; over the camera it stays light.
             val road by animateColorAsState(if (scanning) Hue.Snow else scene.inkColour(), label = "road")
             ProgressTrail(
@@ -9288,35 +9448,41 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
     val h = page.height.value
     val short = (800f - h).coerceIn(0f, 180f)
     val ring = Look.Ring.raised(short * .55f)
+    // Below a tall status bar the greeting stands lower, and so does the time under it.
+    val morning = Look.Morning.lifted(800f - h).let { it.copy(top = it.top + page.top.value, landShift = page.top.value) }
     val photo = s?.photo
     return when (s?.phase) {
         null, Phase.LANDING -> Stage(Light.FIRST + pull, clock, ring, quick = true, photo = photo)
         Phase.MISSIONS -> Stage(
             Light.CIVIL + s.step / s.missions.size.coerceAtLeast(1).toFloat(), clock,
             when (s.mission) {
-                is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h))
+                // Above the keyboard of a short phone there is no room left for the time.
+                is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h)).let { if (h < 700f) it.copy(risen = 0f) else it }
                 else -> Look.Mission.lifted((362f - top).coerceIn(-80f, 190f))
             },
             photo = photo
         )
-        Phase.MORNING -> Stage(Light.MORNING, clock, Look.Morning.lifted(800f - h), photo = photo)
+        Phase.MORNING -> Stage(Light.MORNING, clock, morning, photo = photo)
         Phase.SNOOZED -> Stage(.45f, Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24), ring, kind = "next", photo = photo)
-        Phase.TESTED -> Stage(3.4f, clock, Look.Morning.lifted(800f - h), photo = photo)
+        Phase.TESTED -> Stage(3.4f, clock, morning, photo = photo)
     }
 }
 
 // -------------------------------------------------------------------- landing
 
 @Composable
-private fun BoxScope.Landing(s: RingSession, scene: SceneState, pull: Float, now: Long, page: Page, onSnooze: () -> Unit) {
+private fun BoxScope.Landing(s: RingSession, pull: Float, now: Long, page: Page, onSnooze: () -> Unit) {
     val calm by animateFloatAsState((1f - pull * 2.4f).coerceIn(0f, 1f), label = "calm")
     val rest = sunRest(s, page)
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 45.dp + page.top)) {
         Text("उत्तिष्ठत जाग्रत", style = Type.Sanskrit, color = Hue.Snow, maxLines = 1)
-        Text("Arise, awake. It’s ${Say.weekday(now)}.", style = Type.of(16.0, 520, 1.3), color = Hue.Snow70)
-        if (s.alarm.label.isNotBlank() && !s.ringing.isTest) {
-            Spacer(Modifier.height(4.dp))
-            Text(s.alarm.label, style = Type.of(16.0, 640, 1.3), color = Hue.Snow, maxLines = 2)
+        val named = s.alarm.label.isNotBlank() && !s.ringing.isTest
+        // The numerals of a short phone leave room for one line only.
+        val short = page.height < 700.dp
+        if (!named || !short) Text("Arise, awake. It’s ${Say.weekday(now)}.", style = Type.of(16.0, 520, 1.3), color = Hue.Snow70)
+        if (named) {
+            if (!short) Spacer(Modifier.height(4.dp))
+            Text(s.alarm.label, style = Type.of(16.0, 640, 1.3), color = Hue.Snow, maxLines = if (short) 1 else 2, overflow = TextOverflow.Ellipsis)
         }
     }
     Text(
@@ -9360,7 +9526,7 @@ private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, i
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
     val before = sun.sunrise - minute
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
-        Text(Say.greeting(minute, AlarmStore.userName), style = Type.Title, color = ink, maxLines = 2)
+        OneLine(Say.greeting(minute, AlarmStore.userName), Type.Title, ink)
         Spacer(Modifier.height(3.dp))
         Text(
             if (before in 1..180) "Up ${Say.minutes(before)} before the sun" else Say.date(now),
@@ -9372,7 +9538,7 @@ private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, i
         val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             if (seconds != null) Stat(Say.took(seconds), "to get up")
-            Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
+            if (streak > 0) Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
             Stat(Say.clock(sun.sunrise, is24), "sunrise")
         }
         Spacer(Modifier.height(26.dp))
@@ -9610,7 +9776,8 @@ internal fun ScanStep(
         leave = leave
     ) {
         val left = SEARCH_SECONDS - session.searched
-        if (left <= 0 || broken || !leave.granted) Box(
+        if (mood == ScanMood.FOUND) Unit
+        else if (left <= 0 || broken || !leave.granted) Box(
             Modifier.heightIn(min = 48.dp).tap("Use another mission") { onTouch(); session.replaceCode() }.padding(horizontal = 18.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -10048,7 +10215,7 @@ internal fun TypeStep(
                 alert = good < typed.length || loud
             )
             Spacer(Modifier.height(9.dp))
-            Box(Modifier.weight(1f).fillMaxWidth().softEdges(scroll).padding(horizontal = 24.dp).verticalScroll(scroll)) {
+            Box(Modifier.weight(1f).fillMaxWidth().softEdges(scroll).padding(horizontal = 21.dp).verticalScroll(scroll)) {
                 val bright = edge(passage, good)
                 val wrong = edge(passage, caret).coerceAtLeast(bright)
                 Text(
@@ -10058,7 +10225,8 @@ internal fun TypeStep(
                         addStyle(SpanStyle(color = Hue.Rose, background = Hue.Rose.copy(alpha = .2f)), bright, wrong)
                         addStyle(SpanStyle(color = Hue.Snow.copy(alpha = .42f)), wrong, passage.length)
                     },
-                    Modifier.fillMaxWidth().padding(bottom = 12.dp).drawBehind {
+                    // Three units inside what scrolls, or the caret at the start of a line is cut in half.
+                    Modifier.fillMaxWidth().padding(start = 3.dp, end = 3.dp, bottom = 12.dp).drawBehind {
                         val l = laid ?: return@drawBehind
                         if (caret > l.layoutInput.text.length || done) return@drawBehind
                         val c = l.getCursorRect(caret)
@@ -10154,14 +10322,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 
 /** Stands in for the camera in pictures and tests, where there is none. */
@@ -10173,19 +10341,33 @@ class CameraLeave(granted: Boolean) {
     var granted by mutableStateOf(granted)
         internal set
     internal var ask: () -> Unit = {}
-    fun request() = ask()
+
+    fun request() {
+        asking = true
+        ask()
+    }
+
+    companion object {
+        /**
+         * Android's own question may be on top. The ringing screen reads this, so it
+         * does not jump in front of the question before somebody could answer it.
+         */
+        @Volatile
+        var asking = false
+    }
 }
 
 @Composable
 fun rememberCameraLeave(): CameraLeave {
     val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
     val pretend = LocalPretendCamera.current
-    val leave = remember {
-        CameraLeave(
-            pretend != null || ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED
-        )
-    }
+    fun allowed() = pretend != null ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    val leave = remember { CameraLeave(allowed()) }
+    // It may have been switched on in the phone's settings meanwhile.
+    LaunchedEffect(owner) { owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { leave.granted = allowed() } }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { leave.granted = it }
     leave.ask = { runCatching { launcher.launch(Manifest.permission.CAMERA) } }
     return leave
@@ -10379,6 +10561,10 @@ import com.amrit.jaago.ui.kit.Type
 import com.amrit.jaago.ui.kit.tap
 import com.amrit.jaago.ui.scene.LocalStill
 
+/** The button of the torch, and the room the words at the very bottom need. */
+private val LAMP = 68.dp
+private val FOOT = 62.dp
+
 /** What the frame around the code says. */
 enum class ScanMood { LOOKING, WRONG, FOUND }
 
@@ -10410,9 +10596,12 @@ fun ScanView(
 
     Box(Modifier.fillMaxSize().background(Color(0xFF0A1014))) {
         val top = page.height * .365f
+        // On a short phone the window gives way, so that the lamp and the words below it have room.
+        val below = page.height - page.bottom - FOOT - LAMP - top
+        val tall = minOf(270.dp, below - 44.dp)
         if (leave.granted && !broken) {
             CodeCamera(torch, Modifier.fillMaxSize(), onFailure = { broken = true; onFailure() }, onCode = onCode)
-            Finder(mood, top.value)
+            Finder(mood, top.value, tall.value)
         }
         Column(
             Modifier.fillMaxWidth().padding(top = page.top + page.height * .15f, start = 24.dp, end = 24.dp),
@@ -10428,7 +10617,7 @@ fun ScanView(
         ) {
             Text(
                 if (broken) "The camera would not open. Another app may be using it."
-                else "Arise needs the camera to read the code. Nothing it sees leaves your phone.",
+                else "Arise needs the camera to read the code. Choose “While using the app”. Nothing it sees leaves your phone.",
                 style = Type.of(16.0, 520, 1.4, align = TextAlign.Center), color = Hue.Snow
             )
             Spacer(Modifier.height(18.dp))
@@ -10443,7 +10632,7 @@ fun ScanView(
         if (leave.granted && torch.exists && !broken) {
             val back by animateColorAsState(if (torch.on) Hue.Sun else Color(0xB30A1820), label = "torch")
             Box(
-                Modifier.align(Alignment.TopCenter).padding(top = top + 328.dp).size(68.dp)
+                Modifier.align(Alignment.TopCenter).padding(top = top + tall + minOf(58.dp, below - tall)).size(LAMP)
                     .tap(if (torch.on) "Torch off" else "Torch on", dip = .92f) { torch.toggle() }
                     .background(back, CircleShape),
                 contentAlignment = Alignment.Center
@@ -10458,7 +10647,7 @@ fun ScanView(
 
 /** Darkens everything but a window, marks its corners, and sweeps a line of sun across it. */
 @Composable
-private fun Finder(mood: ScanMood, top: Float) {
+private fun Finder(mood: ScanMood, top: Float, tall: Float) {
     val still = LocalStill.current
     val sweep = if (still) .5f else {
         val t by rememberInfiniteTransition(label = "finder").animateFloat(
@@ -10475,7 +10664,7 @@ private fun Finder(mood: ScanMood, top: Float) {
     )
     Canvas(Modifier.fillMaxSize()) {
         val u = size.width / 360f
-        val w = Rect(60 * u, top * u, 300 * u, (top + 270) * u)
+        val w = Rect(60 * u, top * u, 300 * u, (top + tall) * u)
         val hole = Path().apply { addRoundRect(RoundRect(w, CornerRadius(26 * u))) }
         clipPath(hole, ClipOp.Difference) { drawRect(Color(0xFF071015), alpha = .56f) }
         corners(w, u, frame)
@@ -10880,7 +11069,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -11150,10 +11338,13 @@ fun Scene(
             if (photo != null) {
                 drawCover(photo)
             } else {
-                val shift = state.look.skyShift * u
+                val look = state.look
+                val shift = look.skyShift * u
+                // Where the mountains stand lower, the sky has to reach further down behind them.
+                val reach = (SKY_HEIGHT + maxOf(0f, look.landShift - look.skyShift)) * u
                 val b = blend
-                drawSky(Paintings.sky(b.from) ?: Paintings.sky(b.to), u, shift, 1f)
-                if (b.t > 0f) drawSky(Paintings.sky(b.to), u, shift, b.t)
+                drawSky(Paintings.sky(b.from) ?: Paintings.sky(b.to), reach, shift, 1f)
+                if (b.t > 0f) drawSky(Paintings.sky(b.to), reach, shift, b.t)
             }
         }
         // Stars
@@ -11233,11 +11424,11 @@ private const val SKY_HEIGHT = 1172f / 3f
 private const val LAND_TOP = 896f / 3f
 private const val LAND_HEIGHT = 1504f / 3f
 
-private fun DrawScope.drawSky(image: ImageBitmap?, u: Float, shift: Float, alpha: Float) {
+private fun DrawScope.drawSky(image: ImageBitmap?, reach: Float, shift: Float, alpha: Float) {
     if (image == null) return
     drawImage(
         image, IntOffset.Zero, IntSize(image.width, image.height),
-        IntOffset(0, shift.roundToInt()), IntSize(size.width.roundToInt(), (SKY_HEIGHT * u).roundToInt()),
+        IntOffset(0, shift.roundToInt()), IntSize(size.width.roundToInt(), reach.roundToInt()),
         alpha, filterQuality = FilterQuality.Low
     )
 }
@@ -11381,7 +11572,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11512,8 +11702,8 @@ fun LicencesPage(app: AppState) {
 }
 
 private val PARTS = listOf(
-    Triple("Google Sans Flex", "Letters and numerals. SIL Open Font License", "GoogleSansFlex-OFL.txt"),
-    Triple("Tiro Devanagari Sanskrit", "The verse in the morning. SIL Open Font License", "TiroDevanagariSanskrit-OFL.txt"),
+    Triple("Google Sans Flex", "Letters and numerals. SIL OFL 1.1", "GoogleSansFlex-OFL.txt"),
+    Triple("Tiro Devanagari Sanskrit", "The verse in the morning. SIL OFL 1.1", "TiroDevanagariSanskrit-OFL.txt"),
     Triple("Material Symbols", "Icons. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
     Triple("AndroidX, Kotlin and CameraX", "Building blocks. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt")
 )
@@ -11527,7 +11717,6 @@ private val PARTS = listOf(
 package com.amrit.jaago.ui.settings
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11632,7 +11821,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
                 R.drawable.ic_person, name.ifBlank { "Your name" }, "So it can greet you by name",
                 onClick = { panel = SettingsPanel.NAME }
             )
-            SwitchRow(R.drawable.ic_bedtime_fill, "Night check", "Tells you in the evening if something is wrong", nightCheck) {
+            SwitchRow(R.drawable.ic_bedtime_fill, "Night check", "Warns you if something is wrong", nightCheck) {
                 nightCheck = it
                 AlarmStore.nightCheck = it
                 NightCheck.plan(context)
@@ -11649,7 +11838,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
             OptionRow(
                 R.drawable.ic_menu_book, "My own paragraphs",
                 when {
-                    passages.isEmpty() -> "Turn your notes into the typing mission"
+                    passages.isEmpty() -> "Type your notes in the morning"
                     AlarmStore.useCustomPassages -> "${passages.size} saved, used for typing"
                     else -> "${passages.size} saved, not used now"
                 },
@@ -11758,7 +11947,9 @@ private fun Cities(onChosen: () -> Unit) {
 ```kotlin
 package com.amrit.jaago
 
+import android.Manifest
 import android.app.AlarmManager
+import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -11775,6 +11966,7 @@ import com.amrit.jaago.model.AlarmJson
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Now
+import com.amrit.jaago.ui.QuickAlarms
 import com.amrit.jaago.ui.ring.RingSession
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
@@ -11882,6 +12074,7 @@ class AlarmTest {
         AlarmStore.setArmedAt(fresh.id, now - 10 * 60_000L)
         AlarmScheduler.catchUp(context)
         assertTrue(AlarmStore.overrideAt(fresh.id) in now..now + 60_000L)
+        assertTrue("It counts as a morning", AlarmStore.firstRingAt(fresh.id) > 0L)
 
         val stale = alarm(6, 0).copy(days = Alarm.DAY_ORDER.toSet())
         AlarmStore.upsert(stale)
@@ -11925,6 +12118,81 @@ class AlarmTest {
         assertNull(AlarmService.ringing.value)
         assertTrue(AlarmStore.history.value.first().woke)
         assertEquals(0, AlarmStore.snoozesUsed(a.id))
+    }
+
+    @Test fun `trying an alarm by hand is not a morning`() {
+        val a = alarm(5, 0, "Polity").copy(challenges = listOf(MATHS), snoozeMinutes = 5, maxSnoozes = 2)
+        AlarmStore.upsert(a)
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_RING, a.id)).create().startCommand(0, 1)
+        service.withIntent(start(AlarmService.ACTION_SNOOZE, a.id)).startCommand(0, 2)
+        AlarmReceiver().onReceive(
+            context, Intent(context, AlarmReceiver::class.java).putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
+                .putExtra(AlarmScheduler.EXTRA_SNOOZED, true)
+        )
+        service.withIntent(start(AlarmService.ACTION_RING, a.id)).startCommand(0, 3)
+        service.withIntent(start(AlarmService.ACTION_DISMISS, a.id)).startCommand(0, 4)
+        assertNotNull("Good morning wants to say how long it took", AlarmService.lastWake.value)
+        assertTrue(AlarmStore.history.value.toString(), AlarmStore.history.value.isEmpty())
+    }
+
+    @Test fun `a nap is not a morning`() {
+        val nap = QuickAlarms.create(context, 20, label = "Nap, 20 min")
+        AlarmReceiver().onReceive(
+            context, Intent(context, AlarmReceiver::class.java).putExtra(AlarmScheduler.EXTRA_ALARM_ID, nap.id)
+        )
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_RING, nap.id)).create().startCommand(0, 1)
+        assertEquals(nap.id, AlarmService.ringing.value!!.alarm.id)
+        service.withIntent(start(AlarmService.ACTION_DISMISS, nap.id)).startCommand(0, 2)
+        assertNull("It is gone once it has rung", AlarmStore.get(nap.id))
+        // Neither is one the phone slept through.
+        val late = QuickAlarms.create(context, 20, label = "Nap, 20 min")
+        AlarmStore.setArmedAt(late.id, now - 5 * 3_600_000L)
+        AlarmScheduler.catchUp(context)
+        assertNull(AlarmStore.get(late.id))
+        assertTrue(AlarmStore.history.value.toString(), AlarmStore.history.value.isEmpty())
+    }
+
+    @Test fun `a ten-second test never replaces a real ring`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS))
+        AlarmStore.upsert(a)
+        AlarmScheduler.scheduleShortTest(context, a)
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_RING, a.id)).create().startCommand(0, 1)
+        service.withIntent(start(AlarmService.ACTION_RING, Alarm.TEST_ID)).startCommand(0, 2)
+        assertEquals(a.id, AlarmService.ringing.value!!.alarm.id)
+        // Another real alarm does.
+        val b = alarm(5, 5).copy(challenges = listOf(TYPING))
+        AlarmStore.upsert(b)
+        service.withIntent(start(AlarmService.ACTION_RING, b.id)).startCommand(0, 3)
+        assertEquals(b.id, AlarmService.ringing.value!!.alarm.id)
+        service.withIntent(start(AlarmService.ACTION_DISMISS, b.id)).startCommand(0, 4)
+        assertNull(AlarmService.ringing.value)
+    }
+
+    @Test fun `the snoozes of yesterday do not count today`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS), days = Alarm.DAY_ORDER.toSet(), snoozeMinutes = 5, maxSnoozes = 1)
+        AlarmStore.upsert(a)
+        // Snoozed, and then the phone was off until the evening.
+        AlarmStore.noteSnoozeUsed(a.id)
+        AlarmStore.setFirstRingAt(a.id, now - 13 * 3_600_000L)
+        val fires = Intent(context, AlarmReceiver::class.java).putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
+        AlarmReceiver().onReceive(context, fires)
+        assertEquals(0, AlarmStore.snoozesUsed(a.id))
+        assertEquals(now, AlarmStore.firstRingAt(a.id))
+        // The one of this morning does.
+        AlarmStore.noteSnoozeUsed(a.id)
+        AlarmReceiver().onReceive(context, fires.putExtra(AlarmScheduler.EXTRA_SNOOZED, true))
+        assertEquals(1, AlarmStore.snoozesUsed(a.id))
+    }
+
+    @Test fun `snooze on a notification that outlived its process goes on ringing`() {
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS))
+        AlarmStore.upsert(a)
+        AlarmStore.markRinging(a.id, now - 30_000L)
+        val service = Robolectric.buildService(AlarmService::class.java, start(AlarmService.ACTION_SNOOZE, a.id)).create().startCommand(0, 1)
+        assertEquals(a.id, AlarmService.ringing.value!!.alarm.id)
+        assertEquals(0, AlarmStore.snoozesUsed(a.id))
+        service.withIntent(start(AlarmService.ACTION_DISMISS, a.id)).startCommand(0, 2)
+        assertNull(AlarmService.ringing.value)
     }
 
     private fun start(action: String, id: Int) = Intent(context, AlarmService::class.java).apply {
@@ -11972,6 +12240,20 @@ class AlarmTest {
         assertEquals(told, shade.allNotifications.size)
         AlarmStore.nightCheck = false
         assertTrue(NightCheck.run(context).isEmpty())
+    }
+
+    @Test fun `a code needs the camera, and the check of the evening knows it`() {
+        phone.allow()
+        val a = soon(6 * 60).copy(challenges = listOf(MATHS, CODE))
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        assertEquals(emptyList<String>(), NightCheck.run(context).map { it.title })
+        // "Only this time": Android takes it back when the app is out of sight.
+        shadowOf(context as Application).denyPermissions(Manifest.permission.CAMERA)
+        assertEquals(listOf("Camera"), NightCheck.run(context).map { it.title })
+        // Without a code nobody needs the camera.
+        val sums = a.copy(challenges = listOf(MATHS))
+        assertEquals(emptyList<String>(), ReadyCheck.run(context, sums, AlarmScheduler.nextUp()!!.second).filter { !it.ok }.map { it.title })
     }
 
     @Test fun `with everything in order the check is quiet`() {
@@ -12199,12 +12481,23 @@ class LogicTest {
         assertEquals(4, WakeStats.streak(h, at(5, 20, 3, 0)))
         assertEquals(0, WakeStats.streak(h, at(5, 21, 9, 0)))
         assertEquals(4, WakeStats.bestStreak(h))
-        val missed = h + WakeEvent(at(5, 18, 15, 0), "Nap", "Missed, silenced automatically", 600)
-        assertEquals(1, WakeStats.streak(missed, at(5, 19, 9, 0)))
+        // The first alarm of the day decides: one missed in the afternoon takes nothing away,
+        fun missed(day: Int, hour: Int) = WakeEvent(at(5, day, hour, 0), "Notes", "Missed, silenced automatically", 600)
+        assertEquals(4, WakeStats.streak(h + missed(18, 15), at(5, 19, 9, 0)))
+        assertEquals(4, WakeStats.bestStreak(h + missed(18, 15)))
+        // one slept through at four does, even when the one at five was beaten,
+        assertEquals(1, WakeStats.streak(h + missed(18, 4), at(5, 19, 9, 0)))
+        assertEquals(2, WakeStats.bestStreak(h + missed(18, 4)))
+        // and it does so on the same day.
+        assertEquals(0, WakeStats.streak(h + missed(20, 5), at(5, 20, 9, 0)))
         val r = WakeStats.rhythm(h)!!
         assertEquals(5 * 60, r.usual)
         assertEquals(6, r.within)
         assertNull(WakeStats.rhythm(h.take(2)))
+        // Days with a later alarm are no slips of the early one.
+        val late = listOf(12, 13, 15).map { woke(at(5, it, 6, 30), 60) }
+        assertEquals(r.recent, WakeStats.rhythm(late + h)!!.recent)
+        assertNull(WakeStats.rhythm(late.take(2) + h.take(2)))
         val month = WakeStats.month(h, 2027, 4)
         assertEquals(setOf(14, 16, 17, 18, 19), month.keys)
         assertEquals(5 * 60 + 6, month.getValue(19).up)
@@ -12261,7 +12554,7 @@ class LogicTest {
         assertEquals("Every day", days(1, 2, 3, 4, 5, 6, 7))
         assertEquals("No missions", Say.missions(emptyList()))
         assertEquals("Maths", Say.missions(listOf(MATHS)))
-        assertEquals("Typing and barcode", Say.missions(listOf(TYPING, CODE)))
+        assertEquals("Typing, barcode", Say.missions(listOf(TYPING, CODE)))
         assertEquals("2 missions", Say.missions(listOf(MATHS, MATHS)))
         assertEquals("3 missions", Say.missions(listOf(MATHS, TYPING, CODE)))
     }
@@ -12292,14 +12585,19 @@ class LogicTest {
 package com.amrit.jaago
 
 import android.content.Intent
+import android.os.Looper
 import android.provider.Settings
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.alarm.Ringing
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.ui.ring.Phase
 import com.amrit.jaago.ui.ring.RingActivity
+import com.amrit.jaago.ui.ring.RingSession
+import com.amrit.jaago.ui.scan.CameraLeave
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -12307,6 +12605,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 /** The two real windows of the app open, live through a rebuild and close. */
 @RunWith(RobolectricTestRunner::class)
@@ -12344,6 +12643,43 @@ class OpenTest {
         assertTrue(!RingActivity.isShowing)
         AlarmService.pretend(null)
         window.stop().destroy()
+    }
+
+    @Test fun `the question of Android about the camera is not chased away`() {
+        phone.allow()
+        val a = alarm(5, 0).copy(challenges = listOf(CODE))
+        AlarmStore.upsert(a)
+        AlarmService.pretend(Ringing(a, 79L, a.challenges, 0))
+        val window = Robolectric.buildActivity(RingActivity::class.java, AlarmService.ringIntent(context, a.id)).setup()
+        assertTrue(RingActivity.isShowing)
+        CameraLeave.asking = true
+        window.pause()
+        assertTrue("The service would jump in front of the question", RingActivity.isShowing)
+        window.resume()
+        window.pause()
+        assertFalse("Something else is in front now", RingActivity.isShowing)
+        AlarmService.pretend(null)
+        window.stop().destroy()
+    }
+
+    @Test fun `put away while it rings it stays, put away on good morning it is gone`() {
+        phone.allow()
+        val a = alarm(5, 0).copy(challenges = listOf(MATHS))
+        AlarmStore.upsert(a)
+        val ringing = Ringing(a, 78L, a.challenges, 0)
+        AlarmService.pretend(ringing)
+        val window = Robolectric.buildActivity(RingActivity::class.java, AlarmService.ringIntent(context, a.id)).setup()
+        window.pause().stop()
+        assertTrue("It still rings", !window.get().isFinishing)
+        window.restart().resume()
+
+        RingSession.of(context, ringing).phase = Phase.MORNING
+        AlarmService.pretend(null)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("There is time to read good morning", !window.get().isFinishing)
+        window.pause().stop()
+        assertTrue("It would lie on the lock screen", window.get().isFinishing)
+        window.destroy()
     }
 }
 ```
@@ -12586,6 +12922,8 @@ val PAGES: Map<String, Shot> = linkedMapOf(
         time(20, 10)
         app(Screen.HOME, Screen.SETUP)
         shoot()
+        // On a short phone the line starts out under the big button.
+        scrollDown()
         press("App was denied access")
         shoot("denied")
     },
@@ -12696,6 +13034,14 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     shot("morning_first") {
         AlarmStore.logEvent(woke(at(5, 19, 5, 0), 48))
         ring(hour = 7, minute = 1, wake = 48) { phase = Phase.MORNING }
+        flow()
+    },
+    // A long name on a phone with a tall status bar still leaves the time its room.
+    shot("morning_long") {
+        head = 52
+        AlarmStore.userName = "Chandrasekhar"
+        AlarmStore.logEvent(woke(at(5, 19, 13, 0), 380))
+        ring(hour = 13, minute = 6, wake = 380) { phase = Phase.MORNING }
         flow()
     },
     shot("snoozed") { ring { phase = Phase.SNOOZED }; flow() },
@@ -12811,6 +13157,9 @@ abstract class Studio(private val file: String) {
     /** Three buttons at the bottom instead of the gesture bar. */
     var buttons = false
 
+    /** How tall the status bar is. Phones with a large camera hole have more. */
+    var head = 36
+
     private var shot = 0
 
     fun time(hour: Int, minute: Int, day: Int = 18) = phone.clock(at(5, day, hour, minute))
@@ -12835,7 +13184,7 @@ abstract class Studio(private val file: String) {
         val px = rule.activity.resources.displayMetrics.density
         val foot = if (buttons) 48 else 24
         val insets = WindowInsetsCompat.Builder()
-            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (36 * px).toInt(), 0, 0))
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (head * px).toInt(), 0, 0))
             .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, (foot * px).toInt()))
             .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, if (keyboard) (316 * px).toInt() else 0))
             .setVisible(WindowInsetsCompat.Type.ime(), keyboard)
@@ -13121,14 +13470,962 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<data-extraction-rules>
+<!-- Nothing moves to a new phone: there the app has to ask for its permissions and
+     check the lock screen from the start, not believe it has done so already.
+     Lint of this version does not know the device_ names yet, Android does. -->
+<data-extraction-rules xmlns:tools="http://schemas.android.com/tools" tools:ignore="FullBackupContent">
     <cloud-backup>
-        <exclude path="." />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+        <exclude domain="device_root" path="." />
+        <exclude domain="device_file" path="." />
+        <exclude domain="device_database" path="." />
+        <exclude domain="device_sharedpref" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude path="." />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+        <exclude domain="device_root" path="." />
+        <exclude domain="device_file" path="." />
+        <exclude domain="device_database" path="." />
+        <exclude domain="device_sharedpref" path="." />
     </device-transfer>
 </data-extraction-rules>
+```
+
+---
+
+## `phone/make_poster.py`
+
+```python
+"""Draws the barcode that hangs in front of the camera of the emulated phone.
+
+Usage: python3 make_poster.py OUT.png
+"""
+import sys
+
+from PIL import Image, ImageDraw
+
+CODE = "8901234567890"  # the toothpaste of try_it.py
+
+LEFT = "0001101 0011001 0010011 0111101 0100011 0110001 0101111 0111011 0110111 0001011".split()
+PARITY = "LLLLLL LLGLGG LLGGLG LLGGGL LGLLGG LGGLLG LGGGLL LGLGLG LGLGGL LGGLGL".split()
+
+
+def right(digit):
+    return "".join("10"[int(bar)] for bar in LEFT[digit])
+
+
+def ean13(code):
+    """The bars of a product code: 95 modules, 1 is black."""
+    d = [int(c) for c in code]
+    assert len(d) == 13 and (sum(d[0:12:2]) + 3 * sum(d[1:12:2]) + d[12]) % 10 == 0, "not a product code"
+    first = "".join(LEFT[n] if side == "L" else right(n)[::-1] for n, side in zip(d[1:7], PARITY[d[0]]))
+    return "101" + first + "01010" + "".join(right(n) for n in d[7:]) + "101"
+
+
+picture = Image.new("RGB", (1024, 1024), "white")
+pen = ImageDraw.Draw(picture)
+module = 8
+x = (1024 - 95 * module) // 2
+for bar in ean13(CODE):
+    if bar == "1":
+        pen.rectangle((x, 280, x + module - 1, 740), fill="black")
+    x += module
+picture.save(sys.argv[1])
+```
+
+---
+
+## `phone/try_it.py`
+
+```python
+"""Tries the finished app on a real Android, the way its owner will use it.
+
+The unit tests look at every screen in a make-believe Android. This one takes the
+APK that is handed over, installs it over the version people already have, and uses
+it on an Android 15 emulator:
+
+  nights  The alarms of the old version are still there after the update. It rings on
+          a locked, sleeping phone, can be snoozed, and goes quiet only after the sum,
+          the paragraph and the real barcode in front of the camera. It rings after a
+          restart, before anybody has typed the PIN, and again when somebody restarts
+          the phone to get out of it.
+  days    Every page of the shrunk release build, a new alarm, the ten-second test, a
+          nap, a morning without leave to use the camera, and the first start on a phone
+          that has never seen the app.
+
+Usage: python3 try_it.py nights|days NEW.apk OLD.apk OUT_FOLDER   (an emulator must be
+running, started with -timezone Asia/Kolkata and with the poster of make_poster.py in
+front of its camera, see .github/workflows/alarm-apk.yml)
+"""
+import contextlib
+import datetime
+import json
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+APP = "com.amrit.jaago"
+RING = ".ui.ring.RingActivity"
+PIN = "1234"
+CODE = "8901234567890"
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+EVENING = datetime.datetime(2027, 5, 18, 22, 48, tzinfo=IST)
+
+story, new_apk, old_apk, out = sys.argv[1], sys.argv[2], sys.argv[3], Path(sys.argv[4])
+out.mkdir(parents=True, exist_ok=True)
+failures = []
+shots = 0
+
+
+# ---------------------------------------------------------------- the phone
+
+def adb(*args, wait=90):
+    r = subprocess.run(["adb", *args], capture_output=True, timeout=wait)
+    return (r.stdout + r.stderr).decode("utf-8", "replace").strip()
+
+
+def sh(command, wait=90):
+    try:
+        return adb("shell", command, wait=wait)
+    except subprocess.TimeoutExpired:
+        return "(no answer)"
+
+
+def say(words):
+    print(f"{time.strftime('%H:%M:%S')}  {words}", flush=True)
+
+
+def check(what, ok, more=""):
+    say(("ok    " if ok else "FAIL  ") + what + (f"   [{more}]" if more != "" else ""))
+    if not ok:
+        failures.append(what)
+    return ok
+
+
+def shoot(name):
+    global shots
+    shots += 1
+    data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
+    (out / f"{shots:02d}_{name}.png").write_bytes(data)
+
+
+AWAKE = "until dumpsys power | grep -q mWakefulness=Awake; do sleep 0.05; done;"
+
+
+class Film:
+    """Records the screen for some seconds, at half its size. The block goes on meanwhile."""
+
+    def __init__(self, name, seconds, first=""):
+        self.name, self.seconds, self.first = name, seconds, first
+
+    def __enter__(self):
+        self.camera = subprocess.Popen([
+            "adb", "shell",
+            f"{self.first} screenrecord --size 540x1200 --bit-rate 2500000 --time-limit {self.seconds} /data/local/tmp/film.mp4"
+        ], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        time.sleep(1.2)
+
+    def __exit__(self, *_):
+        try:
+            said = self.camera.communicate(timeout=self.seconds + 20)[0].decode("utf-8", "replace").strip()
+        except subprocess.TimeoutExpired:
+            self.camera.kill()
+            said = "it did not stop by itself"
+        film = out / f"{self.name}.mp4"
+        adb("pull", "/data/local/tmp/film.mp4", str(film))
+        if not film.exists() or film.stat().st_size == 0:
+            say(f"no film {self.name}: {said}")
+        sh("rm -f /data/local/tmp/film.mp4")
+
+
+def until(test, wait, step=.5):
+    end = time.time() + wait
+    while True:
+        got = test()
+        if got:
+            return got
+        if time.time() > end:
+            return None
+        time.sleep(step)
+
+
+class Node:
+    def __init__(self, e):
+        self.text = e.get("text") or ""
+        self.desc = e.get("content-desc") or ""
+        self.box = [int(n) for n in re.findall(r"-?\d+", e.get("bounds") or "[0,0][0,0]")]
+
+    @property
+    def middle(self):
+        a, b, c, d = self.box
+        return (a + c) // 2, (b + d) // 2
+
+
+NOISE = re.compile(
+    r"[DI]/AndroidRuntime|ImeTracker|InputMethod|AndroidIME|CoreBackPreview|PackageConfig|Jank|FrameTracker|nativeloader|ApkAssets"
+    r"|ActivityThread|avc: |V/WindowManager|WindowManagerShell|InputManager-JNI|AccessibilityNodeInfo|SplashScreen|TopTaskTracker|ziparchive|oat file"
+)
+
+
+def keep_log(part):
+    """What the phone wrote down about the app. It forgets that at every restart."""
+    everything = sh("logcat -d -v time").splitlines()
+    lines = [l for l in everything if re.search("arise|jaago|E/AndroidRuntime|FATAL", l, re.I) and not NOISE.search(l)]
+    # Android complains by itself about every picture that took too long, but only by number.
+    ours = {n for l in everything for n in re.findall(rf"Start proc (\d+):{APP}/", l)} | set(sh(f"pidof {APP}").split())
+    slow = [l for l in everything if re.search(r"Davey!|Skipped \d+ frames", l) and set(re.findall(r"\(\s*(\d+)\)", l)) & ours]
+    with open(out / "log.txt", "a", encoding="utf-8") as f:
+        f.write(f"--- {part}\n" + "\n".join(l[:260] for l in lines[-260:]) + "\n")
+        f.write(f"--- slow pictures, {part}\n" + "\n".join(l[:900] for l in slow[-40:]) + "\n")
+
+
+def started(at):
+    """When the phone opened the ringing screen, by its own log."""
+    lines = [l for l in sh("logcat -d -v epoch -s ActivityTaskManager:I").splitlines() if "START u0" in l and RING in l]
+    times = [float(l.split()[0]) for l in lines]
+    return next((t for t in times if t > at.timestamp() - 3), 0.0)
+
+
+def first_picture(activity):
+    """How long Android waited for the first picture of a screen."""
+    lines = [l for l in sh("logcat -d -s ActivityTaskManager:I").splitlines() if "Displayed " in l and activity in l]
+    return lines[-1].split("Displayed ")[1] if lines else "not written down"
+
+
+def nodes():
+    """What a screen reader sees right now."""
+    sh("rm -f /data/local/tmp/ui.xml; uiautomator dump /data/local/tmp/ui.xml", 40)
+    raw = sh("cat /data/local/tmp/ui.xml")
+    try:
+        return [Node(e) for e in ET.fromstring(raw[raw.index("<?xml"):]).iter("node")]
+    except (ValueError, ET.ParseError):
+        return []
+
+
+def look(words, wait=12):
+    """The first thing that says exactly [words], or else something that contains them."""
+    def once():
+        seen = nodes()
+        return next((n for n in seen if words in (n.text, n.desc)), None) \
+            or next((n for n in seen if words in n.text or words in n.desc), None)
+    return until(once, wait, .3)
+
+
+def see(*words, wait=12):
+    """Which of these is on the screen first?"""
+    def once():
+        seen = [x for n in nodes() for x in (n.text, n.desc)]
+        return next((w for w in words if any(w in x for x in seen)), None)
+    return until(once, wait, .2)
+
+
+def tap(words, wait=12):
+    n = look(words, wait)
+    if n is None:
+        check(f"there is “{words}” to press", False, "; ".join((x.text or x.desc) for x in nodes() if x.text or x.desc)[:600])
+        return False
+    sh("input tap %d %d" % n.middle)
+    time.sleep(.9)
+    return True
+
+
+def key(name):
+    sh(f"input keyevent {name}")
+
+
+def swipe(x0, y0, x1, y1, ms):
+    sh(f"input swipe {x0} {y0} {x1} {y1} {ms}")
+
+
+def clock(when):
+    """Sets the phone's clock, as if the night had passed."""
+    said = sh(f"cmd alarm set-time {int(when.timestamp() * 1000)}")
+    if abs(now() - when.timestamp()) > 20:
+        sh(when.strftime("date %m%d%H%M%Y.%S"))
+    check(f"the clock says {when:%a %H:%M:%S}", abs(now() - when.timestamp()) < 20, said)
+
+
+def now():
+    said = sh("date +%s.%N")
+    return float(said) if re.fullmatch(r"[\d.]+", said) else 0.0
+
+
+def morning(day, hour=5, minute=0, second=0):
+    d = EVENING + datetime.timedelta(days=day)
+    return d.replace(hour=hour, minute=minute, second=second)
+
+
+def top():
+    m = re.search(r"topResumedActivity=.*? (\S+/\S+) ", sh("dumpsys activity activities | grep -m1 topResumedActivity"))
+    return m.group(1) if m else ""
+
+
+def noise():
+    """Is the alarm really being played?"""
+    return bool(re.search(r"state:started.*USAGE_ALARM", sh("dumpsys audio | grep USAGE_ALARM")))
+
+
+def alarm_volume():
+    m = re.search(r"volume is (\d+) in range \[\d+\.\.(\d+)\]", sh("cmd media_session volume --stream 4 --get"))
+    return (int(m.group(1)), int(m.group(2))) if m else (-1, -1)
+
+
+def next_alarm():
+    """When Android itself believes the next alarm clock rings."""
+    m = re.search(r"Next alarm clock information:.*?time:(\d+)", sh("dumpsys alarm"), re.S)
+    return datetime.datetime.fromtimestamp(int(m.group(1)) / 1000, IST) if m else None
+
+
+def user_state():
+    return sh("am get-started-user-state 0")
+
+
+def boot():
+    """Waits until Android is up. It may still be locked."""
+    until(lambda: sh("getprop sys.boot_completed", 20) == "1", 240, 2)
+    adb("root")
+    time.sleep(2)
+    adb("wait-for-device", wait=60)
+    until(lambda: "package:" in sh("pm path android", 20), 60, 1)
+
+
+def restart():
+    before = sh("cat /proc/sys/kernel/random/boot_id")
+    say("restarting the phone")
+    try:
+        adb("reboot", wait=30)
+    except subprocess.TimeoutExpired:
+        pass
+    until(lambda: (lambda b: len(b) == 36 and b != before)(sh("cat /proc/sys/kernel/random/boot_id", 15)), 240, 2)
+    boot()
+
+
+def lock():
+    key("KEYCODE_SLEEP")
+    time.sleep(2)
+
+
+def locked():
+    return bool(re.search(r"KeyguardShowing=true", sh("dumpsys activity activities | grep KeyguardShowing=")))
+
+
+def unlock():
+    for _ in range(3):
+        key("KEYCODE_WAKEUP")
+        time.sleep(1)
+        key("KEYCODE_MENU")
+        time.sleep(1.5)
+        sh(f"input text {PIN}")
+        key("KEYCODE_ENTER")
+        time.sleep(3)
+        if not locked():
+            return True
+        key("KEYCODE_SLEEP")
+        time.sleep(1.5)
+    return False
+
+
+# --------------------------------------------------------------- getting up
+
+def rings(at, wait=45, film=None, jump=True):
+    """Waits for the ringing screen to stand in front, by itself. The clock jumps to shortly before it."""
+    if jump and at is not None:
+        clock(at - datetime.timedelta(seconds=14))
+    with Film(film, 8, AWAKE) if film else contextlib.nullcontext():
+        came = until(lambda: RING in top(), wait)
+    if not check("the ringing screen comes by itself", came, top()):
+        shoot("no_ring")
+        return False
+    if at is not None:
+        late = started(at) - at.timestamp()
+        check("it comes on the minute", -1 < late < 5, f"{late:.1f} s after")
+    check("the alarm is being played", until(noise, 10))
+    check("the screen is on", "Awake" in sh("dumpsys power | grep mWakefulness="))
+    check("it can be used", look("Pull the sun up to", 30))
+    say("first picture: " + first_picture(RING))
+    return True
+
+
+def pull_sun(film=None):
+    n = look("Pull the sun up to")
+    if not check("the sun waits to be pulled", n):
+        return
+    a, b, c, d = n.box
+    x, y = (a + c) // 2, b + (d - b) * 150 // 232
+    unit = (c - a) / 360
+
+    def pull():
+        swipe(x, y, x, int(y - 300 * unit), 900)
+        time.sleep(1.6)
+
+    if film:
+        with Film(film, 6):
+            pull()
+    else:
+        pull()
+
+
+def solve(question):
+    """Answers every question the app can ask."""
+    q = question.replace("−", "-").replace("×", "*").replace("÷", "/").replace(",", ", ").replace(",  ", ", ")
+    n = [int(x) for x in re.findall(r"\d+", question.replace("Rs ", "Rs").replace(",", "") if "Rs" in question else question)]
+    if "squared" in q:
+        return n[0] ** 2
+    if "rises from" in q:
+        return (n[1] - n[0]) * 100 // n[0]
+    if "interest" in q:
+        return n[0] * n[1] * n[2] // 100
+    if "ratio" in q:
+        return n[0] * max(n[1], n[2]) // (n[1] + n[2])
+    if "Next term" in q:
+        return 2 * n[-1] - n[-2]
+    if "Average" in q:
+        return sum(n) // len(n)
+    if "%" in q:
+        return sum(n[i] * n[i + 1] // 100 for i in range(0, len(n), 2))
+    assert re.fullmatch(r"[\d\s+\-*/()]+", q), q
+    return int(eval(q))
+
+
+def ask():
+    """The question on the screen: the longest thing with a number in it above the keys."""
+    seen = [n.desc if re.search(r"\d", n.desc) else n.text for n in nodes()]
+    good = [s for s in seen if re.fullmatch(r"[\d\s+−×÷()]+", s) and re.search(r"[+−×÷]", s)
+            or re.search(r"squared|rises from|interest|ratio|Next term|Average|% of", s)]
+    return max(good, key=len) if good else None
+
+
+def maths(count, picture=None):
+    for i in range(count):
+        q = until(ask, 15)
+        if not check("there is a sum", q, q or ""):
+            return
+        answer = solve(q)
+        if picture and i == 0:
+            shoot(picture)
+        keys = {n.text: n for n in nodes() if re.fullmatch(r"\d", n.text)}
+        for d in str(answer):
+            sh("input tap %d %d" % keys[d].middle)
+        tap("Done")
+        said = until(lambda: (lambda s: s if s != q else None)(ask()) or not ask(), 6)
+        check(f"{q} = {answer} is right", said)
+        time.sleep(.8)
+
+
+def typing(after, picture=None, film=None):
+    """Types the paragraph on the screen. [after] is what may stand on the next one."""
+    text = until(lambda: max((n.text for n in nodes()), key=len, default="") if look("Type it out", 1) else None, 15)
+    if not check("there is a paragraph to type", text and len(text) > 60, (text or "")[:60]):
+        return
+
+    def write(piece):
+        sh("input text '" + piece.replace("'", "'\\''") + "'")
+
+    *words, last = text.split(" ")
+    for i, word in enumerate(words):
+        write(word + "%s")
+        if picture and i == len(words) // 3:
+            time.sleep(.5)
+            shoot(picture)
+    with Film(film, 9) if film else contextlib.nullcontext():
+        write(last)
+    check("the paragraph counts as typed", see(*after, wait=30), f"{len(text)} characters")
+    time.sleep(.8)
+
+
+# It may be read before the first look at the screen is over.
+SCAN = ("Scan the toothpaste", "That’s it", "Start the day")
+
+
+def scan():
+    check("the camera opens over the lock screen", see(*SCAN))
+    check("the real barcode is read", see("Start the day", wait=40))
+
+
+def up(picture=None, button=True):
+    page = look("Start the day", 15)
+    hello = next((n.text for n in nodes() if n.text.startswith("Good ")), "")
+    check("Good morning", page and hello, hello)
+    time.sleep(1.2)
+    if picture:
+        shoot(picture)
+    check("it is quiet", until(lambda: not noise(), 6))
+    if button:
+        tap("Start the day")
+    else:
+        # Put away with the power button instead. The page must not wait on the lock screen.
+        lock()
+        key("KEYCODE_WAKEUP")
+        time.sleep(1.5)
+    check("the ringing screen is gone", until(lambda: RING not in top(), 8), top())
+
+
+# ------------------------------------------------------------------ the story
+
+def alarm(id, hour, minute, label, days, missions, enabled=True):
+    """An alarm as version 1.3.15 wrote it down."""
+    return {
+        "id": id, "hour": hour, "minute": minute, "label": label, "enabled": enabled, "days": days,
+        "sound": "screech", "vibrate": True, "volumePercent": 100, "extraLoud": True, "isQuick": False,
+        "snoozeMinutes": 5, "maxSnoozes": 3, "autoSilenceMinutes": 10, "strictTyping": False,
+        "wallpaper": "aurora", "rampSeconds": 0, "challenges": missions,
+    }
+
+
+def past():
+    """Four weeks of getting up, as version 1.3.15 wrote them down."""
+    took = [212, 148, 391, 655, 175, 268, 1240, 199, 324, 1822, 160, 431]
+    days = []
+    for back in range(28):
+        slept = back == 13
+        days.append({
+            "at": int(morning(-back).timestamp() * 1000), "label": "Polity, chapter 7",
+            "outcome": "Missed, silenced automatically" if slept else "Woke up", "seconds": 600 if slept else took[back % len(took)],
+        })
+    return days
+
+
+def before():
+    """The version people have now, with alarms in it."""
+    check("the old version installs", "Success" in adb("install", old_apk, wait=180))
+    everyday = [1, 2, 3, 4, 5, 6, 7]
+    alarms = [
+        alarm(1, 5, 0, "Polity, chapter 7", everyday, [
+            {"type": "maths", "difficulty": "easy", "count": 1},
+            {"type": "typing", "difficulty": "hard", "count": 1},
+            {"type": "barcode", "value": CODE, "format": "EAN-13", "label": "Toothpaste, bathroom shelf"},
+        ]),
+        alarm(2, 6, 30, "Sunday revision", [1], [{"type": "maths", "difficulty": "medium", "count": 2}]),
+        alarm(3, 16, 45, "Answer writing", [2, 4, 6], [
+            {"type": "barcode", "value": CODE, "format": "EAN-13", "label": "Toothpaste, bathroom shelf"},
+        ], enabled=False),
+    ]
+    store = ET.Element("map")
+    ET.SubElement(store, "string", name="alarms").text = json.dumps(alarms)
+    ET.SubElement(store, "string", name="history").text = json.dumps(past())
+    ET.SubElement(store, "string", name="user_name").text = "Asha"
+    ET.SubElement(store, "int", name="next_id", value="4")
+    ET.SubElement(store, "boolean", name="setup_dismissed", value="true")
+    subprocess.run(
+        ["adb", "shell", f"run-as {APP} sh -c 'mkdir -p shared_prefs && cat > shared_prefs/jaago_store.xml'"],
+        input=b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + ET.tostring(store), timeout=30, check=True)
+    for p in ("POST_NOTIFICATIONS", "CAMERA"):
+        sh(f"pm grant {APP} android.permission.{p}")
+    for op in ("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT", "SCHEDULE_EXACT_ALARM"):
+        sh(f"appops set {APP} {op} allow")
+    sh(f"dumpsys deviceidle whitelist +{APP}")
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("the old version shows its alarms", look("Polity", 20))
+    shoot("old_version")
+    key("KEYCODE_HOME")
+
+
+def update():
+    check("the new version installs over it", "Success" in adb("install", "-r", new_apk, wait=180))
+    info = sh(f"dumpsys package {APP}")
+    check("it is the new one", re.search(r"versionName=2\.", info), "".join(re.findall(r"versionName=\S+|versionCode=\d+", info)[:2]))
+    check("it cannot go online", "android.permission.INTERNET" not in info)
+    # Nobody opens the app now. The alarm of the next morning must still be set.
+    until(lambda: next_alarm() == morning(1), 20)
+    got = next_alarm()
+    check("the 5:00 alarm is set without opening the app", got == morning(1), f"{got}, the phone is in {sh('getprop persist.sys.timezone')}")
+
+
+def evening():
+    say("--- the evening before: something would hide the alarm")
+    hidden = ("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT")
+
+    def warned():
+        return "needs you" in sh("dumpsys notification --noredact | grep android.title")
+
+    for op in hidden:
+        sh(f"appops set {APP} {op} deny")
+    check("the check of the evening is planned", until(lambda: "Running" in sh(f"cmd jobscheduler run -f {APP} 7001"), 15, 1))
+    check("it says so in the evening", until(warned, 10))
+    sh("cmd statusbar expand-notifications")
+    time.sleep(4)
+    shoot("warning")
+    sh("cmd statusbar collapse")
+    for op in hidden:
+        sh(f"appops set {APP} {op} allow")
+    sh(f"cmd jobscheduler run -f {APP} 7001")
+    check("the warning goes away once it is fixed", until(lambda: not warned(), 10))
+
+
+def first_night():
+    say("--- the first night: locked, silent, in Do Not Disturb, on battery, asleep")
+    sh(f"locksettings set-pin {PIN}")
+    sh("cmd media_session volume --stream 4 --set 2")
+    sh("cmd notification set_dnd priority")
+    sh("dumpsys battery unplug")
+    lock()
+    say("deep sleep: " + sh("dumpsys deviceidle force-idle deep"))
+    if not rings(morning(1), film="film_rings"):
+        return
+    shoot("rings_locked")
+    now_, most = alarm_volume()
+    check("the volume went up by itself", now_ == most > 0, f"{now_} of {most}")
+    check("the phone is still locked behind it", locked())
+    tap("Snooze 5 min")
+    check("it says until when", look("Sleep till 5:05", 5))
+    check("a snooze is quiet", until(lambda: not noise(), 6))
+    again = next_alarm()
+    if not check("it is set again for five minutes later", again and 200 < again.timestamp() - now() <= 300, again):
+        return
+    time.sleep(4)
+    lock()
+    if not rings(again):
+        return
+    pull_sun("film_pull")
+    check("a snooze costs a question", look("Question 1 of 2", 8))
+    maths(2, "maths")
+    typing(SCAN, "typing", film="film_scan")
+    scan()
+    up("good_morning")
+    check("the volume is back where it was", until(lambda: alarm_volume()[0] == 2, 5), alarm_volume())
+    check("nothing is left in the notifications", APP not in sh("dumpsys notification | grep 'NotificationRecord('"))
+    check("the next morning is set", next_alarm() == morning(2), next_alarm())
+    sh("dumpsys deviceidle unforce")
+    sh("dumpsys battery reset")
+    keep_log("the first night")
+
+
+def move_alarm(id, at):
+    """Changes the time of an alarm behind the app's back, where the app keeps it."""
+    path = f"/data/user_de/0/{APP}/shared_prefs/jaago_store.xml"
+    sh(f"kill -9 $(pidof {APP})")
+    store = ET.fromstring(sh(f"cat {path}"))
+    entry = next(e for e in store if e.get("name") == "alarms")
+    alarms = json.loads(entry.text)
+    for a in alarms:
+        if a["id"] == id:
+            a["hour"], a["minute"] = at.hour, at.minute
+    entry.text = json.dumps(alarms)
+    subprocess.run(
+        ["adb", "shell", f"cat > {path}"],
+        input=b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + ET.tostring(store), timeout=30, check=True)
+    sh("sync")
+
+
+def second_night():
+    say("--- the second night: the phone restarts by itself, nobody types the PIN")
+    # An emulator may take the time of its computer when it restarts, so both get the
+    # same time now, and the alarm goes to that time instead of the clock to the alarm.
+    clock(datetime.datetime.now(IST))
+    time.sleep(3)
+    first = datetime.datetime.now(IST).replace(second=0, microsecond=0) + datetime.timedelta(minutes=4)
+    move_alarm(1, first)
+    restart()
+    state = user_state()
+    check("the phone is up but still locked", "RUNNING_LOCKED" in state, state)
+    zone = sh("getprop persist.sys.timezone")
+    check("it is still on Indian time", zone == "Asia/Kolkata", zone)
+    until(lambda: next_alarm() == first or datetime.datetime.now(IST) > first, 60, 1)
+    got = next_alarm()
+    check("the alarm is set again before the first unlock", got == first, f"{got}, wanted {first:%H:%M}")
+    lock()
+    if not rings(first, 300, jump=False):
+        return
+    shoot("rings_before_unlock")
+    check("still locked", "RUNNING_LOCKED" in user_state())
+    keep_log("the second night")
+    say("--- somebody restarts the phone to get out of it")
+    restart()
+    if not rings(None, 120):
+        return
+    check("still locked", "RUNNING_LOCKED" in user_state())
+    pull_sun()
+    maths(1)
+    # The camera needs an unlocked phone for its parts, so hard sums take its place.
+    typing(("Question 1 of 3",))
+    check("hard sums instead of the barcode", look("Question 1 of 3", 8))
+    maths(3, "hard_maths")
+    up("good_morning_locked", button=False)
+    shoot("lock_screen_after")
+    say("--- the owner comes and unlocks it")
+    check("unlocked", unlock() and until(lambda: "RUNNING_UNLOCKED" in user_state(), 15), user_state())
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("Home", look("Rings in", 25))
+    time.sleep(1.5)
+    shoot("home_after")
+    check("the alarm is set for the next day", next_alarm() == first + datetime.timedelta(days=1), next_alarm())
+
+
+def write_down(words):
+    sh("input text '" + words.replace(" ", "%s") + "'")
+    time.sleep(1)
+
+
+def pages():
+    say("--- every page once")
+    with Film("opens", 7):
+        sh(f"am start -W -n {APP}/.MainActivity")
+    check("Home", look("Rings in", 20))
+    time.sleep(1.5)
+    shoot("home")
+
+    tap("Mornings")
+    check("the calendar", look("in a row", 5))
+    days = [n.desc for n in nodes() if ", up at" in n.desc]
+    check("the mornings of the old version are in it", len(days) == 17, f"{len(days)}, {'; '.join(days[-2:])}")
+    shoot("mornings")
+    tap("Wake")
+
+    if tap("Settings"):
+        shoot("settings")
+        tap("Sunrise in")
+        tap("Search a city")
+        write_down("Patna")
+        shoot("cities")
+        found = [n for n in nodes() if n.text == "Patna"]
+        if check("a city can be found", len(found) == 2, len(found)):
+            sh("input tap %d %d" % max(found, key=lambda n: n.middle[1]).middle)
+        check("the sun follows it", look("Sunrise in Patna", 5))
+        tap("My own paragraphs")
+        tap("Write or paste")
+        write_down("Article 21 protects life and personal liberty.")
+        shoot("paragraphs")
+        tap("Save")
+        check("an own paragraph is kept", look("Delete this paragraph", 5))
+        tap("Back")
+        tap("Licences")
+        tap("Google Sans Flex")
+        check("the licence can be read", look("SIL OPEN FONT LICENSE", 5))
+        tap("Back")
+        tap("Back")
+
+    tap("New alarm")
+    shoot("new")
+    with Film("film_set_alarm", 8):
+        tap("Pick a time and missions")
+        swipe(540, 1295, 240, 1295, 900)
+        swipe(240, 1295, 500, 1295, 700)
+    shoot("set_alarm")
+    tap("Mission")
+    tap("Barcode")
+    if check("a code is read for a new alarm", look("Got it", 40)):
+        time.sleep(.6)
+        shoot("got_it")
+        tap("Use this code")
+    check("it is a mission now", look("In this order", 5))
+    shoot("missions")
+    tap("Back")
+    tap("Full volume")
+    tap("Listen to")
+    check("a sound can be heard first", until(noise, 6))
+    shoot("sounds")
+    tap("Stop")
+    check("and stopped", until(lambda: not noise(), 6))
+    key("KEYCODE_BACK")
+    time.sleep(1)
+    before_ = next_alarm()
+    tap("Save")
+    check("back on Home", look("Rings in", 8))
+    time.sleep(1.5)
+    say(f"next alarm before {before_}, now {next_alarm()}")
+    shoot("home_after")
+    key("KEYCODE_HOME")
+
+
+def hold(words):
+    n = look(words)
+    if check(f"there is “{words}” to hold", n):
+        x, y = n.middle
+        swipe(x, y, x, y, 900)
+        time.sleep(1)
+
+
+def every_day():
+    say("--- the small things of every day")
+    sh(f"locksettings set-pin {PIN}")
+    sh(f"am start -W -n {APP}/.MainActivity")
+    tap("Ready")
+    check("everything is ready", look("Ready for", 8))
+    shoot("ready")
+    tap("Ring a 10-second test")
+    lock()
+    check("the ten-second test opens over the lock screen", until(lambda: RING in top(), 20) and locked())
+    check("it makes a noise", until(noise, 5))
+    check("it says that it is a test", look("This is a test", 8))
+    shoot("test_rings")
+    check("it stops by itself", until(lambda: not noise(), 20))
+    check("it says that it works", look("Good", 6))
+    shoot("it_works")
+    check("and leaves", until(lambda: RING not in top(), 25))
+    check("the phone opens again", unlock())
+    tap("Ring a 10-second test")
+    sh("am start -W -a android.settings.SETTINGS")
+    check("it jumps in front of another app", until(lambda: RING in top(), 20))
+    check("that makes a noise too", until(noise, 5))
+    check("and stops", until(lambda: not noise(), 20))
+    tap("Good")
+    check("the other app is back", until(lambda: "settings" in top(), 8), top())
+    sh(f"am start -W -n {APP}/.MainActivity")
+    tap("Back")
+    usual = next_alarm()
+    tap("New alarm")
+    tap("20 min")
+    nap = next_alarm()
+    check("a nap of twenty minutes", nap and abs(nap.timestamp() - now() - 1200) < 90, nap)
+    shoot("nap")
+    if nap:
+        tap(f"{nap:%-I:%M} {'am' if nap.hour < 12 else 'pm'} alarm")
+    check("switched off, the usual alarm is next again", until(lambda: next_alarm() == usual, 5), next_alarm())
+    swipe(540, 1700, 540, 1250, 500)
+    time.sleep(1)
+    hold("Sunday revision")
+    shoot("menu")
+    tap("Delete")
+    check("an alarm can be deleted", until(lambda: look("Sunday revision", 0) is None, 5))
+    key("KEYCODE_HOME")
+
+
+def without_camera():
+    say("--- the camera was allowed “only this time”, and Android has taken it back")
+    sh(f"pm revoke {APP} android.permission.CAMERA")
+    time.sleep(2)
+    sh(f"am start -W -n {APP}/.MainActivity")
+    if check("Home says that something is wrong", look("1 thing to fix", 20)):
+        tap("1 thing to fix")
+    check("it is the camera", look("Choose “While using the app”", 8))
+    shoot("no_camera")
+    tap("Back")
+    # Nobody fixes it, and the next thing they see is the morning.
+    swipe(540, 1700, 540, 1250, 500)
+    time.sleep(1)
+    hold("Answer writing")
+    tap("Try it on the lock screen")
+    lock()
+    if not rings(None, 90):
+        return
+    pull_sun()
+    asked = check("Android asks for the camera on top of the lock screen", see("While using the app", wait=15) and locked())
+    # The app looks every six seconds whether its own screen is in front.
+    time.sleep(10)
+    shoot("asks_for_camera")
+    check("the question stays until it is answered", look("While using the app", 3))
+    if asked:
+        tap("While using the app")
+        # Before it allows anything on a locked phone, Android wants to know who is there.
+        if look("Enter PIN", 8):
+            say("Android asks for the PIN first")
+            shoot("asks_for_pin")
+            sh(f"input text {PIN}")
+            key("KEYCODE_ENTER")
+    check("the camera opens now", see(*SCAN))
+    check("it still rings", noise())
+    check("the real barcode is read", see("Start the day", wait=40))
+    up("good_evening")
+    check("the phone opens again", not locked() or unlock())
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("everything is ready now", look("Ready", 15) and not look("to fix", 0))
+    key("KEYCODE_HOME")
+
+
+def new_phone():
+    say("--- a phone that has never seen it")
+    adb("uninstall", APP)
+    check("it installs", "Success" in adb("install", new_apk, wait=180))
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("first it asks for what an alarm needs", look("Let the alarm", 20))
+    shoot("first_start")
+    for _ in range(8):
+        time.sleep(1)
+        texts = [n.text for n in nodes()]
+        if any("Nothing can hide it now" in t for t in texts):
+            break
+        wish = next((t for t in texts if t in (
+            "Allow notifications", "Allow full screen", "Allow exact alarms", "Allow showing over apps", "Allow full battery use")), None)
+        if wish is None:
+            say("nothing to allow: " + "; ".join(t for t in texts if t)[:300])
+            continue
+        say("it wants: " + wish)
+        tap(wish)
+        check("Android asks", until(lambda: APP not in top(), 8), top())
+        time.sleep(1)
+        shoot("asks_" + wish.split()[-1])
+        if wish == "Allow showing over apps":
+            if not look("Allow display over other apps", 2):  # first comes the list of all apps
+                for _ in range(8):
+                    if look("Arise", 1):
+                        break
+                    swipe(540, 1800, 540, 900, 400)
+                tap("Arise")
+            tap("Allow display over other apps")
+        else:
+            tap("Allow")
+        for _ in range(4):
+            if until(lambda: APP in top(), 2):
+                break
+            key("KEYCODE_BACK")
+    check("everything is allowed", look("Nothing can hide it now", 5))
+    shoot("all_allowed")
+    tap("Done")
+    check("an empty Home", look("No alarm yet", 8))
+    shoot("no_alarm")
+    tap("Wake me at 5:30")
+    tap("Save")
+    check("the first alarm is set", until(lambda: next_alarm() == morning(1, 5, 30), 8), next_alarm())
+    check("and ready", look("Ready", 8))
+    shoot("first_alarm")
+    key("KEYCODE_HOME")
+    time.sleep(1.5)
+    swipe(540, 1900, 540, 500, 300)
+    check("its icon is among the apps", look("Arise", 8))
+    time.sleep(1)
+    shoot("icon")
+    key("KEYCODE_HOME")
+
+
+def health():
+    keep_log("the days after")
+    for what, tag in (("crash", "data_app_crash"), ("crash of a library", "data_app_native_crash"), ("freeze", "data_app_anr")):
+        # Kept over restarts, unlike the log.
+        reports = [r for r in sh(f"dumpsys dropbox --print {tag}").split("=" * 40) if f"Process: {APP}" in r]
+        check(f"no {what}", not reports, "\n".join(r.strip()[:1500] for r in reports[:3]))
+
+
+STORIES = {
+    "nights": (before, update, evening, first_night, second_night, health),
+    "days": (before, update, pages, every_day, without_camera, new_phone, health),
+}
+
+
+def main():
+    boot()
+    say(f"Android {sh('getprop ro.build.version.release')}, {sh('getprop ro.product.cpu.abilist')}, storage {sh('getprop ro.crypto.type')}, {sh('wm size')}")
+    # Neither the time nor the time zone may come from the emulator's network.
+    sh("settings put global auto_time 0")
+    sh("settings put global auto_time_zone 0")
+    sh("cmd alarm set-timezone Asia/Kolkata")
+    # The emulator is slow after a restart, and Android's own complaints about that would lie on top.
+    sh("settings put global hide_error_dialogs 1")
+    sh("settings put system time_12_24 12")
+    sh("settings put system screen_off_timeout 600000")
+    sh("logcat -G 8M")
+    clock(EVENING)
+    for part in STORIES[story]:
+        try:
+            part()
+        except Exception as e:  # one broken part must not hide what the others find
+            check(f"{part.__name__} runs to its end", False, f"{type(e).__name__}: {e}")
+            shoot(f"stopped_in_{part.__name__}")
+    print("\n".join(["", "=" * 60, f"{len(failures)} things went wrong"] + failures), flush=True)
+    sys.exit(1 if failures else 0)
+
+
+main()
 ```
 
 ---
@@ -13146,12 +14443,8 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.95 13.7 9.53 12.27Q9.22 11.97 8.82 11.97Q8.43 11.97 8.12 12.27Q7.83 12.57 7.83 12.99Q7.83 13.4 8.12 13.7L10.25 15.85Q10.55 16.15 10.95 16.15Q11.35 16.15 11.65 15.85L15.9 11.6Q16.2 11.3 16.2 10.89Q16.2 10.47 15.9 10.18Q15.6 9.88 15.19 9.88Q14.78 9.88 14.48 10.17ZM3 13Q3 11.12 3.71 9.49Q4.42 7.85 5.64 6.64Q6.85 5.43 8.49 4.71Q10.12 4 12 4Q13.88 4 15.51 4.71Q17.15 5.43 18.36 6.64Q19.58 7.85 20.29 9.49Q21 11.12 21 13Q21 14.88 20.29 16.51Q19.58 18.15 18.36 19.36Q17.15 20.57 15.51 21.29Q13.88 22 12 22Q10.12 22 8.49 21.29Q6.85 20.57 5.64 19.36Q4.42 18.15 3.71 16.51Q3 14.88 3 13ZM2.05 7.3Q1.78 7.02 1.78 6.6Q1.78 6.18 2.05 5.9L4.9 3.05Q5.18 2.77 5.6 2.77Q6.03 2.77 6.3 3.05Q6.58 3.32 6.58 3.75Q6.58 4.17 6.3 4.45L3.45 7.3Q3.18 7.57 2.75 7.57Q2.33 7.57 2.05 7.3ZM21.95 7.3Q21.68 7.57 21.25 7.57Q20.83 7.57 20.55 7.3L17.7 4.45Q17.43 4.17 17.43 3.75Q17.43 3.32 17.7 3.05Q17.98 2.77 18.4 2.77Q18.82 2.77 19.1 3.05L21.95 5.9Q22.23 6.18 22.23 6.6Q22.23 7.02 21.95 7.3Z" /></vector>
 <!-- ic_arrow_back.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7.83 13 12.73 17.9Q13.03 18.2 13.01 18.6Q13 19 12.7 19.3Q12.4 19.57 12 19.59Q11.6 19.6 11.3 19.3L4.7 12.7Q4.55 12.55 4.49 12.38Q4.42 12.2 4.42 12Q4.42 11.8 4.49 11.62Q4.55 11.45 4.7 11.3L11.3 4.7Q11.58 4.42 11.99 4.42Q12.4 4.42 12.7 4.7Q13 5 13 5.41Q13 5.82 12.7 6.12L7.83 11H19Q19.43 11 19.71 11.29Q20 11.57 20 12Q20 12.42 19.71 12.71Q19.43 13 19 13Z" /></vector>
-<!-- ic_arrow_downward.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 16.18V5Q11 4.57 11.29 4.29Q11.58 4 12 4Q12.43 4 12.71 4.29Q13 4.57 13 5V16.18L17.9 11.27Q18.2 10.97 18.6 10.99Q19 11 19.3 11.3Q19.58 11.6 19.59 12Q19.6 12.4 19.3 12.7L12.7 19.3Q12.55 19.45 12.38 19.51Q12.2 19.57 12 19.57Q11.8 19.57 11.62 19.51Q11.45 19.45 11.3 19.3L4.7 12.7Q4.42 12.42 4.42 12.01Q4.42 11.6 4.7 11.3Q5 11 5.41 11Q5.83 11 6.12 11.3Z" /></vector>
 <!-- ic_arrow_forward.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M16.18 13H5Q4.58 13 4.29 12.71Q4 12.42 4 12Q4 11.57 4.29 11.29Q4.58 11 5 11H16.18L11.28 6.1Q10.98 5.8 10.99 5.4Q11 5 11.3 4.7Q11.6 4.42 12 4.41Q12.4 4.4 12.7 4.7L19.3 11.3Q19.45 11.45 19.51 11.62Q19.58 11.8 19.58 12Q19.58 12.2 19.51 12.38Q19.45 12.55 19.3 12.7L12.7 19.3Q12.43 19.57 12.01 19.57Q11.6 19.57 11.3 19.3Q11 19 11 18.59Q11 18.18 11.3 17.88Z" /></vector>
-<!-- ic_arrow_upward.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 7.82 6.1 12.72Q5.8 13.02 5.4 13.01Q5 13 4.7 12.7Q4.42 12.4 4.41 12Q4.4 11.6 4.7 11.3L11.3 4.7Q11.45 4.55 11.62 4.49Q11.8 4.42 12 4.42Q12.2 4.42 12.38 4.49Q12.55 4.55 12.7 4.7L19.3 11.3Q19.58 11.57 19.58 11.99Q19.58 12.4 19.3 12.7Q19 13 18.59 13Q18.18 13 17.88 12.7L13 7.82V19Q13 19.43 12.71 19.71Q12.43 20 12 20Q11.58 20 11.29 19.71Q11 19.43 11 19Z" /></vector>
 <!-- ic_backspace.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M14 13.4 15.9 15.3Q16.18 15.57 16.6 15.57Q17.03 15.57 17.3 15.3Q17.57 15.03 17.57 14.6Q17.57 14.17 17.3 13.9L15.4 12L17.3 10.1Q17.57 9.82 17.57 9.4Q17.57 8.97 17.3 8.7Q17.03 8.42 16.6 8.42Q16.18 8.42 15.9 8.7L14 10.6L12.1 8.7Q11.83 8.42 11.4 8.42Q10.98 8.42 10.7 8.7Q10.43 8.97 10.43 9.4Q10.43 9.82 10.7 10.1L12.6 12L10.7 13.9Q10.43 14.17 10.43 14.6Q10.43 15.03 10.7 15.3Q10.98 15.57 11.4 15.57Q11.83 15.57 12.1 15.3ZM9 20Q8.53 20 8.1 19.79Q7.68 19.57 7.4 19.2L2.9 13.2Q2.5 12.67 2.5 12Q2.5 11.32 2.9 10.8L7.4 4.8Q7.68 4.42 8.1 4.21Q8.53 4 9 4H20Q20.83 4 21.41 4.59Q22 5.18 22 6V18Q22 18.82 21.41 19.41Q20.83 20 20 20ZM9 18H20Q20 18 20 18Q20 18 20 18V6Q20 6 20 6Q20 6 20 6H9Q9 6 9 6Q9 6 9 6L4.5 12Q4.5 12 4.5 12Q4.5 12 4.5 12L9 18Q9 18 9 18Q9 18 9 18ZM12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Q12.25 12 12.25 12Z" /></vector>
 <!-- ic_barcode_scanner.xml -->
@@ -13162,8 +14455,6 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M16.5 19H14.95Q14.65 19 14.51 18.74Q14.38 18.48 14.55 18.23L17.05 14.65Q17.18 14.5 17.34 14.55Q17.5 14.6 17.5 14.8V17H19.05Q19.35 17 19.49 17.26Q19.62 17.52 19.45 17.77L16.95 21.35Q16.82 21.5 16.66 21.45Q16.5 21.4 16.5 21.2ZM8 22Q7.58 22 7.29 21.71Q7 21.43 7 21V5Q7 4.57 7.29 4.29Q7.58 4 8 4H10V3Q10 2.57 10.29 2.29Q10.58 2 11 2H13Q13.43 2 13.71 2.29Q14 2.57 14 3V4H16Q16.43 4 16.71 4.29Q17 4.57 17 5V11.32Q17 11.6 16.8 11.8Q16.6 12 16.32 12.05Q15.28 12.17 14.38 12.61Q13.48 13.05 12.78 13.75Q11.98 14.55 11.49 15.64Q11 16.73 11 18Q11 18.75 11.18 19.45Q11.35 20.15 11.7 20.8Q11.9 21.23 11.7 21.61Q11.5 22 11.08 22Z" /></vector>
 <!-- ic_bedtime_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12.1 22Q10 22 8.16 21.2Q6.33 20.4 4.96 19.04Q3.6 17.68 2.8 15.84Q2 14 2 11.9Q2 8.7 3.8 6.1Q5.6 3.5 8.62 2.45Q9.18 2.25 9.65 2.59Q10.12 2.92 10.1 3.5Q10.03 5.62 10.78 7.55Q11.53 9.47 13.03 10.97Q14.53 12.47 16.45 13.22Q18.38 13.97 20.5 13.9Q21.15 13.88 21.46 14.34Q21.78 14.8 21.58 15.38Q20.48 18.38 17.89 20.19Q15.3 22 12.1 22Z" /></vector>
-<!-- ic_bolt.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.55 18.2 15.73 12H11.73L12.45 6.32L7.83 13H11.3ZM9 15H5.9Q5.3 15 5.01 14.46Q4.73 13.92 5.08 13.42L12.55 2.67Q12.8 2.32 13.2 2.19Q13.6 2.05 14.03 2.2Q14.45 2.35 14.65 2.72Q14.85 3.1 14.8 3.52L14 10H17.88Q18.53 10 18.79 10.57Q19.05 11.15 18.62 11.65L10.4 21.5Q10.12 21.82 9.73 21.92Q9.33 22.02 8.95 21.85Q8.58 21.68 8.36 21.31Q8.15 20.95 8.2 20.52ZM11.78 12.25Z" /></vector>
 <!-- ic_bolt_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9 15H5.9Q5.3 15 5.01 14.46Q4.73 13.92 5.08 13.42L12.55 2.67Q12.8 2.32 13.2 2.19Q13.6 2.05 14.03 2.2Q14.45 2.35 14.65 2.72Q14.85 3.1 14.8 3.52L14 10H17.88Q18.53 10 18.79 10.57Q19.05 11.15 18.62 11.65L10.4 21.5Q10.12 21.82 9.73 21.92Q9.33 22.02 8.95 21.85Q8.58 21.68 8.36 21.31Q8.15 20.95 8.2 20.52Z" /></vector>
 <!-- ic_calculate.xml -->
@@ -13182,26 +14473,16 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9 18Q8.18 18 7.59 17.41Q7 16.82 7 16V4Q7 3.17 7.59 2.59Q8.18 2 9 2H18Q18.82 2 19.41 2.59Q20 3.17 20 4V16Q20 16.82 19.41 17.41Q18.82 18 18 18ZM9 16H18Q18 16 18 16Q18 16 18 16V4Q18 4 18 4Q18 4 18 4H9Q9 4 9 4Q9 4 9 4V16Q9 16 9 16Q9 16 9 16ZM5 22Q4.17 22 3.59 21.41Q3 20.82 3 20V7Q3 6.57 3.29 6.29Q3.58 6 4 6Q4.42 6 4.71 6.29Q5 6.57 5 7V20Q5 20 5 20Q5 20 5 20H15Q15.43 20 15.71 20.29Q16 20.57 16 21Q16 21.43 15.71 21.71Q15.43 22 15 22ZM9 16Q9 16 9 16Q9 16 9 16V4Q9 4 9 4Q9 4 9 4Q9 4 9 4Q9 4 9 4V16Q9 16 9 16Q9 16 9 16Z" /></vector>
 <!-- ic_delete.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 21Q6.18 21 5.59 20.41Q5 19.82 5 19V6Q4.58 6 4.29 5.71Q4 5.43 4 5Q4 4.57 4.29 4.29Q4.58 4 5 4H9Q9 3.57 9.29 3.29Q9.58 3 10 3H14Q14.43 3 14.71 3.29Q15 3.57 15 4H19Q19.43 4 19.71 4.29Q20 4.57 20 5Q20 5.43 19.71 5.71Q19.43 6 19 6V19Q19 19.82 18.41 20.41Q17.82 21 17 21ZM17 6H7V19Q7 19 7 19Q7 19 7 19H17Q17 19 17 19Q17 19 17 19ZM11 16V9Q11 8.57 10.71 8.29Q10.43 8 10 8Q9.58 8 9.29 8.29Q9 8.57 9 9V16Q9 16.43 9.29 16.71Q9.58 17 10 17Q10.43 17 10.71 16.71Q11 16.43 11 16ZM15 16V9Q15 8.57 14.71 8.29Q14.43 8 14 8Q13.58 8 13.29 8.29Q13 8.57 13 9V16Q13 16.43 13.29 16.71Q13.58 17 14 17Q14.43 17 14.71 16.71Q15 16.43 15 16ZM7 6V19Q7 19 7 19Q7 19 7 19Q7 19 7 19Q7 19 7 19Z" /></vector>
-<!-- ic_delete_fill.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 21Q6.18 21 5.59 20.41Q5 19.82 5 19V6Q4.58 6 4.29 5.71Q4 5.43 4 5Q4 4.57 4.29 4.29Q4.58 4 5 4H9Q9 3.57 9.29 3.29Q9.58 3 10 3H14Q14.43 3 14.71 3.29Q15 3.57 15 4H19Q19.43 4 19.71 4.29Q20 4.57 20 5Q20 5.43 19.71 5.71Q19.43 6 19 6V19Q19 19.82 18.41 20.41Q17.82 21 17 21ZM11 16V9Q11 8.57 10.71 8.29Q10.43 8 10 8Q9.58 8 9.29 8.29Q9 8.57 9 9V16Q9 16.43 9.29 16.71Q9.58 17 10 17Q10.43 17 10.71 16.71Q11 16.43 11 16ZM15 16V9Q15 8.57 14.71 8.29Q14.43 8 14 8Q13.58 8 13.29 8.29Q13 8.57 13 9V16Q13 16.43 13.29 16.71Q13.58 17 14 17Q14.43 17 14.71 16.71Q15 16.43 15 16Z" /></vector>
 <!-- ic_do_not_disturb_off_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 10.5 2.42 9.11Q2.85 7.72 3.65 6.5L2.08 4.93Q1.78 4.62 1.78 4.21Q1.78 3.8 2.08 3.5Q2.38 3.2 2.79 3.2Q3.2 3.2 3.5 3.5L20.5 20.5Q20.8 20.8 20.8 21.2Q20.8 21.6 20.5 21.9Q20.2 22.2 19.79 22.2Q19.38 22.2 19.07 21.9L17.5 20.35Q16.28 21.15 14.89 21.57Q13.5 22 12 22ZM8.15 11H8Q7.58 11 7.29 11.29Q7 11.57 7 12Q7 12.42 7.28 12.71Q7.55 13 7.98 13H10.15ZM19.18 16.32 15.85 13H16Q16.43 13 16.71 12.71Q17 12.42 17 12Q17 11.57 16.73 11.29Q16.45 11 16.03 11H13.85L7.68 4.82Q7.23 4.38 7.31 3.75Q7.4 3.12 7.98 2.85Q8.93 2.42 9.94 2.21Q10.95 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 13.05 21.79 14.06Q21.58 15.07 21.15 16.02Q20.88 16.6 20.26 16.7Q19.65 16.8 19.18 16.32Z" /></vector>
-<!-- ic_do_not_disturb_on_fill.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 13H16Q16.43 13 16.71 12.71Q17 12.42 17 12Q17 11.57 16.71 11.29Q16.43 11 16 11H8Q7.58 11 7.29 11.29Q7 11.57 7 12Q7 12.42 7.29 12.71Q7.58 13 8 13ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Z" /></vector>
-<!-- ic_edit.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19H6.43L16.2 9.22L14.78 7.8L5 17.57ZM4 21Q3.58 21 3.29 20.71Q3 20.43 3 20V17.57Q3 17.18 3.15 16.81Q3.3 16.45 3.58 16.18L16.2 3.57Q16.5 3.3 16.86 3.15Q17.23 3 17.62 3Q18.03 3 18.4 3.15Q18.78 3.3 19.05 3.6L20.43 5Q20.73 5.27 20.86 5.65Q21 6.02 21 6.4Q21 6.8 20.86 7.16Q20.73 7.52 20.43 7.82L7.83 20.43Q7.55 20.7 7.19 20.85Q6.83 21 6.43 21ZM19 6.4 17.6 5ZM15.48 8.52 14.78 7.8 16.2 9.22Z" /></vector>
 <!-- ic_error_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17Q12.43 17 12.71 16.71Q13 16.43 13 16Q13 15.57 12.71 15.29Q12.43 15 12 15Q11.58 15 11.29 15.29Q11 15.57 11 16Q11 16.43 11.29 16.71Q11.58 17 12 17ZM13 12V8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8V12Q11 12.42 11.29 12.71Q11.58 13 12 13Q12.43 13 12.71 12.71Q13 12.42 13 12ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Z" /></vector>
-<!-- ic_expand_more.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11.3 14.67 6.7 10.07Q6.43 9.8 6.43 9.38Q6.43 8.95 6.7 8.67Q6.98 8.4 7.4 8.4Q7.83 8.4 8.1 8.67L12 12.57L15.9 8.67Q16.18 8.4 16.6 8.4Q17.03 8.4 17.3 8.67Q17.57 8.95 17.57 9.38Q17.57 9.8 17.3 10.07L12.7 14.67Q12.55 14.82 12.38 14.89Q12.2 14.95 12 14.95Q11.8 14.95 11.62 14.89Q11.45 14.82 11.3 14.67Z" /></vector>
 <!-- ic_flashlight_on_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 5V4Q6 3.17 6.59 2.59Q7.18 2 8 2H16Q16.82 2 17.41 2.59Q18 3.17 18 4V5ZM12 15.5Q12.62 15.5 13.06 15.06Q13.5 14.62 13.5 14Q13.5 13.38 13.06 12.94Q12.62 12.5 12 12.5Q11.38 12.5 10.94 12.94Q10.5 13.38 10.5 14Q10.5 14.62 10.94 15.06Q11.38 15.5 12 15.5ZM8 20V11L6.33 8.5Q6.15 8.25 6.08 7.97Q6 7.7 6 7.4V7H18V7.4Q18 7.7 17.93 7.97Q17.85 8.25 17.68 8.5L16 11V20Q16 20.82 15.41 21.41Q14.83 22 14 22H10Q9.18 22 8.59 21.41Q8 20.82 8 20Z" /></vector>
 <!-- ic_gavel.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19H15Q15.43 19 15.71 19.29Q16 19.57 16 20Q16 20.43 15.71 20.71Q15.43 21 15 21H5Q4.58 21 4.29 20.71Q4 20.43 4 20Q4 19.57 4.29 19.29Q4.58 19 5 19ZM8.22 14.72 5.4 11.9Q4.83 11.32 4.81 10.49Q4.8 9.65 5.38 9.07L6.1 8.35L11.8 14L11.08 14.72Q10.5 15.3 9.65 15.3Q8.8 15.3 8.22 14.72ZM16 9.8 10.35 4.1 11.08 3.38Q11.65 2.8 12.49 2.81Q13.33 2.82 13.9 3.4L16.73 6.22Q17.3 6.8 17.3 7.65Q17.3 8.5 16.73 9.07ZM19.9 19.3 7.55 6.95 8.95 5.55 21.3 17.9Q21.58 18.18 21.58 18.6Q21.58 19.02 21.3 19.3Q21.03 19.57 20.6 19.57Q20.18 19.57 19.9 19.3Z" /></vector>
 <!-- ic_history.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 21Q8.85 21 6.42 19.09Q4 17.18 3.28 14.2Q3.18 13.82 3.43 13.51Q3.68 13.2 4.1 13.15Q4.5 13.1 4.83 13.3Q5.15 13.5 5.28 13.9Q5.88 16.15 7.75 17.57Q9.62 19 12 19Q14.93 19 16.96 16.96Q19 14.92 19 12Q19 9.07 16.96 7.04Q14.93 5 12 5Q10.28 5 8.78 5.8Q7.28 6.6 6.25 8H8Q8.43 8 8.71 8.29Q9 8.57 9 9Q9 9.42 8.71 9.71Q8.43 10 8 10H4Q3.58 10 3.29 9.71Q3 9.42 3 9V5Q3 4.57 3.29 4.29Q3.58 4 4 4Q4.42 4 4.71 4.29Q5 4.57 5 5V6.35Q6.28 4.75 8.11 3.88Q9.95 3 12 3Q13.88 3 15.51 3.71Q17.15 4.42 18.36 5.64Q19.58 6.85 20.29 8.49Q21 10.12 21 12Q21 13.88 20.29 15.51Q19.58 17.15 18.36 18.36Q17.15 19.57 15.51 20.29Q13.88 21 12 21ZM13 11.6 15.5 14.1Q15.78 14.38 15.78 14.8Q15.78 15.22 15.5 15.5Q15.23 15.78 14.8 15.78Q14.38 15.78 14.1 15.5L11.3 12.7Q11.15 12.55 11.07 12.36Q11 12.17 11 11.97V8Q11 7.57 11.29 7.29Q11.58 7 12 7Q12.43 7 12.71 7.29Q13 7.57 13 8Z" /></vector>
-<!-- ic_image.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM5 19H19Q19 19 19 19Q19 19 19 19V5Q19 5 19 5Q19 5 19 5H5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19ZM5 19Q5 19 5 19Q5 19 5 19V5Q5 5 5 5Q5 5 5 5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19ZM7 17H17Q17.3 17 17.45 16.73Q17.6 16.45 17.4 16.2L14.65 12.52Q14.5 12.32 14.25 12.32Q14 12.32 13.85 12.52L11.25 16L9.4 13.52Q9.25 13.32 9 13.32Q8.75 13.32 8.6 13.52L6.6 16.2Q6.4 16.45 6.55 16.73Q6.7 17 7 17Z" /></vector>
 <!-- ic_image_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM7 17H17Q17.3 17 17.45 16.73Q17.6 16.45 17.4 16.2L14.65 12.52Q14.5 12.32 14.25 12.32Q14 12.32 13.85 12.52L11.25 16L9.4 13.52Q9.25 13.32 9 13.32Q8.75 13.32 8.6 13.52L6.6 16.2Q6.4 16.45 6.55 16.73Q6.7 17 7 17Z" /></vector>
 <!-- ic_info.xml -->
@@ -13224,36 +14505,24 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFFFF" android:pathData="M73.44,50.4L73.37,52.09L73.14,53.78L72.78,55.43L72.27,57.05L71.62,58.62L71.27,59.29L58.34,45.44Q58.28,45.37 58.22,45.31Q57.6,44.76 56.77,44.8Q55.95,44.85 55.39,45.46L39.41,63.22L39.11,62.9L38.08,61.55L37.16,60.12L36.38,58.62L35.73,57.05L35.22,55.43L34.86,53.78L34.63,52.09L34.56,50.4L34.63,48.71L34.86,47.02L35.22,45.37L35.73,43.75L36.38,42.18L37.16,40.68L38.08,39.25L39.11,37.9L40.25,36.65L41.5,35.51L42.85,34.48L44.28,33.56L45.78,32.78L47.35,32.13L48.97,31.62L50.62,31.26L52.31,31.03L54,30.96L55.69,31.03L57.38,31.26L59.03,31.62L60.65,32.13L62.22,32.78L63.72,33.56L65.15,34.48L66.5,35.51L67.75,36.65L68.89,37.9L69.92,39.25L70.84,40.68L71.62,42.18L72.27,43.75L72.78,45.37L73.14,47.02L73.37,48.71Z" /><path android:fillColor="#FFFFFFFF" android:pathData="M0,108L0,91.44L15.12,78.48L30.96,62.64L37.44,68.4L56.88,46.8L77.04,68.4L82.8,63.36L92.88,72.72L108,85.68L108,108ZM56.88,46.8L44.06,61.06L46.22,62.5L51.12,60.12L55.8,65.52L59.76,59.4L63.72,63.72L68.76,59.54L56.88,46.8Z" /></vector>
 <!-- ic_light_mode_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17Q9.93 17 8.46 15.54Q7 14.07 7 12Q7 9.92 8.46 8.46Q9.93 7 12 7Q14.08 7 15.54 8.46Q17 9.92 17 12Q17 14.07 15.54 15.54Q14.08 17 12 17ZM2 13Q1.58 13 1.29 12.71Q1 12.42 1 12Q1 11.57 1.29 11.29Q1.58 11 2 11H4Q4.42 11 4.71 11.29Q5 11.57 5 12Q5 12.42 4.71 12.71Q4.42 13 4 13ZM20 13Q19.58 13 19.29 12.71Q19 12.42 19 12Q19 11.57 19.29 11.29Q19.58 11 20 11H22Q22.43 11 22.71 11.29Q23 11.57 23 12Q23 12.42 22.71 12.71Q22.43 13 22 13ZM11 4V2Q11 1.57 11.29 1.29Q11.58 1 12 1Q12.43 1 12.71 1.29Q13 1.57 13 2V4Q13 4.42 12.71 4.71Q12.43 5 12 5Q11.58 5 11.29 4.71Q11 4.42 11 4ZM11 22V20Q11 19.57 11.29 19.29Q11.58 19 12 19Q12.43 19 12.71 19.29Q13 19.57 13 20V22Q13 22.43 12.71 22.71Q12.43 23 12 23Q11.58 23 11.29 22.71Q11 22.43 11 22ZM5.65 7.05 4.58 6Q4.28 5.72 4.29 5.3Q4.3 4.88 4.58 4.57Q4.88 4.27 5.3 4.27Q5.73 4.27 6 4.57L7.05 5.65Q7.33 5.95 7.33 6.35Q7.33 6.75 7.05 7.05Q6.78 7.35 6.36 7.34Q5.95 7.32 5.65 7.05ZM18 19.43 16.95 18.35Q16.68 18.05 16.68 17.64Q16.68 17.23 16.95 16.95Q17.23 16.65 17.64 16.66Q18.05 16.68 18.35 16.95L19.43 18Q19.73 18.27 19.71 18.7Q19.7 19.12 19.43 19.43Q19.12 19.73 18.7 19.73Q18.28 19.73 18 19.43ZM16.95 7.05Q16.65 6.77 16.66 6.36Q16.68 5.95 16.95 5.65L18 4.57Q18.28 4.27 18.7 4.29Q19.12 4.3 19.43 4.57Q19.73 4.88 19.73 5.3Q19.73 5.72 19.43 6L18.35 7.05Q18.05 7.32 17.65 7.32Q17.25 7.32 16.95 7.05ZM4.58 19.43Q4.28 19.12 4.28 18.7Q4.28 18.27 4.58 18L5.65 16.95Q5.95 16.68 6.36 16.68Q6.78 16.68 7.05 16.95Q7.35 17.23 7.34 17.64Q7.33 18.05 7.05 18.35L6 19.43Q5.73 19.73 5.3 19.71Q4.88 19.7 4.58 19.43Z" /></vector>
-<!-- ic_lock.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 22Q5.18 22 4.59 21.41Q4 20.82 4 20V10Q4 9.17 4.59 8.59Q5.18 8 6 8H7V6Q7 3.92 8.46 2.46Q9.93 1 12 1Q14.08 1 15.54 2.46Q17 3.92 17 6V8H18Q18.82 8 19.41 8.59Q20 9.17 20 10V20Q20 20.82 19.41 21.41Q18.82 22 18 22ZM6 20H18Q18 20 18 20Q18 20 18 20V10Q18 10 18 10Q18 10 18 10H6Q6 10 6 10Q6 10 6 10V20Q6 20 6 20Q6 20 6 20ZM14 15Q14 14.17 13.41 13.59Q12.83 13 12 13Q11.18 13 10.59 13.59Q10 14.17 10 15Q10 15.82 10.59 16.41Q11.18 17 12 17Q12.83 17 13.41 16.41Q14 15.82 14 15ZM9 8H15V6Q15 4.75 14.12 3.88Q13.25 3 12 3Q10.75 3 9.88 3.88Q9 4.75 9 6ZM6 20Q6 20 6 20Q6 20 6 20V10Q6 10 6 10Q6 10 6 10Q6 10 6 10Q6 10 6 10V20Q6 20 6 20Q6 20 6 20Z" /></vector>
 <!-- ic_lock_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 22Q5.18 22 4.59 21.41Q4 20.82 4 20V10Q4 9.17 4.59 8.59Q5.18 8 6 8H7V6Q7 3.92 8.46 2.46Q9.93 1 12 1Q14.08 1 15.54 2.46Q17 3.92 17 6V8H18Q18.82 8 19.41 8.59Q20 9.17 20 10V20Q20 20.82 19.41 21.41Q18.82 22 18 22ZM14 15Q14 14.17 13.41 13.59Q12.83 13 12 13Q11.18 13 10.59 13.59Q10 14.17 10 15Q10 15.82 10.59 16.41Q11.18 17 12 17Q12.83 17 13.41 16.41Q14 15.82 14 15ZM9 8H15V6Q15 4.75 14.12 3.88Q13.25 3 12 3Q10.75 3 9.88 3.88Q9 4.75 9 6Z" /></vector>
-<!-- ic_mail.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M4 20Q3.18 20 2.59 19.41Q2 18.82 2 18V6Q2 5.18 2.59 4.59Q3.18 4 4 4H20Q20.83 4 21.41 4.59Q22 5.18 22 6V18Q22 18.82 21.41 19.41Q20.83 20 20 20ZM20 8 12.53 12.67Q12.4 12.75 12.26 12.79Q12.12 12.82 12 12.82Q11.88 12.82 11.74 12.79Q11.6 12.75 11.48 12.67L4 8V18Q4 18 4 18Q4 18 4 18H20Q20 18 20 18Q20 18 20 18ZM12 11 20 6H4ZM4 8V8.25Q4 8.12 4 7.94Q4 7.75 4 7.52Q4 7.02 4 6.77Q4 6.52 4 6.8V6V6.8Q4 6.52 4 6.79Q4 7.05 4 7.52Q4 7.77 4 7.96Q4 8.15 4 8.25V8V18Q4 18 4 18Q4 18 4 18Q4 18 4 18Q4 18 4 18Z" /></vector>
 <!-- ic_menu_book.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6.5 16Q7.68 16 8.79 16.26Q9.9 16.52 11 17.05V7.2Q9.98 6.6 8.83 6.3Q7.68 6 6.5 6Q5.6 6 4.71 6.17Q3.83 6.35 3 6.7Q3 6.7 3 6.7Q3 6.7 3 6.7V16.6Q3 16.6 3 16.6Q3 16.6 3 16.6Q3.88 16.3 4.74 16.15Q5.6 16 6.5 16ZM13 17.05Q14.1 16.52 15.21 16.26Q16.32 16 17.5 16Q18.4 16 19.26 16.15Q20.12 16.3 21 16.6Q21 16.6 21 16.6Q21 16.6 21 16.6V6.7Q21 6.7 21 6.7Q21 6.7 21 6.7Q20.18 6.35 19.29 6.17Q18.4 6 17.5 6Q16.32 6 15.18 6.3Q14.03 6.6 13 7.2ZM10.75 19.15Q9.78 18.57 8.7 18.29Q7.62 18 6.5 18Q5.45 18 4.44 18.27Q3.43 18.55 2.5 19.05Q1.98 19.32 1.49 19.02Q1 18.73 1 18.15V6.1Q1 5.82 1.14 5.57Q1.28 5.32 1.55 5.2Q2.7 4.6 3.95 4.3Q5.2 4 6.5 4Q7.95 4 9.34 4.38Q10.73 4.75 12 5.5Q13.28 4.75 14.66 4.38Q16.05 4 17.5 4Q18.8 4 20.05 4.3Q21.3 4.6 22.45 5.2Q22.73 5.32 22.86 5.57Q23 5.82 23 6.1V18.15Q23 18.73 22.51 19.02Q22.03 19.32 21.5 19.05Q20.58 18.55 19.56 18.27Q18.55 18 17.5 18Q16.38 18 15.3 18.29Q14.23 18.57 13.25 19.15Q12.98 19.3 12.66 19.39Q12.35 19.48 12 19.48Q11.65 19.48 11.34 19.39Q11.03 19.3 10.75 19.15ZM7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65Q7 11.65 7 11.65ZM14 8.77Q14 8.55 14.16 8.31Q14.33 8.07 14.53 8Q15.25 7.75 15.97 7.62Q16.7 7.5 17.5 7.5Q18 7.5 18.49 7.56Q18.98 7.62 19.45 7.72Q19.68 7.77 19.84 7.97Q20 8.17 20 8.42Q20 8.85 19.73 9.05Q19.45 9.25 19.03 9.15Q18.68 9.07 18.29 9.04Q17.9 9 17.5 9Q16.85 9 16.23 9.12Q15.6 9.25 15.03 9.45Q14.58 9.62 14.29 9.43Q14 9.22 14 8.77ZM14 14.27Q14 14.05 14.16 13.81Q14.33 13.57 14.53 13.5Q15.25 13.25 15.97 13.12Q16.7 13 17.5 13Q18 13 18.49 13.06Q18.98 13.12 19.45 13.22Q19.68 13.27 19.84 13.47Q20 13.67 20 13.92Q20 14.35 19.73 14.55Q19.45 14.75 19.03 14.65Q18.68 14.57 18.29 14.54Q17.9 14.5 17.5 14.5Q16.85 14.5 16.23 14.61Q15.6 14.72 15.03 14.92Q14.58 15.1 14.29 14.91Q14 14.72 14 14.27ZM14 11.52Q14 11.3 14.16 11.06Q14.33 10.82 14.53 10.75Q15.25 10.5 15.97 10.38Q16.7 10.25 17.5 10.25Q18 10.25 18.49 10.31Q18.98 10.38 19.45 10.47Q19.68 10.52 19.84 10.72Q20 10.92 20 11.17Q20 11.6 19.73 11.8Q19.45 12 19.03 11.9Q18.68 11.82 18.29 11.79Q17.9 11.75 17.5 11.75Q16.85 11.75 16.23 11.88Q15.6 12 15.03 12.2Q14.58 12.38 14.29 12.18Q14 11.97 14 11.52Z" /></vector>
-<!-- ic_mobile.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 23Q6.18 23 5.59 22.41Q5 21.82 5 21V3Q5 2.17 5.59 1.59Q6.18 1 7 1H17Q17.82 1 18.41 1.59Q19 2.17 19 3V6.1Q19.45 6.27 19.73 6.65Q20 7.02 20 7.5V9.5Q20 9.97 19.73 10.35Q19.45 10.72 19 10.9V21Q19 21.82 18.41 22.41Q17.82 23 17 23ZM7 21H17Q17 21 17 21Q17 21 17 21V3Q17 3 17 3Q17 3 17 3H7Q7 3 7 3Q7 3 7 3V21Q7 21 7 21Q7 21 7 21ZM7 21Q7 21 7 21Q7 21 7 21V3Q7 3 7 3Q7 3 7 3Q7 3 7 3Q7 3 7 3V21Q7 21 7 21Q7 21 7 21ZM12 6Q12.43 6 12.71 5.71Q13 5.43 13 5Q13 4.57 12.71 4.29Q12.43 4 12 4Q11.58 4 11.29 4.29Q11 4.57 11 5Q11 5.43 11.29 5.71Q11.58 6 12 6Z" /></vector>
 <!-- ic_mobile_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 23Q6.18 23 5.59 22.41Q5 21.82 5 21V3Q5 2.17 5.59 1.59Q6.18 1 7 1H17Q17.82 1 18.41 1.59Q19 2.17 19 3V6.1Q19.45 6.27 19.73 6.65Q20 7.02 20 7.5V9.5Q20 9.97 19.73 10.35Q19.45 10.72 19 10.9V21Q19 21.82 18.41 22.41Q17.82 23 17 23ZM12 6Q12.43 6 12.71 5.71Q13 5.43 13 5Q13 4.57 12.71 4.29Q12.43 4 12 4Q11.58 4 11.29 4.29Q11 4.57 11 5Q11 5.43 11.29 5.71Q11.58 6 12 6Z" /></vector>
 <!-- ic_mobile_vibrate.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 21Q7.18 21 6.59 20.41Q6 19.82 6 19V5Q6 4.17 6.59 3.59Q7.18 3 8 3H16Q16.82 3 17.41 3.59Q18 4.17 18 5V19Q18 19.82 17.41 20.41Q16.82 21 16 21ZM16 19V5Q16 5 16 5Q16 5 16 5H8Q8 5 8 5Q8 5 8 5V19Q8 19 8 19Q8 19 8 19H16Q16 19 16 19Q16 19 16 19ZM12 8Q12.43 8 12.71 7.71Q13 7.43 13 7Q13 6.57 12.71 6.29Q12.43 6 12 6Q11.58 6 11.29 6.29Q11 6.57 11 7Q11 7.43 11.29 7.71Q11.58 8 12 8ZM0 14V10Q0 9.57 0.29 9.29Q0.58 9 1 9Q1.43 9 1.71 9.29Q2 9.57 2 10V14Q2 14.42 1.71 14.71Q1.43 15 1 15Q0.58 15 0.29 14.71Q0 14.42 0 14ZM3 16V8Q3 7.57 3.29 7.29Q3.58 7 4 7Q4.42 7 4.71 7.29Q5 7.57 5 8V16Q5 16.43 4.71 16.71Q4.42 17 4 17Q3.58 17 3.29 16.71Q3 16.43 3 16ZM22 14V10Q22 9.57 22.29 9.29Q22.58 9 23 9Q23.43 9 23.71 9.29Q24 9.57 24 10V14Q24 14.42 23.71 14.71Q23.43 15 23 15Q22.58 15 22.29 14.71Q22 14.42 22 14ZM19 16V8Q19 7.57 19.29 7.29Q19.58 7 20 7Q20.43 7 20.71 7.29Q21 7.57 21 8V16Q21 16.43 20.71 16.71Q20.43 17 20 17Q19.58 17 19.29 16.71Q19 16.43 19 16ZM8 19Q8 19 8 19Q8 19 8 19Q8 19 8 19Q8 19 8 19V5Q8 5 8 5Q8 5 8 5Q8 5 8 5Q8 5 8 5Z" /></vector>
 <!-- ic_notifications_active_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19Q4.58 19 4.29 18.71Q4 18.43 4 18Q4 17.57 4.29 17.29Q4.58 17 5 17H6V10Q6 7.93 7.25 6.31Q8.5 4.7 10.5 4.2V3.5Q10.5 2.88 10.94 2.44Q11.38 2 12 2Q12.62 2 13.06 2.44Q13.5 2.88 13.5 3.5V4.2Q15.5 4.7 16.75 6.31Q18 7.93 18 10V17H19Q19.43 17 19.71 17.29Q20 17.57 20 18Q20 18.43 19.71 18.71Q19.43 19 19 19ZM12 22Q11.18 22 10.59 21.41Q10 20.82 10 20H14Q14 20.82 13.41 21.41Q12.83 22 12 22ZM3 10Q2.58 10 2.29 9.68Q2 9.35 2.05 8.92Q2.25 7.05 3.1 5.44Q3.95 3.82 5.28 2.62Q5.6 2.35 6.01 2.37Q6.43 2.4 6.68 2.75Q6.93 3.1 6.88 3.5Q6.83 3.9 6.5 4.2Q5.53 5.12 4.9 6.35Q4.28 7.57 4.08 9Q4.03 9.42 3.73 9.71Q3.43 10 3 10ZM21 10Q20.58 10 20.28 9.71Q19.98 9.42 19.93 9Q19.73 7.57 19.1 6.35Q18.48 5.12 17.5 4.2Q17.18 3.9 17.12 3.5Q17.07 3.1 17.32 2.75Q17.57 2.4 17.99 2.37Q18.4 2.35 18.73 2.62Q20.05 3.82 20.9 5.44Q21.75 7.05 21.95 8.92Q22 9.35 21.71 9.68Q21.43 10 21 10Z" /></vector>
-<!-- ic_pause_fill.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M16 19Q15.18 19 14.59 18.41Q14 17.82 14 17V7Q14 6.18 14.59 5.59Q15.18 5 16 5Q16.82 5 17.41 5.59Q18 6.18 18 7V17Q18 17.82 17.41 18.41Q16.82 19 16 19ZM8 19Q7.18 19 6.59 18.41Q6 17.82 6 17V7Q6 6.18 6.59 5.59Q7.18 5 8 5Q8.83 5 9.41 5.59Q10 6.18 10 7V17Q10 17.82 9.41 18.41Q8.83 19 8 19Z" /></vector>
 <!-- ic_person.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 12Q10.35 12 9.18 10.82Q8 9.65 8 8Q8 6.35 9.18 5.17Q10.35 4 12 4Q13.65 4 14.82 5.17Q16 6.35 16 8Q16 9.65 14.82 10.82Q13.65 12 12 12ZM4 18V17.2Q4 16.35 4.44 15.64Q4.88 14.92 5.6 14.55Q7.15 13.77 8.75 13.39Q10.35 13 12 13Q13.65 13 15.25 13.39Q16.85 13.77 18.4 14.55Q19.12 14.92 19.56 15.64Q20 16.35 20 17.2V18Q20 18.82 19.41 19.41Q18.82 20 18 20H6Q5.18 20 4.59 19.41Q4 18.82 4 18ZM6 18H18V17.2Q18 16.93 17.86 16.7Q17.73 16.48 17.5 16.35Q16.15 15.67 14.78 15.34Q13.4 15 12 15Q10.6 15 9.23 15.34Q7.85 15.67 6.5 16.35Q6.28 16.48 6.14 16.7Q6 16.93 6 17.2ZM12 10Q12.83 10 13.41 9.41Q14 8.82 14 8Q14 7.18 13.41 6.59Q12.83 6 12 6Q11.18 6 10.59 6.59Q10 7.18 10 8Q10 8.82 10.59 9.41Q11.18 10 12 10ZM12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8ZM12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Z" /></vector>
-<!-- ic_place.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 19.35Q15.05 16.55 16.52 14.26Q18 11.97 18 10.2Q18 7.47 16.26 5.74Q14.53 4 12 4Q9.47 4 7.74 5.74Q6 7.47 6 10.2Q6 11.97 7.48 14.26Q8.95 16.55 12 19.35ZM10.68 20.82Q9.05 19.32 7.8 17.9Q6.55 16.48 5.71 15.14Q4.88 13.8 4.44 12.56Q4 11.32 4 10.2Q4 6.45 6.41 4.22Q8.83 2 12 2Q15.18 2 17.59 4.22Q20 6.45 20 10.2Q20 11.32 19.56 12.56Q19.12 13.8 18.29 15.14Q17.45 16.48 16.2 17.9Q14.95 19.32 13.33 20.82Q13.05 21.07 12.7 21.2Q12.35 21.32 12 21.32Q11.65 21.32 11.3 21.2Q10.95 21.07 10.68 20.82ZM12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10Q12 10 12 10ZM12 12Q12.83 12 13.41 11.41Q14 10.82 14 10Q14 9.17 13.41 8.59Q12.83 8 12 8Q11.18 8 10.59 8.59Q10 9.17 10 10Q10 10.82 10.59 11.41Q11.18 12 12 12Z" /></vector>
 <!-- ic_place_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.68 20.82Q9.05 19.32 7.8 17.9Q6.55 16.48 5.71 15.14Q4.88 13.8 4.44 12.56Q4 11.32 4 10.2Q4 6.45 6.41 4.22Q8.83 2 12 2Q15.18 2 17.59 4.22Q20 6.45 20 10.2Q20 11.32 19.56 12.56Q19.12 13.8 18.29 15.14Q17.45 16.48 16.2 17.9Q14.95 19.32 13.33 20.82Q13.05 21.07 12.7 21.2Q12.35 21.32 12 21.32Q11.65 21.32 11.3 21.2Q10.95 21.07 10.68 20.82ZM12 12Q12.83 12 13.41 11.41Q14 10.82 14 10Q14 9.17 13.41 8.59Q12.83 8 12 8Q11.18 8 10.59 8.59Q10 9.17 10 10Q10 10.82 10.59 11.41Q11.18 12 12 12Z" /></vector>
 <!-- ic_play_arrow_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 17.18V6.82Q8 6.4 8.3 6.11Q8.6 5.82 9 5.82Q9.12 5.82 9.26 5.86Q9.4 5.9 9.53 5.97L17.68 11.15Q17.9 11.3 18.01 11.52Q18.12 11.75 18.12 12Q18.12 12.25 18.01 12.47Q17.9 12.7 17.68 12.85L9.53 18.02Q9.4 18.1 9.26 18.14Q9.12 18.18 9 18.18Q8.6 18.18 8.3 17.89Q8 17.6 8 17.18Z" /></vector>
 <!-- ic_restart_alt.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.83 20.7Q7.25 19.98 5.62 17.86Q4 15.75 4 13Q4 11.57 4.47 10.29Q4.95 9 5.83 7.93Q6.1 7.62 6.5 7.61Q6.9 7.6 7.23 7.93Q7.5 8.2 7.51 8.6Q7.53 9 7.25 9.35Q6.65 10.12 6.33 11.05Q6 11.97 6 13Q6 15.03 7.19 16.61Q8.38 18.2 10.25 18.77Q10.58 18.88 10.79 19.15Q11 19.43 11 19.75Q11 20.25 10.65 20.54Q10.3 20.82 9.83 20.7ZM14.18 20.7Q13.7 20.82 13.35 20.52Q13 20.23 13 19.73Q13 19.43 13.21 19.15Q13.43 18.88 13.75 18.77Q15.62 18.18 16.81 16.6Q18 15.03 18 13Q18 10.5 16.25 8.75Q14.5 7 12 7H11.93L12.33 7.4Q12.6 7.68 12.6 8.1Q12.6 8.52 12.33 8.8Q12.05 9.07 11.62 9.07Q11.2 9.07 10.93 8.8L8.83 6.7Q8.68 6.55 8.61 6.38Q8.55 6.2 8.55 6Q8.55 5.8 8.61 5.62Q8.68 5.45 8.83 5.3L10.93 3.2Q11.2 2.92 11.62 2.92Q12.05 2.92 12.33 3.2Q12.6 3.47 12.6 3.9Q12.6 4.32 12.33 4.6L11.93 5H12Q15.35 5 17.68 7.32Q20 9.65 20 13Q20 15.72 18.38 17.85Q16.75 19.98 14.18 20.7Z" /></vector>
-<!-- ic_schedule.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M13 11.6V8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8V11.97Q11 12.17 11.07 12.36Q11.15 12.55 11.3 12.7L14.6 16Q14.88 16.27 15.3 16.27Q15.73 16.27 16 16Q16.28 15.72 16.28 15.3Q16.28 14.88 16 14.6ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22ZM12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12ZM12 20Q15.33 20 17.66 17.66Q20 15.32 20 12Q20 8.67 17.66 6.34Q15.33 4 12 4Q8.68 4 6.34 6.34Q4 8.67 4 12Q4 15.32 6.34 17.66Q8.68 20 12 20Z" /></vector>
 <!-- ic_search.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.5 16Q6.78 16 4.89 14.11Q3 12.22 3 9.5Q3 6.77 4.89 4.89Q6.78 3 9.5 3Q12.23 3 14.11 4.89Q16 6.77 16 9.5Q16 10.6 15.65 11.57Q15.3 12.55 14.7 13.3L20.3 18.9Q20.58 19.18 20.58 19.6Q20.58 20.02 20.3 20.3Q20.03 20.57 19.6 20.57Q19.18 20.57 18.9 20.3L13.3 14.7Q12.55 15.3 11.58 15.65Q10.6 16 9.5 16ZM9.5 14Q11.38 14 12.69 12.69Q14 11.38 14 9.5Q14 7.62 12.69 6.31Q11.38 5 9.5 5Q7.62 5 6.31 6.31Q5 7.62 5 9.5Q5 11.38 6.31 12.69Q7.62 14 9.5 14Z" /></vector>
 <!-- ic_snooze.xml -->
@@ -13264,16 +14533,10 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 16V8Q6 7.18 6.59 6.59Q7.18 6 8 6H16Q16.82 6 17.41 6.59Q18 7.18 18 8V16Q18 16.82 17.41 17.41Q16.82 18 16 18H8Q7.18 18 6.59 17.41Q6 16.82 6 16Z" /></vector>
 <!-- ic_timer.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10 3Q9.58 3 9.29 2.71Q9 2.42 9 2Q9 1.57 9.29 1.29Q9.58 1 10 1H14Q14.43 1 14.71 1.29Q15 1.57 15 2Q15 2.42 14.71 2.71Q14.43 3 14 3ZM13 13V9Q13 8.57 12.71 8.29Q12.43 8 12 8Q11.58 8 11.29 8.29Q11 8.57 11 9V13Q11 13.42 11.29 13.71Q11.58 14 12 14Q12.43 14 12.71 13.71Q13 13.42 13 13ZM12 4Q13.55 4 14.98 4.5Q16.4 5 17.65 5.95L18.35 5.25Q18.62 4.97 19.05 4.97Q19.48 4.97 19.75 5.25Q20.03 5.52 20.03 5.95Q20.03 6.38 19.75 6.65L19.05 7.35Q20 8.6 20.5 10.02Q21 11.45 21 13Q21 14.85 20.29 16.49Q19.58 18.12 18.35 19.35Q17.12 20.57 15.49 21.29Q13.85 22 12 22Q10.15 22 8.51 21.29Q6.88 20.57 5.65 19.35Q4.42 18.12 3.71 16.49Q3 14.85 3 13Q3 11.15 3.71 9.51Q4.42 7.88 5.65 6.65Q6.88 5.43 8.51 4.71Q10.15 4 12 4ZM12 20Q14.9 20 16.95 17.95Q19 15.9 19 13Q19 10.1 16.95 8.05Q14.9 6 12 6Q9.1 6 7.05 8.05Q5 10.1 5 13Q5 15.9 7.05 17.95Q9.1 20 12 20ZM12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Z" /></vector>
-<!-- ic_touch_app.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.48 22Q9.78 22 9.16 21.7Q8.55 21.4 8.12 20.85L3.1 14.47Q2.9 14.25 2.93 13.94Q2.95 13.62 3.15 13.42Q3.65 12.9 4.35 12.8Q5.05 12.7 5.65 13.07L7.5 14.2V6Q7.5 5.57 7.79 5.29Q8.08 5 8.5 5Q8.93 5 9.23 5.29Q9.53 5.57 9.53 6V16Q9.53 16.57 9.01 16.86Q8.5 17.15 8 16.85L7.1 16.3L9.7 19.62Q9.85 19.8 10.05 19.9Q10.25 20 10.48 20H16Q16.82 20 17.41 19.41Q18 18.82 18 18V14Q18 13.57 17.71 13.29Q17.43 13 17 13H12.53Q12.1 13 11.81 12.71Q11.53 12.42 11.53 12Q11.53 11.57 11.81 11.29Q12.1 11 12.53 11H17Q18.25 11 19.12 11.88Q20 12.75 20 14V18Q20 19.65 18.83 20.82Q17.65 22 16 22ZM12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5Q12.55 15.5 12.55 15.5ZM11.98 9Q11.55 9 11.26 8.71Q10.98 8.42 10.98 8Q10.98 7.95 11.1 7.5Q11.3 7.15 11.4 6.79Q11.5 6.43 11.5 6Q11.5 4.75 10.62 3.88Q9.75 3 8.5 3Q7.25 3 6.38 3.88Q5.5 4.75 5.5 6Q5.5 6.43 5.6 6.79Q5.7 7.15 5.9 7.5Q5.98 7.62 6 7.75Q6.03 7.88 6.03 8Q6.03 8.42 5.75 8.71Q5.48 9 5.05 9Q4.78 9 4.54 8.85Q4.3 8.7 4.17 8.47Q3.85 7.93 3.67 7.3Q3.5 6.68 3.5 6Q3.5 3.92 4.96 2.46Q6.43 1 8.5 1Q10.58 1 12.04 2.46Q13.5 3.92 13.5 6Q13.5 6.68 13.32 7.3Q13.15 7.93 12.83 8.47Q12.7 8.7 12.48 8.85Q12.25 9 11.98 9Z" /></vector>
 <!-- ic_tune.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 20V16Q11 15.57 11.29 15.29Q11.58 15 12 15Q12.43 15 12.71 15.29Q13 15.57 13 16V17H20Q20.43 17 20.71 17.29Q21 17.57 21 18Q21 18.43 20.71 18.71Q20.43 19 20 19H13V20Q13 20.43 12.71 20.71Q12.43 21 12 21Q11.58 21 11.29 20.71Q11 20.43 11 20ZM4 19Q3.58 19 3.29 18.71Q3 18.43 3 18Q3 17.57 3.29 17.29Q3.58 17 4 17H8Q8.43 17 8.71 17.29Q9 17.57 9 18Q9 18.43 8.71 18.71Q8.43 19 8 19ZM7 14V13H4Q3.58 13 3.29 12.71Q3 12.42 3 12Q3 11.57 3.29 11.29Q3.58 11 4 11H7V10Q7 9.57 7.29 9.29Q7.58 9 8 9Q8.43 9 8.71 9.29Q9 9.57 9 10V14Q9 14.42 8.71 14.71Q8.43 15 8 15Q7.58 15 7.29 14.71Q7 14.42 7 14ZM12 13Q11.58 13 11.29 12.71Q11 12.42 11 12Q11 11.57 11.29 11.29Q11.58 11 12 11H20Q20.43 11 20.71 11.29Q21 11.57 21 12Q21 12.42 20.71 12.71Q20.43 13 20 13ZM15 8V4Q15 3.57 15.29 3.29Q15.58 3 16 3Q16.43 3 16.71 3.29Q17 3.57 17 4V5H20Q20.43 5 20.71 5.29Q21 5.57 21 6Q21 6.43 20.71 6.71Q20.43 7 20 7H17V8Q17 8.42 16.71 8.71Q16.43 9 16 9Q15.58 9 15.29 8.71Q15 8.42 15 8ZM4 7Q3.58 7 3.29 6.71Q3 6.43 3 6Q3 5.57 3.29 5.29Q3.58 5 4 5H12Q12.43 5 12.71 5.29Q13 5.57 13 6Q13 6.43 12.71 6.71Q12.43 7 12 7Z" /></vector>
-<!-- ic_volume_up.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19 11.97Q19 9.9 17.9 8.19Q16.8 6.47 14.95 5.62Q14.58 5.45 14.4 5.09Q14.23 4.72 14.35 4.35Q14.5 3.95 14.89 3.77Q15.28 3.6 15.68 3.77Q18.1 4.85 19.55 7.06Q21 9.27 21 11.97Q21 14.67 19.55 16.89Q18.1 19.1 15.68 20.18Q15.28 20.35 14.89 20.18Q14.5 20 14.35 19.6Q14.23 19.23 14.4 18.86Q14.58 18.5 14.95 18.32Q16.8 17.48 17.9 15.76Q19 14.05 19 11.97ZM7 15H4Q3.58 15 3.29 14.71Q3 14.42 3 14V10Q3 9.57 3.29 9.29Q3.58 9 4 9H7L10.3 5.7Q10.78 5.22 11.39 5.49Q12 5.75 12 6.43V17.57Q12 18.25 11.39 18.51Q10.78 18.77 10.3 18.3ZM16.5 12Q16.5 13.05 16.02 13.99Q15.55 14.92 14.78 15.53Q14.53 15.67 14.26 15.54Q14 15.4 14 15.1V8.85Q14 8.55 14.26 8.41Q14.53 8.27 14.78 8.42Q15.55 9.05 16.02 10Q16.5 10.95 16.5 12ZM10 8.85 7.85 11H5V13H7.85L10 15.15ZM7.5 12Z" /></vector>
 <!-- ic_volume_up_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19 11.97Q19 9.9 17.9 8.19Q16.8 6.47 14.95 5.62Q14.58 5.45 14.4 5.09Q14.23 4.72 14.35 4.35Q14.5 3.95 14.89 3.77Q15.28 3.6 15.68 3.77Q18.1 4.85 19.55 7.06Q21 9.27 21 11.97Q21 14.67 19.55 16.89Q18.1 19.1 15.68 20.18Q15.28 20.35 14.89 20.18Q14.5 20 14.35 19.6Q14.23 19.23 14.4 18.86Q14.58 18.5 14.95 18.32Q16.8 17.48 17.9 15.76Q19 14.05 19 11.97ZM7 15H4Q3.58 15 3.29 14.71Q3 14.42 3 14V10Q3 9.57 3.29 9.29Q3.58 9 4 9H7L10.3 5.7Q10.78 5.22 11.39 5.49Q12 5.75 12 6.43V17.57Q12 18.25 11.39 18.51Q10.78 18.77 10.3 18.3ZM16.5 12Q16.5 13.05 16.02 13.99Q15.55 14.92 14.78 15.53Q14.53 15.67 14.26 15.54Q14 15.4 14 15.1V8.85Q14 8.55 14.26 8.41Q14.53 8.27 14.78 8.42Q15.55 9.05 16.02 10Q16.5 10.95 16.5 12Z" /></vector>
-<!-- ic_warning_fill.xml -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M2.73 21Q2.45 21 2.23 20.86Q2 20.73 1.88 20.5Q1.75 20.27 1.74 20.01Q1.73 19.75 1.88 19.5L11.12 3.5Q11.28 3.25 11.51 3.12Q11.75 3 12 3Q12.25 3 12.49 3.12Q12.73 3.25 12.88 3.5L22.12 19.5Q22.28 19.75 22.26 20.01Q22.25 20.27 22.12 20.5Q22 20.73 21.77 20.86Q21.55 21 21.28 21ZM12 18Q12.43 18 12.71 17.71Q13 17.43 13 17Q13 16.57 12.71 16.29Q12.43 16 12 16Q11.58 16 11.29 16.29Q11 16.57 11 17Q11 17.43 11.29 17.71Q11.58 18 12 18ZM13 14V11Q13 10.57 12.71 10.29Q12.43 10 12 10Q11.58 10 11.29 10.29Q11 10.57 11 11V14Q11 14.42 11.29 14.71Q11.58 15 12 15Q12.43 15 12.71 14.71Q13 14.42 13 14Z" /></vector>
 <!-- ic_wb_twilight.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19.8 7.25Q20.08 7.52 20.08 7.95Q20.08 8.38 19.8 8.65L19.07 9.38Q18.78 9.67 18.36 9.67Q17.95 9.67 17.65 9.38Q17.35 9.07 17.36 8.66Q17.38 8.25 17.68 7.95L18.4 7.22Q18.7 6.95 19.11 6.96Q19.53 6.97 19.8 7.25ZM3 20Q2.58 20 2.29 19.71Q2 19.43 2 19Q2 18.57 2.29 18.29Q2.58 18 3 18H21Q21.43 18 21.71 18.29Q22 18.57 22 19Q22 19.43 21.71 19.71Q21.43 20 21 20ZM13 5V6Q13 6.43 12.71 6.71Q12.43 7 12 7Q11.58 7 11.29 6.71Q11 6.43 11 6V5Q11 4.57 11.29 4.29Q11.58 4 12 4Q12.43 4 12.71 4.29Q13 4.57 13 5ZM4.25 7.2Q4.53 6.93 4.95 6.93Q5.38 6.93 5.65 7.2L6.38 7.93Q6.68 8.22 6.68 8.64Q6.68 9.05 6.38 9.35Q6.08 9.62 5.65 9.62Q5.23 9.62 4.95 9.32L4.23 8.6Q3.95 8.3 3.96 7.89Q3.98 7.47 4.25 7.2ZM7.43 14H16.57Q16 12.65 14.78 11.82Q13.55 11 12 11Q10.45 11 9.23 11.82Q8 12.65 7.43 14ZM5 16Q5 13.07 7.04 11.04Q9.08 9 12 9Q14.93 9 16.96 11.04Q19 13.07 19 16ZM12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Z" /></vector>
 <!-- ic_wb_twilight_fill.xml -->
@@ -13287,7 +14550,7 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 ## `.github/workflows/alarm-apk.yml`
 
 ```yaml
-name: Build Jaago Alarm APK
+name: Build Arise APK
 
 on:
   push:
@@ -13319,24 +14582,31 @@ jobs:
           gradle-version: '8.5'
           cache-read-only: false
 
-      - name: Build debug APK
-        working-directory: alarm-app
-        run: gradle assembleDebug --no-daemon --stacktrace
-
-      - name: Rename APK
+      - name: Build the APK
         working-directory: alarm-app
         run: |
+          gradle assembleRelease --no-daemon
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/Jaago-Alarm-debug.apk"
-          ls -lh out
+          cp app/build/outputs/apk/release/app-release.apk out/Arise.apk
+          ls -l out
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Jaago-Alarm-APK
-          path: alarm-app/out/Jaago-Alarm-debug.apk
+          name: Arise-APK
+          path: alarm-app/out/Arise.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Files cannot be downloaded from where this branch is worked on, but logs can be read.
+      - name: Print the APK
+        if: github.ref_name != 'main'
+        working-directory: alarm-app/out
+        run: |
+          sha256sum Arise.apk
+          echo "=====APK"
+          base64 -w 6000 Arise.apk
+          echo "=====DONE"
 
   # Does it ring, and how does it look? Every screen is opened and photographed.
   check:
@@ -13370,7 +14640,7 @@ jobs:
         run: gradle testDebugUnitTest --no-daemon --continue
 
       - name: Print the pictures
-        if: always()
+        if: always() && github.ref_name != 'main'
         working-directory: alarm-app/app/build
         run: |
           ls shots/half | wc -l
@@ -13385,4 +14655,100 @@ jobs:
           name: Arise-screens
           path: alarm-app/app/build/shots/full
           retention-days: 14
+
+  # The finished file on a real Android 15: over the old version, on a locked
+  # screen, after a restart that nobody has unlocked yet, and page by page.
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        story: [nights, days]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get the new APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Arise-APK
+          path: alarm-app/out
+
+      - name: Get the version people have now
+        run: |
+          git fetch --depth=1 origin 8b9e6c24ef25232e1da9b38a8b01dc38f39e93ce
+          git show FETCH_HEAD:dist/Arise-debug.apk > alarm-app/out/before.apk
+          ls -l alarm-app/out
+
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Android 15 and hang a barcode in front of its camera
+        run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sudo chown -R "$USER" "$ANDROID_HOME"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-35;google_apis;x86_64"
+          (yes || true) | "$tools/sdkmanager" --licenses > /dev/null
+          "$tools/sdkmanager" --install platform-tools emulator "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --force -n phone -d pixel_6 -k "$image"
+          printf 'hw.ramSize=4096\nhw.cpu.ncore=4\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          pip install --quiet --user --break-system-packages pillow
+          scene="$ANDROID_HOME/emulator/resources"
+          python3 alarm-app/phone/make_poster.py "$scene/arise.png"
+          printf '\nposter arise\nsize 1.45 1.45\nposition 0.05 -0.15 -1.4\nrotation -13 0 0\ndefault arise.png\n' >> "$scene/Toren1BD.posters"
+          cat "$scene/Toren1BD.posters"
+
+      - name: Switch the phone on
+        run: |
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-snapshot -no-boot-anim -no-audio \
+            -gpu swiftshader_indirect -camera-back virtualscene -timezone Asia/Kolkata > alarm-app/out/emulator.log 2>&1 &
+          timeout 120 adb wait-for-device || (cat alarm-app/out/emulator.log; exit 1)
+
+      - name: Live with it
+        run: python3 alarm-app/phone/try_it.py ${{ matrix.story }} alarm-app/out/Arise.apk alarm-app/out/before.apk alarm-app/out/phone
+
+      - name: What the phone wrote down
+        if: always()
+        working-directory: alarm-app/out
+        run: |
+          tail -20 emulator.log
+          cat phone/log.txt || true
+
+      - name: Keep what the phone showed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arise-on-a-phone-${{ matrix.story }}
+          path: alarm-app/out/phone
+          retention-days: 14
+
+      - name: Print what the phone showed
+        if: always() && github.ref_name != 'main'
+        working-directory: alarm-app/out
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          Path("half").mkdir(exist_ok=True)
+          for p in sorted(Path("phone").glob("*.png")):
+              try:
+                  im = Image.open(p).convert("RGB")
+                  im.resize((540, round(540 * im.height / im.width)), Image.LANCZOS).save(f"half/{p.stem}.jpg", quality=84)
+              except OSError as e:
+                  print(p.name, e)
+          PY
+          cp phone/*.mp4 half/ || true
+          printf '\n=====PICTURES\n'
+          tar cf - half | base64 -w 6000
+          echo "=====END"
 ```

@@ -46,7 +46,9 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Files cannot be downloaded from where this branch is worked on, but logs can be read.
       - name: Print the APK
+        if: github.ref_name != 'main'
         working-directory: alarm-app/out
         run: |
           sha256sum Arise.apk
@@ -86,7 +88,7 @@ jobs:
         run: gradle testDebugUnitTest --no-daemon --continue
 
       - name: Print the pictures
-        if: always()
+        if: always() && github.ref_name != 'main'
         working-directory: alarm-app/app/build
         run: |
           ls shots/half | wc -l
@@ -163,12 +165,25 @@ jobs:
       - name: Live with it
         run: python3 alarm-app/phone/try_it.py ${{ matrix.story }} alarm-app/out/Arise.apk alarm-app/out/before.apk alarm-app/out/phone
 
-      - name: Print what the phone showed
+      - name: What the phone wrote down
         if: always()
         working-directory: alarm-app/out
         run: |
           tail -20 emulator.log
           cat phone/log.txt || true
+
+      - name: Keep what the phone showed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arise-on-a-phone-${{ matrix.story }}
+          path: alarm-app/out/phone
+          retention-days: 14
+
+      - name: Print what the phone showed
+        if: always() && github.ref_name != 'main'
+        working-directory: alarm-app/out
+        run: |
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image
