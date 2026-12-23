@@ -39,6 +39,11 @@ internal fun LightStep(
     LaunchedEffect(done) { if (done) { onTouch(); Buzz.yes(view); if (!still) { delay(1100); onSolved() } } }
     LaunchedEffect(bright) { if (bright && real && !still) { delay(3200); s.swap(s.moveInstead(senses)) } }
 
+    // The lamp is on, but too weak from here.
+    val weak = !done && !bright && !enough && lux >= spec.lux * .5f
+    var nearer by remember { mutableStateOf(false) }
+    LaunchedEffect(weak) { if (weak) delay(2000); nearer = weak }
+
     val instead = s.moveInstead(senses) is ChallengeSpec.Squats
     GaugePage(
         share = share,
@@ -50,6 +55,7 @@ internal fun LightStep(
             done -> "Good. You are out of bed."
             bright && !real -> "To try it, switch the light off\nand then on again."
             bright -> if (instead) "Then get up another way: 20 squats." else "Then solve something instead."
+            nearer -> "Nearly. Hold the phone\ncloser to the lamp."
             loud -> "Loud again. It stops\nwhen the room is bright."
             else -> "Reach the switch and let the phone see it.\nThe sun fills as the room brightens."
         },

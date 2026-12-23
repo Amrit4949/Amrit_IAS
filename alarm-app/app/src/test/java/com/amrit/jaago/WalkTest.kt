@@ -159,6 +159,10 @@ class WalkTest : Studio("walk") {
         feel.room.value = 5f
         pass(2500)
         assertEquals("only a car passing by", 0, s.step)
+        feel.room.value = 70f
+        pass(2600)
+        assertTrue(sees("closer to the lamp"))
+        assertEquals("nearly is not enough", 0, s.step)
         feel.room.value = 140f
         pass(3000)
         assertEquals(1, s.step)
@@ -241,13 +245,13 @@ class WalkTest : Studio("walk") {
         feel.room.value = 100f
         pass(300)
         assertEquals(ChallengeSpec.Light(60), app.setup?.spec)
-        pressIcon("More")
+        rule.onNodeWithContentDescription("More").performClick()
         pass(300)
         assertEquals(ChallengeSpec.Light(70), app.setup?.spec)
         key("Try it")
         pass(900)
         assertEquals(Screen.TRY, app.screen)
-        pressIcon("Stop trying")
+        rule.onNodeWithContentDescription("Stop trying").performClick()
         pass(900)
         feel.room.value = 300f
         pass(300)
@@ -255,5 +259,24 @@ class WalkTest : Studio("walk") {
         key("Add it")
         pass(900)
         assertEquals(listOf(ChallengeSpec.Light(70)), app.draft!!.challenges)
+    }
+
+    @Test fun `the sun does not set the light goal`() {
+        phone.allow()
+        time(14, 10)
+        still = false
+        feel.room.value = 640f
+        val a = add(alarm(5, 0).copy(challenges = emptyList()))
+        val app = app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS); setup = Setup(ChallengeSpec.Light(80), null) }
+        pass(900)
+        assertEquals(ChallengeSpec.Light(80), app.setup?.spec)
+        assertTrue(sees("This is daylight"))
+        // Curtains closed, lamp on
+        feel.room.value = 8f
+        pass(300)
+        feel.room.value = 150f
+        pass(300)
+        assertEquals(ChallengeSpec.Light(90), app.setup?.spec)
+        assertFalse(sees("This is daylight"))
     }
 }

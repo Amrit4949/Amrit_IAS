@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -48,6 +49,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -103,8 +105,9 @@ fun <T : Any> BoxScope.Sheet(
             .graphicsLayer { translationY = away.value.coerceAtLeast(0f) * tall }
             .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
             .background(Hue.Sheet)
-            // Keeps taps on the panel from falling through to the scrim.
-            .clickable(remember { MutableInteractionSource() }, null, onClick = {})
+            // Keeps taps on the panel from falling through and closing it. It is not a
+            // button, or a screen reader would read the whole panel as one.
+            .pointerInput(Unit) { detectTapGestures {} }
             .heightIn(max = page.height * .88f)
     ) {
         Column(

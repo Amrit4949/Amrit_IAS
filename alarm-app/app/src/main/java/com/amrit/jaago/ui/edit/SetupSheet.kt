@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -51,14 +52,17 @@ import com.amrit.jaago.body.rememberSenses
 import com.amrit.jaago.challenge.MathChallenge
 import com.amrit.jaago.challenge.TypingChallenge
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Item
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.MemoryLevel
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.Subject
 import com.amrit.jaago.model.TypingDifficulty
 import com.amrit.jaago.quiz.QuizBank
 import com.amrit.jaago.quiz.QuizLog
+import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
 import com.amrit.jaago.ui.kit.BigButton
@@ -271,10 +275,15 @@ private fun Example(text: String) {
 @Composable
 private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     val senses = rememberSenses()
-    val lux by produceState<Float?>(null, senses) { senses.light().collect { value = it } }
+    var low by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    val lux by produceState<Float?>(null, senses) { senses.light().collect { low = minOf(low, it); value = it } }
     val now = lux ?: 0f
     val lit = now >= 40f
-    LaunchedEffect(now) { if (s.follows && lit) s.spec = ChallengeSpec.Light(luxGoal(now)) }
+    // The sun is brighter than any lamp, and a goal taken from it could not be reached at five.
+    // A room that was dark for a moment has curtains, so there it was the lamp.
+    val day = remember { isDay(Now.millis()) }
+    val sunny = day && low > 20f
+    LaunchedEffect(now) { if (s.follows && lit && !sunny) s.spec = ChallengeSpec.Light(luxGoal(now)) }
 
     val lamp by animateColorAsState(if (now >= spec.lux) Hue.Sun else Hue.Snow30, label = "lamp")
     Row(
@@ -295,9 +304,16 @@ private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     }
     when {
         !lit -> Hint("Switch your room light on now, and Arise sets this for you.")
+        sunny -> Hint("This is daylight. Look again in the evening, with only your lamp on.", Hue.Sun)
         now >= spec.lux -> Hint("This light is enough. If the room is bright already, you do squats instead.", Hue.Leaf)
         else -> Hint("This light would not be enough. Choose less.", Hue.Rose)
     }
+}
+
+/** Between dawn and dusk where the user lives. */
+private fun isDay(at: Long): Boolean {
+    val sun = SunTimes.at(at, AlarmStore.place.value)
+    return Say.minuteOf(at) in sun.sunrise - 15..sun.sunset + 15
 }
 
 private fun picture(s: Subject): Int = when (s) {

@@ -163,6 +163,7 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("scan") { missions(MATHS); press("Barcode") },
 
     shot("set_light") { feel.room.value = 212f; missions(MATHS); press("Light on"); shoot(); feel.room.value = 6f; shoot("dark") },
+    shot("set_light_day") { missions(MATHS); time(14, 10); feel.room.value = 640f; press("Light on") },
     shot("set_light_less") { feel.room.value = 74f; setup(ChallengeSpec.Light(120), 1, MATHS, ChallengeSpec.Light(120)) },
     shot("set_code") { missions(MATHS, CODE); press("Barcode") },
     shot("set_spot") { missions(MATHS, spot()); press("Photo spot") },
@@ -341,6 +342,7 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     shot("look_for_long") { ring { at(2); doing.searched = 200 }; flow() },
 
     shot("light") { feel.room.value = 38f; during(ChallengeSpec.Light(90)) { seeLight(2f) } },
+    shot("light_weak") { feel.room.value = 62f; during(ChallengeSpec.Light(90)) { seeLight(2f) }; pass(2600) },
     shot("light_dark") { feel.room.value = 0f; ring(only(ChallengeSpec.Light(90), MATHS)) { at(0) }; flow() },
     shot("light_on") { feel.room.value = 140f; during(ChallengeSpec.Light(90)) { seeLight(2f) }; pass(1500) },
     shot("light_bright") { feel.room.value = 300f; during(ChallengeSpec.Light(90)) },

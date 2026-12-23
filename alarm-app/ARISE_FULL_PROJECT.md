@@ -6593,6 +6593,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -6618,14 +6619,17 @@ import com.amrit.jaago.body.rememberSenses
 import com.amrit.jaago.challenge.MathChallenge
 import com.amrit.jaago.challenge.TypingChallenge
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Item
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.MemoryLevel
+import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.Subject
 import com.amrit.jaago.model.TypingDifficulty
 import com.amrit.jaago.quiz.QuizBank
 import com.amrit.jaago.quiz.QuizLog
+import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
 import com.amrit.jaago.ui.kit.BigButton
@@ -6838,10 +6842,15 @@ private fun Example(text: String) {
 @Composable
 private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     val senses = rememberSenses()
-    val lux by produceState<Float?>(null, senses) { senses.light().collect { value = it } }
+    var low by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    val lux by produceState<Float?>(null, senses) { senses.light().collect { low = minOf(low, it); value = it } }
     val now = lux ?: 0f
     val lit = now >= 40f
-    LaunchedEffect(now) { if (s.follows && lit) s.spec = ChallengeSpec.Light(luxGoal(now)) }
+    // The sun is brighter than any lamp, and a goal taken from it could not be reached at five.
+    // A room that was dark for a moment has curtains, so there it was the lamp.
+    val day = remember { isDay(Now.millis()) }
+    val sunny = day && low > 20f
+    LaunchedEffect(now) { if (s.follows && lit && !sunny) s.spec = ChallengeSpec.Light(luxGoal(now)) }
 
     val lamp by animateColorAsState(if (now >= spec.lux) Hue.Sun else Hue.Snow30, label = "lamp")
     Row(
@@ -6862,9 +6871,16 @@ private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     }
     when {
         !lit -> Hint("Switch your room light on now, and Arise sets this for you.")
+        sunny -> Hint("This is daylight. Look again in the evening, with only your lamp on.", Hue.Sun)
         now >= spec.lux -> Hint("This light is enough. If the room is bright already, you do squats instead.", Hue.Leaf)
         else -> Hint("This light would not be enough. Choose less.", Hue.Rose)
     }
+}
+
+/** Between dawn and dusk where the user lives. */
+private fun isDay(at: Long): Boolean {
+    val sun = SunTimes.at(at, AlarmStore.place.value)
+    return Say.minuteOf(at) in sun.sunrise - 15..sun.sunset + 15
 }
 
 private fun picture(s: Subject): Int = when (s) {
@@ -9404,6 +9420,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -9445,6 +9462,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -9500,8 +9518,9 @@ fun <T : Any> BoxScope.Sheet(
             .graphicsLayer { translationY = away.value.coerceAtLeast(0f) * tall }
             .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
             .background(Hue.Sheet)
-            // Keeps taps on the panel from falling through to the scrim.
-            .clickable(remember { MutableInteractionSource() }, null, onClick = {})
+            // Keeps taps on the panel from falling through and closing it. It is not a
+            // button, or a screen reader would read the whole panel as one.
+            .pointerInput(Unit) { detectTapGestures {} }
             .heightIn(max = page.height * .88f)
     ) {
         Column(
@@ -10688,6 +10707,11 @@ internal fun LightStep(
     LaunchedEffect(done) { if (done) { onTouch(); Buzz.yes(view); if (!still) { delay(1100); onSolved() } } }
     LaunchedEffect(bright) { if (bright && real && !still) { delay(3200); s.swap(s.moveInstead(senses)) } }
 
+    // The lamp is on, but too weak from here.
+    val weak = !done && !bright && !enough && lux >= spec.lux * .5f
+    var nearer by remember { mutableStateOf(false) }
+    LaunchedEffect(weak) { if (weak) delay(2000); nearer = weak }
+
     val instead = s.moveInstead(senses) is ChallengeSpec.Squats
     GaugePage(
         share = share,
@@ -10699,6 +10723,7 @@ internal fun LightStep(
             done -> "Good. You are out of bed."
             bright && !real -> "To try it, switch the light off\nand then on again."
             bright -> if (instead) "Then get up another way: 20 squats." else "Then solve something instead."
+            nearer -> "Nearly. Hold the phone\ncloser to the lamp."
             loud -> "Loud again. It stops\nwhen the room is bright."
             else -> "Reach the switch and let the phone see it.\nThe sun fills as the room brightens."
         },
@@ -17172,6 +17197,7 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("scan") { missions(MATHS); press("Barcode") },
 
     shot("set_light") { feel.room.value = 212f; missions(MATHS); press("Light on"); shoot(); feel.room.value = 6f; shoot("dark") },
+    shot("set_light_day") { missions(MATHS); time(14, 10); feel.room.value = 640f; press("Light on") },
     shot("set_light_less") { feel.room.value = 74f; setup(ChallengeSpec.Light(120), 1, MATHS, ChallengeSpec.Light(120)) },
     shot("set_code") { missions(MATHS, CODE); press("Barcode") },
     shot("set_spot") { missions(MATHS, spot()); press("Photo spot") },
@@ -17350,6 +17376,7 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     shot("look_for_long") { ring { at(2); doing.searched = 200 }; flow() },
 
     shot("light") { feel.room.value = 38f; during(ChallengeSpec.Light(90)) { seeLight(2f) } },
+    shot("light_weak") { feel.room.value = 62f; during(ChallengeSpec.Light(90)) { seeLight(2f) }; pass(2600) },
     shot("light_dark") { feel.room.value = 0f; ring(only(ChallengeSpec.Light(90), MATHS)) { at(0) }; flow() },
     shot("light_on") { feel.room.value = 140f; during(ChallengeSpec.Light(90)) { seeLight(2f) }; pass(1500) },
     shot("light_bright") { feel.room.value = 300f; during(ChallengeSpec.Light(90)) },
@@ -18140,6 +18167,10 @@ class WalkTest : Studio("walk") {
         feel.room.value = 5f
         pass(2500)
         assertEquals("only a car passing by", 0, s.step)
+        feel.room.value = 70f
+        pass(2600)
+        assertTrue(sees("closer to the lamp"))
+        assertEquals("nearly is not enough", 0, s.step)
         feel.room.value = 140f
         pass(3000)
         assertEquals(1, s.step)
@@ -18222,13 +18253,13 @@ class WalkTest : Studio("walk") {
         feel.room.value = 100f
         pass(300)
         assertEquals(ChallengeSpec.Light(60), app.setup?.spec)
-        pressIcon("More")
+        rule.onNodeWithContentDescription("More").performClick()
         pass(300)
         assertEquals(ChallengeSpec.Light(70), app.setup?.spec)
         key("Try it")
         pass(900)
         assertEquals(Screen.TRY, app.screen)
-        pressIcon("Stop trying")
+        rule.onNodeWithContentDescription("Stop trying").performClick()
         pass(900)
         feel.room.value = 300f
         pass(300)
@@ -18236,6 +18267,25 @@ class WalkTest : Studio("walk") {
         key("Add it")
         pass(900)
         assertEquals(listOf(ChallengeSpec.Light(70)), app.draft!!.challenges)
+    }
+
+    @Test fun `the sun does not set the light goal`() {
+        phone.allow()
+        time(14, 10)
+        still = false
+        feel.room.value = 640f
+        val a = add(alarm(5, 0).copy(challenges = emptyList()))
+        val app = app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS); setup = Setup(ChallengeSpec.Light(80), null) }
+        pass(900)
+        assertEquals(ChallengeSpec.Light(80), app.setup?.spec)
+        assertTrue(sees("This is daylight"))
+        // Curtains closed, lamp on
+        feel.room.value = 8f
+        pass(300)
+        feel.room.value = 150f
+        pass(300)
+        assertEquals(ChallengeSpec.Light(90), app.setup?.spec)
+        assertFalse(sees("This is daylight"))
     }
 }
 ```
@@ -19444,17 +19494,17 @@ def set_up_body():
     shoot("set_light")
     tap("Add it")
     tap("Squats")
-    tap("Less")
-    tap("Less")
+    tap("Fewer")
+    tap("Fewer")
     tap("Try it")
     check("it can be tried in silence", look("Just trying, no noise", 8) and look("Do 5 squats", 3) and not noise())
     shoot("try_squats")
     tap("Stop trying")
     check("the sheet is still as it was", look("5 squats", 5))
     tap("Add it")
-    add("Memory", "Less", picture="set_memory")
-    add("Steps", "Less")
-    add("Shake", "Less", "Less")
+    add("Memory", "Fewer", picture="set_memory")
+    add("Steps", "Fewer")
+    add("Shake", "Fewer", "Fewer")
     tap("Quiz")
     shoot("five")
     check("five is the most", look("5 missions", 5) and not look("Add it", 1))
@@ -19574,7 +19624,7 @@ def set_up_head():
     time.sleep(.6)
     shoot("set_quiz")
     tap("Add it")
-    add("Targets", "Less")
+    add("Targets", "Fewer")
     tap("Photo spot")
     check("the camera shows the place", look("Take the picture", 10))
     time.sleep(3)
