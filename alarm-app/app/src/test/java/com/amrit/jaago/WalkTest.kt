@@ -278,5 +278,10 @@ class WalkTest : Studio("walk") {
         pass(300)
         assertEquals(ChallengeSpec.Light(90), app.setup?.spec)
         assertFalse(sees("This is daylight"))
+        key("Try it")
+        pass(900)
+        rule.onNodeWithContentDescription("Stop trying").performClick()
+        pass(900)
+        assertFalse("the curtains are still closed", sees("This is daylight"))
     }
 }

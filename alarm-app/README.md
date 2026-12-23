@@ -111,15 +111,16 @@ Actions they are the **Arise-screens** download.
 
 `phone/try_it.py` then takes the finished APK to an Android 15 emulator. It has three
 stories, and GitHub Actions runs all of them for every push. The first two install it over the
-version from before the redesign:
+version from before the redesign, the third over the one that was handed over last:
 
 - `nights`: ringing on a locked and sleeping phone, a snooze, a sum, a typed paragraph, a real
   barcode in front of the camera, and a restart that nobody unlocks.
 - `days`: every page once, a new alarm, the ten-second test, a nap, a morning on which the
   camera was never allowed, and the first start on a phone that has never seen the app.
-- `missions`: nine missions are set by hand and done on two mornings above the lock screen. The
-  emulator's room gets bright, it is shaken, walked with and taken through squats, and its
-  camera sees a cup and a place it knows.
+- `missions`: an alarm of the last version is still there after the update. Ten missions are
+  put on it by hand and done on two mornings above the lock screen. The emulator's room gets
+  bright, it is shaken, walked with and taken through squats, and its camera sees a cup and a
+  place it knows.
 
 How the counters and the camera were tried on recordings of real people and pictures of real
 rooms is in [`design/`](design/README.md#how-the-missions-were-tried).

@@ -12,9 +12,10 @@ it on an Android 15 emulator:
   days    Every page of the shrunk release build, a new alarm, the ten-second test, a
           nap, a morning without leave to use the camera, and the first start on a phone
           that has never seen the app.
-  missions  Nine missions are put on an alarm by hand and done on two mornings, above
-          the lock screen: the room gets bright, the phone is shaken, walked with and
-          taken through squats, and its camera sees a cup and a place it knows.
+  missions  An alarm is set in the version of last time and is still there after the
+          update. Ten missions are put on it by hand and done on two mornings, above the
+          lock screen: the room gets bright, the phone is shaken, walked with and taken
+          through squats, and its camera sees a cup and a place it knows.
 
 Usage: python3 try_it.py nights|days|missions NEW.apk OLD.apk OUT_FOLDER   (an emulator
 must be running, started with -timezone Asia/Kolkata and with a poster of make_poster.py
@@ -584,15 +585,21 @@ def before():
     key("KEYCODE_HOME")
 
 
-def update():
+def version(info):
+    return " ".join(re.findall(r"versionName=\S+|versionCode=\d+", info)[:2])
+
+
+def update(at=None):
+    at = at or morning(1)
+    old = version(sh(f"dumpsys package {APP}"))
     check("the new version installs over it", "Success" in adb("install", "-r", new_apk, wait=180))
     info = sh(f"dumpsys package {APP}")
-    check("it is the new one", re.search(r"versionName=2\.", info), "".join(re.findall(r"versionName=\S+|versionCode=\d+", info)[:2]))
+    check("it is the new one", version(info) != old, f"{old}, now {version(info)}")
     check("it cannot go online", "android.permission.INTERNET" not in info)
     # Nobody opens the app now. The alarm of the next morning must still be set.
-    until(lambda: next_alarm() == morning(1), 20)
+    until(lambda: next_alarm() == at, 20)
     got = next_alarm()
-    check("the 5:00 alarm is set without opening the app", got == morning(1), f"{got}, the phone is in {sh('getprop persist.sys.timezone')}")
+    check(f"the {at:%-H:%M} alarm is set without opening the app", got == at, f"{got}, the phone is in {sh('getprop persist.sys.timezone')}")
 
 
 def evening():
@@ -718,6 +725,8 @@ def second_night():
 def write_down(words):
     sh("input text '" + words.replace(" ", "%s") + "'")
     time.sleep(1)
+    # The keyboard hands the letters over in its own time, and Enter would come before the last ones.
+    check(f"“{words}” is written", look(words, 15))
 
 
 def pages():
@@ -951,10 +960,22 @@ def health():
 
 # ------------------------------------------------------------- the missions
 
-def fresh():
-    say("--- a phone with only the new version, and everything allowed")
-    check("it installs", "Success" in adb("install", new_apk, wait=180))
+def last_time():
+    say("--- the version of last time, with an alarm its owner has set")
+    check("it installs", "Success" in adb("install", old_apk, wait=180))
     allow()
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("Home", look("No alarm yet", 20))
+    tap("Wake me at 5:30")
+    tap("Save")
+    at = morning(1, 5, 30)
+    check("its alarm is set", until(lambda: next_alarm() == at, 8), next_alarm())
+    look("Rings in", 8)
+    shoot("last_time")
+    key("KEYCODE_HOME")
+    sh(f"locksettings set-pin {PIN}")
+    say("--- the update")
+    update(at)
     global room
     room = Room()
     say("the emulator's sensors: " + " ".join(room.tell("sensor status").split()))
@@ -962,8 +983,7 @@ def fresh():
     room.light(212)
     room.tell("sensor set acceleration 0:0.3:9.8")
     sh(f"am start -W -n {APP}/.MainActivity")
-    check("Home", look("No alarm yet", 20))
-    sh(f"locksettings set-pin {PIN}")
+    check("the alarm is still on Home", look("Next alarm, 5:30 am", 20))
 
 
 def take_away(*tiles):
@@ -986,8 +1006,10 @@ def add(tile, *taps, picture=None):
 
 def set_up_body():
     say("--- five missions for the first morning")
-    tap("Wake me at 5:30")
+    tap("Next alarm, 5:30 am")
     tap("Mission")
+    look("How will you wake?", 8)
+    time.sleep(1)
     shoot("twelve")
     take_away("Maths")
     check("an alarm without missions", look("One pull and it stops", 5))
@@ -1115,7 +1137,7 @@ def questions():
 
 
 def set_up_head():
-    say("--- four others for the second morning")
+    say("--- five others for the second morning")
     check("the phone opens again", unlock())
     room.light(212)
     sh(f"am start -W -n {APP}/.MainActivity")
@@ -1127,6 +1149,9 @@ def set_up_head():
     time.sleep(.6)
     shoot("set_quiz")
     tap("Add it")
+    # Two that need the keyboard and two that need the camera, one right after the other: the
+    # page that leaves must not take them away from the one that comes.
+    add("Type it out")
     add("Targets", "Fewer")
     tap("Photo spot")
     check("the camera shows the place", look("Take the picture", 10))
@@ -1141,7 +1166,8 @@ def set_up_head():
         shoot("spot_taken")
         tap("Use this picture")
     add("Find it", "Water bottle", "Washbasin", "Fridge", picture="set_find")
-    shoot("four")
+    check("all five are on it", look("5 missions", 5))
+    shoot("five_others")
     tap("Done")
     tap("Save")
     check("everything is ready for them", look("Ready", 10))
@@ -1172,15 +1198,17 @@ def quiz(count, next_words):
 
 
 def second_morning():
-    say("--- the second morning: questions, targets, a place and a thing")
+    say("--- the second morning: questions, a paragraph, targets, a place and a thing")
     # Somewhere else in the flat
     room.hang("arise.png")
     lock()
     if not rings(morning(2, 5, 30)):
         return
     pull_sun()
-    quiz(2, ("two targets",))
+    quiz(2, ("Type it out, now",))
     time.sleep(1.5)
+    typing(("two targets",))
+    time.sleep(1)
     write_down("Polity, chapter 7")
     key("KEYCODE_ENTER")
     write_down("One answer on federalism")
@@ -1213,7 +1241,7 @@ def second_morning():
 STORIES = {
     "nights": (before, update, evening, first_night, second_night, health),
     "days": (before, update, pages, every_day, without_camera, new_phone, health),
-    "missions": (fresh, set_up_body, first_morning, set_up_head, second_morning, health),
+    "missions": (last_time, set_up_body, first_morning, set_up_head, second_morning, health),
 }
 
 

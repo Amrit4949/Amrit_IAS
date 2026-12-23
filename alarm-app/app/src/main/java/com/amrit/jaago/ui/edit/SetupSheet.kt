@@ -90,6 +90,9 @@ class Setup(spec: ChallengeSpec, val slot: Int?) {
 
     /** The goal of "Light on" follows the lamp in the room until somebody sets it by hand. */
     internal var follows by mutableStateOf(slot == null)
+
+    /** The least light felt since this sheet opened. */
+    internal var darkest by mutableFloatStateOf(Float.MAX_VALUE)
 }
 
 /**
@@ -275,14 +278,13 @@ private fun Example(text: String) {
 @Composable
 private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     val senses = rememberSenses()
-    var low by remember { mutableFloatStateOf(Float.MAX_VALUE) }
-    val lux by produceState<Float?>(null, senses) { senses.light().collect { low = minOf(low, it); value = it } }
+    val lux by produceState<Float?>(null, senses) { senses.light().collect { s.darkest = minOf(s.darkest, it); value = it } }
     val now = lux ?: 0f
     val lit = now >= 40f
     // The sun is brighter than any lamp, and a goal taken from it could not be reached at five.
     // A room that was dark for a moment has curtains, so there it was the lamp.
     val day = remember { isDay(Now.millis()) }
-    val sunny = day && low > 20f
+    val sunny = day && s.darkest > 20f
     LaunchedEffect(now) { if (s.follows && lit && !sunny) s.spec = ChallengeSpec.Light(luxGoal(now)) }
 
     val lamp by animateColorAsState(if (now >= spec.lux) Hue.Sun else Hue.Snow30, label = "lamp")

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.util.Log
 import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,7 +43,9 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import kotlinx.coroutines.delay
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 
 /** Stands in for the camera in pictures and tests, where there is none. */
 val LocalPretendCamera = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
@@ -131,9 +134,20 @@ fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
         }
     }
 
+    // When the last picture came. A camera that sends nothing is as good as a closed one.
+    val last = remember { AtomicLong() }
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            last.set(SystemClock.elapsedRealtime())
+            while (SystemClock.elapsedRealtime() - last.get() < SILENT_MS) delay(1000)
+            Log.w(TAG, "No pictures from the camera")
+            failed()
+        }
+    }
+
     DisposableEffect(owner) {
         val worker = Executors.newSingleThreadExecutor()
-        var provider: ProcessCameraProvider? = null
+        var release: () -> Unit = {}
         var looking: Eye? = null
         var gone = false
         val waiting = ProcessCameraProvider.getInstance(context)
@@ -154,9 +168,13 @@ fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .apply { if (e.colour) setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888) }
                     .build()
-                analysis.setAnalyzer(worker) { frame -> e.look(frame) }
+                analysis.setAnalyzer(worker) { frame ->
+                    last.set(SystemClock.elapsedRealtime())
+                    e.look(frame)
+                    last.set(SystemClock.elapsedRealtime())
+                }
                 val p = waiting.get()
-                provider = p
+                release = { p.unbind(preview, analysis) }
                 p.unbindAll()
                 torch.camera = p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis).also {
                     torch.exists = it.cameraInfo.hasFlashUnit()
@@ -169,7 +187,8 @@ fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
         onDispose {
             gone = true
             torch.camera = null
-            runCatching { provider?.unbindAll() }
+            // Not everything: two missions with the camera overlap for a moment, and by now it belongs to the next.
+            runCatching { release() }
             // After the picture that is being looked at, not under its feet.
             worker.execute { runCatching { looking?.close() } }
             worker.shutdown()
@@ -244,3 +263,6 @@ private fun formatName(format: Int): String = when (format) {
 }
 
 private const val TAG = "AriseCamera"
+
+/** No camera takes this long to open. */
+private const val SILENT_MS = 12_000

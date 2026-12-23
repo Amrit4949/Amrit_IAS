@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -125,7 +127,9 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
             Box(Modifier.fillMaxWidth().height(416.dp)) {
                 // The numerals are the alarm: tap to change it, hold for more.
                 if (next != null) Box(
-                    Modifier.padding(top = 142.dp).fillMaxWidth().height(206.dp).combinedClickable(
+                    Modifier.padding(top = 142.dp).fillMaxWidth().height(206.dp).semantics {
+                        contentDescription = "Next alarm, ${next.first.clockFull(is24)}"
+                    }.combinedClickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClickLabel = "Change the ${next.first.clockFull(is24)} alarm",

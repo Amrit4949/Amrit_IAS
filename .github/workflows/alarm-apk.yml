@@ -56,6 +56,44 @@ jobs:
           base64 -w 6000 Arise.apk
           echo "=====DONE"
 
+  # The version that was handed over last, 2.0.32, built once more from its own commit.
+  last:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: adfdc8e4a0ee135195f98a9abded14803e74108d
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+          cache-read-only: false
+
+      - name: Build the APK of last time
+        working-directory: alarm-app
+        run: |
+          GITHUB_RUN_NUMBER=32 gradle assembleRelease --no-daemon
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/last.apk
+          sha256sum out/last.apk
+
+      - name: Hand it to the phone
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arise-of-last-time
+          path: alarm-app/out/last.apk
+          if-no-files-found: error
+          retention-days: 3
+
   # Does it ring, and how does it look? Every screen is opened and photographed.
   check:
     runs-on: ubuntu-latest
@@ -104,11 +142,11 @@ jobs:
           path: alarm-app/app/build/shots/full
           retention-days: 14
 
-  # The finished file on a real Android 15: over the old version, on a locked
+  # The finished file on a real Android 15: over both older versions, on a locked
   # screen, after a restart that nobody has unlocked yet, page by page, and with
   # somebody who walks, shakes the phone and switches on the light.
   phone:
-    needs: build
+    needs: [build, last]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -126,7 +164,15 @@ jobs:
           name: Arise-APK
           path: alarm-app/out
 
-      - name: Get the version people have now
+      - name: Get the version of last time
+        if: matrix.story == 'missions'
+        uses: actions/download-artifact@v4
+        with:
+          name: Arise-of-last-time
+          path: alarm-app/out
+
+      - name: Get the version from before the redesign
+        if: matrix.story != 'missions'
         run: |
           git fetch --depth=1 origin 8b9e6c24ef25232e1da9b38a8b01dc38f39e93ce
           git show FETCH_HEAD:dist/Arise-debug.apk > alarm-app/out/before.apk
@@ -166,7 +212,7 @@ jobs:
           timeout 120 adb wait-for-device || (cat alarm-app/out/emulator.log; exit 1)
 
       - name: Live with it
-        run: python3 alarm-app/phone/try_it.py ${{ matrix.story }} alarm-app/out/Arise.apk alarm-app/out/before.apk alarm-app/out/phone
+        run: python3 alarm-app/phone/try_it.py ${{ matrix.story }} alarm-app/out/Arise.apk alarm-app/out/${{ matrix.story == 'missions' && 'last' || 'before' }}.apk alarm-app/out/phone
 
       - name: What the phone wrote down
         if: always()

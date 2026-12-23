@@ -140,7 +140,7 @@ val PAGES: Map<String, Shot> = linkedMapOf(
         key("6"); key("4"); key("5")
         shoot("typed")
     },
-    shot("edit_sound") { edit(); press("Full volume") },
+    shot("edit_sound") { edit(); press("Full volume"); shoot(); scrollDown(); shoot("low") },
     shot("edit_snooze") { edit(); press("Each one costs") },
     shot("edit_view") { edit(); press("What you wake up to") },
     shot("edit_name") { edit(); press("Add a name") },

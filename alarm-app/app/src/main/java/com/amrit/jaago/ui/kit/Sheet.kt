@@ -148,17 +148,19 @@ fun <T : Any> BoxScope.Sheet(
     }
 }
 
-/** Lets the last lines fade as long as there is something below them. */
+/** Lets the lines fade at the upper and at the lower edge as long as there are more behind it. */
 private fun Modifier.more(roll: ScrollState) = drawWithContent {
     drawContent()
-    if (roll.canScrollForward) {
-        val high = 34.dp.toPx()
-        val top = size.height - high
-        drawRect(
-            Brush.verticalGradient(listOf(Hue.Sheet.copy(alpha = 0f), Hue.Sheet), top, size.height),
-            Offset(0f, top), Size(size.width, high)
+    val high = 34.dp.toPx()
+    val clear = Hue.Sheet.copy(alpha = 0f)
+    fun fade(top: Float, hidden: Int, from: Color, to: Color) {
+        if (hidden > 0) drawRect(
+            Brush.verticalGradient(listOf(from, to), top, top + high),
+            Offset(0f, top), Size(size.width, high), alpha = (hidden / high).coerceAtMost(1f)
         )
     }
+    fade(0f, roll.value, Hue.Sheet, clear)
+    fade(size.height - high, roll.maxValue - roll.value, clear, Hue.Sheet)
 }
 
 /** A short line that appears at the bottom and leaves by itself. */

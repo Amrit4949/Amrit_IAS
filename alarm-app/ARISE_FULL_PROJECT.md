@@ -361,15 +361,16 @@ Actions they are the **Arise-screens** download.
 
 `phone/try_it.py` then takes the finished APK to an Android 15 emulator. It has three
 stories, and GitHub Actions runs all of them for every push. The first two install it over the
-version from before the redesign:
+version from before the redesign, the third over the one that was handed over last:
 
 - `nights`: ringing on a locked and sleeping phone, a snooze, a sum, a typed paragraph, a real
   barcode in front of the camera, and a restart that nobody unlocks.
 - `days`: every page once, a new alarm, the ten-second test, a nap, a morning on which the
   camera was never allowed, and the first start on a phone that has never seen the app.
-- `missions`: nine missions are set by hand and done on two mornings above the lock screen. The
-  emulator's room gets bright, it is shaken, walked with and taken through squats, and its
-  camera sees a cup and a place it knows.
+- `missions`: an alarm of the last version is still there after the update. Ten missions are
+  put on it by hand and done on two mornings above the lock screen. The emulator's room gets
+  bright, it is shaken, walked with and taken through squats, and its camera sees a cup and a
+  place it knows.
 
 How the counters and the camera were tried on recordings of real people and pictures of real
 rooms is in [`design/`](design/README.md#how-the-missions-were-tried).
@@ -6657,6 +6658,9 @@ class Setup(spec: ChallengeSpec, val slot: Int?) {
 
     /** The goal of "Light on" follows the lamp in the room until somebody sets it by hand. */
     internal var follows by mutableStateOf(slot == null)
+
+    /** The least light felt since this sheet opened. */
+    internal var darkest by mutableFloatStateOf(Float.MAX_VALUE)
 }
 
 /**
@@ -6842,14 +6846,13 @@ private fun Example(text: String) {
 @Composable
 private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     val senses = rememberSenses()
-    var low by remember { mutableFloatStateOf(Float.MAX_VALUE) }
-    val lux by produceState<Float?>(null, senses) { senses.light().collect { low = minOf(low, it); value = it } }
+    val lux by produceState<Float?>(null, senses) { senses.light().collect { s.darkest = minOf(s.darkest, it); value = it } }
     val now = lux ?: 0f
     val lit = now >= 40f
     // The sun is brighter than any lamp, and a goal taken from it could not be reached at five.
     // A room that was dark for a moment has curtains, so there it was the lamp.
     val day = remember { isDay(Now.millis()) }
-    val sunny = day && low > 20f
+    val sunny = day && s.darkest > 20f
     LaunchedEffect(now) { if (s.follows && lit && !sunny) s.spec = ChallengeSpec.Light(luxGoal(now)) }
 
     val lamp by animateColorAsState(if (now >= spec.lux) Hue.Sun else Hue.Snow30, label = "lamp")
@@ -7548,6 +7551,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -7640,7 +7645,9 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
             Box(Modifier.fillMaxWidth().height(416.dp)) {
                 // The numerals are the alarm: tap to change it, hold for more.
                 if (next != null) Box(
-                    Modifier.padding(top = 142.dp).fillMaxWidth().height(206.dp).combinedClickable(
+                    Modifier.padding(top = 142.dp).fillMaxWidth().height(206.dp).semantics {
+                        contentDescription = "Next alarm, ${next.first.clockFull(is24)}"
+                    }.combinedClickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClickLabel = "Change the ${next.first.clockFull(is24)} alarm",
@@ -9561,17 +9568,19 @@ fun <T : Any> BoxScope.Sheet(
     }
 }
 
-/** Lets the last lines fade as long as there is something below them. */
+/** Lets the lines fade at the upper and at the lower edge as long as there are more behind it. */
 private fun Modifier.more(roll: ScrollState) = drawWithContent {
     drawContent()
-    if (roll.canScrollForward) {
-        val high = 34.dp.toPx()
-        val top = size.height - high
-        drawRect(
-            Brush.verticalGradient(listOf(Hue.Sheet.copy(alpha = 0f), Hue.Sheet), top, size.height),
-            Offset(0f, top), Size(size.width, high)
+    val high = 34.dp.toPx()
+    val clear = Hue.Sheet.copy(alpha = 0f)
+    fun fade(top: Float, hidden: Int, from: Color, to: Color) {
+        if (hidden > 0) drawRect(
+            Brush.verticalGradient(listOf(from, to), top, top + high),
+            Offset(0f, top), Size(size.width, high), alpha = (hidden / high).coerceAtMost(1f)
         )
     }
+    fade(0f, roll.value, Hue.Sheet, clear)
+    fade(size.height - high, roll.maxValue - roll.value, clear, Hue.Sheet)
 }
 
 /** A short line that appears at the bottom and leaves by itself. */
@@ -13816,6 +13825,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.util.Log
 import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13854,7 +13864,9 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import kotlinx.coroutines.delay
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 
 /** Stands in for the camera in pictures and tests, where there is none. */
 val LocalPretendCamera = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
@@ -13943,9 +13955,20 @@ fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
         }
     }
 
+    // When the last picture came. A camera that sends nothing is as good as a closed one.
+    val last = remember { AtomicLong() }
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            last.set(SystemClock.elapsedRealtime())
+            while (SystemClock.elapsedRealtime() - last.get() < SILENT_MS) delay(1000)
+            Log.w(TAG, "No pictures from the camera")
+            failed()
+        }
+    }
+
     DisposableEffect(owner) {
         val worker = Executors.newSingleThreadExecutor()
-        var provider: ProcessCameraProvider? = null
+        var release: () -> Unit = {}
         var looking: Eye? = null
         var gone = false
         val waiting = ProcessCameraProvider.getInstance(context)
@@ -13966,9 +13989,13 @@ fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .apply { if (e.colour) setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888) }
                     .build()
-                analysis.setAnalyzer(worker) { frame -> e.look(frame) }
+                analysis.setAnalyzer(worker) { frame ->
+                    last.set(SystemClock.elapsedRealtime())
+                    e.look(frame)
+                    last.set(SystemClock.elapsedRealtime())
+                }
                 val p = waiting.get()
-                provider = p
+                release = { p.unbind(preview, analysis) }
                 p.unbindAll()
                 torch.camera = p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis).also {
                     torch.exists = it.cameraInfo.hasFlashUnit()
@@ -13981,7 +14008,8 @@ fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
         onDispose {
             gone = true
             torch.camera = null
-            runCatching { provider?.unbindAll() }
+            // Not everything: two missions with the camera overlap for a moment, and by now it belongs to the next.
+            runCatching { release() }
             // After the picture that is being looked at, not under its feet.
             worker.execute { runCatching { looking?.close() } }
             worker.shutdown()
@@ -14056,6 +14084,9 @@ private fun formatName(format: Int): String = when (format) {
 }
 
 private const val TAG = "AriseCamera"
+
+/** No camera takes this long to open. */
+private const val SILENT_MS = 12_000
 ```
 
 ---
@@ -17174,7 +17205,7 @@ val PAGES: Map<String, Shot> = linkedMapOf(
         key("6"); key("4"); key("5")
         shoot("typed")
     },
-    shot("edit_sound") { edit(); press("Full volume") },
+    shot("edit_sound") { edit(); press("Full volume"); shoot(); scrollDown(); shoot("low") },
     shot("edit_snooze") { edit(); press("Each one costs") },
     shot("edit_view") { edit(); press("What you wake up to") },
     shot("edit_name") { edit(); press("Add a name") },
@@ -18286,6 +18317,11 @@ class WalkTest : Studio("walk") {
         pass(300)
         assertEquals(ChallengeSpec.Light(90), app.setup?.spec)
         assertFalse(sees("This is daylight"))
+        key("Try it")
+        pass(900)
+        rule.onNodeWithContentDescription("Stop trying").performClick()
+        pass(900)
+        assertFalse("the curtains are still closed", sees("This is daylight"))
     }
 }
 ```
@@ -18509,9 +18545,10 @@ it on an Android 15 emulator:
   days    Every page of the shrunk release build, a new alarm, the ten-second test, a
           nap, a morning without leave to use the camera, and the first start on a phone
           that has never seen the app.
-  missions  Nine missions are put on an alarm by hand and done on two mornings, above
-          the lock screen: the room gets bright, the phone is shaken, walked with and
-          taken through squats, and its camera sees a cup and a place it knows.
+  missions  An alarm is set in the version of last time and is still there after the
+          update. Ten missions are put on it by hand and done on two mornings, above the
+          lock screen: the room gets bright, the phone is shaken, walked with and taken
+          through squats, and its camera sees a cup and a place it knows.
 
 Usage: python3 try_it.py nights|days|missions NEW.apk OLD.apk OUT_FOLDER   (an emulator
 must be running, started with -timezone Asia/Kolkata and with a poster of make_poster.py
@@ -19081,15 +19118,21 @@ def before():
     key("KEYCODE_HOME")
 
 
-def update():
+def version(info):
+    return " ".join(re.findall(r"versionName=\S+|versionCode=\d+", info)[:2])
+
+
+def update(at=None):
+    at = at or morning(1)
+    old = version(sh(f"dumpsys package {APP}"))
     check("the new version installs over it", "Success" in adb("install", "-r", new_apk, wait=180))
     info = sh(f"dumpsys package {APP}")
-    check("it is the new one", re.search(r"versionName=2\.", info), "".join(re.findall(r"versionName=\S+|versionCode=\d+", info)[:2]))
+    check("it is the new one", version(info) != old, f"{old}, now {version(info)}")
     check("it cannot go online", "android.permission.INTERNET" not in info)
     # Nobody opens the app now. The alarm of the next morning must still be set.
-    until(lambda: next_alarm() == morning(1), 20)
+    until(lambda: next_alarm() == at, 20)
     got = next_alarm()
-    check("the 5:00 alarm is set without opening the app", got == morning(1), f"{got}, the phone is in {sh('getprop persist.sys.timezone')}")
+    check(f"the {at:%-H:%M} alarm is set without opening the app", got == at, f"{got}, the phone is in {sh('getprop persist.sys.timezone')}")
 
 
 def evening():
@@ -19215,6 +19258,8 @@ def second_night():
 def write_down(words):
     sh("input text '" + words.replace(" ", "%s") + "'")
     time.sleep(1)
+    # The keyboard hands the letters over in its own time, and Enter would come before the last ones.
+    check(f"“{words}” is written", look(words, 15))
 
 
 def pages():
@@ -19448,10 +19493,22 @@ def health():
 
 # ------------------------------------------------------------- the missions
 
-def fresh():
-    say("--- a phone with only the new version, and everything allowed")
-    check("it installs", "Success" in adb("install", new_apk, wait=180))
+def last_time():
+    say("--- the version of last time, with an alarm its owner has set")
+    check("it installs", "Success" in adb("install", old_apk, wait=180))
     allow()
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("Home", look("No alarm yet", 20))
+    tap("Wake me at 5:30")
+    tap("Save")
+    at = morning(1, 5, 30)
+    check("its alarm is set", until(lambda: next_alarm() == at, 8), next_alarm())
+    look("Rings in", 8)
+    shoot("last_time")
+    key("KEYCODE_HOME")
+    sh(f"locksettings set-pin {PIN}")
+    say("--- the update")
+    update(at)
     global room
     room = Room()
     say("the emulator's sensors: " + " ".join(room.tell("sensor status").split()))
@@ -19459,8 +19516,7 @@ def fresh():
     room.light(212)
     room.tell("sensor set acceleration 0:0.3:9.8")
     sh(f"am start -W -n {APP}/.MainActivity")
-    check("Home", look("No alarm yet", 20))
-    sh(f"locksettings set-pin {PIN}")
+    check("the alarm is still on Home", look("Next alarm, 5:30 am", 20))
 
 
 def take_away(*tiles):
@@ -19483,8 +19539,10 @@ def add(tile, *taps, picture=None):
 
 def set_up_body():
     say("--- five missions for the first morning")
-    tap("Wake me at 5:30")
+    tap("Next alarm, 5:30 am")
     tap("Mission")
+    look("How will you wake?", 8)
+    time.sleep(1)
     shoot("twelve")
     take_away("Maths")
     check("an alarm without missions", look("One pull and it stops", 5))
@@ -19612,7 +19670,7 @@ def questions():
 
 
 def set_up_head():
-    say("--- four others for the second morning")
+    say("--- five others for the second morning")
     check("the phone opens again", unlock())
     room.light(212)
     sh(f"am start -W -n {APP}/.MainActivity")
@@ -19624,6 +19682,9 @@ def set_up_head():
     time.sleep(.6)
     shoot("set_quiz")
     tap("Add it")
+    # Two that need the keyboard and two that need the camera, one right after the other: the
+    # page that leaves must not take them away from the one that comes.
+    add("Type it out")
     add("Targets", "Fewer")
     tap("Photo spot")
     check("the camera shows the place", look("Take the picture", 10))
@@ -19638,7 +19699,8 @@ def set_up_head():
         shoot("spot_taken")
         tap("Use this picture")
     add("Find it", "Water bottle", "Washbasin", "Fridge", picture="set_find")
-    shoot("four")
+    check("all five are on it", look("5 missions", 5))
+    shoot("five_others")
     tap("Done")
     tap("Save")
     check("everything is ready for them", look("Ready", 10))
@@ -19669,15 +19731,17 @@ def quiz(count, next_words):
 
 
 def second_morning():
-    say("--- the second morning: questions, targets, a place and a thing")
+    say("--- the second morning: questions, a paragraph, targets, a place and a thing")
     # Somewhere else in the flat
     room.hang("arise.png")
     lock()
     if not rings(morning(2, 5, 30)):
         return
     pull_sun()
-    quiz(2, ("two targets",))
+    quiz(2, ("Type it out, now",))
     time.sleep(1.5)
+    typing(("two targets",))
+    time.sleep(1)
     write_down("Polity, chapter 7")
     key("KEYCODE_ENTER")
     write_down("One answer on federalism")
@@ -19710,7 +19774,7 @@ def second_morning():
 STORIES = {
     "nights": (before, update, evening, first_night, second_night, health),
     "days": (before, update, pages, every_day, without_camera, new_phone, health),
-    "missions": (fresh, set_up_body, first_morning, set_up_head, second_morning, health),
+    "missions": (last_time, set_up_body, first_morning, set_up_head, second_morning, health),
 }
 
 
@@ -19962,6 +20026,44 @@ jobs:
           base64 -w 6000 Arise.apk
           echo "=====DONE"
 
+  # The version that was handed over last, 2.0.32, built once more from its own commit.
+  last:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: adfdc8e4a0ee135195f98a9abded14803e74108d
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+          cache-read-only: false
+
+      - name: Build the APK of last time
+        working-directory: alarm-app
+        run: |
+          GITHUB_RUN_NUMBER=32 gradle assembleRelease --no-daemon
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/last.apk
+          sha256sum out/last.apk
+
+      - name: Hand it to the phone
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arise-of-last-time
+          path: alarm-app/out/last.apk
+          if-no-files-found: error
+          retention-days: 3
+
   # Does it ring, and how does it look? Every screen is opened and photographed.
   check:
     runs-on: ubuntu-latest
@@ -20010,11 +20112,11 @@ jobs:
           path: alarm-app/app/build/shots/full
           retention-days: 14
 
-  # The finished file on a real Android 15: over the old version, on a locked
+  # The finished file on a real Android 15: over both older versions, on a locked
   # screen, after a restart that nobody has unlocked yet, page by page, and with
   # somebody who walks, shakes the phone and switches on the light.
   phone:
-    needs: build
+    needs: [build, last]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -20032,7 +20134,15 @@ jobs:
           name: Arise-APK
           path: alarm-app/out
 
-      - name: Get the version people have now
+      - name: Get the version of last time
+        if: matrix.story == 'missions'
+        uses: actions/download-artifact@v4
+        with:
+          name: Arise-of-last-time
+          path: alarm-app/out
+
+      - name: Get the version from before the redesign
+        if: matrix.story != 'missions'
         run: |
           git fetch --depth=1 origin 8b9e6c24ef25232e1da9b38a8b01dc38f39e93ce
           git show FETCH_HEAD:dist/Arise-debug.apk > alarm-app/out/before.apk
@@ -20072,7 +20182,7 @@ jobs:
           timeout 120 adb wait-for-device || (cat alarm-app/out/emulator.log; exit 1)
 
       - name: Live with it
-        run: python3 alarm-app/phone/try_it.py ${{ matrix.story }} alarm-app/out/Arise.apk alarm-app/out/before.apk alarm-app/out/phone
+        run: python3 alarm-app/phone/try_it.py ${{ matrix.story }} alarm-app/out/Arise.apk alarm-app/out/${{ matrix.story == 'missions' && 'last' || 'before' }}.apk alarm-app/out/phone
 
       - name: What the phone wrote down
         if: always()
