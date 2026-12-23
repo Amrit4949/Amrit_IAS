@@ -131,7 +131,7 @@ object ReadyCheck {
         val gone = alarm.challenges.any { it is ChallengeSpec.PhotoSpot && Spots.file(context, it.picture) == null }
         if (!gone || !AlarmStore.isUnlocked(context)) return null
         return Check(
-            R.drawable.ic_image_fill, "Photo spot", "The picture is gone. Take a new one", false, Fix.PICTURE,
+            R.drawable.ic_image_fill, "Photo spot", "Its picture is gone", false, Fix.PICTURE,
             "The picture of your photo spot is gone. Take a new one."
         )
     }

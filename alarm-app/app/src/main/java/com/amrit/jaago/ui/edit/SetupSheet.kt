@@ -359,7 +359,7 @@ private fun MemorySetup(spec: ChallengeSpec.Memory, onChange: (ChallengeSpec.Mem
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FindSetup(spec: ChallengeSpec.FindIt, onChange: (ChallengeSpec.FindIt) -> Unit) {
-    Text("What do you have outside your bedroom?", style = Type.Row, color = Hue.Snow)
+    Text("What is outside your bedroom?", style = Type.Row, color = Hue.Snow)
     Spacer(Modifier.height(11.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Item.values().forEach { item ->
@@ -372,5 +372,5 @@ private fun FindSetup(spec: ChallengeSpec.FindIt, onChange: (ChallengeSpec.FindI
     Spacer(Modifier.height(14.dp))
     val most = minOf(ChallengeSpec.FindIt.RANGE.last, spec.items.size)
     Stepper(spec.count, 1..most, "Find ${spec.count} of ${spec.items.size}") { onChange(spec.copy(count = it)) }
-    Hint("The more you tick, the less you know in advance.")
+    Hint("Tick more, and you cannot plan ahead.")
 }

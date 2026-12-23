@@ -1,8 +1,12 @@
-"""Draws the barcode that hangs in front of the camera of the emulated phone.
+"""Makes the two pictures that hang in front of the camera of the emulated phone.
 
-Usage: python3 make_poster.py OUT.png
+arise.png is the barcode of a toothpaste. cup.png is a cup of coffee on a table: a
+photograph by Rachel Michetti, given to everybody (CC0) with scikit-image.
+
+Usage: python3 make_poster.py OUT_FOLDER
 """
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -32,4 +36,6 @@ for bar in ean13(CODE):
     if bar == "1":
         pen.rectangle((x, 280, x + module - 1, 740), fill="black")
     x += module
-picture.save(sys.argv[1])
+out = Path(sys.argv[1])
+picture.save(out / "arise.png")
+Image.open(Path(__file__).with_name("cup.jpg")).resize((1024, 1024), Image.LANCZOS).save(out / "cup.png")

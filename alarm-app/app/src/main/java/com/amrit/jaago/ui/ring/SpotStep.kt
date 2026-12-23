@@ -106,5 +106,5 @@ internal fun SpotStep(
                 }
             }
         }
-    ) { if (!found) WayOut(s, doing, open = broken || !leave.granted, "Can’t get there?", onTouch) }
+    ) { if (!found) WayOut(s, doing, open = broken || !leave.granted, "Can’t go?", onTouch) }
 }

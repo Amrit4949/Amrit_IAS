@@ -46,7 +46,10 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.times
 import androidx.compose.ui.zIndex
 import com.amrit.jaago.R
 import com.amrit.jaago.body.rememberSenses
@@ -62,6 +65,7 @@ import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.IconButton
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Page
 import com.amrit.jaago.ui.kit.Pill
 import com.amrit.jaago.ui.kit.Say
 import com.amrit.jaago.ui.kit.Sym
@@ -87,7 +91,7 @@ fun MissionsPage(app: AppState) {
 
     fun add(kind: Kind) {
         if (missions.size >= Alarm.MAX_MISSIONS) {
-            notices.show("Five is the most. Take one away first.", R.drawable.ic_info)
+            notices.show("Five is the most. Take one away.", R.drawable.ic_info)
             return
         }
         when {
@@ -100,6 +104,7 @@ fun MissionsPage(app: AppState) {
         }
     }
 
+    val tile = tileHeight(page, LocalDensity.current.fontScale)
     Box(Modifier.fillMaxSize().background(Hue.Ground)) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Text("How will you wake?", Modifier.padding(start = 24.dp, top = 92.dp + page.top), style = Type.Title, color = Hue.Snow)
@@ -109,7 +114,7 @@ fun MissionsPage(app: AppState) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { kind ->
                             val places = missions.indices.filter { Kind.of(missions[it]) == kind }
-                            MissionTile(kind, places.map { it + 1 }, Modifier.weight(1f)) {
+                            MissionTile(kind, places.map { it + 1 }, Modifier.weight(1f), tile) {
                                 val first = places.firstOrNull()
                                 if (first == null) add(kind) else app.setup = Setup(missions[first], first)
                             }
@@ -117,7 +122,7 @@ fun MissionsPage(app: AppState) {
                     }
                 }
             }
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(28.dp))
             Text(
                 if (missions.isEmpty()) "Nothing to solve yet" else "In this order",
                 Modifier.padding(horizontal = 24.dp).onPlaced { orderTop = it.positionInParent().y.toInt() }, style = Type.Section, color = Hue.Snow
@@ -143,6 +148,17 @@ fun MissionsPage(app: AppState) {
 
         SetupSheet(app, alarm) { add(it) }
     }
+}
+
+/**
+ * As low as it takes for the heading below the tiles to stand clear above the tray:
+ * it says that there is more to see. On a short phone the page scrolls anyway.
+ */
+private fun tileHeight(page: Page, text: Float): Dp {
+    val rest = 92.dp + page.top + 32.4f.dp * text + 18.dp + 3 * 14.dp + 28.dp + 22.8f.dp * text + 14.dp
+    val tray = 74.dp + page.bottom
+    val tile = (page.height - rest - tray) / 4 - 7.dp - 16.2f.dp * text
+    return if (tile < 78.dp) 92.dp else minOf(tile, 100.dp)
 }
 
 /** A mission as it is offered first. The two that begin with the camera have none. */

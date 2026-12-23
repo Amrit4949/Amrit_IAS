@@ -107,6 +107,7 @@ paths listed below.
 - `app/src/main/res/font/arise_sanskrit.ttf` (9 KB)
 - `app/src/main/res/font/arise_text.ttf` (183 KB)
 - `app/src/main/res/raw/questions.txt` (42 KB)
+- `phone/cup.jpg` (38 KB)
 
 ## Files in this document
 
@@ -3190,7 +3191,7 @@ object ReadyCheck {
         val gone = alarm.challenges.any { it is ChallengeSpec.PhotoSpot && Spots.file(context, it.picture) == null }
         if (!gone || !AlarmStore.isUnlocked(context)) return null
         return Check(
-            R.drawable.ic_image_fill, "Photo spot", "The picture is gone. Take a new one", false, Fix.PICTURE,
+            R.drawable.ic_image_fill, "Photo spot", "Its picture is gone", false, Fix.PICTURE,
             "The picture of your photo spot is gone. Take a new one."
         )
     }
@@ -6110,7 +6111,10 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.times
 import androidx.compose.ui.zIndex
 import com.amrit.jaago.R
 import com.amrit.jaago.body.rememberSenses
@@ -6126,6 +6130,7 @@ import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.IconButton
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Page
 import com.amrit.jaago.ui.kit.Pill
 import com.amrit.jaago.ui.kit.Say
 import com.amrit.jaago.ui.kit.Sym
@@ -6151,7 +6156,7 @@ fun MissionsPage(app: AppState) {
 
     fun add(kind: Kind) {
         if (missions.size >= Alarm.MAX_MISSIONS) {
-            notices.show("Five is the most. Take one away first.", R.drawable.ic_info)
+            notices.show("Five is the most. Take one away.", R.drawable.ic_info)
             return
         }
         when {
@@ -6164,6 +6169,7 @@ fun MissionsPage(app: AppState) {
         }
     }
 
+    val tile = tileHeight(page, LocalDensity.current.fontScale)
     Box(Modifier.fillMaxSize().background(Hue.Ground)) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Text("How will you wake?", Modifier.padding(start = 24.dp, top = 92.dp + page.top), style = Type.Title, color = Hue.Snow)
@@ -6173,7 +6179,7 @@ fun MissionsPage(app: AppState) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { kind ->
                             val places = missions.indices.filter { Kind.of(missions[it]) == kind }
-                            MissionTile(kind, places.map { it + 1 }, Modifier.weight(1f)) {
+                            MissionTile(kind, places.map { it + 1 }, Modifier.weight(1f), tile) {
                                 val first = places.firstOrNull()
                                 if (first == null) add(kind) else app.setup = Setup(missions[first], first)
                             }
@@ -6181,7 +6187,7 @@ fun MissionsPage(app: AppState) {
                     }
                 }
             }
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(28.dp))
             Text(
                 if (missions.isEmpty()) "Nothing to solve yet" else "In this order",
                 Modifier.padding(horizontal = 24.dp).onPlaced { orderTop = it.positionInParent().y.toInt() }, style = Type.Section, color = Hue.Snow
@@ -6207,6 +6213,17 @@ fun MissionsPage(app: AppState) {
 
         SetupSheet(app, alarm) { add(it) }
     }
+}
+
+/**
+ * As low as it takes for the heading below the tiles to stand clear above the tray:
+ * it says that there is more to see. On a short phone the page scrolls anyway.
+ */
+private fun tileHeight(page: Page, text: Float): Dp {
+    val rest = 92.dp + page.top + 32.4f.dp * text + 18.dp + 3 * 14.dp + 28.dp + 22.8f.dp * text + 14.dp
+    val tray = 74.dp + page.bottom
+    val tile = (page.height - rest - tray) / 4 - 7.dp - 16.2f.dp * text
+    return if (tile < 78.dp) 92.dp else minOf(tile, 100.dp)
 }
 
 /** A mission as it is offered first. The two that begin with the camera have none. */
@@ -6873,7 +6890,7 @@ private fun MemorySetup(spec: ChallengeSpec.Memory, onChange: (ChallengeSpec.Mem
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FindSetup(spec: ChallengeSpec.FindIt, onChange: (ChallengeSpec.FindIt) -> Unit) {
-    Text("What do you have outside your bedroom?", style = Type.Row, color = Hue.Snow)
+    Text("What is outside your bedroom?", style = Type.Row, color = Hue.Snow)
     Spacer(Modifier.height(11.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Item.values().forEach { item ->
@@ -6886,7 +6903,7 @@ private fun FindSetup(spec: ChallengeSpec.FindIt, onChange: (ChallengeSpec.FindI
     Spacer(Modifier.height(14.dp))
     val most = minOf(ChallengeSpec.FindIt.RANGE.last, spec.items.size)
     Stepper(spec.count, 1..most, "Find ${spec.count} of ${spec.items.size}") { onChange(spec.copy(count = it)) }
-    Hint("The more you tick, the less you know in advance.")
+    Hint("Tick more, and you cannot plan ahead.")
 }
 ```
 
@@ -6986,7 +7003,7 @@ fun SpotPage(app: AppState, taken: Bitmap? = null) {
     Box(Modifier.fillMaxSize().background(Hue.Ground)) {
         SquareLens(
             title = "Take its picture",
-            sub = "A place far from your bed.\nIn the morning you have to stand there again.",
+            sub = "A place far from your bed.\nIn the morning you stand there again.",
             mood = if (picture == null) ScanMood.LOOKING else ScanMood.FOUND,
             aim = Aim.Mark(null),
             why = "to take the picture",
@@ -7010,7 +7027,7 @@ fun SpotPage(app: AppState, taken: Bitmap? = null) {
             beside = { Box(Modifier.fillMaxWidth().padding(start = 72.dp), contentAlignment = Alignment.Center) { Shutter { pressed.set(true) } } }
         ) {
             Text(
-                "Washbasin, stove, balcony door: things that stay.",
+                "Washbasin, stove, balcony door:\nthings that stay.",
                 style = Type.of(15.0, 520, 1.3, align = TextAlign.Center), color = Hue.Snow70
             )
         }
@@ -7097,6 +7114,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.ui.kit.Hue
@@ -7139,22 +7157,23 @@ enum class Kind(val label: String, val card: Color) {
 
 /** A mission as a small poster. [places] are its turns in the morning, first is 1. */
 @Composable
-fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, height: Dp = 92.dp, onClick: () -> Unit) {
     val context = LocalContext.current
     val measurer = rememberTextMeasurer()
     val numerals = remember { Numerals(context.applicationContext) }
     Column(modifier.tap(if (places.isEmpty()) "Add ${kind.label}" else "Change ${kind.label}", onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().height(92.dp)) {
+        Box(Modifier.fillMaxWidth().height(height)) {
             Canvas(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))) {
-                // The art is drawn on a card of 104 by 92 and fills the tile.
-                val k = maxOf(size.width / 104f, size.height / 92f)
+                // The art is drawn on a card of 104 by 92 and stands whole in the middle of the tile.
+                val k = minOf(size.width / 104f, size.height / 92f)
                 val x0 = (size.width - 104 * k) / 2
+                val y0 = (size.height - 92 * k) / 2
                 drawRect(kind.card)
-                withTransform({ translate(x0, 0f); scale(k, k, Offset.Zero) }) { shapes(kind) }
+                withTransform({ translate(x0, y0); scale(k, k, Offset.Zero) }) { shapes(kind) }
                 if (kind == Kind.MATHS) drawIntoCanvas {
-                    numerals.draw(it.nativeCanvas, "7×8", x0 + 9 * k, 62 * k, 45 * k, 86 * k, 700, null, color = 0xFFFFD79A.toInt())
+                    numerals.draw(it.nativeCanvas, "7×8", x0 + 9 * k, y0 + 62 * k, 45 * k, 86 * k, 700, null, color = 0xFFFFD79A.toInt())
                 }
-                letters(kind, measurer, x0, k)
+                letters(kind, measurer, x0, y0, k)
             }
             if (places.isNotEmpty()) Box(
                 Modifier.align(Alignment.TopEnd).padding(6.dp).height(25.dp).widthIn(min = 25.dp)
@@ -7300,11 +7319,11 @@ private fun DrawScope.shapes(kind: Kind) {
     }
 }
 
-private fun DrawScope.letters(kind: Kind, m: TextMeasurer, x0: Float, k: Float) {
+private fun DrawScope.letters(kind: Kind, m: TextMeasurer, x0: Float, y0: Float, k: Float) {
     /** Text in units of the card, whatever the tile's real size and the phone's text size are. */
     fun words(text: String, x: Float, baseline: Float, size: Double, weight: Int, color: Color, anchor: Float = 0f) {
         val laid = m.measure(text, Type.of(size * k / density / fontScale, weight, 1.2, 0.0))
-        drawText(laid, color, Offset(x0 + x * k - laid.size.width * anchor, baseline * k - laid.firstBaseline))
+        drawText(laid, color, Offset(x0 + x * k - laid.size.width * anchor, y0 + baseline * k - laid.firstBaseline))
     }
     val ink = Color(0xFF14252E)
     when (kind) {
@@ -10596,8 +10615,8 @@ internal fun LightStep(
     val instead = s.moveInstead(senses) is ChallengeSpec.Squats
     GaugePage(
         share = share,
-        big = minOf(lux.roundToInt(), spec.lux).toString(),
-        small = "of ${spec.lux} lux",
+        big = minOf(lux.roundToInt(), if (bright) 999 else spec.lux).toString(),
+        small = if (bright) "lux" else "of ${spec.lux} lux",
         done = done,
         title = if (done) "The light is on" else if (bright) "It is bright already" else "Switch on the light",
         sub = when {
@@ -11223,7 +11242,7 @@ internal fun MoveStep(spec: ChallengeSpec, s: RingSession, loud: Boolean, onTouc
             loud -> "Loud again. Go on and it gets quieter."
             spec is ChallengeSpec.Steps -> "Take the phone with you.\nIt begins to count at the fourth step."
             spec is ChallengeSpec.Shake -> "Hard, there and back.\nHold on tight."
-            else -> "Hold the phone in front of you with both hands.\nGo down, then push yourself up."
+            else -> "Hold the phone in front of you.\nGo down, then push yourself up."
         },
         alert = loud && !done
     ) {
@@ -12442,7 +12461,7 @@ internal fun SpotStep(
                 }
             }
         }
-    ) { if (!found) WayOut(s, doing, open = broken || !leave.granted, "Can’t get there?", onTouch) }
+    ) { if (!found) WayOut(s, doing, open = broken || !leave.granted, "Can’t go?", onTouch) }
 }
 ```
 
@@ -12534,7 +12553,7 @@ internal fun SunGauge(share: Float, big: String, small: String, done: Boolean, m
         t
     }
     val burst = remember { Animatable(if (done && still) 1f else 0f) }
-    LaunchedEffect(done) { if (done && !still) burst.animateTo(1f, spring(.5f, 260f)) }
+    LaunchedEffect(done) { if (done) if (still) burst.snapTo(1f) else burst.animateTo(1f, spring(.5f, 260f)) }
     val number = remember(big) { measurer.measure(big, Type.of(78.0, 640, 1.0, -.04), maxLines = 1, softWrap = false) }
     val words = remember(small) { measurer.measure(small, Type.of(16.0, 600, 1.0), maxLines = 1, softWrap = false) }
 
@@ -12914,6 +12933,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.model.AlarmStore
@@ -12981,27 +13001,35 @@ internal fun TargetsStep(
         if (keyboardClosed(view) && left > 0) stuck = true
     }
 
+    // On a short phone the keyboard leaves room for the lines and little else.
+    val short = page.height < 700.dp
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(
-            Modifier.weight(1f).fillMaxWidth().padding(top = 98.dp + page.top).verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = if (page.height < 700.dp) 4.dp else 18.dp, bottom = 10.dp)
+            Modifier.weight(1f).fillMaxWidth().padding(top = (if (short) 90.dp else 98.dp) + page.top, bottom = 8.dp)
+                .verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = if (short) 2.dp else 18.dp)
         ) {
-            Text(
-                if (spec.count == 1) "What is today’s target?" else "Your ${if (spec.count == 2) "two" else "three"} targets for today",
-                Modifier.padding(horizontal = 4.dp), style = Type.of(25.0, 660, 1.15, -.028), color = Hue.Snow
-            )
-            Spacer(Modifier.height(5.dp))
+            val again = "Loud again. Go on and it gets quieter"
             val sub by animateColorAsState(if (loud) Hue.Rose else Hue.Snow70, label = "sub")
             Text(
-                if (loud) "Loud again. Go on and it gets quieter" else "You see them again all day.",
-                Modifier.padding(horizontal = 4.dp).semantics { if (loud) liveRegion = LiveRegionMode.Assertive },
-                style = Type.of(15.0, 540, 1.3), color = sub
+                if (short && loud) again
+                else if (spec.count == 1) "What is today’s target?"
+                else "Today’s ${if (spec.count == 2) "two" else "three"} targets",
+                Modifier.padding(horizontal = 4.dp), style = if (short) Type.of(19.0, 660, 1.15, -.02) else Type.of(25.0, 660, 1.15, -.028),
+                color = if (short && loud) Hue.Rose else Hue.Snow, maxLines = if (short) 1 else 2
             )
-            Spacer(Modifier.height(14.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (short) Spacer(Modifier.height(7.dp)) else {
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    if (loud) again else if (spec.count == 1) "You see it again all day." else "You see them again all day.",
+                    Modifier.padding(horizontal = 4.dp).semantics { if (loud) liveRegion = LiveRegionMode.Assertive },
+                    style = Type.of(15.0, 540, 1.3), color = sub
+                )
+                Spacer(Modifier.height(14.dp))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 8.dp)) {
                 texts.forEachIndexed { i, text ->
                     Line(
-                        i, text, good[i], Modifier.focusRequester(focus[i]),
+                        i, text, good[i], if (short) 44.dp else 56.dp, Modifier.focusRequester(focus[i]),
                         last = i == texts.lastIndex, onNext = { if (i == texts.lastIndex) finish() else open(i + 1) }
                     ) { onTouch(); texts[i] = it.take(60) }
                 }
@@ -13015,16 +13043,16 @@ internal fun TargetsStep(
         // Straight above the keyboard, or at the foot of the screen without one.
         val closed = WindowInsets.ime.getBottom(LocalDensity.current) == 0
         BigButton(
-            if (left == 0) "That’s my day" else "Write $left ${Say.many(left, "target")}${if (left == spec.count) "" else " more"}",
-            Modifier.padding(start = 20.dp, end = 20.dp, bottom = if (closed) page.bottom + 6.dp else 10.dp),
-            enabled = left == 0, height = if (closed) 60.dp else 54.dp
+            if (left == 0) "That’s my day" else if (left < spec.count) "Write $left more" else "Write $left ${Say.many(left, "target")}",
+            Modifier.padding(start = 20.dp, end = 20.dp, bottom = if (closed) page.bottom + 6.dp else if (short) 8.dp else 10.dp),
+            enabled = left == 0, height = if (closed) 60.dp else if (short) 48.dp else 54.dp
         ) { finish() }
     }
 }
 
 @Composable
 private fun Line(
-    index: Int, text: String, good: Boolean, modifier: Modifier, last: Boolean, onNext: () -> Unit, onChange: (String) -> Unit
+    index: Int, text: String, good: Boolean, tall: Dp, modifier: Modifier, last: Boolean, onNext: () -> Unit, onChange: (String) -> Unit
 ) {
     val back by animateColorAsState(if (good) Hue.Leaf else Hue.High, label = "number")
     BasicTextField(
@@ -13038,7 +13066,8 @@ private fun Line(
         cursorBrush = SolidColor(Hue.Sun),
         decorationBox = { inner ->
             Row(
-                Modifier.fillMaxWidth().height(56.dp).background(Hue.Raised, RoundedCornerShape(20.dp)).padding(start = 13.dp, end = 16.dp),
+                Modifier.fillMaxWidth().height(tall).background(Hue.Raised, RoundedCornerShape(if (tall < 50.dp) 17.dp else 20.dp))
+                    .padding(start = if (tall < 50.dp) 9.dp else 13.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(30.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {
@@ -13562,8 +13591,10 @@ internal fun SquareLens(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val ink by animateColorAsState(if (alert) Hue.Rose else Hue.Snow70, label = "sub")
-            Text(title, style = Type.of(if (title.length > 20) 24.0 else 30.0, 660, 1.12, -.03, align = TextAlign.Center), color = Hue.Snow, maxLines = 2)
-            Spacer(Modifier.height(6.dp))
+            // A short phone has room for two lines below it only if it is smaller.
+            val size = if (title.length > 20) 24.0 else if (page.height < 700.dp) 26.0 else 30.0
+            Text(title, style = Type.of(size, 660, 1.12, -.03, align = TextAlign.Center), color = Hue.Snow, maxLines = 2)
+            Spacer(Modifier.height(if (page.height < 700.dp) 3.dp else 6.dp))
             Text(sub, style = Type.of(15.0, 500, 1.35, align = TextAlign.Center), color = ink)
         }
         if (lens.sees) {
@@ -13575,7 +13606,7 @@ internal fun SquareLens(
                 WindowFrame(mood, aim, Modifier.fillMaxSize())
             }
             Row(
-                Modifier.align(Alignment.TopCenter).padding(top = top + side + 18.dp).width(side).height(under),
+                Modifier.align(Alignment.TopCenter).padding(top = top + side + 18.dp).width(312.dp).height(under),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { beside?.invoke() }
@@ -16580,9 +16611,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import kotlin.random.Random
 
 /** The twelve missions as they are stored, named and paid for. */
+@RunWith(RobolectricTestRunner::class)
 class MissionTest {
 
     private val all = listOf(
@@ -17017,6 +17051,8 @@ val PAGES: Map<String, Shot> = linkedMapOf(
         targets(*DAY, done = 1)
         home(9, 40)
         shoot()
+        // On a short phone the row lies below the bar.
+        scrollDown()
         press("One answer on federalism")
         shoot("open")
         // One tap ticks it off, a last one and the day is done.
@@ -17391,10 +17427,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.random.Random
 
 /** The questions themselves, and which of them comes when. */
+@RunWith(RobolectricTestRunner::class)
 class QuizTest {
 
     private val lines = File("src/main/res/raw/questions.txt").readLines()
@@ -17919,8 +17958,17 @@ class WalkTest : Studio("walk") {
 
     private fun sees(words: String) = rule.onAllNodesWithText(words, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
 
+    /** The sensor's clock only ever runs forward, whatever the hand does next. */
+    private var clock = 0.0
+
     private fun move(pushes: Sequence<Push>) {
-        pushes.forEach { assertTrue(feel.hand.tryEmit(it)) }
+        val from = clock
+        var first = Double.NaN
+        for (p in pushes) {
+            if (first.isNaN()) first = p.at
+            clock = from + p.at - first + .02
+            assertTrue(feel.hand.tryEmit(Push(clock, p.x, p.y, p.z)))
+        }
         pass(100)
     }
 
@@ -17988,11 +18036,11 @@ class WalkTest : Studio("walk") {
         begin(ChallengeSpec.Targets(2))
         rule.onNodeWithContentDescription("Target 1").performTextInput("Polity, chapter 7")
         pass(200)
-        assertTrue(sees("Write 1 target more"))
+        assertTrue(sees("Write 1 more"))
         // The same again is no second target.
         rule.onNodeWithContentDescription("Target 2").performTextInput("Polity, chapter 7")
         pass(200)
-        key("Write 1 target more")
+        key("Write 1 more")
         assertEquals(Phase.MISSIONS, s.phase)
         rule.onNodeWithContentDescription("Target 2").performTextInput(" and 8")
         pass(200)
@@ -18245,11 +18293,15 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 ## `phone/make_poster.py`
 
 ```python
-"""Draws the barcode that hangs in front of the camera of the emulated phone.
+"""Makes the two pictures that hang in front of the camera of the emulated phone.
 
-Usage: python3 make_poster.py OUT.png
+arise.png is the barcode of a toothpaste. cup.png is a cup of coffee on a table: a
+photograph by Rachel Michetti, given to everybody (CC0) with scikit-image.
+
+Usage: python3 make_poster.py OUT_FOLDER
 """
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -18279,7 +18331,9 @@ for bar in ean13(CODE):
     if bar == "1":
         pen.rectangle((x, 280, x + module - 1, 740), fill="black")
     x += module
-picture.save(sys.argv[1])
+out = Path(sys.argv[1])
+picture.save(out / "arise.png")
+Image.open(Path(__file__).with_name("cup.jpg")).resize((1024, 1024), Image.LANCZOS).save(out / "cup.png")
 ```
 
 ---
@@ -18301,17 +18355,25 @@ it on an Android 15 emulator:
   days    Every page of the shrunk release build, a new alarm, the ten-second test, a
           nap, a morning without leave to use the camera, and the first start on a phone
           that has never seen the app.
+  missions  Nine missions are put on an alarm by hand and done on two mornings, above
+          the lock screen: the room gets bright, the phone is shaken, walked with and
+          taken through squats, and its camera sees a cup and a place it knows.
 
-Usage: python3 try_it.py nights|days NEW.apk OLD.apk OUT_FOLDER   (an emulator must be
-running, started with -timezone Asia/Kolkata and with the poster of make_poster.py in
-front of its camera, see .github/workflows/alarm-apk.yml)
+Usage: python3 try_it.py nights|days|missions NEW.apk OLD.apk OUT_FOLDER   (an emulator
+must be running, started with -timezone Asia/Kolkata and with a poster of make_poster.py
+in front of its camera, see .github/workflows/alarm-apk.yml)
 """
 import contextlib
 import datetime
 import json
+import math
+import os
 import re
+import socket
+import struct
 import subprocess
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -18454,10 +18516,10 @@ def nodes():
         return []
 
 
-def look(words, wait=12):
-    """The first thing that says exactly [words], or else something that contains them."""
+def look(words, wait=12, last=False):
+    """The first thing that says exactly [words], or else something that contains them. A sheet comes [last]."""
     def once():
-        seen = nodes()
+        seen = nodes()[::-1] if last else nodes()
         return next((n for n in seen if words in (n.text, n.desc)), None) \
             or next((n for n in seen if words in n.text or words in n.desc), None)
     return until(once, wait, .3)
@@ -18471,8 +18533,8 @@ def see(*words, wait=12):
     return until(once, wait, .2)
 
 
-def tap(words, wait=12):
-    n = look(words, wait)
+def tap(words, wait=12, last=False):
+    n = look(words, wait, last)
     if n is None:
         check(f"there is “{words}” to press", False, "; ".join((x.text or x.desc) for x in nodes() if x.text or x.desc)[:600])
         return False
@@ -18575,6 +18637,94 @@ def unlock():
         key("KEYCODE_SLEEP")
         time.sleep(1.5)
     return False
+
+
+# ------------------------------------------------- the room around the phone
+
+class Room:
+    """The light around the emulated phone, the hand that holds it and what its camera sees.
+
+    Everything goes through the emulator's own door, which only opens to those who can
+    read a file in its owner's folder.
+    """
+
+    def __init__(self):
+        self.door = socket.create_connection(("localhost", 5554), 10)
+        self.guard = threading.Lock()
+        self.left = b""
+        self.answer()
+        self.tell("auth " + (Path.home() / ".emulator_console_auth_token").read_text().strip())
+
+    def answer(self):
+        """Everything up to the line that says OK, or KO and why."""
+        while True:
+            m = re.search(rb"(?m)^(OK|KO.*?)\r?\n", self.left)
+            if m:
+                said, self.left = self.left[:m.end()], self.left[m.end():]
+                return said.decode("utf-8", "replace").strip()
+            more = self.door.recv(4096)
+            if not more:
+                raise ConnectionError("the emulator closed its door")
+            self.left += more
+
+    def tell(self, words):
+        with self.guard:
+            self.door.sendall((words + "\n").encode())
+            return self.answer()
+
+    def light(self, lux):
+        said = self.tell(f"sensor set light {lux}")
+        if not said.endswith("OK"):
+            check(f"the room can be {lux} lux bright", False, said)
+
+    def hang(self, name):
+        """Puts another picture in front of the camera."""
+        picture = Path(os.environ["ANDROID_HOME"]) / "emulator" / "resources" / name
+        said = self.tell(f"virtualscene-image wall {picture}")
+        check(f"{name} hangs in front of the camera", said.endswith("OK"), said)
+        time.sleep(1.5)
+
+    def move(self, how):
+        """While the block runs, somebody moves the phone: [how] gives its push after so many seconds."""
+        return Moving(self, how)
+
+
+class Moving:
+    def __init__(self, room, how):
+        self.room, self.how, self.going = room, how, True
+        self.hand = threading.Thread(target=self.run, daemon=True)
+
+    def run(self):
+        start = time.time()
+        step = 0
+        while self.going:
+            self.room.tell("sensor set acceleration %.3f:%.3f:%.3f" % self.how(step * .02))
+            step = max(step + 1, int((time.time() - start) / .02))
+            time.sleep(max(0.0, start + step * .02 - time.time()))
+        self.room.tell("sensor set acceleration 0:0.3:9.8")
+
+    def __enter__(self):
+        self.hand.start()
+
+    def __exit__(self, *_):
+        self.going = False
+        self.hand.join(5)
+
+
+def squats(t):
+    """Down forty centimetres and up again, then a short breath."""
+    u = t % 2.4
+    push = 0 if u > 1.8 else -.2 * (2 * math.pi / 1.8) ** 2 * math.cos(2 * math.pi * u / 1.8)
+    return 0, (9.8 + push) * .8, (9.8 + push) * .6
+
+
+def walk(t):
+    return .5 * math.sin(math.pi * 1.8 * t), 6, 7.75 + 2.6 * math.sin(2 * math.pi * 1.8 * t)
+
+
+def shakes(t):
+    w = 2 * math.pi * 2.5
+    return .07 * w * w * math.sin(w * t), 2, 9.5
 
 
 # --------------------------------------------------------------- getting up
@@ -18737,6 +18887,15 @@ def past():
     return days
 
 
+def allow():
+    """Everything an alarm needs, as if its owner had gone through the setup."""
+    for p in ("POST_NOTIFICATIONS", "CAMERA"):
+        sh(f"pm grant {APP} android.permission.{p}")
+    for op in ("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT", "SCHEDULE_EXACT_ALARM"):
+        sh(f"appops set {APP} {op} allow")
+    sh(f"dumpsys deviceidle whitelist +{APP}")
+
+
 def before():
     """The version people have now, with alarms in it."""
     check("the old version installs", "Success" in adb("install", old_apk, wait=180))
@@ -18761,11 +18920,7 @@ def before():
     subprocess.run(
         ["adb", "shell", f"run-as {APP} sh -c 'mkdir -p shared_prefs && cat > shared_prefs/jaago_store.xml'"],
         input=b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + ET.tostring(store), timeout=30, check=True)
-    for p in ("POST_NOTIFICATIONS", "CAMERA"):
-        sh(f"pm grant {APP} android.permission.{p}")
-    for op in ("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT", "SCHEDULE_EXACT_ALARM"):
-        sh(f"appops set {APP} {op} allow")
-    sh(f"dumpsys deviceidle whitelist +{APP}")
+    allow()
     sh(f"am start -W -n {APP}/.MainActivity")
     check("the old version shows its alarms", look("Polity", 20))
     shoot("old_version")
@@ -19137,9 +19292,271 @@ def health():
         check(f"no {what}", not reports, "\n".join(r.strip()[:1500] for r in reports[:3]))
 
 
+# ------------------------------------------------------------- the missions
+
+def fresh():
+    say("--- a phone with only the new version, and everything allowed")
+    check("it installs", "Success" in adb("install", new_apk, wait=180))
+    allow()
+    global room
+    room = Room()
+    say("the emulator's sensors: " + " ".join(room.tell("sensor status").split()))
+    say(room.tell("help virtualscene-image"))
+    room.light(212)
+    room.tell("sensor set acceleration 0:0.3:9.8")
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("Home", look("No alarm yet", 20))
+    sh(f"locksettings set-pin {PIN}")
+
+
+def take_away(*tiles):
+    for tile in tiles:
+        tap(tile)
+        tap("Take it away")
+        time.sleep(.5)
+
+
+def add(tile, *taps, picture=None):
+    """Sets one mission up and puts it on the alarm."""
+    tap(tile)
+    for words in taps:
+        tap(words)
+    if picture:
+        shoot(picture)
+    tap("Add it")
+    time.sleep(.5)
+
+
+def set_up_body():
+    say("--- five missions for the first morning")
+    tap("Wake me at 5:30")
+    tap("Mission")
+    shoot("twelve")
+    take_away("Maths")
+    check("an alarm without missions", look("One pull and it stops", 5))
+    tap("Light on")
+    check("the sheet feels the room", look("212 lux", 8))
+    check("and asks for less than that", look("At least 120 lux", 5))
+    shoot("set_light")
+    tap("Add it")
+    tap("Squats")
+    tap("Less")
+    tap("Less")
+    tap("Try it")
+    check("it can be tried in silence", look("Just trying, no noise", 8) and look("Do 5 squats", 3) and not noise())
+    shoot("try_squats")
+    tap("Stop trying")
+    check("the sheet is still as it was", look("5 squats", 5))
+    tap("Add it")
+    add("Memory", "Less", picture="set_memory")
+    add("Steps", "Less")
+    add("Shake", "Less", "Less")
+    tap("Quiz")
+    shoot("five")
+    check("five is the most", look("5 missions", 5) and not look("Add it", 1))
+    tap("Done")
+    check("the road to the sun", look("Awake", 5))
+    time.sleep(1)
+    shoot("set_alarm")
+    tap("Save")
+    check("the alarm is set", until(lambda: next_alarm() == morning(1, 5, 30), 8), next_alarm())
+    check("and ready", look("Ready", 10))
+    shoot("home")
+
+
+def tiles():
+    return [n.middle for n in nodes() if re.fullmatch(r"Tile \d+", n.desc)]
+
+
+def lit(places):
+    """Which tiles shine like the sun right now. A picture is faster than asking the screen reader."""
+    raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    w, h = struct.unpack("<II", raw[:8])
+    start = len(raw) - w * h * 4
+    found = []
+    for x, y in places:
+        i = start + 4 * (y * w + x)
+        r, g, b = raw[i:i + 3]
+        if r > 225 and 160 < g < 215 and 70 < b < 130:
+            found.append((x, y))
+    return found
+
+
+def memory(rounds, next_words):
+    """Looks at the tiles, waits until they are dark and taps the same ones."""
+    places = until(tiles, 15)
+    if not check("sixteen tiles", places and len(places) == 16, len(places or [])):
+        return
+
+    def steady():
+        one = lit(places)
+        return one if one and one == lit(places) else None
+
+    right = late = 0
+    while right + late < 12:
+        seen = until(steady, 7, .05)
+        if seen:
+            if right == 0:
+                shoot("tiles")
+            until(lambda: not lit(places), 12, .1)
+            time.sleep(.4)
+            for x, y in seen:
+                sh(f"input tap {x} {y}")
+            right += 1
+            if right >= rounds and see(*next_words, wait=4):
+                break
+        else:
+            # Too late for this look. A wrong tile, which does not shine when it is tapped, brings new ones.
+            late += 1
+            for place in places:
+                sh("input tap %d %d" % place)
+                time.sleep(.5)
+                if not lit([place]):
+                    break
+    check("the tiles are remembered", see(*next_words, wait=5), f"{right} rounds, {late} looked at too late")
+
+
+def first_morning():
+    say("--- the first morning: out of bed")
+    room.light(3)
+    lock()
+    if not rings(morning(1, 5, 30)):
+        return
+    pull_sun()
+    check("first the light", look("Switch on the light", 10))
+    room.light(48)
+    time.sleep(1.5)
+    shoot("light")
+    check("a little light is not enough", look("Switch on the light", 1))
+    with Film("film_light", 6):
+        room.light(300)
+        came = see("Do 5 squats", wait=20)
+    check("the lamp ends it", came)
+    time.sleep(1)
+    with room.move(squats):
+        time.sleep(6)
+        shoot("squats")
+        check("the phone counts five squats", see("Look closely", "Now tap", wait=60))
+    memory(2, ("Walk 20 steps",))
+    with room.move(walk):
+        time.sleep(5)
+        shoot("steps")
+        check("it counts twenty steps", see("Shake the phone", wait=60))
+    with room.move(shakes):
+        time.sleep(3)
+        shoot("shake")
+        check("it counts twenty shakes", see("Start the day", wait=60))
+    up("good_morning_body")
+    keep_log("the first morning")
+
+
+def questions():
+    """Every question of the app and its right answer."""
+    book = Path(__file__).resolve().parent.parent / "app/src/main/res/raw/questions.txt"
+    lines = [l.split(" | ") for l in book.read_text(encoding="utf-8").splitlines() if " | " in l and not l.startswith("#")]
+    return {l[0].strip(): [a.strip() for a in l[1:]] for l in lines}
+
+
+def set_up_head():
+    say("--- four others for the second morning")
+    check("the phone opens again", unlock())
+    room.light(212)
+    sh(f"am start -W -n {APP}/.MainActivity")
+    tap("Awake")
+    tap("Awake")
+    check("the five are still there", look("5 missions", 5))
+    take_away("Light on", "Squats", "Memory", "Steps", "Shake")
+    tap("Quiz")
+    time.sleep(.6)
+    shoot("set_quiz")
+    tap("Add it")
+    add("Targets", "Less")
+    tap("Photo spot")
+    check("the camera shows the place", look("Take the picture", 10))
+    time.sleep(3)
+    shoot("spot")
+    tap("Take the picture")
+    if check("the picture is taken", look("Got it", 20)):
+        tap("Washbasin, bathroom")
+        write_down("Kitchen table")
+        key("KEYCODE_ENTER")
+        time.sleep(1)
+        shoot("spot_taken")
+        tap("Use this picture")
+    add("Find it", "Water bottle", "Washbasin", "Fridge", picture="set_find")
+    shoot("four")
+    tap("Done")
+    tap("Save")
+    check("everything is ready for them", look("Ready", 10))
+    check("the alarm is set", until(lambda: next_alarm() == morning(2, 5, 30), 8), next_alarm())
+
+
+def quiz(count, next_words):
+    book = questions()
+
+    def asked():
+        return next((n.text for n in nodes() if n.text in book), None)
+
+    first = until(asked, 15)
+    if not check("there is a question", first, first or ""):
+        return
+    shoot("quiz")
+    tap(book[first][1])
+    # Why it is wrong stands there while the seconds run down. They change too often for the screen reader's helper.
+    shoot("quiz_wrong")
+    last = first
+    for i in range(count):
+        q = until(lambda: (lambda x: x if x and x != last else None)(asked()), 25)
+        if not check("the next question" if i else "a wrong answer brings another question", q, q or ""):
+            return
+        tap(book[q][0])
+        last = q
+    check("the quiz is done", see(*next_words, wait=12))
+
+
+def second_morning():
+    say("--- the second morning: questions, targets, a place and a thing")
+    # Somewhere else in the flat
+    room.hang("arise.png")
+    lock()
+    if not rings(morning(2, 5, 30)):
+        return
+    pull_sun()
+    quiz(2, ("two targets",))
+    time.sleep(1.5)
+    write_down("Polity, chapter 7")
+    key("KEYCODE_ENTER")
+    write_down("One answer on federalism")
+    shoot("targets")
+    tap("That’s my day")
+    check("now to the place", look("Go to the kitchen table", 12))
+    time.sleep(9)
+    shoot("not_the_place")
+    check("another place does not count", look("Go to the kitchen table", 2))
+    with Film("film_place", 10):
+        room.hang("cup.png")
+        came = see("Find a cup", "Start the day", wait=45)
+    check("the place is known again", came)
+    if came == "Find a cup":
+        shoot("find")
+    check("the cup is found", see("Start the day", wait=60))
+    up("good_morning_head", button=False)
+    check("the phone opens again", unlock())
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("the targets stay in sight", look("Polity, chapter 7", 15))
+    shoot("home_targets")
+    tap("Polity, chapter 7")
+    tap("Polity, chapter 7", last=True)
+    shoot("ticked")
+    key("KEYCODE_BACK")
+    check("one is done", look("1 of 2 done", 5))
+    keep_log("the second morning")
+
+
 STORIES = {
     "nights": (before, update, evening, first_night, second_night, health),
     "days": (before, update, pages, every_day, without_camera, new_phone, health),
+    "missions": (fresh, set_up_body, first_morning, set_up_head, second_morning, health),
 }
 
 
@@ -19440,7 +19857,8 @@ jobs:
           retention-days: 14
 
   # The finished file on a real Android 15: over the old version, on a locked
-  # screen, after a restart that nobody has unlocked yet, and page by page.
+  # screen, after a restart that nobody has unlocked yet, page by page, and with
+  # somebody who walks, shakes the phone and switches on the light.
   phone:
     needs: build
     runs-on: ubuntu-latest
@@ -19448,7 +19866,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        story: [nights, days]
+        story: [nights, days, missions]
 
     steps:
       - name: Checkout
@@ -19472,7 +19890,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Install Android 15 and hang a barcode in front of its camera
+      - name: Install Android 15 and hang a picture in front of its camera
         run: |
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
@@ -19487,8 +19905,10 @@ jobs:
           printf 'hw.ramSize=4096\nhw.cpu.ncore=4\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           pip install --quiet --user --break-system-packages pillow
           scene="$ANDROID_HOME/emulator/resources"
-          python3 alarm-app/phone/make_poster.py "$scene/arise.png"
-          printf '\nposter arise\nsize 1.45 1.45\nposition 0.05 -0.15 -1.4\nrotation -13 0 0\ndefault arise.png\n' >> "$scene/Toren1BD.posters"
+          python3 alarm-app/phone/make_poster.py "$scene"
+          # The poster of the wall is the one that can be changed while the phone runs.
+          printf 'poster wall\nsize 1.45 1.45\nposition 0.05 -0.15 -1.4\nrotation -13 0 0\ndefault %s.png\n' \
+            ${{ matrix.story == 'missions' && 'cup' || 'arise' }} > "$scene/Toren1BD.posters"
           cat "$scene/Toren1BD.posters"
 
       - name: Switch the phone on

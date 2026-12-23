@@ -53,8 +53,17 @@ class WalkTest : Studio("walk") {
 
     private fun sees(words: String) = rule.onAllNodesWithText(words, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
 
+    /** The sensor's clock only ever runs forward, whatever the hand does next. */
+    private var clock = 0.0
+
     private fun move(pushes: Sequence<Push>) {
-        pushes.forEach { assertTrue(feel.hand.tryEmit(it)) }
+        val from = clock
+        var first = Double.NaN
+        for (p in pushes) {
+            if (first.isNaN()) first = p.at
+            clock = from + p.at - first + .02
+            assertTrue(feel.hand.tryEmit(Push(clock, p.x, p.y, p.z)))
+        }
         pass(100)
     }
 
@@ -122,11 +131,11 @@ class WalkTest : Studio("walk") {
         begin(ChallengeSpec.Targets(2))
         rule.onNodeWithContentDescription("Target 1").performTextInput("Polity, chapter 7")
         pass(200)
-        assertTrue(sees("Write 1 target more"))
+        assertTrue(sees("Write 1 more"))
         // The same again is no second target.
         rule.onNodeWithContentDescription("Target 2").performTextInput("Polity, chapter 7")
         pass(200)
-        key("Write 1 target more")
+        key("Write 1 more")
         assertEquals(Phase.MISSIONS, s.phase)
         rule.onNodeWithContentDescription("Target 2").performTextInput(" and 8")
         pass(200)

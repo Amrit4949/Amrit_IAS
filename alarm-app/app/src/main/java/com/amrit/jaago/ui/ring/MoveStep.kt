@@ -81,7 +81,7 @@ internal fun MoveStep(spec: ChallengeSpec, s: RingSession, loud: Boolean, onTouc
             loud -> "Loud again. Go on and it gets quieter."
             spec is ChallengeSpec.Steps -> "Take the phone with you.\nIt begins to count at the fourth step."
             spec is ChallengeSpec.Shake -> "Hard, there and back.\nHold on tight."
-            else -> "Hold the phone in front of you with both hands.\nGo down, then push yourself up."
+            else -> "Hold the phone in front of you.\nGo down, then push yourself up."
         },
         alert = loud && !done
     ) {

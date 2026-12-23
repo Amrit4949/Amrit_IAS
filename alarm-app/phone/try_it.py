@@ -12,17 +12,25 @@ it on an Android 15 emulator:
   days    Every page of the shrunk release build, a new alarm, the ten-second test, a
           nap, a morning without leave to use the camera, and the first start on a phone
           that has never seen the app.
+  missions  Nine missions are put on an alarm by hand and done on two mornings, above
+          the lock screen: the room gets bright, the phone is shaken, walked with and
+          taken through squats, and its camera sees a cup and a place it knows.
 
-Usage: python3 try_it.py nights|days NEW.apk OLD.apk OUT_FOLDER   (an emulator must be
-running, started with -timezone Asia/Kolkata and with the poster of make_poster.py in
-front of its camera, see .github/workflows/alarm-apk.yml)
+Usage: python3 try_it.py nights|days|missions NEW.apk OLD.apk OUT_FOLDER   (an emulator
+must be running, started with -timezone Asia/Kolkata and with a poster of make_poster.py
+in front of its camera, see .github/workflows/alarm-apk.yml)
 """
 import contextlib
 import datetime
 import json
+import math
+import os
 import re
+import socket
+import struct
 import subprocess
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -165,10 +173,10 @@ def nodes():
         return []
 
 
-def look(words, wait=12):
-    """The first thing that says exactly [words], or else something that contains them."""
+def look(words, wait=12, last=False):
+    """The first thing that says exactly [words], or else something that contains them. A sheet comes [last]."""
     def once():
-        seen = nodes()
+        seen = nodes()[::-1] if last else nodes()
         return next((n for n in seen if words in (n.text, n.desc)), None) \
             or next((n for n in seen if words in n.text or words in n.desc), None)
     return until(once, wait, .3)
@@ -182,8 +190,8 @@ def see(*words, wait=12):
     return until(once, wait, .2)
 
 
-def tap(words, wait=12):
-    n = look(words, wait)
+def tap(words, wait=12, last=False):
+    n = look(words, wait, last)
     if n is None:
         check(f"there is “{words}” to press", False, "; ".join((x.text or x.desc) for x in nodes() if x.text or x.desc)[:600])
         return False
@@ -286,6 +294,94 @@ def unlock():
         key("KEYCODE_SLEEP")
         time.sleep(1.5)
     return False
+
+
+# ------------------------------------------------- the room around the phone
+
+class Room:
+    """The light around the emulated phone, the hand that holds it and what its camera sees.
+
+    Everything goes through the emulator's own door, which only opens to those who can
+    read a file in its owner's folder.
+    """
+
+    def __init__(self):
+        self.door = socket.create_connection(("localhost", 5554), 10)
+        self.guard = threading.Lock()
+        self.left = b""
+        self.answer()
+        self.tell("auth " + (Path.home() / ".emulator_console_auth_token").read_text().strip())
+
+    def answer(self):
+        """Everything up to the line that says OK, or KO and why."""
+        while True:
+            m = re.search(rb"(?m)^(OK|KO.*?)\r?\n", self.left)
+            if m:
+                said, self.left = self.left[:m.end()], self.left[m.end():]
+                return said.decode("utf-8", "replace").strip()
+            more = self.door.recv(4096)
+            if not more:
+                raise ConnectionError("the emulator closed its door")
+            self.left += more
+
+    def tell(self, words):
+        with self.guard:
+            self.door.sendall((words + "\n").encode())
+            return self.answer()
+
+    def light(self, lux):
+        said = self.tell(f"sensor set light {lux}")
+        if not said.endswith("OK"):
+            check(f"the room can be {lux} lux bright", False, said)
+
+    def hang(self, name):
+        """Puts another picture in front of the camera."""
+        picture = Path(os.environ["ANDROID_HOME"]) / "emulator" / "resources" / name
+        said = self.tell(f"virtualscene-image wall {picture}")
+        check(f"{name} hangs in front of the camera", said.endswith("OK"), said)
+        time.sleep(1.5)
+
+    def move(self, how):
+        """While the block runs, somebody moves the phone: [how] gives its push after so many seconds."""
+        return Moving(self, how)
+
+
+class Moving:
+    def __init__(self, room, how):
+        self.room, self.how, self.going = room, how, True
+        self.hand = threading.Thread(target=self.run, daemon=True)
+
+    def run(self):
+        start = time.time()
+        step = 0
+        while self.going:
+            self.room.tell("sensor set acceleration %.3f:%.3f:%.3f" % self.how(step * .02))
+            step = max(step + 1, int((time.time() - start) / .02))
+            time.sleep(max(0.0, start + step * .02 - time.time()))
+        self.room.tell("sensor set acceleration 0:0.3:9.8")
+
+    def __enter__(self):
+        self.hand.start()
+
+    def __exit__(self, *_):
+        self.going = False
+        self.hand.join(5)
+
+
+def squats(t):
+    """Down forty centimetres and up again, then a short breath."""
+    u = t % 2.4
+    push = 0 if u > 1.8 else -.2 * (2 * math.pi / 1.8) ** 2 * math.cos(2 * math.pi * u / 1.8)
+    return 0, (9.8 + push) * .8, (9.8 + push) * .6
+
+
+def walk(t):
+    return .5 * math.sin(math.pi * 1.8 * t), 6, 7.75 + 2.6 * math.sin(2 * math.pi * 1.8 * t)
+
+
+def shakes(t):
+    w = 2 * math.pi * 2.5
+    return .07 * w * w * math.sin(w * t), 2, 9.5
 
 
 # --------------------------------------------------------------- getting up
@@ -448,6 +544,15 @@ def past():
     return days
 
 
+def allow():
+    """Everything an alarm needs, as if its owner had gone through the setup."""
+    for p in ("POST_NOTIFICATIONS", "CAMERA"):
+        sh(f"pm grant {APP} android.permission.{p}")
+    for op in ("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT", "SCHEDULE_EXACT_ALARM"):
+        sh(f"appops set {APP} {op} allow")
+    sh(f"dumpsys deviceidle whitelist +{APP}")
+
+
 def before():
     """The version people have now, with alarms in it."""
     check("the old version installs", "Success" in adb("install", old_apk, wait=180))
@@ -472,11 +577,7 @@ def before():
     subprocess.run(
         ["adb", "shell", f"run-as {APP} sh -c 'mkdir -p shared_prefs && cat > shared_prefs/jaago_store.xml'"],
         input=b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + ET.tostring(store), timeout=30, check=True)
-    for p in ("POST_NOTIFICATIONS", "CAMERA"):
-        sh(f"pm grant {APP} android.permission.{p}")
-    for op in ("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT", "SCHEDULE_EXACT_ALARM"):
-        sh(f"appops set {APP} {op} allow")
-    sh(f"dumpsys deviceidle whitelist +{APP}")
+    allow()
     sh(f"am start -W -n {APP}/.MainActivity")
     check("the old version shows its alarms", look("Polity", 20))
     shoot("old_version")
@@ -848,9 +949,271 @@ def health():
         check(f"no {what}", not reports, "\n".join(r.strip()[:1500] for r in reports[:3]))
 
 
+# ------------------------------------------------------------- the missions
+
+def fresh():
+    say("--- a phone with only the new version, and everything allowed")
+    check("it installs", "Success" in adb("install", new_apk, wait=180))
+    allow()
+    global room
+    room = Room()
+    say("the emulator's sensors: " + " ".join(room.tell("sensor status").split()))
+    say(room.tell("help virtualscene-image"))
+    room.light(212)
+    room.tell("sensor set acceleration 0:0.3:9.8")
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("Home", look("No alarm yet", 20))
+    sh(f"locksettings set-pin {PIN}")
+
+
+def take_away(*tiles):
+    for tile in tiles:
+        tap(tile)
+        tap("Take it away")
+        time.sleep(.5)
+
+
+def add(tile, *taps, picture=None):
+    """Sets one mission up and puts it on the alarm."""
+    tap(tile)
+    for words in taps:
+        tap(words)
+    if picture:
+        shoot(picture)
+    tap("Add it")
+    time.sleep(.5)
+
+
+def set_up_body():
+    say("--- five missions for the first morning")
+    tap("Wake me at 5:30")
+    tap("Mission")
+    shoot("twelve")
+    take_away("Maths")
+    check("an alarm without missions", look("One pull and it stops", 5))
+    tap("Light on")
+    check("the sheet feels the room", look("212 lux", 8))
+    check("and asks for less than that", look("At least 120 lux", 5))
+    shoot("set_light")
+    tap("Add it")
+    tap("Squats")
+    tap("Less")
+    tap("Less")
+    tap("Try it")
+    check("it can be tried in silence", look("Just trying, no noise", 8) and look("Do 5 squats", 3) and not noise())
+    shoot("try_squats")
+    tap("Stop trying")
+    check("the sheet is still as it was", look("5 squats", 5))
+    tap("Add it")
+    add("Memory", "Less", picture="set_memory")
+    add("Steps", "Less")
+    add("Shake", "Less", "Less")
+    tap("Quiz")
+    shoot("five")
+    check("five is the most", look("5 missions", 5) and not look("Add it", 1))
+    tap("Done")
+    check("the road to the sun", look("Awake", 5))
+    time.sleep(1)
+    shoot("set_alarm")
+    tap("Save")
+    check("the alarm is set", until(lambda: next_alarm() == morning(1, 5, 30), 8), next_alarm())
+    check("and ready", look("Ready", 10))
+    shoot("home")
+
+
+def tiles():
+    return [n.middle for n in nodes() if re.fullmatch(r"Tile \d+", n.desc)]
+
+
+def lit(places):
+    """Which tiles shine like the sun right now. A picture is faster than asking the screen reader."""
+    raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    w, h = struct.unpack("<II", raw[:8])
+    start = len(raw) - w * h * 4
+    found = []
+    for x, y in places:
+        i = start + 4 * (y * w + x)
+        r, g, b = raw[i:i + 3]
+        if r > 225 and 160 < g < 215 and 70 < b < 130:
+            found.append((x, y))
+    return found
+
+
+def memory(rounds, next_words):
+    """Looks at the tiles, waits until they are dark and taps the same ones."""
+    places = until(tiles, 15)
+    if not check("sixteen tiles", places and len(places) == 16, len(places or [])):
+        return
+
+    def steady():
+        one = lit(places)
+        return one if one and one == lit(places) else None
+
+    right = late = 0
+    while right + late < 12:
+        seen = until(steady, 7, .05)
+        if seen:
+            if right == 0:
+                shoot("tiles")
+            until(lambda: not lit(places), 12, .1)
+            time.sleep(.4)
+            for x, y in seen:
+                sh(f"input tap {x} {y}")
+            right += 1
+            if right >= rounds and see(*next_words, wait=4):
+                break
+        else:
+            # Too late for this look. A wrong tile, which does not shine when it is tapped, brings new ones.
+            late += 1
+            for place in places:
+                sh("input tap %d %d" % place)
+                time.sleep(.5)
+                if not lit([place]):
+                    break
+    check("the tiles are remembered", see(*next_words, wait=5), f"{right} rounds, {late} looked at too late")
+
+
+def first_morning():
+    say("--- the first morning: out of bed")
+    room.light(3)
+    lock()
+    if not rings(morning(1, 5, 30)):
+        return
+    pull_sun()
+    check("first the light", look("Switch on the light", 10))
+    room.light(48)
+    time.sleep(1.5)
+    shoot("light")
+    check("a little light is not enough", look("Switch on the light", 1))
+    with Film("film_light", 6):
+        room.light(300)
+        came = see("Do 5 squats", wait=20)
+    check("the lamp ends it", came)
+    time.sleep(1)
+    with room.move(squats):
+        time.sleep(6)
+        shoot("squats")
+        check("the phone counts five squats", see("Look closely", "Now tap", wait=60))
+    memory(2, ("Walk 20 steps",))
+    with room.move(walk):
+        time.sleep(5)
+        shoot("steps")
+        check("it counts twenty steps", see("Shake the phone", wait=60))
+    with room.move(shakes):
+        time.sleep(3)
+        shoot("shake")
+        check("it counts twenty shakes", see("Start the day", wait=60))
+    up("good_morning_body")
+    keep_log("the first morning")
+
+
+def questions():
+    """Every question of the app and its right answer."""
+    book = Path(__file__).resolve().parent.parent / "app/src/main/res/raw/questions.txt"
+    lines = [l.split(" | ") for l in book.read_text(encoding="utf-8").splitlines() if " | " in l and not l.startswith("#")]
+    return {l[0].strip(): [a.strip() for a in l[1:]] for l in lines}
+
+
+def set_up_head():
+    say("--- four others for the second morning")
+    check("the phone opens again", unlock())
+    room.light(212)
+    sh(f"am start -W -n {APP}/.MainActivity")
+    tap("Awake")
+    tap("Awake")
+    check("the five are still there", look("5 missions", 5))
+    take_away("Light on", "Squats", "Memory", "Steps", "Shake")
+    tap("Quiz")
+    time.sleep(.6)
+    shoot("set_quiz")
+    tap("Add it")
+    add("Targets", "Less")
+    tap("Photo spot")
+    check("the camera shows the place", look("Take the picture", 10))
+    time.sleep(3)
+    shoot("spot")
+    tap("Take the picture")
+    if check("the picture is taken", look("Got it", 20)):
+        tap("Washbasin, bathroom")
+        write_down("Kitchen table")
+        key("KEYCODE_ENTER")
+        time.sleep(1)
+        shoot("spot_taken")
+        tap("Use this picture")
+    add("Find it", "Water bottle", "Washbasin", "Fridge", picture="set_find")
+    shoot("four")
+    tap("Done")
+    tap("Save")
+    check("everything is ready for them", look("Ready", 10))
+    check("the alarm is set", until(lambda: next_alarm() == morning(2, 5, 30), 8), next_alarm())
+
+
+def quiz(count, next_words):
+    book = questions()
+
+    def asked():
+        return next((n.text for n in nodes() if n.text in book), None)
+
+    first = until(asked, 15)
+    if not check("there is a question", first, first or ""):
+        return
+    shoot("quiz")
+    tap(book[first][1])
+    # Why it is wrong stands there while the seconds run down. They change too often for the screen reader's helper.
+    shoot("quiz_wrong")
+    last = first
+    for i in range(count):
+        q = until(lambda: (lambda x: x if x and x != last else None)(asked()), 25)
+        if not check("the next question" if i else "a wrong answer brings another question", q, q or ""):
+            return
+        tap(book[q][0])
+        last = q
+    check("the quiz is done", see(*next_words, wait=12))
+
+
+def second_morning():
+    say("--- the second morning: questions, targets, a place and a thing")
+    # Somewhere else in the flat
+    room.hang("arise.png")
+    lock()
+    if not rings(morning(2, 5, 30)):
+        return
+    pull_sun()
+    quiz(2, ("two targets",))
+    time.sleep(1.5)
+    write_down("Polity, chapter 7")
+    key("KEYCODE_ENTER")
+    write_down("One answer on federalism")
+    shoot("targets")
+    tap("That’s my day")
+    check("now to the place", look("Go to the kitchen table", 12))
+    time.sleep(9)
+    shoot("not_the_place")
+    check("another place does not count", look("Go to the kitchen table", 2))
+    with Film("film_place", 10):
+        room.hang("cup.png")
+        came = see("Find a cup", "Start the day", wait=45)
+    check("the place is known again", came)
+    if came == "Find a cup":
+        shoot("find")
+    check("the cup is found", see("Start the day", wait=60))
+    up("good_morning_head", button=False)
+    check("the phone opens again", unlock())
+    sh(f"am start -W -n {APP}/.MainActivity")
+    check("the targets stay in sight", look("Polity, chapter 7", 15))
+    shoot("home_targets")
+    tap("Polity, chapter 7")
+    tap("Polity, chapter 7", last=True)
+    shoot("ticked")
+    key("KEYCODE_BACK")
+    check("one is done", look("1 of 2 done", 5))
+    keep_log("the second morning")
+
+
 STORIES = {
     "nights": (before, update, evening, first_night, second_night, health),
     "days": (before, update, pages, every_day, without_camera, new_phone, health),
+    "missions": (fresh, set_up_body, first_morning, set_up_head, second_morning, health),
 }
 
 

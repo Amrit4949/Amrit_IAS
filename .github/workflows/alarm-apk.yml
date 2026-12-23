@@ -105,7 +105,8 @@ jobs:
           retention-days: 14
 
   # The finished file on a real Android 15: over the old version, on a locked
-  # screen, after a restart that nobody has unlocked yet, and page by page.
+  # screen, after a restart that nobody has unlocked yet, page by page, and with
+  # somebody who walks, shakes the phone and switches on the light.
   phone:
     needs: build
     runs-on: ubuntu-latest
@@ -113,7 +114,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        story: [nights, days]
+        story: [nights, days, missions]
 
     steps:
       - name: Checkout
@@ -137,7 +138,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Install Android 15 and hang a barcode in front of its camera
+      - name: Install Android 15 and hang a picture in front of its camera
         run: |
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
@@ -152,8 +153,10 @@ jobs:
           printf 'hw.ramSize=4096\nhw.cpu.ncore=4\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           pip install --quiet --user --break-system-packages pillow
           scene="$ANDROID_HOME/emulator/resources"
-          python3 alarm-app/phone/make_poster.py "$scene/arise.png"
-          printf '\nposter arise\nsize 1.45 1.45\nposition 0.05 -0.15 -1.4\nrotation -13 0 0\ndefault arise.png\n' >> "$scene/Toren1BD.posters"
+          python3 alarm-app/phone/make_poster.py "$scene"
+          # The poster of the wall is the one that can be changed while the phone runs.
+          printf 'poster wall\nsize 1.45 1.45\nposition 0.05 -0.15 -1.4\nrotation -13 0 0\ndefault %s.png\n' \
+            ${{ matrix.story == 'missions' && 'cup' || 'arise' }} > "$scene/Toren1BD.posters"
           cat "$scene/Toren1BD.posters"
 
       - name: Switch the phone on

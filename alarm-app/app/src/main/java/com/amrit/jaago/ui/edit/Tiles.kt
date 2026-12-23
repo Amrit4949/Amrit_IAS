@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.ui.kit.Hue
@@ -82,22 +83,23 @@ enum class Kind(val label: String, val card: Color) {
 
 /** A mission as a small poster. [places] are its turns in the morning, first is 1. */
 @Composable
-fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, height: Dp = 92.dp, onClick: () -> Unit) {
     val context = LocalContext.current
     val measurer = rememberTextMeasurer()
     val numerals = remember { Numerals(context.applicationContext) }
     Column(modifier.tap(if (places.isEmpty()) "Add ${kind.label}" else "Change ${kind.label}", onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().height(92.dp)) {
+        Box(Modifier.fillMaxWidth().height(height)) {
             Canvas(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))) {
-                // The art is drawn on a card of 104 by 92 and fills the tile.
-                val k = maxOf(size.width / 104f, size.height / 92f)
+                // The art is drawn on a card of 104 by 92 and stands whole in the middle of the tile.
+                val k = minOf(size.width / 104f, size.height / 92f)
                 val x0 = (size.width - 104 * k) / 2
+                val y0 = (size.height - 92 * k) / 2
                 drawRect(kind.card)
-                withTransform({ translate(x0, 0f); scale(k, k, Offset.Zero) }) { shapes(kind) }
+                withTransform({ translate(x0, y0); scale(k, k, Offset.Zero) }) { shapes(kind) }
                 if (kind == Kind.MATHS) drawIntoCanvas {
-                    numerals.draw(it.nativeCanvas, "7×8", x0 + 9 * k, 62 * k, 45 * k, 86 * k, 700, null, color = 0xFFFFD79A.toInt())
+                    numerals.draw(it.nativeCanvas, "7×8", x0 + 9 * k, y0 + 62 * k, 45 * k, 86 * k, 700, null, color = 0xFFFFD79A.toInt())
                 }
-                letters(kind, measurer, x0, k)
+                letters(kind, measurer, x0, y0, k)
             }
             if (places.isNotEmpty()) Box(
                 Modifier.align(Alignment.TopEnd).padding(6.dp).height(25.dp).widthIn(min = 25.dp)
@@ -243,11 +245,11 @@ private fun DrawScope.shapes(kind: Kind) {
     }
 }
 
-private fun DrawScope.letters(kind: Kind, m: TextMeasurer, x0: Float, k: Float) {
+private fun DrawScope.letters(kind: Kind, m: TextMeasurer, x0: Float, y0: Float, k: Float) {
     /** Text in units of the card, whatever the tile's real size and the phone's text size are. */
     fun words(text: String, x: Float, baseline: Float, size: Double, weight: Int, color: Color, anchor: Float = 0f) {
         val laid = m.measure(text, Type.of(size * k / density / fontScale, weight, 1.2, 0.0))
-        drawText(laid, color, Offset(x0 + x * k - laid.size.width * anchor, baseline * k - laid.firstBaseline))
+        drawText(laid, color, Offset(x0 + x * k - laid.size.width * anchor, y0 + baseline * k - laid.firstBaseline))
     }
     val ink = Color(0xFF14252E)
     when (kind) {

@@ -89,7 +89,7 @@ fun SpotPage(app: AppState, taken: Bitmap? = null) {
     Box(Modifier.fillMaxSize().background(Hue.Ground)) {
         SquareLens(
             title = "Take its picture",
-            sub = "A place far from your bed.\nIn the morning you have to stand there again.",
+            sub = "A place far from your bed.\nIn the morning you stand there again.",
             mood = if (picture == null) ScanMood.LOOKING else ScanMood.FOUND,
             aim = Aim.Mark(null),
             why = "to take the picture",
@@ -113,7 +113,7 @@ fun SpotPage(app: AppState, taken: Bitmap? = null) {
             beside = { Box(Modifier.fillMaxWidth().padding(start = 72.dp), contentAlignment = Alignment.Center) { Shutter { pressed.set(true) } } }
         ) {
             Text(
-                "Washbasin, stove, balcony door: things that stay.",
+                "Washbasin, stove, balcony door:\nthings that stay.",
                 style = Type.of(15.0, 520, 1.3, align = TextAlign.Center), color = Hue.Snow70
             )
         }

@@ -118,6 +118,8 @@ val PAGES: Map<String, Shot> = linkedMapOf(
         targets(*DAY, done = 1)
         home(9, 40)
         shoot()
+        // On a short phone the row lies below the bar.
+        scrollDown()
         press("One answer on federalism")
         shoot("open")
         // One tap ticks it off, a last one and the day is done.

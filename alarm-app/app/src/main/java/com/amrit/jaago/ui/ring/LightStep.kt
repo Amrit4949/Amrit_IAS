@@ -42,8 +42,8 @@ internal fun LightStep(
     val instead = s.moveInstead(senses) is ChallengeSpec.Squats
     GaugePage(
         share = share,
-        big = minOf(lux.roundToInt(), spec.lux).toString(),
-        small = "of ${spec.lux} lux",
+        big = minOf(lux.roundToInt(), if (bright) 999 else spec.lux).toString(),
+        small = if (bright) "lux" else "of ${spec.lux} lux",
         done = done,
         title = if (done) "The light is on" else if (bright) "It is bright already" else "Switch on the light",
         sub = when {

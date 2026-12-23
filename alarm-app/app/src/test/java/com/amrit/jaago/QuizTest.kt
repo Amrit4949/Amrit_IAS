@@ -9,10 +9,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.random.Random
 
 /** The questions themselves, and which of them comes when. */
+@RunWith(RobolectricTestRunner::class)
 class QuizTest {
 
     private val lines = File("src/main/res/raw/questions.txt").readLines()

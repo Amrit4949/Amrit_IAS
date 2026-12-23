@@ -81,7 +81,7 @@ internal fun SunGauge(share: Float, big: String, small: String, done: Boolean, m
         t
     }
     val burst = remember { Animatable(if (done && still) 1f else 0f) }
-    LaunchedEffect(done) { if (done && !still) burst.animateTo(1f, spring(.5f, 260f)) }
+    LaunchedEffect(done) { if (done) if (still) burst.snapTo(1f) else burst.animateTo(1f, spring(.5f, 260f)) }
     val number = remember(big) { measurer.measure(big, Type.of(78.0, 640, 1.0, -.04), maxLines = 1, softWrap = false) }
     val words = remember(small) { measurer.measure(small, Type.of(16.0, 600, 1.0), maxLines = 1, softWrap = false) }
 

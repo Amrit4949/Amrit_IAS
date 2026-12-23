@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.model.AlarmStore
@@ -112,27 +113,35 @@ internal fun TargetsStep(
         if (keyboardClosed(view) && left > 0) stuck = true
     }
 
+    // On a short phone the keyboard leaves room for the lines and little else.
+    val short = page.height < 700.dp
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(
-            Modifier.weight(1f).fillMaxWidth().padding(top = 98.dp + page.top).verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = if (page.height < 700.dp) 4.dp else 18.dp, bottom = 10.dp)
+            Modifier.weight(1f).fillMaxWidth().padding(top = (if (short) 90.dp else 98.dp) + page.top, bottom = 8.dp)
+                .verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = if (short) 2.dp else 18.dp)
         ) {
-            Text(
-                if (spec.count == 1) "What is today’s target?" else "Your ${if (spec.count == 2) "two" else "three"} targets for today",
-                Modifier.padding(horizontal = 4.dp), style = Type.of(25.0, 660, 1.15, -.028), color = Hue.Snow
-            )
-            Spacer(Modifier.height(5.dp))
+            val again = "Loud again. Go on and it gets quieter"
             val sub by animateColorAsState(if (loud) Hue.Rose else Hue.Snow70, label = "sub")
             Text(
-                if (loud) "Loud again. Go on and it gets quieter" else "You see them again all day.",
-                Modifier.padding(horizontal = 4.dp).semantics { if (loud) liveRegion = LiveRegionMode.Assertive },
-                style = Type.of(15.0, 540, 1.3), color = sub
+                if (short && loud) again
+                else if (spec.count == 1) "What is today’s target?"
+                else "Today’s ${if (spec.count == 2) "two" else "three"} targets",
+                Modifier.padding(horizontal = 4.dp), style = if (short) Type.of(19.0, 660, 1.15, -.02) else Type.of(25.0, 660, 1.15, -.028),
+                color = if (short && loud) Hue.Rose else Hue.Snow, maxLines = if (short) 1 else 2
             )
-            Spacer(Modifier.height(14.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (short) Spacer(Modifier.height(7.dp)) else {
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    if (loud) again else if (spec.count == 1) "You see it again all day." else "You see them again all day.",
+                    Modifier.padding(horizontal = 4.dp).semantics { if (loud) liveRegion = LiveRegionMode.Assertive },
+                    style = Type.of(15.0, 540, 1.3), color = sub
+                )
+                Spacer(Modifier.height(14.dp))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 8.dp)) {
                 texts.forEachIndexed { i, text ->
                     Line(
-                        i, text, good[i], Modifier.focusRequester(focus[i]),
+                        i, text, good[i], if (short) 44.dp else 56.dp, Modifier.focusRequester(focus[i]),
                         last = i == texts.lastIndex, onNext = { if (i == texts.lastIndex) finish() else open(i + 1) }
                     ) { onTouch(); texts[i] = it.take(60) }
                 }
@@ -146,16 +155,16 @@ internal fun TargetsStep(
         // Straight above the keyboard, or at the foot of the screen without one.
         val closed = WindowInsets.ime.getBottom(LocalDensity.current) == 0
         BigButton(
-            if (left == 0) "That’s my day" else "Write $left ${Say.many(left, "target")}${if (left == spec.count) "" else " more"}",
-            Modifier.padding(start = 20.dp, end = 20.dp, bottom = if (closed) page.bottom + 6.dp else 10.dp),
-            enabled = left == 0, height = if (closed) 60.dp else 54.dp
+            if (left == 0) "That’s my day" else if (left < spec.count) "Write $left more" else "Write $left ${Say.many(left, "target")}",
+            Modifier.padding(start = 20.dp, end = 20.dp, bottom = if (closed) page.bottom + 6.dp else if (short) 8.dp else 10.dp),
+            enabled = left == 0, height = if (closed) 60.dp else if (short) 48.dp else 54.dp
         ) { finish() }
     }
 }
 
 @Composable
 private fun Line(
-    index: Int, text: String, good: Boolean, modifier: Modifier, last: Boolean, onNext: () -> Unit, onChange: (String) -> Unit
+    index: Int, text: String, good: Boolean, tall: Dp, modifier: Modifier, last: Boolean, onNext: () -> Unit, onChange: (String) -> Unit
 ) {
     val back by animateColorAsState(if (good) Hue.Leaf else Hue.High, label = "number")
     BasicTextField(
@@ -169,7 +178,8 @@ private fun Line(
         cursorBrush = SolidColor(Hue.Sun),
         decorationBox = { inner ->
             Row(
-                Modifier.fillMaxWidth().height(56.dp).background(Hue.Raised, RoundedCornerShape(20.dp)).padding(start = 13.dp, end = 16.dp),
+                Modifier.fillMaxWidth().height(tall).background(Hue.Raised, RoundedCornerShape(if (tall < 50.dp) 17.dp else 20.dp))
+                    .padding(start = if (tall < 50.dp) 9.dp else 13.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(30.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {

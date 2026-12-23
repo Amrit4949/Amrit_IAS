@@ -154,8 +154,10 @@ internal fun SquareLens(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val ink by animateColorAsState(if (alert) Hue.Rose else Hue.Snow70, label = "sub")
-            Text(title, style = Type.of(if (title.length > 20) 24.0 else 30.0, 660, 1.12, -.03, align = TextAlign.Center), color = Hue.Snow, maxLines = 2)
-            Spacer(Modifier.height(6.dp))
+            // A short phone has room for two lines below it only if it is smaller.
+            val size = if (title.length > 20) 24.0 else if (page.height < 700.dp) 26.0 else 30.0
+            Text(title, style = Type.of(size, 660, 1.12, -.03, align = TextAlign.Center), color = Hue.Snow, maxLines = 2)
+            Spacer(Modifier.height(if (page.height < 700.dp) 3.dp else 6.dp))
             Text(sub, style = Type.of(15.0, 500, 1.35, align = TextAlign.Center), color = ink)
         }
         if (lens.sees) {
@@ -167,7 +169,7 @@ internal fun SquareLens(
                 WindowFrame(mood, aim, Modifier.fillMaxSize())
             }
             Row(
-                Modifier.align(Alignment.TopCenter).padding(top = top + side + 18.dp).width(side).height(under),
+                Modifier.align(Alignment.TopCenter).padding(top = top + side + 18.dp).width(312.dp).height(under),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { beside?.invoke() }
