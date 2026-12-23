@@ -16,10 +16,35 @@ enum class SoundProfile(
     STAB("stab", "Pulse stab", "Hard pulses, right in the ear."),
     KLAXON("klaxon", "Klaxon", "A two-note factory horn."),
     AIRHORN("airhorn", "Air horn", "A fat blast, like at a stadium."),
+    DEEP("deep", "Deep 520 Hz siren", "A low tone tuned for deep sleep."),
     SYSTEM("system", "The phone’s own tone", "Your usual ringtone. Merciful.");
 
     companion object {
         fun from(id: String?): SoundProfile = values().firstOrNull { it.id == id } ?: SCREECH
+    }
+}
+
+/** The gentle sound that plays for the first minute before the siren. */
+enum class GentleSound(val id: String, val title: String, val blurb: String) {
+    BELLS("bells", "Temple bells", "A slow bell at dawn, with the echo of a stone temple."),
+    TANPURA("tanpura", "Tanpura drone", "The drone of a tanpura: calm, steady, and rising."),
+    RAGA("raga", "Raga Bhairav", "Flute and tanpura. The raga of daybreak.");
+
+    companion object {
+        fun from(id: String?): GentleSound = values().firstOrNull { it.id == id } ?: BELLS
+    }
+}
+
+/** Ambient sounds for wind-down. Each is a loopable procedural texture. */
+enum class AmbientSound(val id: String, val title: String) {
+    RAIN("rain", "Rain"),
+    RIVER("river", "River"),
+    TANPURA("tanpura", "Tanpura"),
+    FOREST("forest", "Forest"),
+    FAN("fan", "Fan");
+
+    companion object {
+        fun from(id: String?): AmbientSound? = values().firstOrNull { it.id == id }
     }
 }
 
@@ -47,7 +72,18 @@ data class Alarm(
     /** "auto" for the painted landscape, or "photo:<file>" for the user's own picture. */
     val wallpaper: String = "auto",
     /** Seconds over which the sound climbs from quiet to full. 0 means straight in. */
-    val rampSeconds: Int = 0
+    val rampSeconds: Int = 0,
+    /** One minute of gentle sound before the siren. */
+    val gentleFirst: Boolean = false,
+    val gentleSound: GentleSound = GentleSound.BELLS,
+    /** TTS speaks the time and targets when the alarm rings. */
+    val speakTime: Boolean = false,
+    /** Camera torch flashes while the alarm rings. */
+    val flashTorch: Boolean = false,
+    /** Force sound through the speaker, never earphones. */
+    val speakerOnly: Boolean = true,
+    /** Check five minutes after waking; re-ring if no answer. */
+    val stillUpCheck: Boolean = false
 ) {
     val snoozeEnabled: Boolean get() = snoozeMinutes > 0 && maxSnoozes > 0
 
@@ -206,6 +242,12 @@ object AlarmJson {
         o.put("strictTyping", a.strictTyping)
         o.put("wallpaper", a.wallpaper)
         o.put("rampSeconds", a.rampSeconds)
+        o.put("gentleFirst", a.gentleFirst)
+        o.put("gentleSound", a.gentleSound.id)
+        o.put("speakTime", a.speakTime)
+        o.put("flashTorch", a.flashTorch)
+        o.put("speakerOnly", a.speakerOnly)
+        o.put("stillUpCheck", a.stillUpCheck)
         val ch = JSONArray()
         a.challenges.forEach { ch.put(MissionJson.write(it)) }
         o.put("challenges", ch)
@@ -241,7 +283,13 @@ object AlarmJson {
             autoSilenceMinutes = o.optInt("autoSilenceMinutes", 15),
             strictTyping = o.optBoolean("strictTyping", false),
             wallpaper = o.optString("wallpaper", "auto").ifBlank { "auto" },
-            rampSeconds = o.optInt("rampSeconds", 0).coerceIn(0, 300)
+            rampSeconds = o.optInt("rampSeconds", 0).coerceIn(0, 300),
+            gentleFirst = o.optBoolean("gentleFirst", false),
+            gentleSound = GentleSound.from(o.optString("gentleSound")),
+            speakTime = o.optBoolean("speakTime", false),
+            flashTorch = o.optBoolean("flashTorch", false),
+            speakerOnly = o.optBoolean("speakerOnly", true),
+            stillUpCheck = o.optBoolean("stillUpCheck", false)
         )
     }
 

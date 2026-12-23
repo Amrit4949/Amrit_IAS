@@ -268,6 +268,13 @@ object Say {
     /** The name of a day or two: "22 minutes", "1 minute". */
     fun minutes(n: Int): String = if (n == 1) "1 minute" else "$n minutes"
 
+    /** "5 h 40 min", "7 h", "45 min": a duration in minutes. */
+    fun hours(m: Int): String = when {
+        m < 60 -> "$m min"
+        m % 60 == 0 -> "${m / 60} h"
+        else -> "${m / 60} h ${m % 60} min"
+    }
+
     // ----- the other settings -----
 
     fun snooze(a: Alarm): String = when {

@@ -47,6 +47,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.GentleSound
 import com.amrit.jaago.model.SoundProfile
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.SoundPreview
@@ -269,6 +270,44 @@ private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
         onChange(alarm.copy(extraLoud = it))
     }
     SwitchRow(R.drawable.ic_mobile_vibrate, "Buzz too", null, alarm.vibrate) { onChange(alarm.copy(vibrate = it)) }
+    Spacer(Modifier.height(24.dp))
+    Text("Gentle, then serious", style = Type.of(16.0, 640, 1.3), color = Hue.Sun)
+    Spacer(Modifier.height(4.dp))
+    Text("One minute of soft melody, then the siren.", style = Type.Small, color = Hue.Snow50)
+    Spacer(Modifier.height(10.dp))
+    SwitchRow(R.drawable.ic_bedtime_fill, "Start gentle", "Melody first, siren after one minute", alarm.gentleFirst) {
+        onChange(alarm.copy(gentleFirst = it))
+    }
+    if (alarm.gentleFirst) {
+        Spacer(Modifier.height(10.dp))
+        Text("First minute sound", style = Type.Row, color = Hue.Snow)
+        Spacer(Modifier.height(9.dp))
+        Choices(GentleSound.values().map { it to it.title }, alarm.gentleSound) {
+            onChange(alarm.copy(gentleSound = it))
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(alarm.gentleSound.blurb, style = Type.Small, color = Hue.Snow50)
+    }
+    Spacer(Modifier.height(18.dp))
+    Text("While it rings", style = Type.of(16.0, 640, 1.3), color = Hue.Sun)
+    Spacer(Modifier.height(10.dp))
+    SwitchRow(R.drawable.ic_chat_fill, "Speak the time", "Reads the time and your targets aloud", alarm.speakTime) {
+        onChange(alarm.copy(speakTime = it))
+    }
+    SwitchRow(R.drawable.ic_flashlight_on_fill, "Flash the torch", "Blinks the camera flash", alarm.flashTorch) {
+        onChange(alarm.copy(flashTorch = it))
+    }
+    SwitchRow(R.drawable.ic_speaker_fill, "Speaker, not earphones", "Plays through the speaker even if headphones are in", alarm.speakerOnly) {
+        onChange(alarm.copy(speakerOnly = it))
+    }
+    Spacer(Modifier.height(18.dp))
+    Text("Still up?", style = Type.of(16.0, 640, 1.3), color = Hue.Sun)
+    Spacer(Modifier.height(4.dp))
+    Text("Five minutes after you get up, checks you are still awake.", style = Type.Small, color = Hue.Snow50)
+    Spacer(Modifier.height(10.dp))
+    SwitchRow(R.drawable.ic_timer, "Still up? check", "100-second countdown \u2014 no tap means you fell back asleep", alarm.stillUpCheck) {
+        onChange(alarm.copy(stillUpCheck = it))
+    }
 }
 
 @Composable

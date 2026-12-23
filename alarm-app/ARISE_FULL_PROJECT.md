@@ -134,7 +134,10 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/alarm/AlarmReceiver.kt`
 - `app/src/main/java/com/amrit/jaago/alarm/AlarmScheduler.kt`
 - `app/src/main/java/com/amrit/jaago/alarm/AlarmService.kt`
+- `app/src/main/java/com/amrit/jaago/alarm/AmbientPlayer.kt`
+- `app/src/main/java/com/amrit/jaago/alarm/AmbientSynth.kt`
 - `app/src/main/java/com/amrit/jaago/alarm/BootReceiver.kt`
+- `app/src/main/java/com/amrit/jaago/alarm/GentleSynth.kt`
 - `app/src/main/java/com/amrit/jaago/alarm/ToneSynth.kt`
 - `app/src/main/java/com/amrit/jaago/body/Motion.kt`
 - `app/src/main/java/com/amrit/jaago/body/Senses.kt`
@@ -166,7 +169,9 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/ui/edit/SpotPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/edit/Tiles.kt`
 - `app/src/main/java/com/amrit/jaago/ui/edit/TryPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/home/BedsideClock.kt`
 - `app/src/main/java/com/amrit/jaago/ui/home/HomePage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/home/SleepPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/home/TargetList.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Controls.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Fades.kt`
@@ -240,7 +245,7 @@ paths listed below.
 - `app/src/main/res/xml/data_extraction_rules.xml`
 - `phone/make_poster.py`
 - `phone/try_it.py`
-- `app/src/main/res/drawable/` (76 icons, one line each)
+- `app/src/main/res/drawable/` (78 icons, one line each)
 - `.github/workflows/alarm-apk.yml`
 
 ---
@@ -1042,6 +1047,7 @@ import android.provider.Settings
 import android.util.Log
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.GentleSound
 import com.amrit.jaago.model.SoundProfile
 
 /**
@@ -1060,6 +1066,10 @@ class AlarmPlayer(private val context: Context) {
     private var targetVolume: Int? = null
     @Volatile private var level = 1f
 
+    @Volatile private var inGentlePhase = false
+    private var escalateTask: Runnable? = null
+    private var torchOn = false
+
     /**
      * [volumePercent] sets the alarm stream for the duration of the ring and is
      * restored afterwards; null leaves the phone's volume alone (used by previews).
@@ -1075,6 +1085,7 @@ class AlarmPlayer(private val context: Context) {
         running = true
         synthIsFallback = false
         level = 1f
+        inGentlePhase = false
         if (volumePercent != null) {
             setAlarmVolume(volumePercent)
             takeFocus()
@@ -1085,8 +1096,80 @@ class AlarmPlayer(private val context: Context) {
         setStill(false)
     }
 
-    fun start(alarm: Alarm) =
-        start(alarm.sound, alarm.volumePercent, alarm.vibrate, alarm.extraLoud, alarm.rampSeconds)
+    fun start(alarm: Alarm) {
+        if (alarm.gentleFirst) {
+            startGentle(alarm)
+        } else {
+            start(alarm.sound, alarm.volumePercent, alarm.vibrate, alarm.extraLoud, alarm.rampSeconds)
+        }
+        if (alarm.flashTorch) startTorch()
+        if (alarm.speakTime) speakTime(alarm)
+    }
+
+    private fun startGentle(alarm: Alarm) {
+        stop()
+        running = true
+        synthIsFallback = false
+        inGentlePhase = true
+        level = 1f
+        setAlarmVolume((alarm.volumePercent * 0.5f).toInt().coerceAtLeast(20))
+        takeFocus()
+        startGentleSynth(alarm.gentleSound)
+        buzzes = false
+        buzzing = false
+        val task = Runnable { escalateToSiren(alarm) }
+        escalateTask = task
+        rampHandler.postDelayed(task, GENTLE_DURATION_MS)
+    }
+
+    private fun escalateToSiren(alarm: Alarm) {
+        if (!running) return
+        inGentlePhase = false
+        renderThread?.let { running = false; it.join(400); running = true }
+        track?.let { t -> runCatching { if (t.state == AudioTrack.STATE_INITIALIZED) t.stop() }; runCatching { t.release() } }
+        track = null
+        setAlarmVolume(alarm.volumePercent)
+        val profile = if (alarm.sound == SoundProfile.SYSTEM) SoundProfile.DEEP else alarm.sound
+        startSynth(profile, alarm.extraLoud, 0)
+        buzzes = alarm.vibrate
+        buzzing = false
+        setStill(false)
+    }
+
+    private fun startGentleSynth(gentle: GentleSound) {
+        val minBuffer = AudioTrack.getMinBufferSize(
+            GentleSynth.SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        val bufferBytes = if (minBuffer > 0) minBuffer * 4 else GentleSynth.SAMPLE_RATE
+        val audioTrack = try {
+            AudioTrack.Builder().setAudioAttributes(ALARM_AUDIO)
+                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(GentleSynth.SAMPLE_RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setBufferSizeInBytes(bufferBytes).setTransferMode(AudioTrack.MODE_STREAM).build()
+        } catch (t: Throwable) {
+            Log.e(TAG, "AudioTrack unavailable for gentle sound", t)
+            return
+        }
+        track = audioTrack
+        runCatching { audioTrack.setVolume(level) }
+        audioTrack.play()
+        val synth = GentleSynth(gentle)
+        val chunk = ShortArray(2048)
+        val thread = Thread({
+            while (running && inGentlePhase) {
+                synth.render(chunk, chunk.size)
+                var written = 0
+                while (written < chunk.size && running) {
+                    val n = try { audioTrack.write(chunk, written, chunk.size - written) } catch (_: Throwable) { -1 }
+                    if (n <= 0) break
+                    written += n
+                }
+            }
+        }, "jaago-gentle")
+        thread.priority = Thread.MAX_PRIORITY
+        renderThread = thread
+        thread.start()
+    }
 
     /**
      * Turns the noise down while a mission is being worked on, so you can think,
@@ -1100,6 +1183,9 @@ class AlarmPlayer(private val context: Context) {
 
     fun stop() {
         running = false
+        inGentlePhase = false
+        escalateTask?.let { rampHandler.removeCallbacks(it) }
+        escalateTask = null
         rampHandler.removeCallbacksAndMessages(null)
         renderThread?.let { thread ->
             try {
@@ -1121,6 +1207,8 @@ class AlarmPlayer(private val context: Context) {
         mediaPlayer = null
         buzzing = false
         stopVibration()
+        stopTorch()
+        stopTts()
         restoreAlarmVolume()
         giveFocusBack()
     }
@@ -1344,9 +1432,75 @@ class AlarmPlayer(private val context: Context) {
         runCatching { vibrator()?.cancel() }
     }
 
+    // --- torch ---------------------------------------------------------------
+
+    private fun startTorch() {
+        try {
+            val cm = context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            val id = cm.cameraIdList.firstOrNull() ?: return
+            torchOn = true
+            flashLoop(cm, id)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not start torch", t)
+        }
+    }
+
+    private fun flashLoop(cm: android.hardware.camera2.CameraManager, id: String) {
+        if (!running || !torchOn) return
+        runCatching { cm.setTorchMode(id, true) }
+        rampHandler.postDelayed({
+            runCatching { cm.setTorchMode(id, false) }
+            rampHandler.postDelayed({ flashLoop(cm, id) }, 300)
+        }, 700)
+    }
+
+    private fun stopTorch() {
+        if (!torchOn) return
+        torchOn = false
+        runCatching {
+            val cm = context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            cm.cameraIdList.firstOrNull()?.let { cm.setTorchMode(it, false) }
+        }
+    }
+
+    // --- text to speech ------------------------------------------------------
+
+    private var tts: android.speech.tts.TextToSpeech? = null
+
+    private fun speakTime(alarm: Alarm) {
+        val text = buildString {
+            append("It is ${alarm.clockFull(android.text.format.DateFormat.is24HourFormat(context))}.")
+            val targets = AlarmStore.targets.value
+            if (targets != null && targets.isFresh(com.amrit.jaago.model.Now.millis())) {
+                append(" Today: ")
+                append(targets.list.take(4).joinToString(", ") { it.text })
+                append(".")
+            }
+        }
+        tts = android.speech.tts.TextToSpeech(context) { status ->
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                val engine = tts ?: return@TextToSpeech
+                engine.language = java.util.Locale.ENGLISH
+                engine.setSpeechRate(0.85f)
+                rampHandler.postDelayed({
+                    if (running) runCatching { engine.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "arise_wake") }
+                }, if (alarm.gentleFirst) GENTLE_DURATION_MS + 2000L else 3000L)
+            }
+        }
+    }
+
+    private fun stopTts() {
+        tts?.let { engine ->
+            runCatching { engine.stop() }
+            runCatching { engine.shutdown() }
+        }
+        tts = null
+    }
+
     companion object {
         private const val TAG = "ArisePlayer"
         private const val DUCK_LEVEL = 0.22f
+        const val GENTLE_DURATION_MS = 60_000L
 
         private val ALARM_AUDIO: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
@@ -2168,6 +2322,10 @@ class AlarmService : Service() {
             runCatching { context.startService(intent) }
         }
 
+        fun reRaise(context: Context, alarm: Alarm) {
+            ring(context, alarm.id)
+        }
+
         fun setDucked(context: Context, ducked: Boolean) {
             val intent = Intent(context, AlarmService::class.java).apply {
                 action = ACTION_DUCK
@@ -2191,6 +2349,212 @@ class AlarmService : Service() {
             _ringing.value = ringing
             _lastWake.value = wake
         }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/alarm/AmbientPlayer.kt`
+
+```kotlin
+package com.amrit.jaago.alarm
+
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import com.amrit.jaago.model.AmbientSound
+
+object AmbientPlayer {
+
+    private var track: AudioTrack? = null
+    private var thread: Thread? = null
+    @Volatile private var running = false
+    private val handler = Handler(Looper.getMainLooper())
+    private var fadeTask: Runnable? = null
+
+    fun play(mix: Map<AmbientSound, Float>) {
+        stop()
+        if (mix.isEmpty() || mix.values.all { it <= 0f }) return
+        running = true
+        val synth = AmbientSynth(mix)
+        val bufSize = AudioTrack.getMinBufferSize(
+            AmbientSynth.SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
+        ).coerceAtLeast(8192)
+        val t = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setSampleRate(AmbientSynth.SAMPLE_RATE)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .build()
+            )
+            .setBufferSizeInBytes(bufSize * 2)
+            .build()
+        track = t
+        t.play()
+        thread = Thread({
+            val frames = bufSize / 2
+            val buf = ShortArray(frames)
+            while (running) {
+                synth.render(buf, frames)
+                if (running) t.write(buf, 0, frames)
+            }
+        }, "AmbientPlay").also { it.start() }
+    }
+
+    fun fadeOut(durationMs: Long) {
+        val t = track ?: return
+        val steps = 20
+        val interval = durationMs / steps
+        var step = 0
+        fadeTask = object : Runnable {
+            override fun run() {
+                step++
+                val vol = 1f - step.toFloat() / steps
+                runCatching { t.setVolume(vol.coerceIn(0f, 1f)) }
+                if (step < steps && running) handler.postDelayed(this, interval)
+                else stop()
+            }
+        }
+        handler.postDelayed(fadeTask!!, interval)
+    }
+
+    fun stop() {
+        running = false
+        fadeTask?.let { handler.removeCallbacks(it) }
+        fadeTask = null
+        thread?.let { t -> runCatching { t.join(400) } }
+        thread = null
+        track?.let { t ->
+            runCatching { if (t.state == AudioTrack.STATE_INITIALIZED) t.stop() }
+            runCatching { t.release() }
+        }
+        track = null
+    }
+
+    val isPlaying get() = running
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/alarm/AmbientSynth.kt`
+
+```kotlin
+package com.amrit.jaago.alarm
+
+import com.amrit.jaago.model.AmbientSound
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
+import kotlin.random.Random
+
+/**
+ * Generates loopable ambient textures for wind-down. Each sound is a mix of
+ * filtered noise and slow modulation, designed to fade into the background.
+ */
+class AmbientSynth(private val mix: Map<AmbientSound, Float>) {
+
+    private var sampleIndex: Long = 0
+    private val rand = Random(System.nanoTime())
+    private var noiseState = 0.0
+    private var brownState = 0.0
+
+    fun render(out: ShortArray, count: Int) {
+        for (i in 0 until count) {
+            val t = sampleIndex.toDouble() / SAMPLE_RATE
+            var value = 0.0
+            for ((sound, level) in mix) {
+                if (level <= 0f) continue
+                value += level * when (sound) {
+                    AmbientSound.RAIN -> rain(t)
+                    AmbientSound.RIVER -> river(t)
+                    AmbientSound.TANPURA -> tanpura(t)
+                    AmbientSound.FOREST -> forest(t)
+                    AmbientSound.FAN -> fan(t)
+                }
+            }
+            out[i] = (clip(value) * PEAK).toInt().toShort()
+            sampleIndex++
+        }
+    }
+
+    private fun rain(t: Double): Double {
+        val drop = white() * 0.3
+        val patter = if ((t * 11.0) % 1.0 < 0.03) white() * 0.6 else 0.0
+        val wash = brown() * 0.5
+        val swell = 0.7 + 0.3 * sin(TWO_PI * 0.08 * t)
+        return (drop + patter + wash) * swell
+    }
+
+    private fun river(t: Double): Double {
+        val flow = brown() * 0.6
+        val ripple = white() * 0.15 * (0.5 + 0.5 * sin(TWO_PI * 0.3 * t))
+        val gurgle = sin(TWO_PI * (180.0 + 40.0 * sin(TWO_PI * 0.7 * t)) * t / SAMPLE_RATE) * 0.1
+        return flow + ripple + gurgle
+    }
+
+    private fun tanpura(t: Double): Double {
+        val sa = 65.41
+        val pa = sa * 1.5
+        val pluck1 = pluckEnv(t, 5.0, 0.0)
+        val pluck2 = pluckEnv(t, 5.0, 1.25)
+        val pluck3 = pluckEnv(t, 5.0, 2.5)
+        val pluck4 = pluckEnv(t, 5.0, 3.75)
+        val shimmer = 1.0 + 0.25 * sin(TWO_PI * 0.5 * t)
+        return 0.3 * sin(TWO_PI * pa * t / SAMPLE_RATE + sampleIndex * TWO_PI * pa / SAMPLE_RATE) * pluck1 * shimmer +
+            0.25 * sin(TWO_PI * sa * t / SAMPLE_RATE + sampleIndex * TWO_PI * sa / SAMPLE_RATE) * pluck2 +
+            0.2 * sin(sampleIndex * TWO_PI * sa * 2.0 / SAMPLE_RATE) * pluck3 +
+            0.15 * sin(sampleIndex * TWO_PI * sa * 0.5 / SAMPLE_RATE) * pluck4
+    }
+
+    private fun forest(t: Double): Double {
+        val wind = brown() * 0.3 * (0.6 + 0.4 * sin(TWO_PI * 0.05 * t))
+        val bird1 = if ((t % 8.0) in 3.0..3.4) sin(TWO_PI * (2200.0 + 400.0 * sin(TWO_PI * 12.0 * t)) * t / SAMPLE_RATE) * 0.15 else 0.0
+        val bird2 = if ((t % 11.0) in 5.0..5.2) sin(TWO_PI * (3100.0 + 200.0 * sin(TWO_PI * 8.0 * t)) * t / SAMPLE_RATE) * 0.1 else 0.0
+        val leaves = white() * 0.08 * (0.5 + 0.5 * sin(TWO_PI * 0.12 * t))
+        return wind + bird1 + bird2 + leaves
+    }
+
+    private fun fan(t: Double): Double {
+        val base = brown() * 0.55
+        val hum = sin(TWO_PI * 60.0 * t / SAMPLE_RATE + sampleIndex * TWO_PI * 60.0 / SAMPLE_RATE) * 0.08
+        val wobble = 0.95 + 0.05 * sin(TWO_PI * 0.9 * t)
+        return (base + hum) * wobble
+    }
+
+    private fun white(): Double {
+        noiseState = rand.nextDouble() * 2.0 - 1.0
+        return noiseState
+    }
+
+    private fun brown(): Double {
+        brownState += (rand.nextDouble() * 2.0 - 1.0) * 0.05
+        brownState *= 0.998
+        return brownState.coerceIn(-1.0, 1.0)
+    }
+
+    private fun pluckEnv(t: Double, period: Double, offset: Double): Double {
+        val cycle = ((t + period - offset) % period)
+        return exp(-cycle * 0.8) * 0.6 + 0.4
+    }
+
+    private fun clip(v: Double): Double = v.coerceIn(-1.0, 1.0)
+
+    companion object {
+        const val SAMPLE_RATE = 44100
+        private const val TWO_PI = 2.0 * PI
+        private const val PEAK = 24000.0
     }
 }
 ```
@@ -2229,6 +2593,157 @@ class BootReceiver : BroadcastReceiver() {
                 AlarmScheduler.rescheduleAll(context)
             }
         }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/alarm/GentleSynth.kt`
+
+```kotlin
+package com.amrit.jaago.alarm
+
+import com.amrit.jaago.model.GentleSound
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
+
+/**
+ * Generates the gentle first-minute sound: temple bells, a tanpura drone or
+ * a raga melody. Warm and calm, so the sleeper surfaces slowly.
+ */
+class GentleSynth(private val kind: GentleSound) {
+
+    private var sampleIndex: Long = 0
+    private var phase1 = 0.0
+    private var phase2 = 0.0
+    private var phase3 = 0.0
+    private var phase4 = 0.0
+
+    fun render(out: ShortArray, count: Int) {
+        for (i in 0 until count) {
+            val t = sampleIndex.toDouble() / SAMPLE_RATE
+            val value = when (kind) {
+                GentleSound.BELLS -> bells(t)
+                GentleSound.TANPURA -> tanpura(t)
+                GentleSound.RAGA -> raga(t)
+            }
+            val gain = rampGain(t)
+            out[i] = (clip(value) * gain * PEAK).toInt().toShort()
+            sampleIndex++
+        }
+    }
+
+    private fun rampGain(t: Double): Double =
+        if (t >= RAMP) 1.0 else 0.05 + 0.95 * (t / RAMP)
+
+    /**
+     * Temple bells: a struck bell has odd and even harmonics that decay at different
+     * rates. A new strike every 4.5 seconds, with a slight pitch variation.
+     */
+    private fun bells(t: Double): Double {
+        val period = 4.5
+        val cycle = t % period
+        val strike = t.toLong() / period.toLong()
+        val pitchShift = 1.0 + 0.008 * sin(strike.toDouble() * 1.7)
+        val base = 523.0 * pitchShift
+        step(base, base * 2.76, base * 5.4, base * 8.93)
+        val env1 = exp(-cycle * 1.2)
+        val env2 = exp(-cycle * 2.8)
+        val env3 = exp(-cycle * 5.0)
+        val env4 = exp(-cycle * 7.5)
+        return 0.4 * sine(phase1) * env1 +
+            0.25 * sine(phase2) * env2 +
+            0.15 * sine(phase3) * env3 +
+            0.08 * sine(phase4) * env4
+    }
+
+    /**
+     * Tanpura drone: four strings tuned Pa-Sa-Sa-Sa (a fifth apart), each with a
+     * slow pluck cycle and characteristic overtone shimmer from the bridge contact.
+     */
+    private fun tanpura(t: Double): Double {
+        val sa = 130.81
+        val pa = sa * 1.5
+        val pluck1 = pluckEnv(t, 3.3, 0.0)
+        val pluck2 = pluckEnv(t, 3.3, 0.8)
+        val pluck3 = pluckEnv(t, 3.3, 1.6)
+        val pluck4 = pluckEnv(t, 3.3, 2.4)
+        step(pa, sa, sa * 2.0, sa * 0.5)
+        val shimmer = 1.0 + 0.3 * sin(TWO_PI * 0.7 * t)
+        return 0.3 * sine(phase1) * pluck1 * shimmer +
+            0.25 * sine(phase2) * pluck2 +
+            0.2 * sine(phase3) * pluck3 +
+            0.15 * sine(phase4) * pluck4
+    }
+
+    /**
+     * Raga Bhairav melody: a slow ascending flute line (Sa Re Ga Ma Pa) over a
+     * tanpura drone. The melody uses komal Re and komal Dha, the signature of Bhairav.
+     */
+    private fun raga(t: Double): Double {
+        val sa = 261.63
+        val drone = tanpuraDrone(t, sa)
+        val melody = fluteMelody(t, sa)
+        return 0.4 * drone + 0.6 * melody
+    }
+
+    private fun tanpuraDrone(t: Double, sa: Double): Double {
+        val pa = sa * 1.5
+        step(sa * 0.5, pa * 0.5, sa, 0.0)
+        val pluck = pluckEnv(t, 4.0, 0.0)
+        return (0.35 * sine(phase1) + 0.25 * sine(phase2) + 0.15 * sine(phase3)) * pluck
+    }
+
+    private fun fluteMelody(t: Double, sa: Double): Double {
+        val komalRe = sa * 256.0 / 243.0
+        val ga = sa * 32.0 / 27.0
+        val ma = sa * 4.0 / 3.0
+        val pa = sa * 3.0 / 2.0
+        val komalDha = sa * 128.0 / 81.0
+        val notes = doubleArrayOf(sa, komalRe, ga, ma, pa, komalDha, pa, ma, ga, komalRe, sa, sa)
+        val noteDuration = 2.5
+        val totalCycle = notes.size * noteDuration
+        val pos = t % totalCycle
+        val noteIndex = (pos / noteDuration).toInt().coerceIn(0, notes.lastIndex)
+        val noteTime = pos - noteIndex * noteDuration
+        val freq = notes[noteIndex]
+        val nextFreq = notes[(noteIndex + 1).coerceAtMost(notes.lastIndex)]
+        val glide = if (noteTime > noteDuration - 0.3) {
+            val g = (noteTime - (noteDuration - 0.3)) / 0.3
+            freq + (nextFreq - freq) * g
+        } else freq
+
+        val vibrato = 1.0 + 0.012 * sin(TWO_PI * 5.2 * t)
+        val f = glide * vibrato
+        step(0.0, 0.0, 0.0, f)
+        val breath = 0.04 * sin(TWO_PI * 37.0 * t) * exp(-noteTime * 3.0)
+        val env = if (noteTime < 0.15) noteTime / 0.15 else exp(-(noteTime - 0.15) * 0.25)
+        return (sine(phase4) + breath) * env
+    }
+
+    private fun pluckEnv(t: Double, period: Double, offset: Double): Double {
+        val cycle = ((t + period - offset) % period)
+        return exp(-cycle * 1.5) * 0.7 + 0.3
+    }
+
+    private fun step(f1: Double, f2: Double, f3: Double, f4: Double) {
+        phase1 = wrap(phase1 + TWO_PI * f1 / SAMPLE_RATE)
+        phase2 = wrap(phase2 + TWO_PI * f2 / SAMPLE_RATE)
+        phase3 = wrap(phase3 + TWO_PI * f3 / SAMPLE_RATE)
+        phase4 = wrap(phase4 + TWO_PI * f4 / SAMPLE_RATE)
+    }
+
+    private fun wrap(p: Double): Double = if (p >= TWO_PI) p - TWO_PI else p
+    private fun sine(p: Double): Double = sin(p)
+    private fun clip(v: Double): Double = v.coerceIn(-1.0, 1.0)
+
+    companion object {
+        const val SAMPLE_RATE = 44100
+        private const val TWO_PI = 2.0 * PI
+        private const val PEAK = 28000.0
+        private const val RAMP = 3.0
     }
 }
 ```
@@ -2282,6 +2797,7 @@ class ToneSynth(
                 SoundProfile.STAB -> stab(t)
                 SoundProfile.KLAXON -> klaxon(t)
                 SoundProfile.AIRHORN -> airhorn(t)
+                SoundProfile.DEEP -> deep(t)
                 SoundProfile.SYSTEM -> screech(t) // never used, the player picks MediaPlayer
             }
             val shaped = clip(value * drive) * rampGain(t) * PEAK
@@ -2337,6 +2853,16 @@ class ToneSynth(
         advance(238.0 * wobble, 301.0 * wobble, 359.0 * wobble)
         val raw = 0.5 * saw(phase1) + 0.38 * saw(phase2) + 0.32 * saw(phase3)
         return raw * 2.3 // overdriven, then hard clipped
+    }
+
+    /** 520 Hz low tone: in smoke-alarm studies it wakes people from deep sleep better than a high pitch. */
+    private fun deep(t: Double): Double {
+        val u = (t / 2.8) % 1.0
+        val tri = if (u < 0.5) u * 2.0 else (1.0 - u) * 2.0
+        val f = 480.0 + 80.0 * tri
+        advance(f, f * 1.5, f * 0.5)
+        val gate = if ((t % 3.6) > 3.2) 0.0 else 1.0
+        return gate * (0.7 * square(phase1) + 0.25 * square(phase2) + 0.3 * square(phase3))
     }
 
     // --- helpers --------------------------------------------------------------
@@ -3320,10 +3846,35 @@ enum class SoundProfile(
     STAB("stab", "Pulse stab", "Hard pulses, right in the ear."),
     KLAXON("klaxon", "Klaxon", "A two-note factory horn."),
     AIRHORN("airhorn", "Air horn", "A fat blast, like at a stadium."),
+    DEEP("deep", "Deep 520 Hz siren", "A low tone tuned for deep sleep."),
     SYSTEM("system", "The phone’s own tone", "Your usual ringtone. Merciful.");
 
     companion object {
         fun from(id: String?): SoundProfile = values().firstOrNull { it.id == id } ?: SCREECH
+    }
+}
+
+/** The gentle sound that plays for the first minute before the siren. */
+enum class GentleSound(val id: String, val title: String, val blurb: String) {
+    BELLS("bells", "Temple bells", "A slow bell at dawn, with the echo of a stone temple."),
+    TANPURA("tanpura", "Tanpura drone", "The drone of a tanpura: calm, steady, and rising."),
+    RAGA("raga", "Raga Bhairav", "Flute and tanpura. The raga of daybreak.");
+
+    companion object {
+        fun from(id: String?): GentleSound = values().firstOrNull { it.id == id } ?: BELLS
+    }
+}
+
+/** Ambient sounds for wind-down. Each is a loopable procedural texture. */
+enum class AmbientSound(val id: String, val title: String) {
+    RAIN("rain", "Rain"),
+    RIVER("river", "River"),
+    TANPURA("tanpura", "Tanpura"),
+    FOREST("forest", "Forest"),
+    FAN("fan", "Fan");
+
+    companion object {
+        fun from(id: String?): AmbientSound? = values().firstOrNull { it.id == id }
     }
 }
 
@@ -3351,7 +3902,18 @@ data class Alarm(
     /** "auto" for the painted landscape, or "photo:<file>" for the user's own picture. */
     val wallpaper: String = "auto",
     /** Seconds over which the sound climbs from quiet to full. 0 means straight in. */
-    val rampSeconds: Int = 0
+    val rampSeconds: Int = 0,
+    /** One minute of gentle sound before the siren. */
+    val gentleFirst: Boolean = false,
+    val gentleSound: GentleSound = GentleSound.BELLS,
+    /** TTS speaks the time and targets when the alarm rings. */
+    val speakTime: Boolean = false,
+    /** Camera torch flashes while the alarm rings. */
+    val flashTorch: Boolean = false,
+    /** Force sound through the speaker, never earphones. */
+    val speakerOnly: Boolean = true,
+    /** Check five minutes after waking; re-ring if no answer. */
+    val stillUpCheck: Boolean = false
 ) {
     val snoozeEnabled: Boolean get() = snoozeMinutes > 0 && maxSnoozes > 0
 
@@ -3510,6 +4072,12 @@ object AlarmJson {
         o.put("strictTyping", a.strictTyping)
         o.put("wallpaper", a.wallpaper)
         o.put("rampSeconds", a.rampSeconds)
+        o.put("gentleFirst", a.gentleFirst)
+        o.put("gentleSound", a.gentleSound.id)
+        o.put("speakTime", a.speakTime)
+        o.put("flashTorch", a.flashTorch)
+        o.put("speakerOnly", a.speakerOnly)
+        o.put("stillUpCheck", a.stillUpCheck)
         val ch = JSONArray()
         a.challenges.forEach { ch.put(MissionJson.write(it)) }
         o.put("challenges", ch)
@@ -3545,7 +4113,13 @@ object AlarmJson {
             autoSilenceMinutes = o.optInt("autoSilenceMinutes", 15),
             strictTyping = o.optBoolean("strictTyping", false),
             wallpaper = o.optString("wallpaper", "auto").ifBlank { "auto" },
-            rampSeconds = o.optInt("rampSeconds", 0).coerceIn(0, 300)
+            rampSeconds = o.optInt("rampSeconds", 0).coerceIn(0, 300),
+            gentleFirst = o.optBoolean("gentleFirst", false),
+            gentleSound = GentleSound.from(o.optString("gentleSound")),
+            speakTime = o.optBoolean("speakTime", false),
+            flashTorch = o.optBoolean("flashTorch", false),
+            speakerOnly = o.optBoolean("speakerOnly", true),
+            stillUpCheck = o.optBoolean("stillUpCheck", false)
         )
     }
 
@@ -3977,6 +4551,44 @@ object AlarmStore {
             null
         }
     }
+
+    // ----- bedtime and sleep -----
+
+    /** When the user tapped "Wind down" or "Lights out". */
+    var bedtime: Long
+        get() = if (isReady) prefs.getLong("bedtime", 0L) else 0L
+        set(value) { if (isReady) prefs.edit().putLong("bedtime", value).apply() }
+
+    /** How many minutes of sleep the user wants per night. */
+    var sleepGoalMinutes: Int
+        get() = if (isReady) prefs.getInt("sleep_goal_min", 420) else 420
+        set(value) { if (isReady) prefs.edit().putInt("sleep_goal_min", value.coerceIn(180, 720)).apply() }
+
+    /** Records that the user slept [minutes] on the night whose morning is [morningMillis]. */
+    fun logSleep(morningMillis: Long, minutes: Int) {
+        if (!isReady) return
+        val raw = prefs.getString("sleep_log", null).orEmpty()
+        val arr = runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
+        arr.put(JSONObject().put("at", morningMillis).put("min", minutes))
+        while (arr.length() > 60) arr.remove(0)
+        prefs.edit().putString("sleep_log", arr.toString()).apply()
+    }
+
+    /** Minutes slept in the last seven days whose mornings are before [now]. */
+    fun sleepThisWeek(now: Long): Int {
+        if (!isReady) return 0
+        val raw = prefs.getString("sleep_log", null) ?: return 0
+        val week = 7 * 24 * 3_600_000L
+        return runCatching {
+            val arr = JSONArray(raw)
+            var total = 0
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                if (now - o.optLong("at") in 0..week) total += o.optInt("min")
+            }
+            total
+        }.getOrDefault(0)
+    }
 }
 ```
 
@@ -4288,7 +4900,21 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** One thing that has to be done today. */
-data class Target(val text: String, val done: Boolean = false)
+data class Target(
+    val text: String,
+    val done: Boolean = false,
+    /** How long it should take, in minutes. 0 means no estimate given. */
+    val minutes: Int = 0,
+    /** When in the day: "before breakfast", "afternoon", etc. Empty means unspecified. */
+    val slot: String = ""
+) {
+    fun timeText(): String = when {
+        minutes <= 0 -> ""
+        minutes < 60 -> "$minutes min"
+        minutes % 60 == 0 -> "${minutes / 60} h"
+        else -> "${minutes / 60} h ${minutes % 60} min"
+    }
+}
 
 /** What somebody wrote down one morning, to switch the alarm off. */
 data class DayTargets(val at: Long, val list: List<Target>) {
@@ -4298,17 +4924,25 @@ data class DayTargets(val at: Long, val list: List<Target>) {
 
     val left: Int get() = list.count { !it.done }
 
+    val totalMinutes: Int get() = list.sumOf { it.minutes }
+
     fun turn(index: Int): DayTargets = copy(list = list.mapIndexed { i, t -> if (i == index) t.copy(done = !t.done) else t })
 
     fun toJson(): String = JSONObject().put("at", at).put(
-        "list", JSONArray().also { arr -> list.forEach { arr.put(JSONObject().put("text", it.text).put("done", it.done)) } }
+        "list", JSONArray().also { arr ->
+            list.forEach { arr.put(JSONObject().put("text", it.text).put("done", it.done).put("minutes", it.minutes).put("slot", it.slot)) }
+        }
     ).toString()
 
     companion object {
         fun from(raw: String?): DayTargets? = runCatching {
             val o = JSONObject(raw.orEmpty())
             val arr = o.getJSONArray("list")
-            DayTargets(o.getLong("at"), List(arr.length()) { i -> arr.getJSONObject(i).let { Target(it.getString("text"), it.optBoolean("done")) } })
+            DayTargets(o.getLong("at"), List(arr.length()) { i ->
+                arr.getJSONObject(i).let {
+                    Target(it.getString("text"), it.optBoolean("done"), it.optInt("minutes", 0), it.optString("slot", ""))
+                }
+            })
         }.getOrNull()
     }
 }
@@ -4738,6 +5372,7 @@ import androidx.compose.ui.unit.dp
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.GentleSound
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.SoundProfile
@@ -4749,7 +5384,9 @@ import com.amrit.jaago.ui.edit.ScanPage
 import com.amrit.jaago.ui.edit.Setup
 import com.amrit.jaago.ui.edit.SpotPage
 import com.amrit.jaago.ui.edit.TryPage
+import com.amrit.jaago.ui.home.BedsideClock
 import com.amrit.jaago.ui.home.HomePage
+import com.amrit.jaago.ui.home.SleepPage
 import com.amrit.jaago.ui.home.homeStage
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
@@ -4769,7 +5406,7 @@ import com.amrit.jaago.ui.settings.LicencesPage
 import com.amrit.jaago.ui.settings.PassagesPage
 import com.amrit.jaago.ui.settings.SettingsPage
 
-enum class Screen { SETUP, HOME, MORNINGS, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
+enum class Screen { SETUP, HOME, MORNINGS, SLEEP, BEDSIDE, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
 
 /** Where the user is, and the alarm being worked on. */
 @Stable
@@ -4838,7 +5475,13 @@ class AppState(vararg start: Screen) {
                 strictTyping = t?.strictTyping ?: false,
                 rampSeconds = t?.rampSeconds ?: 0,
                 wallpaper = t?.wallpaper ?: "auto",
-                challenges = t?.challenges ?: listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3))
+                challenges = t?.challenges ?: listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3)),
+                gentleFirst = t?.gentleFirst ?: false,
+                gentleSound = t?.gentleSound ?: GentleSound.BELLS,
+                speakTime = t?.speakTime ?: false,
+                flashTorch = t?.flashTorch ?: false,
+                speakerOnly = t?.speakerOnly ?: true,
+                stillUpCheck = t?.stillUpCheck ?: false
             ),
             isNew = true
         )
@@ -4876,6 +5519,8 @@ fun App(app: AppState) {
                         Screen.SETUP -> SetupPage(app, scene, active)
                         Screen.HOME -> HomePage(app, scene, active)
                         Screen.MORNINGS -> MorningsPage(app, scene, active)
+                        Screen.SLEEP -> SleepPage(app, scene, active)
+                        Screen.BEDSIDE -> BedsideClock(app)
                         Screen.EDIT -> EditPage(app, scene, active)
                         Screen.MISSIONS -> MissionsPage(app)
                         Screen.SCAN -> ScanPage(app)
@@ -4895,7 +5540,7 @@ fun App(app: AppState) {
 }
 
 /** Pages whose top is open sky, where the status bar has to follow the light. */
-private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS, Screen.TRY)
+private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS, Screen.SLEEP, Screen.TRY)
 
 private fun firstStage(screen: Screen, is24: Boolean): Stage {
     val now = Now.millis()
@@ -5760,6 +6405,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.GentleSound
 import com.amrit.jaago.model.SoundProfile
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.SoundPreview
@@ -5982,6 +6628,44 @@ private fun Sounds(alarm: Alarm, onChange: (Alarm) -> Unit) {
         onChange(alarm.copy(extraLoud = it))
     }
     SwitchRow(R.drawable.ic_mobile_vibrate, "Buzz too", null, alarm.vibrate) { onChange(alarm.copy(vibrate = it)) }
+    Spacer(Modifier.height(24.dp))
+    Text("Gentle, then serious", style = Type.of(16.0, 640, 1.3), color = Hue.Sun)
+    Spacer(Modifier.height(4.dp))
+    Text("One minute of soft melody, then the siren.", style = Type.Small, color = Hue.Snow50)
+    Spacer(Modifier.height(10.dp))
+    SwitchRow(R.drawable.ic_bedtime_fill, "Start gentle", "Melody first, siren after one minute", alarm.gentleFirst) {
+        onChange(alarm.copy(gentleFirst = it))
+    }
+    if (alarm.gentleFirst) {
+        Spacer(Modifier.height(10.dp))
+        Text("First minute sound", style = Type.Row, color = Hue.Snow)
+        Spacer(Modifier.height(9.dp))
+        Choices(GentleSound.values().map { it to it.title }, alarm.gentleSound) {
+            onChange(alarm.copy(gentleSound = it))
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(alarm.gentleSound.blurb, style = Type.Small, color = Hue.Snow50)
+    }
+    Spacer(Modifier.height(18.dp))
+    Text("While it rings", style = Type.of(16.0, 640, 1.3), color = Hue.Sun)
+    Spacer(Modifier.height(10.dp))
+    SwitchRow(R.drawable.ic_chat_fill, "Speak the time", "Reads the time and your targets aloud", alarm.speakTime) {
+        onChange(alarm.copy(speakTime = it))
+    }
+    SwitchRow(R.drawable.ic_flashlight_on_fill, "Flash the torch", "Blinks the camera flash", alarm.flashTorch) {
+        onChange(alarm.copy(flashTorch = it))
+    }
+    SwitchRow(R.drawable.ic_speaker_fill, "Speaker, not earphones", "Plays through the speaker even if headphones are in", alarm.speakerOnly) {
+        onChange(alarm.copy(speakerOnly = it))
+    }
+    Spacer(Modifier.height(18.dp))
+    Text("Still up?", style = Type.of(16.0, 640, 1.3), color = Hue.Sun)
+    Spacer(Modifier.height(4.dp))
+    Text("Five minutes after you get up, checks you are still awake.", style = Type.Small, color = Hue.Snow50)
+    Spacer(Modifier.height(10.dp))
+    SwitchRow(R.drawable.ic_timer, "Still up? check", "100-second countdown \u2014 no tap means you fell back asleep", alarm.stillUpCheck) {
+        onChange(alarm.copy(stillUpCheck = it))
+    }
 }
 
 @Composable
@@ -7513,6 +8197,112 @@ fun TryPage(app: AppState, scene: SceneState, active: Boolean) {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/ui/home/BedsideClock.kt`
+
+```kotlin
+package com.amrit.jaago.ui.home
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import kotlinx.coroutines.delay
+
+@Composable
+fun BedsideClock(app: AppState) {
+    val context = LocalContext.current
+    val alarms by AlarmStore.alarms.collectAsState()
+    val next = remember(alarms) { alarms.filter { it.enabled }.minByOrNull { it.minuteOfDay } }
+    val is24 = android.text.format.DateFormat.is24HourFormat(context)
+    var now by remember { mutableLongStateOf(Now.millis()) }
+    var battery by remember { mutableIntStateOf(-1) }
+
+    LaunchedEffect(Unit) {
+        while (true) { delay(30_000); now = Now.millis() }
+    }
+
+    DisposableEffect(Unit) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context, intent: Intent) {
+                val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+                battery = if (scale > 0) level * 100 / scale else -1
+            }
+        }
+        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        (context as? ComponentActivity)?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose {
+            runCatching { context.unregisterReceiver(receiver) }
+            (context as? ComponentActivity)?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    val nowMinutes = ((now % 86_400_000L) / 60_000L).toInt()
+    val dim = Hue.Snow.copy(alpha = .4f)
+    val faint = Hue.Snow.copy(alpha = .22f)
+
+    Box(
+        Modifier.fillMaxSize().background(Color.Black)
+            .tap("Leave bedside clock") { app.tab(Screen.SLEEP) },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
+            Text(
+                Say.clock(nowMinutes, is24),
+                style = Type.of(72.0, 300, 1.1, -.04, align = TextAlign.Center), color = dim
+            )
+            Spacer(Modifier.height(16.dp))
+            if (next != null) {
+                val until = ((next.minuteOfDay - nowMinutes + 1440) % 1440)
+                Text("Rings at ${Say.clock(next.minuteOfDay, is24)}", style = Type.of(18.0, 500, 1.3, align = TextAlign.Center), color = faint)
+                Spacer(Modifier.height(6.dp))
+                Text("${Say.hours(until)} of sleep left", style = Type.of(16.0, 500, 1.3, align = TextAlign.Center), color = faint)
+            }
+            if (battery >= 0) {
+                Spacer(Modifier.height(10.dp))
+                Text("$battery%", style = Type.of(16.0, 500, 1.3, align = TextAlign.Center), color = faint)
+            }
+        }
+    }
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/ui/home/HomePage.kt`
 
 ```kotlin
@@ -7728,11 +8518,12 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
 fun MainTabs(app: AppState) {
     NavPill(
         listOf(
-            Tab("Wake", R.drawable.ic_alarm, R.drawable.ic_alarm_fill, 108.dp),
-            Tab("Mornings", R.drawable.ic_wb_twilight, R.drawable.ic_wb_twilight_fill, 134.dp)
+            Tab("Wake", R.drawable.ic_alarm, R.drawable.ic_alarm_fill, 100.dp),
+            Tab("Mornings", R.drawable.ic_wb_twilight, R.drawable.ic_wb_twilight_fill, 120.dp),
+            Tab("Sleep", R.drawable.ic_bedtime_fill, R.drawable.ic_bedtime_fill, 100.dp)
         ),
-        selected = if (app.screen == Screen.MORNINGS) 1 else 0
-    ) { app.tab(if (it == 1) Screen.MORNINGS else Screen.HOME) }
+        selected = when (app.screen) { Screen.MORNINGS -> 1; Screen.SLEEP -> 2; else -> 0 }
+    ) { app.tab(when (it) { 1 -> Screen.MORNINGS; 2 -> Screen.SLEEP; else -> Screen.HOME }) }
 }
 
 /** What comes next, in words: how long, how it stands to the sun, and what it will take. */
@@ -7907,6 +8698,172 @@ private fun BoxScope.NewSheet(open: Boolean, app: AppState, is24: Boolean, onClo
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/ui/home/SleepPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.home
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AmbientPlayer
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.AmbientSound
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.SunSlider
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.scene.SceneState
+import kotlinx.coroutines.delay
+
+@Composable
+fun SleepPage(app: AppState, scene: SceneState, active: Boolean) {
+    val page = LocalPage.current
+    val alarms by AlarmStore.alarms.collectAsState()
+    val next = remember(alarms) { alarms.filter { it.enabled }.minByOrNull { it.minuteOfDay } }
+    val now = Now.millis()
+    val goal = AlarmStore.sleepGoalMinutes
+    val mix = remember { mutableStateMapOf<AmbientSound, Float>() }
+    var playing by remember { mutableStateOf(AmbientPlayer.isPlaying) }
+    var windingDown by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) { onDispose { } }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top, bottom = page.bottom + 90.dp)
+    ) {
+        Text("Lights out", style = Type.Title, color = Hue.Snow)
+        Spacer(Modifier.height(4.dp))
+        if (next != null) {
+            val alarmMinutes = next.minuteOfDay
+            val nowMinutes = ((now % 86_400_000L) / 60_000L).toInt()
+            val untilAlarm = ((alarmMinutes - nowMinutes + 1440) % 1440)
+            val sleepBy = untilAlarm - goal
+            val is24 = android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)
+            Text(
+                "${Say.hours(goal)} before ${Say.clock(next.minuteOfDay, is24)}",
+                style = Type.of(16.0, 560, 1.3), color = Hue.Snow70
+            )
+            Spacer(Modifier.height(2.dp))
+            if (sleepBy > 0) {
+                Text("${Say.hours(sleepBy)} from now", style = Type.of(14.0, 500, 1.3), color = Hue.Snow50)
+            } else {
+                Text("You should be asleep already", style = Type.of(14.0, 500, 1.3), color = Hue.Rose)
+            }
+            val weekMinutes = remember(now / 3_600_000L) { AlarmStore.sleepThisWeek(now) }
+            if (weekMinutes > 0) {
+                val weekGoal = goal * 7
+                val diff = weekGoal - weekMinutes
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    if (diff > 0) "You are ${Say.hours(diff)} short this week" else "On track this week",
+                    style = Type.Small, color = if (diff > 0) Hue.Snow50 else Hue.Leaf
+                )
+            }
+        } else {
+            Text("Set an alarm to see your sleep plan.", style = Type.of(16.0, 560, 1.3), color = Hue.Snow50)
+        }
+
+        Spacer(Modifier.height(32.dp))
+        Text("Mix sounds", style = Type.Section, color = Hue.Snow)
+        Spacer(Modifier.height(14.dp))
+        AmbientSound.values().forEach { sound ->
+            val vol = mix[sound] ?: 0f
+            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Sym(iconFor(sound), 22.dp, if (vol > 0) Hue.Sun else Hue.Snow50)
+                Spacer(Modifier.width(12.dp))
+                Text(sound.title, Modifier.width(80.dp), style = Type.Row, color = Hue.Snow)
+                SunSlider(vol, sound.title, 10, Modifier.weight(1f)) { v ->
+                    if (v > 0.01f) mix[sound] = v else mix.remove(sound)
+                    if (playing) AmbientPlayer.play(mix.toMap())
+                }
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+        if (!windingDown) {
+            BigButton(
+                if (mix.isNotEmpty()) "Wind down for 30 minutes" else "Pick some sounds first",
+                tint = if (mix.isNotEmpty()) Tint.SUN else Tint.SOFT
+            ) {
+                if (mix.isNotEmpty()) {
+                    AmbientPlayer.play(mix.toMap())
+                    playing = true
+                    windingDown = true
+                    AlarmStore.bedtime = Now.millis()
+                }
+            }
+        } else {
+            BigButton("Stop sounds", tint = Tint.SOFT) {
+                AmbientPlayer.stop()
+                playing = false
+                windingDown = false
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("Sound fades out in 30 minutes.", Modifier.fillMaxWidth(), style = Type.Small, color = Hue.Snow50, textAlign = TextAlign.Center)
+        }
+
+        if (windingDown) {
+            LaunchedEffect(Unit) {
+                delay(30 * 60_000L)
+                AmbientPlayer.fadeOut(60_000L)
+                delay(61_000L)
+                playing = false
+                windingDown = false
+            }
+        }
+
+        Spacer(Modifier.height(32.dp))
+        BigButton("Bedside clock", tint = Tint.QUIET) { app.open(Screen.BEDSIDE) }
+        Spacer(Modifier.height(4.dp))
+        Text("A dim clock while you sleep.", Modifier.fillMaxWidth(), style = Type.Small, color = Hue.Snow50, textAlign = TextAlign.Center)
+    }
+
+    MainTabs(app)
+}
+
+private fun iconFor(sound: AmbientSound): Int = when (sound) {
+    AmbientSound.RAIN -> R.drawable.ic_wb_twilight
+    AmbientSound.RIVER -> R.drawable.ic_landscape_fill
+    AmbientSound.TANPURA -> R.drawable.ic_tune
+    AmbientSound.FOREST -> R.drawable.ic_landscape_fill
+    AmbientSound.FAN -> R.drawable.ic_refresh
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/ui/home/TargetList.kt`
 
 ```kotlin
@@ -7959,11 +8916,21 @@ fun TargetList(targets: DayTargets, modifier: Modifier = Modifier, height: Dp = 
             ) {
                 Sym(if (target.done) R.drawable.ic_check_circle_fill else R.drawable.ic_radio_button_unchecked, 25.dp, mark)
                 Spacer(Modifier.width(13.dp))
-                Text(
-                    target.text, Modifier.weight(1f),
-                    style = Type.of(17.0, 580, 1.25).copy(textDecoration = if (target.done) TextDecoration.LineThrough else null),
-                    color = if (target.done) Hue.Snow50 else Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        target.text,
+                        style = Type.of(17.0, 580, 1.25).copy(textDecoration = if (target.done) TextDecoration.LineThrough else null),
+                        color = if (target.done) Hue.Snow50 else Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    val detail = buildString {
+                        if (target.minutes > 0) append(target.timeText())
+                        if (target.slot.isNotEmpty()) {
+                            if (isNotEmpty()) append(" \u00b7 ")
+                            append(target.slot)
+                        }
+                    }
+                    if (detail.isNotEmpty()) Text(detail, style = Type.Small, color = Hue.Snow50, maxLines = 1)
+                }
             }
         }
     }
@@ -9390,6 +10357,13 @@ object Say {
 
     /** The name of a day or two: "22 minutes", "1 minute". */
     fun minutes(n: Int): String = if (n == 1) "1 minute" else "$n minutes"
+
+    /** "5 h 40 min", "7 h", "45 min": a duration in minutes. */
+    fun hours(m: Int): String = when {
+        m < 60 -> "$m min"
+        m % 60 == 0 -> "${m / 60} h"
+        else -> "${m / 60} h ${m % 60} min"
+    }
 
     // ----- the other settings -----
 
@@ -11772,6 +12746,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -11780,6 +12755,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11834,6 +12810,9 @@ private const val THINKING_MS = 25_000L
 /** The same while you are up: walking to the washbasin, or counting squats. */
 private const val WALKING_MS = 75_000L
 
+private const val STILL_UP_SECONDS = 100
+private const val STILL_UP_DELAY_MS = 5 * 60_000L
+
 /** What is on screen: the phase, and in the missions also which one. */
 private data class Spot(val phase: Phase, val step: Int, val mission: ChallengeSpec?)
 
@@ -11880,7 +12859,14 @@ fun RingFlow(onFinished: () -> Unit) {
     val mission = if (s?.phase == Phase.MISSIONS) s.mission else null
     val scanning = mission.fillsScreen
     SystemBars(dark = scene.darkInk && !scanning)
-    BackHandler { if (s == null || s.phase == Phase.MORNING || s.phase == Phase.TESTED) leave() }
+    BackHandler { if (s == null || s.phase == Phase.MORNING || s.phase == Phase.STILL_UP || s.phase == Phase.TESTED) leave() }
+    LaunchedEffect(s?.phase) {
+        val ses = s ?: return@LaunchedEffect
+        if (ses.phase == Phase.MORNING && ses.alarm.stillUpCheck && !still) {
+            delay(STILL_UP_DELAY_MS)
+            if (ses.phase == Phase.MORNING) ses.phase = Phase.STILL_UP
+        }
+    }
 
     // Quieter while somebody works on it, at full noise again when they stop.
     var touched by remember(s) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -11942,6 +12928,10 @@ fun RingFlow(onFinished: () -> Unit) {
                         MissionStep(it, s, loud, real = true, touch, onTop = { y -> top = y }) { if (s.next()) quiet() }
                     }
                     Phase.MORNING -> GoodMorning(s, scene, now, is24, page, today) { leave() }
+                    Phase.STILL_UP -> StillUp(s, page,
+                        onYes = { leave() },
+                        onTimeout = { AlarmService.reRaise(context, s.alarm); leave() }
+                    )
                     Phase.SNOOZED -> Snoozed(s, now, is24, page) { leave() }
                     Phase.TESTED -> Tested(scene, page, "This is how it will wake you.") { leave() }
                 }
@@ -12000,6 +12990,7 @@ private fun stageOf(
         null, Phase.LANDING -> Stage(Light.FIRST + pull, clock, ring, quick = true, photo = photo)
         Phase.MISSIONS -> missionStage(s, page, clock, top)
         Phase.MORNING -> Stage(Light.MORNING, clock, morningLook(page).lifted((today?.list?.size ?: 0) * 27f), photo = photo)
+        Phase.STILL_UP -> Stage(Light.MORNING * .7f, clock, morningLook(page), photo = photo)
         Phase.SNOOZED -> Stage(.45f, Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24), ring, kind = "next", photo = photo)
         Phase.TESTED -> testedStage(s, page, clock)
     }
@@ -12070,6 +13061,8 @@ private fun BoxScope.GoodMorning(
     val sun = remember(now / 3_600_000L, place) { SunTimes.at(now, place) }
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
     val before = sun.sunrise - minute
+    val bedtime = AlarmStore.bedtime
+    val sleptMinutes = if (bedtime > 0) ((now - bedtime) / 60_000).toInt().coerceIn(0, 720) else 0
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
         OneLine(Say.greeting(minute, AlarmStore.userName), Type.Title, ink)
         Spacer(Modifier.height(3.dp))
@@ -12081,22 +13074,32 @@ private fun BoxScope.GoodMorning(
     Column(Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp)) {
         val streak = remember(history) { WakeStats.streak(history, now) }
         val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
-        // With a list to tick off, a short phone has no room for the numbers.
         if (today == null || page.height >= 700.dp) Row(
             Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            if (seconds != null) Stat(Say.took(seconds), "to get up")
+            if (sleptMinutes > 0) Stat(Say.hours(sleptMinutes), "slept")
+            else if (seconds != null) Stat(Say.took(seconds), "to get up")
             if (streak > 0) Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
             Stat(Say.clock(sun.sunrise, is24), "sunrise")
         }
+        if (sleptMinutes > 0) {
+            LaunchedEffect(sleptMinutes) { AlarmStore.logSleep(now, sleptMinutes) }
+        }
         Spacer(Modifier.height(26.dp))
         if (today != null) {
-            Text("Today", Modifier.padding(horizontal = 4.dp), style = Type.Section, color = Hue.Snow)
+            Text("Today, as you planned last night", Modifier.padding(horizontal = 4.dp), style = Type.Section, color = Hue.Snow)
             Spacer(Modifier.height(3.dp))
             TargetList(today, Modifier.padding(horizontal = 4.dp))
+            if (today.totalMinutes > 0) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${Say.hours(today.totalMinutes)} of work planned",
+                    Modifier.padding(horizontal = 4.dp), style = Type.Small, color = Hue.Snow50
+                )
+            }
             Spacer(Modifier.height(14.dp))
         }
-        BigButton("Start the day", onClick = onDone)
+        BigButton("Start first session", onClick = onDone)
     }
 }
 
@@ -12106,6 +13109,40 @@ private fun Stat(big: String, small: String) {
         Text(big, style = Type.of(30.0, 660, 1.1, -.03), color = Hue.Snow, maxLines = 1)
         Spacer(Modifier.height(2.dp))
         Text(small, style = Type.of(14.0, 500, 1.25), color = Hue.Snow70, maxLines = 1)
+    }
+}
+
+// ------------------------------------------------------------ still up check
+
+@Composable
+private fun BoxScope.StillUp(s: RingSession, page: Page, onYes: () -> Unit, onTimeout: () -> Unit) {
+    val still = LocalStill.current
+    val yes by rememberUpdatedState(onYes)
+    val timeout by rememberUpdatedState(onTimeout)
+    var left by remember { mutableIntStateOf(STILL_UP_SECONDS) }
+    LaunchedEffect(Unit) {
+        if (still) return@LaunchedEffect
+        while (left > 0) { delay(1000); left-- }
+        timeout()
+    }
+    val sweep by animateFloatAsState(left.toFloat() / STILL_UP_SECONDS, tween(1000), label = "sweep")
+    Column(
+        Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Still up?", style = Type.Title, color = Hue.Snow, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text("Tap to stay awake, or the alarm rings again.", style = Type.of(16.0, 500, 1.35, align = TextAlign.Center), color = Hue.Snow70)
+        Spacer(Modifier.height(32.dp))
+        Box(contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Canvas(Modifier.size(140.dp)) {
+                drawArc(Hue.High, -90f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(8.dp.toPx()))
+                drawArc(Hue.Sun, -90f, sweep * 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(8.dp.toPx()))
+            }
+            Text("$left", style = Type.of(42.0, 660, 1.1), color = Hue.Snow)
+        }
+        Spacer(Modifier.height(32.dp))
+        BigButton("I am up", onClick = yes)
     }
 }
 
@@ -12179,6 +13216,8 @@ enum class Phase {
     MISSIONS,
     /** Quiet at last. */
     MORNING,
+    /** Five minutes after Good morning: "Still up?" with a countdown. */
+    STILL_UP,
     SNOOZED,
     /** The ten-second test has run out. */
     TESTED
@@ -19839,6 +20878,8 @@ main()
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 16V17.25Q8 17.57 8.21 17.79Q8.43 18 8.75 18Q9.08 18 9.29 17.79Q9.5 17.57 9.5 17.25V16H10.75Q11.08 16 11.29 15.79Q11.5 15.57 11.5 15.25Q11.5 14.92 11.29 14.71Q11.08 14.5 10.75 14.5H9.5V13.25Q9.5 12.92 9.29 12.71Q9.08 12.5 8.75 12.5Q8.43 12.5 8.21 12.71Q8 12.92 8 13.25V14.5H6.75Q6.43 14.5 6.21 14.71Q6 14.92 6 15.25Q6 15.57 6.21 15.79Q6.43 16 6.75 16ZM13.75 17.25H17.25Q17.57 17.25 17.79 17.04Q18 16.82 18 16.5Q18 16.18 17.79 15.96Q17.57 15.75 17.25 15.75H13.75Q13.43 15.75 13.21 15.96Q13 16.18 13 16.5Q13 16.82 13.21 17.04Q13.43 17.25 13.75 17.25ZM13.75 14.75H17.25Q17.57 14.75 17.79 14.54Q18 14.32 18 14Q18 13.67 17.79 13.46Q17.57 13.25 17.25 13.25H13.75Q13.43 13.25 13.21 13.46Q13 13.67 13 14Q13 14.32 13.21 14.54Q13.43 14.75 13.75 14.75ZM7 9.2H10.5Q10.83 9.2 11.04 8.99Q11.25 8.77 11.25 8.45Q11.25 8.12 11.04 7.91Q10.83 7.7 10.5 7.7H7Q6.68 7.7 6.46 7.91Q6.25 8.12 6.25 8.45Q6.25 8.77 6.46 8.99Q6.68 9.2 7 9.2ZM5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM5 19H19Q19 19 19 19Q19 19 19 19V5Q19 5 19 5Q19 5 19 5H5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19ZM5 5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19Q5 19 5 19Q5 19 5 19V5Q5 5 5 5Q5 5 5 5ZM15.5 9.55 16.38 10.42Q16.6 10.65 16.9 10.65Q17.2 10.65 17.43 10.42Q17.62 10.22 17.64 9.91Q17.65 9.6 17.45 9.38L16.55 8.45L17.43 7.57Q17.65 7.35 17.65 7.05Q17.65 6.75 17.43 6.52Q17.2 6.3 16.9 6.3Q16.6 6.3 16.38 6.52L15.5 7.4L14.62 6.52Q14.4 6.3 14.1 6.3Q13.8 6.3 13.58 6.53Q13.35 6.75 13.35 7.05Q13.35 7.35 13.58 7.57L14.45 8.45L13.55 9.38Q13.35 9.6 13.35 9.9Q13.35 10.2 13.58 10.42Q13.8 10.65 14.1 10.65Q14.4 10.65 14.62 10.42Z" /></vector>
 <!-- ic_calculate_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 16V17.25Q8 17.57 8.21 17.79Q8.43 18 8.75 18Q9.08 18 9.29 17.79Q9.5 17.57 9.5 17.25V16H10.75Q11.08 16 11.29 15.79Q11.5 15.57 11.5 15.25Q11.5 14.92 11.29 14.71Q11.08 14.5 10.75 14.5H9.5V13.25Q9.5 12.92 9.29 12.71Q9.08 12.5 8.75 12.5Q8.43 12.5 8.21 12.71Q8 12.92 8 13.25V14.5H6.75Q6.43 14.5 6.21 14.71Q6 14.92 6 15.25Q6 15.57 6.21 15.79Q6.43 16 6.75 16ZM13.75 17.25H17.25Q17.57 17.25 17.79 17.04Q18 16.82 18 16.5Q18 16.18 17.79 15.96Q17.57 15.75 17.25 15.75H13.75Q13.43 15.75 13.21 15.96Q13 16.18 13 16.5Q13 16.82 13.21 17.04Q13.43 17.25 13.75 17.25ZM13.75 14.75H17.25Q17.57 14.75 17.79 14.54Q18 14.32 18 14Q18 13.67 17.79 13.46Q17.57 13.25 17.25 13.25H13.75Q13.43 13.25 13.21 13.46Q13 13.67 13 14Q13 14.32 13.21 14.54Q13.43 14.75 13.75 14.75ZM7 9.2H10.5Q10.83 9.2 11.04 8.99Q11.25 8.77 11.25 8.45Q11.25 8.12 11.04 7.91Q10.83 7.7 10.5 7.7H7Q6.68 7.7 6.46 7.91Q6.25 8.12 6.25 8.45Q6.25 8.77 6.46 8.99Q6.68 9.2 7 9.2ZM5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM15.5 9.55 16.38 10.42Q16.6 10.65 16.9 10.65Q17.2 10.65 17.43 10.42Q17.62 10.22 17.64 9.91Q17.65 9.6 17.45 9.38L16.55 8.45L17.43 7.57Q17.65 7.35 17.65 7.05Q17.65 6.75 17.43 6.52Q17.2 6.3 16.9 6.3Q16.6 6.3 16.38 6.52L15.5 7.4L14.62 6.52Q14.4 6.3 14.1 6.3Q13.8 6.3 13.58 6.53Q13.35 6.75 13.35 7.05Q13.35 7.35 13.58 7.57L14.45 8.45L13.55 9.38Q13.35 9.6 13.35 9.9Q13.35 10.2 13.58 10.42Q13.8 10.65 14.1 10.65Q14.4 10.65 14.62 10.42Z" /></vector>
+<!-- ic_chat_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/white" android:pathData="M20,2H4C2.9,2 2,2.9 2,4v18l4,-4h14c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2z"/></vector>
 <!-- ic_check.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.55 15.15 18.03 6.68Q18.32 6.38 18.73 6.38Q19.12 6.38 19.43 6.67Q19.73 6.97 19.73 7.39Q19.73 7.8 19.43 8.1L10.25 17.3Q9.95 17.6 9.55 17.6Q9.15 17.6 8.85 17.3L4.55 13Q4.25 12.7 4.26 12.29Q4.28 11.88 4.58 11.57Q4.88 11.27 5.29 11.27Q5.7 11.27 6 11.57Z" /></vector>
 <!-- ic_check_circle_fill.xml -->
@@ -19943,6 +20984,8 @@ main()
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.5 16Q6.78 16 4.89 14.11Q3 12.22 3 9.5Q3 6.77 4.89 4.89Q6.78 3 9.5 3Q12.23 3 14.11 4.89Q16 6.77 16 9.5Q16 10.6 15.65 11.57Q15.3 12.55 14.7 13.3L20.3 18.9Q20.58 19.18 20.58 19.6Q20.58 20.02 20.3 20.3Q20.03 20.57 19.6 20.57Q19.18 20.57 18.9 20.3L13.3 14.7Q12.55 15.3 11.58 15.65Q10.6 16 9.5 16ZM9.5 14Q11.38 14 12.69 12.69Q14 11.38 14 9.5Q14 7.62 12.69 6.31Q11.38 5 9.5 5Q7.62 5 6.31 6.31Q5 7.62 5 9.5Q5 11.38 6.31 12.69Q7.62 14 9.5 14Z" /></vector>
 <!-- ic_snooze.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11.7 14.15 14.38 11.15Q14.4 11.12 14.5 10.8V10.4Q14.5 10.07 14.29 9.86Q14.08 9.65 13.75 9.65H10.25Q9.93 9.65 9.71 9.86Q9.5 10.07 9.5 10.4Q9.5 10.72 9.71 10.94Q9.93 11.15 10.25 11.15H12.35L9.62 14.2Q9.6 14.22 9.5 14.55V14.9Q9.5 15.22 9.71 15.44Q9.93 15.65 10.25 15.65H13.75Q14.08 15.65 14.29 15.44Q14.5 15.22 14.5 14.9Q14.5 14.57 14.29 14.36Q14.08 14.15 13.75 14.15ZM3 13Q3 11.12 3.71 9.49Q4.42 7.85 5.64 6.64Q6.85 5.43 8.49 4.71Q10.12 4 12 4Q13.88 4 15.51 4.71Q17.15 5.43 18.36 6.64Q19.58 7.85 20.29 9.49Q21 11.12 21 13Q21 14.88 20.29 16.51Q19.58 18.15 18.36 19.36Q17.15 20.57 15.51 21.29Q13.88 22 12 22Q10.12 22 8.49 21.29Q6.85 20.57 5.64 19.36Q4.42 18.15 3.71 16.51Q3 14.88 3 13ZM12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13ZM2.05 7.3Q1.78 7.02 1.78 6.6Q1.78 6.18 2.05 5.9L4.9 3.05Q5.18 2.77 5.6 2.77Q6.03 2.77 6.3 3.05Q6.58 3.32 6.58 3.75Q6.58 4.17 6.3 4.45L3.45 7.3Q3.18 7.57 2.75 7.57Q2.33 7.57 2.05 7.3ZM21.95 7.3Q21.68 7.57 21.25 7.57Q20.83 7.57 20.55 7.3L17.7 4.45Q17.43 4.17 17.43 3.75Q17.43 3.32 17.7 3.05Q17.98 2.77 18.4 2.77Q18.82 2.77 19.1 3.05L21.95 5.9Q22.23 6.18 22.23 6.6Q22.23 7.02 21.95 7.3ZM12 20Q14.93 20 16.96 17.96Q19 15.92 19 13Q19 10.07 16.96 8.04Q14.93 6 12 6Q9.08 6 7.04 8.04Q5 10.07 5 13Q5 15.92 7.04 17.96Q9.08 20 12 20Z" /></vector>
+<!-- ic_speaker_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/white" android:pathData="M17,2H7C5.9,2 5,2.9 5,4v16c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V4C19,2.9 18.1,2 17,2zM12,4c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2zM12,20c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,12c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z"/></vector>
 <!-- ic_squat.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 4.4a2.7 2.7 0 1 1 5.400 0a2.7 2.7 0 1 1 -5.400 0z" /><path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.800 9.100l-1.900 6 6.300 0.700 -0.700 5.300M9.500 10.500l6.700 -1.100" /></vector>
 <!-- ic_stat_alarm.xml -->

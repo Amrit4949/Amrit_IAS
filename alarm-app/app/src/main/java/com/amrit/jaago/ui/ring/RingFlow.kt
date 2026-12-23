@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,6 +91,9 @@ private const val THINKING_MS = 25_000L
 /** The same while you are up: walking to the washbasin, or counting squats. */
 private const val WALKING_MS = 75_000L
 
+private const val STILL_UP_SECONDS = 100
+private const val STILL_UP_DELAY_MS = 5 * 60_000L
+
 /** What is on screen: the phase, and in the missions also which one. */
 private data class Spot(val phase: Phase, val step: Int, val mission: ChallengeSpec?)
 
@@ -135,7 +140,14 @@ fun RingFlow(onFinished: () -> Unit) {
     val mission = if (s?.phase == Phase.MISSIONS) s.mission else null
     val scanning = mission.fillsScreen
     SystemBars(dark = scene.darkInk && !scanning)
-    BackHandler { if (s == null || s.phase == Phase.MORNING || s.phase == Phase.TESTED) leave() }
+    BackHandler { if (s == null || s.phase == Phase.MORNING || s.phase == Phase.STILL_UP || s.phase == Phase.TESTED) leave() }
+    LaunchedEffect(s?.phase) {
+        val ses = s ?: return@LaunchedEffect
+        if (ses.phase == Phase.MORNING && ses.alarm.stillUpCheck && !still) {
+            delay(STILL_UP_DELAY_MS)
+            if (ses.phase == Phase.MORNING) ses.phase = Phase.STILL_UP
+        }
+    }
 
     // Quieter while somebody works on it, at full noise again when they stop.
     var touched by remember(s) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -197,6 +209,10 @@ fun RingFlow(onFinished: () -> Unit) {
                         MissionStep(it, s, loud, real = true, touch, onTop = { y -> top = y }) { if (s.next()) quiet() }
                     }
                     Phase.MORNING -> GoodMorning(s, scene, now, is24, page, today) { leave() }
+                    Phase.STILL_UP -> StillUp(s, page,
+                        onYes = { leave() },
+                        onTimeout = { AlarmService.reRaise(context, s.alarm); leave() }
+                    )
                     Phase.SNOOZED -> Snoozed(s, now, is24, page) { leave() }
                     Phase.TESTED -> Tested(scene, page, "This is how it will wake you.") { leave() }
                 }
@@ -255,6 +271,7 @@ private fun stageOf(
         null, Phase.LANDING -> Stage(Light.FIRST + pull, clock, ring, quick = true, photo = photo)
         Phase.MISSIONS -> missionStage(s, page, clock, top)
         Phase.MORNING -> Stage(Light.MORNING, clock, morningLook(page).lifted((today?.list?.size ?: 0) * 27f), photo = photo)
+        Phase.STILL_UP -> Stage(Light.MORNING * .7f, clock, morningLook(page), photo = photo)
         Phase.SNOOZED -> Stage(.45f, Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24), ring, kind = "next", photo = photo)
         Phase.TESTED -> testedStage(s, page, clock)
     }
@@ -325,6 +342,8 @@ private fun BoxScope.GoodMorning(
     val sun = remember(now / 3_600_000L, place) { SunTimes.at(now, place) }
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
     val before = sun.sunrise - minute
+    val bedtime = AlarmStore.bedtime
+    val sleptMinutes = if (bedtime > 0) ((now - bedtime) / 60_000).toInt().coerceIn(0, 720) else 0
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
         OneLine(Say.greeting(minute, AlarmStore.userName), Type.Title, ink)
         Spacer(Modifier.height(3.dp))
@@ -336,22 +355,32 @@ private fun BoxScope.GoodMorning(
     Column(Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp)) {
         val streak = remember(history) { WakeStats.streak(history, now) }
         val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
-        // With a list to tick off, a short phone has no room for the numbers.
         if (today == null || page.height >= 700.dp) Row(
             Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            if (seconds != null) Stat(Say.took(seconds), "to get up")
+            if (sleptMinutes > 0) Stat(Say.hours(sleptMinutes), "slept")
+            else if (seconds != null) Stat(Say.took(seconds), "to get up")
             if (streak > 0) Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
             Stat(Say.clock(sun.sunrise, is24), "sunrise")
         }
+        if (sleptMinutes > 0) {
+            LaunchedEffect(sleptMinutes) { AlarmStore.logSleep(now, sleptMinutes) }
+        }
         Spacer(Modifier.height(26.dp))
         if (today != null) {
-            Text("Today", Modifier.padding(horizontal = 4.dp), style = Type.Section, color = Hue.Snow)
+            Text("Today, as you planned last night", Modifier.padding(horizontal = 4.dp), style = Type.Section, color = Hue.Snow)
             Spacer(Modifier.height(3.dp))
             TargetList(today, Modifier.padding(horizontal = 4.dp))
+            if (today.totalMinutes > 0) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${Say.hours(today.totalMinutes)} of work planned",
+                    Modifier.padding(horizontal = 4.dp), style = Type.Small, color = Hue.Snow50
+                )
+            }
             Spacer(Modifier.height(14.dp))
         }
-        BigButton("Start the day", onClick = onDone)
+        BigButton("Start first session", onClick = onDone)
     }
 }
 
@@ -361,6 +390,40 @@ private fun Stat(big: String, small: String) {
         Text(big, style = Type.of(30.0, 660, 1.1, -.03), color = Hue.Snow, maxLines = 1)
         Spacer(Modifier.height(2.dp))
         Text(small, style = Type.of(14.0, 500, 1.25), color = Hue.Snow70, maxLines = 1)
+    }
+}
+
+// ------------------------------------------------------------ still up check
+
+@Composable
+private fun BoxScope.StillUp(s: RingSession, page: Page, onYes: () -> Unit, onTimeout: () -> Unit) {
+    val still = LocalStill.current
+    val yes by rememberUpdatedState(onYes)
+    val timeout by rememberUpdatedState(onTimeout)
+    var left by remember { mutableIntStateOf(STILL_UP_SECONDS) }
+    LaunchedEffect(Unit) {
+        if (still) return@LaunchedEffect
+        while (left > 0) { delay(1000); left-- }
+        timeout()
+    }
+    val sweep by animateFloatAsState(left.toFloat() / STILL_UP_SECONDS, tween(1000), label = "sweep")
+    Column(
+        Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Still up?", style = Type.Title, color = Hue.Snow, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text("Tap to stay awake, or the alarm rings again.", style = Type.of(16.0, 500, 1.35, align = TextAlign.Center), color = Hue.Snow70)
+        Spacer(Modifier.height(32.dp))
+        Box(contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Canvas(Modifier.size(140.dp)) {
+                drawArc(Hue.High, -90f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(8.dp.toPx()))
+                drawArc(Hue.Sun, -90f, sweep * 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(8.dp.toPx()))
+            }
+            Text("$left", style = Type.of(42.0, 660, 1.1), color = Hue.Snow)
+        }
+        Spacer(Modifier.height(32.dp))
+        BigButton("I am up", onClick = yes)
     }
 }
 

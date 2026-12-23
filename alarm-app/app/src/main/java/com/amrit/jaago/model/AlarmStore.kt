@@ -404,4 +404,42 @@ object AlarmStore {
             null
         }
     }
+
+    // ----- bedtime and sleep -----
+
+    /** When the user tapped "Wind down" or "Lights out". */
+    var bedtime: Long
+        get() = if (isReady) prefs.getLong("bedtime", 0L) else 0L
+        set(value) { if (isReady) prefs.edit().putLong("bedtime", value).apply() }
+
+    /** How many minutes of sleep the user wants per night. */
+    var sleepGoalMinutes: Int
+        get() = if (isReady) prefs.getInt("sleep_goal_min", 420) else 420
+        set(value) { if (isReady) prefs.edit().putInt("sleep_goal_min", value.coerceIn(180, 720)).apply() }
+
+    /** Records that the user slept [minutes] on the night whose morning is [morningMillis]. */
+    fun logSleep(morningMillis: Long, minutes: Int) {
+        if (!isReady) return
+        val raw = prefs.getString("sleep_log", null).orEmpty()
+        val arr = runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
+        arr.put(JSONObject().put("at", morningMillis).put("min", minutes))
+        while (arr.length() > 60) arr.remove(0)
+        prefs.edit().putString("sleep_log", arr.toString()).apply()
+    }
+
+    /** Minutes slept in the last seven days whose mornings are before [now]. */
+    fun sleepThisWeek(now: Long): Int {
+        if (!isReady) return 0
+        val raw = prefs.getString("sleep_log", null) ?: return 0
+        val week = 7 * 24 * 3_600_000L
+        return runCatching {
+            val arr = JSONArray(raw)
+            var total = 0
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                if (now - o.optLong("at") in 0..week) total += o.optInt("min")
+            }
+            total
+        }.getOrDefault(0)
+    }
 }

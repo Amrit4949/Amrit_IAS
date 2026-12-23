@@ -42,6 +42,7 @@ class ToneSynth(
                 SoundProfile.STAB -> stab(t)
                 SoundProfile.KLAXON -> klaxon(t)
                 SoundProfile.AIRHORN -> airhorn(t)
+                SoundProfile.DEEP -> deep(t)
                 SoundProfile.SYSTEM -> screech(t) // never used, the player picks MediaPlayer
             }
             val shaped = clip(value * drive) * rampGain(t) * PEAK
@@ -97,6 +98,16 @@ class ToneSynth(
         advance(238.0 * wobble, 301.0 * wobble, 359.0 * wobble)
         val raw = 0.5 * saw(phase1) + 0.38 * saw(phase2) + 0.32 * saw(phase3)
         return raw * 2.3 // overdriven, then hard clipped
+    }
+
+    /** 520 Hz low tone: in smoke-alarm studies it wakes people from deep sleep better than a high pitch. */
+    private fun deep(t: Double): Double {
+        val u = (t / 2.8) % 1.0
+        val tri = if (u < 0.5) u * 2.0 else (1.0 - u) * 2.0
+        val f = 480.0 + 80.0 * tri
+        advance(f, f * 1.5, f * 0.5)
+        val gate = if ((t % 3.6) > 3.2) 0.0 else 1.0
+        return gate * (0.7 * square(phase1) + 0.25 * square(phase2) + 0.3 * square(phase3))
     }
 
     // --- helpers --------------------------------------------------------------

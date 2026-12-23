@@ -427,6 +427,10 @@ class AlarmService : Service() {
             runCatching { context.startService(intent) }
         }
 
+        fun reRaise(context: Context, alarm: Alarm) {
+            ring(context, alarm.id)
+        }
+
         fun setDucked(context: Context, ducked: Boolean) {
             val intent = Intent(context, AlarmService::class.java).apply {
                 action = ACTION_DUCK

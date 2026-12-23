@@ -210,11 +210,12 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
 fun MainTabs(app: AppState) {
     NavPill(
         listOf(
-            Tab("Wake", R.drawable.ic_alarm, R.drawable.ic_alarm_fill, 108.dp),
-            Tab("Mornings", R.drawable.ic_wb_twilight, R.drawable.ic_wb_twilight_fill, 134.dp)
+            Tab("Wake", R.drawable.ic_alarm, R.drawable.ic_alarm_fill, 100.dp),
+            Tab("Mornings", R.drawable.ic_wb_twilight, R.drawable.ic_wb_twilight_fill, 120.dp),
+            Tab("Sleep", R.drawable.ic_bedtime_fill, R.drawable.ic_bedtime_fill, 100.dp)
         ),
-        selected = if (app.screen == Screen.MORNINGS) 1 else 0
-    ) { app.tab(if (it == 1) Screen.MORNINGS else Screen.HOME) }
+        selected = when (app.screen) { Screen.MORNINGS -> 1; Screen.SLEEP -> 2; else -> 0 }
+    ) { app.tab(when (it) { 1 -> Screen.MORNINGS; 2 -> Screen.SLEEP; else -> Screen.HOME }) }
 }
 
 /** What comes next, in words: how long, how it stands to the sun, and what it will take. */

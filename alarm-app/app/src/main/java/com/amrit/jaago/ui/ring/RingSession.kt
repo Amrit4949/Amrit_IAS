@@ -30,6 +30,8 @@ enum class Phase {
     MISSIONS,
     /** Quiet at last. */
     MORNING,
+    /** Five minutes after Good morning: "Still up?" with a countdown. */
+    STILL_UP,
     SNOOZED,
     /** The ten-second test has run out. */
     TESTED

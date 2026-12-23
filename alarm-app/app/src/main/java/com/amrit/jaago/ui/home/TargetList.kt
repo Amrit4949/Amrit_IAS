@@ -47,11 +47,21 @@ fun TargetList(targets: DayTargets, modifier: Modifier = Modifier, height: Dp = 
             ) {
                 Sym(if (target.done) R.drawable.ic_check_circle_fill else R.drawable.ic_radio_button_unchecked, 25.dp, mark)
                 Spacer(Modifier.width(13.dp))
-                Text(
-                    target.text, Modifier.weight(1f),
-                    style = Type.of(17.0, 580, 1.25).copy(textDecoration = if (target.done) TextDecoration.LineThrough else null),
-                    color = if (target.done) Hue.Snow50 else Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        target.text,
+                        style = Type.of(17.0, 580, 1.25).copy(textDecoration = if (target.done) TextDecoration.LineThrough else null),
+                        color = if (target.done) Hue.Snow50 else Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    val detail = buildString {
+                        if (target.minutes > 0) append(target.timeText())
+                        if (target.slot.isNotEmpty()) {
+                            if (isNotEmpty()) append(" \u00b7 ")
+                            append(target.slot)
+                        }
+                    }
+                    if (detail.isNotEmpty()) Text(detail, style = Type.Small, color = Hue.Snow50, maxLines = 1)
+                }
             }
         }
     }

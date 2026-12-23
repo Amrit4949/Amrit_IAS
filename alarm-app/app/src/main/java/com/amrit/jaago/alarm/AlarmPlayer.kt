@@ -17,6 +17,7 @@ import android.provider.Settings
 import android.util.Log
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.GentleSound
 import com.amrit.jaago.model.SoundProfile
 
 /**
@@ -35,6 +36,10 @@ class AlarmPlayer(private val context: Context) {
     private var targetVolume: Int? = null
     @Volatile private var level = 1f
 
+    @Volatile private var inGentlePhase = false
+    private var escalateTask: Runnable? = null
+    private var torchOn = false
+
     /**
      * [volumePercent] sets the alarm stream for the duration of the ring and is
      * restored afterwards; null leaves the phone's volume alone (used by previews).
@@ -50,6 +55,7 @@ class AlarmPlayer(private val context: Context) {
         running = true
         synthIsFallback = false
         level = 1f
+        inGentlePhase = false
         if (volumePercent != null) {
             setAlarmVolume(volumePercent)
             takeFocus()
@@ -60,8 +66,80 @@ class AlarmPlayer(private val context: Context) {
         setStill(false)
     }
 
-    fun start(alarm: Alarm) =
-        start(alarm.sound, alarm.volumePercent, alarm.vibrate, alarm.extraLoud, alarm.rampSeconds)
+    fun start(alarm: Alarm) {
+        if (alarm.gentleFirst) {
+            startGentle(alarm)
+        } else {
+            start(alarm.sound, alarm.volumePercent, alarm.vibrate, alarm.extraLoud, alarm.rampSeconds)
+        }
+        if (alarm.flashTorch) startTorch()
+        if (alarm.speakTime) speakTime(alarm)
+    }
+
+    private fun startGentle(alarm: Alarm) {
+        stop()
+        running = true
+        synthIsFallback = false
+        inGentlePhase = true
+        level = 1f
+        setAlarmVolume((alarm.volumePercent * 0.5f).toInt().coerceAtLeast(20))
+        takeFocus()
+        startGentleSynth(alarm.gentleSound)
+        buzzes = false
+        buzzing = false
+        val task = Runnable { escalateToSiren(alarm) }
+        escalateTask = task
+        rampHandler.postDelayed(task, GENTLE_DURATION_MS)
+    }
+
+    private fun escalateToSiren(alarm: Alarm) {
+        if (!running) return
+        inGentlePhase = false
+        renderThread?.let { running = false; it.join(400); running = true }
+        track?.let { t -> runCatching { if (t.state == AudioTrack.STATE_INITIALIZED) t.stop() }; runCatching { t.release() } }
+        track = null
+        setAlarmVolume(alarm.volumePercent)
+        val profile = if (alarm.sound == SoundProfile.SYSTEM) SoundProfile.DEEP else alarm.sound
+        startSynth(profile, alarm.extraLoud, 0)
+        buzzes = alarm.vibrate
+        buzzing = false
+        setStill(false)
+    }
+
+    private fun startGentleSynth(gentle: GentleSound) {
+        val minBuffer = AudioTrack.getMinBufferSize(
+            GentleSynth.SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        val bufferBytes = if (minBuffer > 0) minBuffer * 4 else GentleSynth.SAMPLE_RATE
+        val audioTrack = try {
+            AudioTrack.Builder().setAudioAttributes(ALARM_AUDIO)
+                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(GentleSynth.SAMPLE_RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setBufferSizeInBytes(bufferBytes).setTransferMode(AudioTrack.MODE_STREAM).build()
+        } catch (t: Throwable) {
+            Log.e(TAG, "AudioTrack unavailable for gentle sound", t)
+            return
+        }
+        track = audioTrack
+        runCatching { audioTrack.setVolume(level) }
+        audioTrack.play()
+        val synth = GentleSynth(gentle)
+        val chunk = ShortArray(2048)
+        val thread = Thread({
+            while (running && inGentlePhase) {
+                synth.render(chunk, chunk.size)
+                var written = 0
+                while (written < chunk.size && running) {
+                    val n = try { audioTrack.write(chunk, written, chunk.size - written) } catch (_: Throwable) { -1 }
+                    if (n <= 0) break
+                    written += n
+                }
+            }
+        }, "jaago-gentle")
+        thread.priority = Thread.MAX_PRIORITY
+        renderThread = thread
+        thread.start()
+    }
 
     /**
      * Turns the noise down while a mission is being worked on, so you can think,
@@ -75,6 +153,9 @@ class AlarmPlayer(private val context: Context) {
 
     fun stop() {
         running = false
+        inGentlePhase = false
+        escalateTask?.let { rampHandler.removeCallbacks(it) }
+        escalateTask = null
         rampHandler.removeCallbacksAndMessages(null)
         renderThread?.let { thread ->
             try {
@@ -96,6 +177,8 @@ class AlarmPlayer(private val context: Context) {
         mediaPlayer = null
         buzzing = false
         stopVibration()
+        stopTorch()
+        stopTts()
         restoreAlarmVolume()
         giveFocusBack()
     }
@@ -319,9 +402,75 @@ class AlarmPlayer(private val context: Context) {
         runCatching { vibrator()?.cancel() }
     }
 
+    // --- torch ---------------------------------------------------------------
+
+    private fun startTorch() {
+        try {
+            val cm = context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            val id = cm.cameraIdList.firstOrNull() ?: return
+            torchOn = true
+            flashLoop(cm, id)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not start torch", t)
+        }
+    }
+
+    private fun flashLoop(cm: android.hardware.camera2.CameraManager, id: String) {
+        if (!running || !torchOn) return
+        runCatching { cm.setTorchMode(id, true) }
+        rampHandler.postDelayed({
+            runCatching { cm.setTorchMode(id, false) }
+            rampHandler.postDelayed({ flashLoop(cm, id) }, 300)
+        }, 700)
+    }
+
+    private fun stopTorch() {
+        if (!torchOn) return
+        torchOn = false
+        runCatching {
+            val cm = context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            cm.cameraIdList.firstOrNull()?.let { cm.setTorchMode(it, false) }
+        }
+    }
+
+    // --- text to speech ------------------------------------------------------
+
+    private var tts: android.speech.tts.TextToSpeech? = null
+
+    private fun speakTime(alarm: Alarm) {
+        val text = buildString {
+            append("It is ${alarm.clockFull(android.text.format.DateFormat.is24HourFormat(context))}.")
+            val targets = AlarmStore.targets.value
+            if (targets != null && targets.isFresh(com.amrit.jaago.model.Now.millis())) {
+                append(" Today: ")
+                append(targets.list.take(4).joinToString(", ") { it.text })
+                append(".")
+            }
+        }
+        tts = android.speech.tts.TextToSpeech(context) { status ->
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                val engine = tts ?: return@TextToSpeech
+                engine.language = java.util.Locale.ENGLISH
+                engine.setSpeechRate(0.85f)
+                rampHandler.postDelayed({
+                    if (running) runCatching { engine.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "arise_wake") }
+                }, if (alarm.gentleFirst) GENTLE_DURATION_MS + 2000L else 3000L)
+            }
+        }
+    }
+
+    private fun stopTts() {
+        tts?.let { engine ->
+            runCatching { engine.stop() }
+            runCatching { engine.shutdown() }
+        }
+        tts = null
+    }
+
     companion object {
         private const val TAG = "ArisePlayer"
         private const val DUCK_LEVEL = 0.22f
+        const val GENTLE_DURATION_MS = 60_000L
 
         private val ALARM_AUDIO: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)

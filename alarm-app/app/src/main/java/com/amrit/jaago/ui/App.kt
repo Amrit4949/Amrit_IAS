@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.GentleSound
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.model.SoundProfile
@@ -38,7 +39,9 @@ import com.amrit.jaago.ui.edit.ScanPage
 import com.amrit.jaago.ui.edit.Setup
 import com.amrit.jaago.ui.edit.SpotPage
 import com.amrit.jaago.ui.edit.TryPage
+import com.amrit.jaago.ui.home.BedsideClock
 import com.amrit.jaago.ui.home.HomePage
+import com.amrit.jaago.ui.home.SleepPage
 import com.amrit.jaago.ui.home.homeStage
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
@@ -58,7 +61,7 @@ import com.amrit.jaago.ui.settings.LicencesPage
 import com.amrit.jaago.ui.settings.PassagesPage
 import com.amrit.jaago.ui.settings.SettingsPage
 
-enum class Screen { SETUP, HOME, MORNINGS, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
+enum class Screen { SETUP, HOME, MORNINGS, SLEEP, BEDSIDE, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
 
 /** Where the user is, and the alarm being worked on. */
 @Stable
@@ -127,7 +130,13 @@ class AppState(vararg start: Screen) {
                 strictTyping = t?.strictTyping ?: false,
                 rampSeconds = t?.rampSeconds ?: 0,
                 wallpaper = t?.wallpaper ?: "auto",
-                challenges = t?.challenges ?: listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3))
+                challenges = t?.challenges ?: listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3)),
+                gentleFirst = t?.gentleFirst ?: false,
+                gentleSound = t?.gentleSound ?: GentleSound.BELLS,
+                speakTime = t?.speakTime ?: false,
+                flashTorch = t?.flashTorch ?: false,
+                speakerOnly = t?.speakerOnly ?: true,
+                stillUpCheck = t?.stillUpCheck ?: false
             ),
             isNew = true
         )
@@ -165,6 +174,8 @@ fun App(app: AppState) {
                         Screen.SETUP -> SetupPage(app, scene, active)
                         Screen.HOME -> HomePage(app, scene, active)
                         Screen.MORNINGS -> MorningsPage(app, scene, active)
+                        Screen.SLEEP -> SleepPage(app, scene, active)
+                        Screen.BEDSIDE -> BedsideClock(app)
                         Screen.EDIT -> EditPage(app, scene, active)
                         Screen.MISSIONS -> MissionsPage(app)
                         Screen.SCAN -> ScanPage(app)
@@ -184,7 +195,7 @@ fun App(app: AppState) {
 }
 
 /** Pages whose top is open sky, where the status bar has to follow the light. */
-private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS, Screen.TRY)
+private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS, Screen.SLEEP, Screen.TRY)
 
 private fun firstStage(screen: Screen, is24: Boolean): Stage {
     val now = Now.millis()
