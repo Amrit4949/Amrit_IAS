@@ -36,9 +36,16 @@ folder; the GitHub workflow at the end lies at the top of the repository.
   (needs "Display over other apps"), with a full-screen notification, and with a heads-up
   notification. It tries again every few seconds.
 - **After a restart:** `BootReceiver` listens to `LOCKED_BOOT_COMPLETED`. Until the first
-  unlock a barcode mission becomes three hard sums and an own photo becomes the painting.
-- **Missions:** barcode or QR (CameraX and ML Kit), maths (easy, medium, hard), typing
-  (hard, very hard, no pasting). Up to five for each alarm. Every snooze adds a question.
+  unlock each camera mission becomes three hard sums and an own photo becomes the painting.
+- **Missions** (`model/Missions.kt`, up to five for each alarm): switch the light on, barcode or
+  QR, photo spot, maths, typing, a quiz in the style of the UPSC Prelims, memory, the day's
+  targets, steps, shakes, squats, find a thing. Each has a set-up sheet (`ui/edit/SetupSheet.kt`),
+  can be tried in silence (`ui/edit/TryPage.kt`), and has a harder way out for a morning when it
+  cannot be done (`ui/ring/RingSession.kt`). Every snooze adds a question.
+- **The camera missions** use CameraX. Codes are read by ML Kit, things by EfficientDet-Lite0
+  and places by MobileNetV3, both with TensorFlow Lite, all three on the phone (`vision/`).
+- **The counters** of steps, shakes and squats (`body/Motion.kt`) work on the plain acceleration
+  sensor. How they were tried on recordings of real people is in `design/README.md`.
 - **The night check** (`check/`) looks for whatever could stop the next alarm when the
   phone is plugged in and about eight hours before the alarm.
 
@@ -57,17 +64,19 @@ folder; the GitHub workflow at the end lies at the top of the repository.
 
 ## How to check a change
 
-`gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze, sums
-and typing, and photographs every screen on a make-believe phone into `app/build/shots`.
-Look at the pictures before giving anyone an APK. `phone/try_it.py` installs the finished
-release APK on an Android 15 emulator and lives with it: two nights (locked, asleep,
-snoozed, and restarted before the first unlock) and the days between (every page, a nap,
-the first start on a new phone).
+`gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze and every
+mission, and photographs every screen on a make-believe phone into `app/build/shots`. Look at
+the pictures before giving anyone an APK. `phone/try_it.py` installs the finished release APK
+on an Android 15 emulator and lives with it: two nights (locked, asleep, snoozed, and
+restarted before the first unlock), the days between (every page, a nap, the first start on a
+new phone), and two mornings on which nine missions are done with a made-up lamp, hand and
+camera.
 
 ## What comes next
 
 1. Done: new look, new ringing screen, alarms that survive a restart, night check.
-2. Nine new missions: light, quiz, memory, targets, steps, shake, squats, photo spot, find it.
+2. Done: nine new missions: light, quiz, memory, targets, steps, shake, squats, photo spot,
+   find it.
 3. Two-stage sound, voice and torch, a fuller good morning, "Still up?", wind-down sounds,
    bedside clock.
 4. Sky calendar, five more landscapes, widgets, lock-screen card, skip or move one day.

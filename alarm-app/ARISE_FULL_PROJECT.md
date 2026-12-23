@@ -22,9 +22,16 @@ folder; the GitHub workflow at the end lies at the top of the repository.
   (needs "Display over other apps"), with a full-screen notification, and with a heads-up
   notification. It tries again every few seconds.
 - **After a restart:** `BootReceiver` listens to `LOCKED_BOOT_COMPLETED`. Until the first
-  unlock a barcode mission becomes three hard sums and an own photo becomes the painting.
-- **Missions:** barcode or QR (CameraX and ML Kit), maths (easy, medium, hard), typing
-  (hard, very hard, no pasting). Up to five for each alarm. Every snooze adds a question.
+  unlock each camera mission becomes three hard sums and an own photo becomes the painting.
+- **Missions** (`model/Missions.kt`, up to five for each alarm): switch the light on, barcode or
+  QR, photo spot, maths, typing, a quiz in the style of the UPSC Prelims, memory, the day's
+  targets, steps, shakes, squats, find a thing. Each has a set-up sheet (`ui/edit/SetupSheet.kt`),
+  can be tried in silence (`ui/edit/TryPage.kt`), and has a harder way out for a morning when it
+  cannot be done (`ui/ring/RingSession.kt`). Every snooze adds a question.
+- **The camera missions** use CameraX. Codes are read by ML Kit, things by EfficientDet-Lite0
+  and places by MobileNetV3, both with TensorFlow Lite, all three on the phone (`vision/`).
+- **The counters** of steps, shakes and squats (`body/Motion.kt`) work on the plain acceleration
+  sensor. How they were tried on recordings of real people is in `design/README.md`.
 - **The night check** (`check/`) looks for whatever could stop the next alarm when the
   phone is plugged in and about eight hours before the alarm.
 
@@ -43,17 +50,19 @@ folder; the GitHub workflow at the end lies at the top of the repository.
 
 ## How to check a change
 
-`gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze, sums
-and typing, and photographs every screen on a make-believe phone into `app/build/shots`.
-Look at the pictures before giving anyone an APK. `phone/try_it.py` installs the finished
-release APK on an Android 15 emulator and lives with it: two nights (locked, asleep,
-snoozed, and restarted before the first unlock) and the days between (every page, a nap,
-the first start on a new phone).
+`gradle testDebugUnitTest` needs no phone. It tests the scheduler, restarts, snooze and every
+mission, and photographs every screen on a make-believe phone into `app/build/shots`. Look at
+the pictures before giving anyone an APK. `phone/try_it.py` installs the finished release APK
+on an Android 15 emulator and lives with it: two nights (locked, asleep, snoozed, and
+restarted before the first unlock), the days between (every page, a nap, the first start on a
+new phone), and two mornings on which nine missions are done with a made-up lamp, hand and
+camera.
 
 ## What comes next
 
 1. Done: new look, new ringing screen, alarms that survive a restart, night check.
-2. Nine new missions: light, quiz, memory, targets, steps, shake, squats, photo spot, find it.
+2. Done: nine new missions: light, quiz, memory, targets, steps, shake, squats, photo spot,
+   find it.
 3. Two-stage sound, voice and torch, a fuller good morning, "Still up?", wind-down sounds,
    bedside clock.
 4. Sky calendar, five more landscapes, widgets, lock-screen card, skip or move one day.
@@ -264,7 +273,7 @@ What the design was meant to be, with the pictures that were approved, is in
 |---|---|
 | Wake | The next alarm in the sky, how long until then, whether it is ready to ring, and your other alarms. The switch is a sun when on and a moon when off. |
 | Set alarm | Slide the sun along the ruler. The sky shows how light it will be at that time. Tap the numerals to type instead. |
-| How will you wake? | Pick missions and drag them into order. |
+| How will you wake? | Twelve missions. Set one up, try it in silence, and drag them into order. |
 | Ready | The evening check: lock screen, exact alarms, volume, battery, Do Not Disturb, restart. |
 | Mornings | A calendar coloured like the sky you got up under, your streak, and how close to the alarm you get up. |
 | Settings | City for the sunrise, your name, night check, phone setup, a ten-second test, your own paragraphs. |
@@ -275,11 +284,27 @@ Up to five for each alarm, in any order.
 
 | Mission | What it does |
 |---|---|
-| **Barcode** | Scan any barcode or QR code while setting the alarm. Only that exact code stops it. Keep the thing in the bathroom or kitchen and you are out of bed before you are awake. If it is lost, another way opens after three minutes: five hard sums and a very hard paragraph. |
+| **Light on** | Reach the switch. The phone feels the room get brighter, and a sun fills with it. How bright it has to be follows your own lamp. In a power cut, or when the room was bright all along, twenty squats take its place. |
+| **Barcode** | Scan any barcode or QR code while setting the alarm. Only that exact code stops it. Keep the thing in the bathroom or kitchen and you are out of bed before you are awake. |
+| **Photo spot** | Take a picture of a place far from your bed, such as the washbasin or the stove. In the morning you have to stand there again: the phone compares what its camera sees with your picture. |
 | **Maths** | Easy, medium or hard, and as many in a row as you choose. Medium and hard use what turns up in competitive papers: percentages, averages, ratios, simple interest, series. A wrong answer costs three seconds and brings a new question, so thinking is faster than guessing. |
 | **Type it out** | One long sentence, or a dense paragraph. No pasting, no autocorrect, every letter is checked. The built-in passages are polity, economy and geography; you can add your own notes. |
+| **Quiz** | 252 questions in the style of the Prelims: polity, history, geography and economy, whichever you tick. A wrong answer shows the right one and why, costs five seconds, and the question comes back the next morning, and once more three days after you got it right. |
+| **Memory** | Some tiles light up and go dark. Tap the same ones. Three sizes of board. |
+| **Targets** | Write down one to three things to do today. They stand on the morning page and on Wake all day, to be ticked off. |
+| **Steps** | Walk 20 to 200 steps with the phone in your hand. |
+| **Shake** | Shake the phone 20 to 200 times, there and back. |
+| **Squats** | 5 to 50, with the phone held in front of you. |
+| **Find it** | The camera recognises sixteen things. You tick what is outside your bedroom, and in the morning the app names one of them. |
 
 Every snooze adds one question.
+
+**There is always a way out, and it is never the short one.** What the camera cannot find
+within three minutes turns into five hard sums and a very hard paragraph, and at once if the
+camera does not open. If the phone does not count your steps or squats, five hard sums do.
+
+Everything is worked out on the phone. The two networks that recognise things and places are
+in the APK, and no picture leaves the phone.
 
 ## The sound
 
@@ -298,7 +323,7 @@ notification with a *Solve to stop* button.
 
 **After a restart it rings before the phone is unlocked.** The alarms are kept in
 device-protected storage and set again as soon as the phone is up. Until the first unlock
-the camera and your own photo cannot be used, so a barcode mission becomes three hard
+the camera and your own pictures cannot be used, so each camera mission becomes three hard
 sums. An alarm that came while the phone was off rings when it is switched on, if that is
 within an hour.
 
@@ -329,21 +354,29 @@ install APKs built from this repository.
     gradle testDebugUnitTest    # no phone needed
 
 The tests cover the scheduler, the move from the old storage, restarts, snooze, the night
-check, sums and typing. They also open every screen on a make-believe phone and photograph
-it into `app/build/shots`. Look at those pictures before an APK is handed over. In GitHub
+check, and every mission from its first word to the quiet morning, done with a made-up hand,
+lamp and camera. They also open every screen on a make-believe phone and photograph it into
+`app/build/shots`. Look at those pictures before an APK is handed over. In GitHub
 Actions they are the **Arise-screens** download.
 
-`phone/try_it.py` then takes the finished APK to an Android 15 emulator and installs it over
-the version from before the redesign. It has two stories, and GitHub Actions runs both for
-every push:
+`phone/try_it.py` then takes the finished APK to an Android 15 emulator. It has three
+stories, and GitHub Actions runs all of them for every push. The first two install it over the
+version from before the redesign:
 
 - `nights`: ringing on a locked and sleeping phone, a snooze, a sum, a typed paragraph, a real
   barcode in front of the camera, and a restart that nobody unlocks.
 - `days`: every page once, a new alarm, the ten-second test, a nap, a morning on which the
   camera was never allowed, and the first start on a phone that has never seen the app.
+- `missions`: nine missions are set by hand and done on two mornings above the lock screen. The
+  emulator's room gets bright, it is shaken, walked with and taken through squats, and its
+  camera sees a cup and a place it knows.
 
-What no test here can tell: how loud a real speaker is, and how one maker's phone treats
-apps in the background. That needs a night with the phone itself.
+How the counters and the camera were tried on recordings of real people and pictures of real
+rooms is in [`design/`](design/README.md#how-the-missions-were-tried).
+
+What no test here can tell: how loud a real speaker is, how one maker's phone treats apps in
+the background, and how your own steps feel to your own phone. **Try it** on a mission's page
+answers the last one in the evening. The rest needs a night with the phone itself.
 
 ## Where things are
 
@@ -354,6 +387,9 @@ apps in the background. That needs a night with the phone itself.
 | `check/` | What could stop tomorrow's alarm, and the evening check |
 | `sky/` | Sunrise, cities, and the light at any minute |
 | `challenge/` | Sums and paragraphs |
+| `quiz/` | The questions (in `res/raw/questions.txt`) and what comes back when |
+| `body/` | The light sensor, and the counters of steps, shakes and squats |
+| `vision/` | Recognising things and places. Its two networks are in `assets/models` |
 | `ui/scene/` | The landscape, the numerals, the light |
 | `ui/kit/` | Type, colours, switches, sheets, the ruler |
 | `ui/home` `edit` `ready` `mornings` `settings` `scan` | The pages |
@@ -2390,8 +2426,8 @@ private class Strength(private val cut: Double, private val memory: Double, priv
 /**
  * Squats. Standing up takes one broad push from the legs, and that push is what is
  * counted: its strength added up over its length. Tapping, turning or trembling the
- * phone gives short peaks that never add up to as much. Checked against 390 squats
- * of 10 people recorded with real phones (design/README.md).
+ * phone gives short peaks that never add up to as much. Checked against 39 sets of
+ * ten squats recorded with real phones (design/README.md).
  */
 class SquatCounter : Counter {
     private val strength = Strength(cut = 1.6, memory = 5.0, gravityOnly = true)
@@ -2432,7 +2468,7 @@ class SquatCounter : Counter {
  * Steps. Every step is one peak, and only peaks in the rhythm of walking count: the
  * first four are held back until the fourth has come, so that picking the phone up
  * is not a walk. Hard shaking is far stronger than any step and starts it all over.
- * Checked against walks measured with sensors in the shoes (design/README.md).
+ * Checked against walks whose steps were measured in the shoes (design/README.md).
  */
 class StepCounter : Counter {
     private val strength = Strength(cut = 3.0, memory = 1.6, gravityOnly = false)
@@ -6543,8 +6579,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -6570,6 +6608,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -6609,7 +6648,12 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /** The mission being set up. [slot] is where it stands in the list, or null for a new one. */
-class Setup(val spec: ChallengeSpec, val slot: Int?)
+class Setup(spec: ChallengeSpec, val slot: Int?) {
+    var spec by mutableStateOf(spec)
+
+    /** The goal of "Light on" follows the lamp in the room until somebody sets it by hand. */
+    internal var follows by mutableStateOf(slot == null)
+}
 
 /**
  * How bright the room has to become when the lamp gives [lamp] lux: well below that,
@@ -6619,6 +6663,14 @@ internal fun luxGoal(lamp: Float): Int = ((lamp * .6f / 10).roundToInt() * 10).c
 
 @Composable
 internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) -> Unit) {
+    fun keep(s: Setup) {
+        val now = app.draft ?: alarm
+        val list = now.challenges.toMutableList()
+        if (s.slot != null && s.slot in list.indices) list[s.slot] = s.spec
+        else if (list.size < Alarm.MAX_MISSIONS) list.add(s.spec)
+        app.draft = now.copy(challenges = list)
+        app.setup = null
+    }
     Sheet(
         app.setup,
         title = { Say.name(it.spec) },
@@ -6638,21 +6690,37 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                 is ChallengeSpec.FindIt -> "It names a thing. You find it and point the camera at it."
             }
         },
-        onClose = { app.setup = null }
-    ) { s ->
-        var spec by remember(s) { mutableStateOf(s.spec) }
-        fun keep() {
-            val now = app.draft ?: alarm
-            val list = now.challenges.toMutableList()
-            if (s.slot != null && s.slot in list.indices) list[s.slot] = spec
-            else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
-            app.draft = now.copy(challenges = list)
-            app.setup = null
+        onClose = { app.setup = null },
+        foot = { s ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton("Try it", Modifier.weight(1f), R.drawable.ic_play_arrow_fill, Tint.QUIET) {
+                    // The sheet is still open, and as it was left, on the way back.
+                    app.trial = s.spec
+                    app.open(Screen.TRY)
+                }
+                BigButton(if (s.slot == null) "Add it" else "Done", Modifier.weight(1.25f)) { keep(s) }
+            }
+            // While somebody types there is room for one row.
+            if (s.slot != null && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton("Take it away", Modifier.weight(1f), tint = Tint.ROSE, height = 50.dp) {
+                        val draft = app.draft ?: alarm
+                        app.draft = draft.copy(challenges = draft.challenges.filterIndexed { i, _ -> i != s.slot })
+                        app.setup = null
+                    }
+                    if (alarm.challenges.size < Alarm.MAX_MISSIONS) BigButton("Add another", Modifier.weight(1f), tint = Tint.SOFT, height = 50.dp) {
+                        keep(s)
+                        onAnother(Kind.of(s.spec))
+                    }
+                }
+            }
         }
-        when (val now = spec) {
-            is ChallengeSpec.Light -> LightSetup(now, isNew = s.slot == null) { spec = it }
+    ) { s ->
+        when (val now = s.spec) {
+            is ChallengeSpec.Light -> LightSetup(now, s)
             is ChallengeSpec.Barcode -> {
-                Label(now.label, "Toothpaste, bathroom shelf", onDone = { keep() }) { spec = now.copy(label = it) }
+                Label(now.label, "Toothpaste, bathroom shelf", onDone = { keep(s) }) { s.spec = now.copy(label = it) }
                 Spacer(Modifier.height(8.dp))
                 OptionRow(R.drawable.ic_barcode_scanner, "Scan another code", "Now: ${now.format} ${mask(now.value)}", onClick = {
                     app.setup = null
@@ -6669,7 +6737,7 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                     )
                     Spacer(Modifier.height(16.dp))
                 }
-                Label(now.label, "Washbasin, bathroom", onDone = { keep() }) { spec = now.copy(label = it) }
+                Label(now.label, "Washbasin, bathroom", onDone = { keep(s) }) { s.spec = now.copy(label = it) }
                 Spacer(Modifier.height(8.dp))
                 OptionRow(
                     R.drawable.ic_photo_camera, "Take another picture",
@@ -6682,18 +6750,18 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                 )
             }
             is ChallengeSpec.Maths -> {
-                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { s.spec = now.copy(difficulty = it) }
                 Spacer(Modifier.height(12.dp))
                 Example(remember(now.difficulty) { pretty(MathChallenge.generate(now.difficulty).prompt) })
                 Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..10, "${now.count} ${Say.many(now.count, "question")}") { spec = now.copy(count = it) }
+                Stepper(now.count, 1..10, "${now.count} ${Say.many(now.count, "question")}") { s.spec = now.copy(count = it) }
             }
             is ChallengeSpec.Typing -> {
-                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { s.spec = now.copy(difficulty = it) }
                 Spacer(Modifier.height(12.dp))
                 Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty).take(84).substringBeforeLast(' ') + " …" })
                 Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..5, "${now.count} ${Say.many(now.count, "paragraph")}") { spec = now.copy(count = it) }
+                Stepper(now.count, 1..5, "${now.count} ${Say.many(now.count, "paragraph")}") { s.spec = now.copy(count = it) }
                 Spacer(Modifier.height(6.dp))
                 val draft = app.draft ?: alarm
                 SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
@@ -6701,51 +6769,27 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                 }
                 // What was chosen here is kept, so nothing is lost on the way back.
                 OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
-                    keep()
+                    keep(s)
                     app.open(Screen.PASSAGES)
                 })
             }
-            is ChallengeSpec.Quiz -> QuizSetup(now) { spec = it }
-            is ChallengeSpec.Memory -> MemorySetup(now) { spec = it }
+            is ChallengeSpec.Quiz -> QuizSetup(now) { s.spec = it }
+            is ChallengeSpec.Memory -> MemorySetup(now) { s.spec = it }
             is ChallengeSpec.Targets ->
-                Stepper(now.count, ChallengeSpec.Targets.RANGE, "${now.count} ${Say.many(now.count, "target")}") { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Targets.RANGE, "${now.count} ${Say.many(now.count, "target")}") { s.spec = now.copy(count = it) }
             is ChallengeSpec.Steps -> {
-                Stepper(now.count, ChallengeSpec.Steps.RANGE, "${now.count} steps", step = 10) { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Steps.RANGE, "${now.count} steps", step = 10) { s.spec = now.copy(count = it) }
                 Hint("About ${(now.count * .65f / 5).roundToInt() * 5} metres, there and back.")
             }
             is ChallengeSpec.Shake -> {
-                Stepper(now.count, ChallengeSpec.Shake.RANGE, "${now.count} shakes", step = 10) { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Shake.RANGE, "${now.count} shakes", step = 10) { s.spec = now.copy(count = it) }
                 Hint("About ${(now.count / 3f / 5).roundToInt().coerceAtLeast(1) * 5} seconds if you do not stop.")
             }
             is ChallengeSpec.Squats -> {
-                Stepper(now.count, ChallengeSpec.Squats.RANGE, "${now.count} squats", step = 5) { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Squats.RANGE, "${now.count} squats", step = 5) { s.spec = now.copy(count = it) }
                 Hint("If your knees hurt, take steps instead.")
             }
-            is ChallengeSpec.FindIt -> FindSetup(now) { spec = it }
-        }
-        Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BigButton("Try it", Modifier.weight(1f), R.drawable.ic_play_arrow_fill, Tint.QUIET) {
-                // The sheet is still open, and as it was left, on the way back.
-                app.setup = Setup(spec, s.slot)
-                app.trial = spec
-                app.open(Screen.TRY)
-            }
-            BigButton(if (s.slot == null) "Add it" else "Done", Modifier.weight(1.25f)) { keep() }
-        }
-        if (s.slot != null) {
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton("Take it away", Modifier.weight(1f), tint = Tint.ROSE, height = 50.dp) {
-                    val draft = app.draft ?: alarm
-                    app.draft = draft.copy(challenges = draft.challenges.filterIndexed { i, _ -> i != s.slot })
-                    app.setup = null
-                }
-                if (alarm.challenges.size < Alarm.MAX_MISSIONS) BigButton("Add another", Modifier.weight(1f), tint = Tint.SOFT, height = 50.dp) {
-                    keep()
-                    onAnother(Kind.of(s.spec))
-                }
-            }
+            is ChallengeSpec.FindIt -> FindSetup(now) { s.spec = it }
         }
     }
 }
@@ -6792,14 +6836,12 @@ private fun Example(text: String) {
 }
 
 @Composable
-private fun LightSetup(spec: ChallengeSpec.Light, isNew: Boolean, onChange: (ChallengeSpec.Light) -> Unit) {
+private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     val senses = rememberSenses()
     val lux by produceState<Float?>(null, senses) { senses.light().collect { value = it } }
     val now = lux ?: 0f
-    // The goal follows the lamp until somebody sets it by hand.
-    var follows by remember { mutableStateOf(isNew) }
     val lit = now >= 40f
-    LaunchedEffect(now) { if (follows && lit) luxGoal(now).let { if (it != spec.lux) onChange(ChallengeSpec.Light(it)) } }
+    LaunchedEffect(now) { if (s.follows && lit) s.spec = ChallengeSpec.Light(luxGoal(now)) }
 
     val lamp by animateColorAsState(if (now >= spec.lux) Hue.Sun else Hue.Snow30, label = "lamp")
     Row(
@@ -6815,8 +6857,8 @@ private fun LightSetup(spec: ChallengeSpec.Light, isNew: Boolean, onChange: (Cha
     }
     Spacer(Modifier.height(12.dp))
     Stepper(spec.lux, ChallengeSpec.Light.RANGE, "At least ${spec.lux} lux", step = if (spec.lux < 200) 10 else 50) {
-        follows = false
-        onChange(ChallengeSpec.Light(it))
+        s.follows = false
+        s.spec = ChallengeSpec.Light(it)
     }
     when {
         !lit -> Hint("Switch your room light on now, and Arise sets this for you.")
@@ -9359,6 +9401,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -9371,10 +9414,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -9394,9 +9439,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
@@ -9407,7 +9457,8 @@ import kotlinx.coroutines.launch
 /**
  * A panel that comes up from the bottom. It lives in the same window as the rest,
  * so it also works above the lock screen, and it keeps its content while it leaves.
- * Pull it down, tap beside it or go back to close it.
+ * Pull it down, tap beside it or go back to close it. What is longer than the phone
+ * scrolls, but the buttons in the [foot] always stay in sight.
  */
 @Composable
 fun <T : Any> BoxScope.Sheet(
@@ -9415,6 +9466,7 @@ fun <T : Any> BoxScope.Sheet(
     title: (T) -> String? = { null },
     sub: (T) -> String? = { null },
     onClose: () -> Unit,
+    foot: (@Composable ColumnScope.(T) -> Unit)? = null,
     content: @Composable ColumnScope.(T) -> Unit
 ) {
     var shown by remember { mutableStateOf(target) }
@@ -9472,10 +9524,34 @@ fun <T : Any> BoxScope.Sheet(
             }
             if (title(item) != null) Spacer(Modifier.height(16.dp))
         }
+        val roll = rememberScrollState()
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = page.bottom + 4.dp)
+            Modifier.weight(1f, fill = false).fillMaxWidth().more(roll).verticalScroll(roll)
+                .padding(start = 24.dp, end = 24.dp, bottom = if (foot == null) page.bottom + 4.dp else 0.dp)
         ) { content(item) }
+        if (foot != null) {
+            // Above the keyboard there is no edge of the phone to keep clear of.
+            val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            Column(
+                Modifier.fillMaxWidth().padding(
+                    start = 24.dp, end = 24.dp,
+                    top = if (typing) 12.dp else 20.dp, bottom = if (typing) 12.dp else page.bottom + 4.dp
+                )
+            ) { foot(item) }
+        }
+    }
+}
+
+/** Lets the last lines fade as long as there is something below them. */
+private fun Modifier.more(roll: ScrollState) = drawWithContent {
+    drawContent()
+    if (roll.canScrollForward) {
+        val high = 34.dp.toPx()
+        val top = size.height - high
+        drawRect(
+            Brush.verticalGradient(listOf(Hue.Sheet.copy(alpha = 0f), Hue.Sheet), top, size.height),
+            Offset(0f, top), Size(size.width, high)
+        )
     }
 }
 
@@ -15491,7 +15567,7 @@ class Closeness {
     }
 
     private companion object {
-        /** Other rooms of the same home reach .5 at most (design/README.md). */
+        /** Other places hardly ever reach .52, the same one under another lamp has .75 (design/README.md). */
         const val SAME = .55f
         const val FAR = .15f
     }
@@ -18132,6 +18208,34 @@ class WalkTest : Studio("walk") {
         pass(900)
         assertEquals(listOf(MATHS, spec), app.draft!!.challenges)
         assertNull(app.setup)
+    }
+
+    @Test fun `the light goal follows the lamp until a hand sets it`() {
+        phone.allow()
+        time(22, 49)
+        still = false
+        feel.room.value = 5f
+        val a = add(alarm(5, 0).copy(challenges = emptyList()))
+        val app = app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS); setup = Setup(ChallengeSpec.Light(), null) }
+        pass(900)
+        assertEquals("a dark room says nothing about the lamp", ChallengeSpec.Light(120), app.setup?.spec)
+        feel.room.value = 100f
+        pass(300)
+        assertEquals(ChallengeSpec.Light(60), app.setup?.spec)
+        pressIcon("More")
+        pass(300)
+        assertEquals(ChallengeSpec.Light(70), app.setup?.spec)
+        key("Try it")
+        pass(900)
+        assertEquals(Screen.TRY, app.screen)
+        pressIcon("Stop trying")
+        pass(900)
+        feel.room.value = 300f
+        pass(300)
+        assertEquals("what a hand has set stays", ChallengeSpec.Light(70), app.setup?.spec)
+        key("Add it")
+        pass(900)
+        assertEquals(listOf(ChallengeSpec.Light(70)), app.draft!!.challenges)
     }
 }
 ```

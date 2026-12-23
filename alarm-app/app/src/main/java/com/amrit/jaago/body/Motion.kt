@@ -52,8 +52,8 @@ private class Strength(private val cut: Double, private val memory: Double, priv
 /**
  * Squats. Standing up takes one broad push from the legs, and that push is what is
  * counted: its strength added up over its length. Tapping, turning or trembling the
- * phone gives short peaks that never add up to as much. Checked against 390 squats
- * of 10 people recorded with real phones (design/README.md).
+ * phone gives short peaks that never add up to as much. Checked against 39 sets of
+ * ten squats recorded with real phones (design/README.md).
  */
 class SquatCounter : Counter {
     private val strength = Strength(cut = 1.6, memory = 5.0, gravityOnly = true)
@@ -94,7 +94,7 @@ class SquatCounter : Counter {
  * Steps. Every step is one peak, and only peaks in the rhythm of walking count: the
  * first four are held back until the fourth has come, so that picking the phone up
  * is not a walk. Hard shaking is far stronger than any step and starts it all over.
- * Checked against walks measured with sensors in the shoes (design/README.md).
+ * Checked against walks whose steps were measured in the shoes (design/README.md).
  */
 class StepCounter : Counter {
     private val strength = Strength(cut = 3.0, memory = 1.6, gravityOnly = false)

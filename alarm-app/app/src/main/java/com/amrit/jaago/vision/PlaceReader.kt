@@ -63,7 +63,7 @@ class Closeness {
     }
 
     private companion object {
-        /** Other rooms of the same home reach .5 at most (design/README.md). */
+        /** Other places hardly ever reach .52, the same one under another lamp has .75 (design/README.md). */
         const val SAME = .55f
         const val FAR = .15f
     }

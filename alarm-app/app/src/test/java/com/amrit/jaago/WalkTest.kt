@@ -228,4 +228,32 @@ class WalkTest : Studio("walk") {
         assertEquals(listOf(MATHS, spec), app.draft!!.challenges)
         assertNull(app.setup)
     }
+
+    @Test fun `the light goal follows the lamp until a hand sets it`() {
+        phone.allow()
+        time(22, 49)
+        still = false
+        feel.room.value = 5f
+        val a = add(alarm(5, 0).copy(challenges = emptyList()))
+        val app = app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS); setup = Setup(ChallengeSpec.Light(), null) }
+        pass(900)
+        assertEquals("a dark room says nothing about the lamp", ChallengeSpec.Light(120), app.setup?.spec)
+        feel.room.value = 100f
+        pass(300)
+        assertEquals(ChallengeSpec.Light(60), app.setup?.spec)
+        pressIcon("More")
+        pass(300)
+        assertEquals(ChallengeSpec.Light(70), app.setup?.spec)
+        key("Try it")
+        pass(900)
+        assertEquals(Screen.TRY, app.screen)
+        pressIcon("Stop trying")
+        pass(900)
+        feel.room.value = 300f
+        pass(300)
+        assertEquals("what a hand has set stays", ChallengeSpec.Light(70), app.setup?.spec)
+        key("Add it")
+        pass(900)
+        assertEquals(listOf(ChallengeSpec.Light(70)), app.draft!!.challenges)
+    }
 }

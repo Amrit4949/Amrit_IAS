@@ -113,7 +113,7 @@ Under which Governor-General was sati forbidden? | William Bentinck | Lord Hasti
 Who founded the Arya Samaj? | Dayananda Saraswati | Raja Ram Mohan Roy | Vivekananda | Keshub Chandra Sen | In Bombay in 1875. His book is the Satyarth Prakash.
 Who wrote Gulamgiri and founded the Satyashodhak Samaj? | Jyotirao Phule | B. R. Ambedkar | Narayana Guru | Gopal Hari Deshmukh | Both in 1873, against the rule of caste.
 Which Viceroy is called the father of local self-government in India? | Lord Ripon | Lord Lytton | Lord Curzon | Lord Mayo | For his resolution of 1882.
-Which Viceroy brought the Vernacular Press Act of 1878? | Lord Lytton | Lord Ripon | Lord Curzon | Lord Dufferin | Ripon took it back in 1882.
+Which Viceroy brought the Vernacular Press Act of 1878? | Lord Lytton | Lord Ripon | Lord Curzon | Lord Dufferin | It gagged the papers in Indian languages. Lord Ripon took it back a few years later.
 Who presided over the first session of the Congress in 1885? | W. C. Bonnerjee | A. O. Hume | Dadabhai Naoroji | Badruddin Tyabji | It met in Bombay with 72 delegates.
 Who wrote “Poverty and Un-British Rule in India”? | Dadabhai Naoroji | R. C. Dutt | M. G. Ranade | G. K. Gokhale | It holds his theory that wealth was drained from India to Britain.
 Who was Viceroy when Bengal was partitioned in 1905? | Lord Curzon | Lord Minto | Lord Hardinge | Lord Ripon | It was undone in 1911, under Lord Hardinge.
@@ -173,7 +173,7 @@ In which layer of the atmosphere does our weather happen? | Troposphere | Strato
 In which layer does most of the ozone lie? | Stratosphere | Troposphere | Mesosphere | Exosphere | It holds back the ultraviolet rays of the sun.
 Which part of the Earth is liquid? | Outer core | Inner core | Mantle | Crust | Its moving iron and nickel make the magnetic field.
 What parts the crust of the Earth from the mantle? | Mohorovičić discontinuity | Gutenberg discontinuity | Lehmann discontinuity | Benioff zone | Moho for short. Gutenberg lies between mantle and core.
-Which earthquake waves cannot travel through liquids? | S waves | P waves | L waves | All of them can | That is how we know that the outer core is liquid.
+Which earthquake waves cannot travel through liquids? | S waves | P waves | Both P and S waves | None, all of them can | That is how we know that the outer core is liquid.
 Around which ocean does the Ring of Fire lie? | Pacific | Atlantic | Indian | Arctic | Most of the world’s volcanoes and earthquakes are found along it.
 Off which country does the Great Barrier Reef lie? | Australia | Indonesia | Philippines | Fiji | Off Queensland. It is the largest coral reef system on Earth.
 Which strait links the Red Sea with the Gulf of Aden? | Bab-el-Mandeb | Hormuz | Malacca | Bosporus | Between Yemen on one side, Djibouti and Eritrea on the other.

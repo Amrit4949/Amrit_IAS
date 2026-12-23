@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,7 +81,12 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /** The mission being set up. [slot] is where it stands in the list, or null for a new one. */
-class Setup(val spec: ChallengeSpec, val slot: Int?)
+class Setup(spec: ChallengeSpec, val slot: Int?) {
+    var spec by mutableStateOf(spec)
+
+    /** The goal of "Light on" follows the lamp in the room until somebody sets it by hand. */
+    internal var follows by mutableStateOf(slot == null)
+}
 
 /**
  * How bright the room has to become when the lamp gives [lamp] lux: well below that,
@@ -88,6 +96,14 @@ internal fun luxGoal(lamp: Float): Int = ((lamp * .6f / 10).roundToInt() * 10).c
 
 @Composable
 internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) -> Unit) {
+    fun keep(s: Setup) {
+        val now = app.draft ?: alarm
+        val list = now.challenges.toMutableList()
+        if (s.slot != null && s.slot in list.indices) list[s.slot] = s.spec
+        else if (list.size < Alarm.MAX_MISSIONS) list.add(s.spec)
+        app.draft = now.copy(challenges = list)
+        app.setup = null
+    }
     Sheet(
         app.setup,
         title = { Say.name(it.spec) },
@@ -107,21 +123,37 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                 is ChallengeSpec.FindIt -> "It names a thing. You find it and point the camera at it."
             }
         },
-        onClose = { app.setup = null }
-    ) { s ->
-        var spec by remember(s) { mutableStateOf(s.spec) }
-        fun keep() {
-            val now = app.draft ?: alarm
-            val list = now.challenges.toMutableList()
-            if (s.slot != null && s.slot in list.indices) list[s.slot] = spec
-            else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
-            app.draft = now.copy(challenges = list)
-            app.setup = null
+        onClose = { app.setup = null },
+        foot = { s ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton("Try it", Modifier.weight(1f), R.drawable.ic_play_arrow_fill, Tint.QUIET) {
+                    // The sheet is still open, and as it was left, on the way back.
+                    app.trial = s.spec
+                    app.open(Screen.TRY)
+                }
+                BigButton(if (s.slot == null) "Add it" else "Done", Modifier.weight(1.25f)) { keep(s) }
+            }
+            // While somebody types there is room for one row.
+            if (s.slot != null && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton("Take it away", Modifier.weight(1f), tint = Tint.ROSE, height = 50.dp) {
+                        val draft = app.draft ?: alarm
+                        app.draft = draft.copy(challenges = draft.challenges.filterIndexed { i, _ -> i != s.slot })
+                        app.setup = null
+                    }
+                    if (alarm.challenges.size < Alarm.MAX_MISSIONS) BigButton("Add another", Modifier.weight(1f), tint = Tint.SOFT, height = 50.dp) {
+                        keep(s)
+                        onAnother(Kind.of(s.spec))
+                    }
+                }
+            }
         }
-        when (val now = spec) {
-            is ChallengeSpec.Light -> LightSetup(now, isNew = s.slot == null) { spec = it }
+    ) { s ->
+        when (val now = s.spec) {
+            is ChallengeSpec.Light -> LightSetup(now, s)
             is ChallengeSpec.Barcode -> {
-                Label(now.label, "Toothpaste, bathroom shelf", onDone = { keep() }) { spec = now.copy(label = it) }
+                Label(now.label, "Toothpaste, bathroom shelf", onDone = { keep(s) }) { s.spec = now.copy(label = it) }
                 Spacer(Modifier.height(8.dp))
                 OptionRow(R.drawable.ic_barcode_scanner, "Scan another code", "Now: ${now.format} ${mask(now.value)}", onClick = {
                     app.setup = null
@@ -138,7 +170,7 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                     )
                     Spacer(Modifier.height(16.dp))
                 }
-                Label(now.label, "Washbasin, bathroom", onDone = { keep() }) { spec = now.copy(label = it) }
+                Label(now.label, "Washbasin, bathroom", onDone = { keep(s) }) { s.spec = now.copy(label = it) }
                 Spacer(Modifier.height(8.dp))
                 OptionRow(
                     R.drawable.ic_photo_camera, "Take another picture",
@@ -151,18 +183,18 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                 )
             }
             is ChallengeSpec.Maths -> {
-                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { s.spec = now.copy(difficulty = it) }
                 Spacer(Modifier.height(12.dp))
                 Example(remember(now.difficulty) { pretty(MathChallenge.generate(now.difficulty).prompt) })
                 Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..10, "${now.count} ${Say.many(now.count, "question")}") { spec = now.copy(count = it) }
+                Stepper(now.count, 1..10, "${now.count} ${Say.many(now.count, "question")}") { s.spec = now.copy(count = it) }
             }
             is ChallengeSpec.Typing -> {
-                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { s.spec = now.copy(difficulty = it) }
                 Spacer(Modifier.height(12.dp))
                 Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty).take(84).substringBeforeLast(' ') + " …" })
                 Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..5, "${now.count} ${Say.many(now.count, "paragraph")}") { spec = now.copy(count = it) }
+                Stepper(now.count, 1..5, "${now.count} ${Say.many(now.count, "paragraph")}") { s.spec = now.copy(count = it) }
                 Spacer(Modifier.height(6.dp))
                 val draft = app.draft ?: alarm
                 SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
@@ -170,51 +202,27 @@ internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) 
                 }
                 // What was chosen here is kept, so nothing is lost on the way back.
                 OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
-                    keep()
+                    keep(s)
                     app.open(Screen.PASSAGES)
                 })
             }
-            is ChallengeSpec.Quiz -> QuizSetup(now) { spec = it }
-            is ChallengeSpec.Memory -> MemorySetup(now) { spec = it }
+            is ChallengeSpec.Quiz -> QuizSetup(now) { s.spec = it }
+            is ChallengeSpec.Memory -> MemorySetup(now) { s.spec = it }
             is ChallengeSpec.Targets ->
-                Stepper(now.count, ChallengeSpec.Targets.RANGE, "${now.count} ${Say.many(now.count, "target")}") { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Targets.RANGE, "${now.count} ${Say.many(now.count, "target")}") { s.spec = now.copy(count = it) }
             is ChallengeSpec.Steps -> {
-                Stepper(now.count, ChallengeSpec.Steps.RANGE, "${now.count} steps", step = 10) { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Steps.RANGE, "${now.count} steps", step = 10) { s.spec = now.copy(count = it) }
                 Hint("About ${(now.count * .65f / 5).roundToInt() * 5} metres, there and back.")
             }
             is ChallengeSpec.Shake -> {
-                Stepper(now.count, ChallengeSpec.Shake.RANGE, "${now.count} shakes", step = 10) { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Shake.RANGE, "${now.count} shakes", step = 10) { s.spec = now.copy(count = it) }
                 Hint("About ${(now.count / 3f / 5).roundToInt().coerceAtLeast(1) * 5} seconds if you do not stop.")
             }
             is ChallengeSpec.Squats -> {
-                Stepper(now.count, ChallengeSpec.Squats.RANGE, "${now.count} squats", step = 5) { spec = now.copy(count = it) }
+                Stepper(now.count, ChallengeSpec.Squats.RANGE, "${now.count} squats", step = 5) { s.spec = now.copy(count = it) }
                 Hint("If your knees hurt, take steps instead.")
             }
-            is ChallengeSpec.FindIt -> FindSetup(now) { spec = it }
-        }
-        Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BigButton("Try it", Modifier.weight(1f), R.drawable.ic_play_arrow_fill, Tint.QUIET) {
-                // The sheet is still open, and as it was left, on the way back.
-                app.setup = Setup(spec, s.slot)
-                app.trial = spec
-                app.open(Screen.TRY)
-            }
-            BigButton(if (s.slot == null) "Add it" else "Done", Modifier.weight(1.25f)) { keep() }
-        }
-        if (s.slot != null) {
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton("Take it away", Modifier.weight(1f), tint = Tint.ROSE, height = 50.dp) {
-                    val draft = app.draft ?: alarm
-                    app.draft = draft.copy(challenges = draft.challenges.filterIndexed { i, _ -> i != s.slot })
-                    app.setup = null
-                }
-                if (alarm.challenges.size < Alarm.MAX_MISSIONS) BigButton("Add another", Modifier.weight(1f), tint = Tint.SOFT, height = 50.dp) {
-                    keep()
-                    onAnother(Kind.of(s.spec))
-                }
-            }
+            is ChallengeSpec.FindIt -> FindSetup(now) { s.spec = it }
         }
     }
 }
@@ -261,14 +269,12 @@ private fun Example(text: String) {
 }
 
 @Composable
-private fun LightSetup(spec: ChallengeSpec.Light, isNew: Boolean, onChange: (ChallengeSpec.Light) -> Unit) {
+private fun LightSetup(spec: ChallengeSpec.Light, s: Setup) {
     val senses = rememberSenses()
     val lux by produceState<Float?>(null, senses) { senses.light().collect { value = it } }
     val now = lux ?: 0f
-    // The goal follows the lamp until somebody sets it by hand.
-    var follows by remember { mutableStateOf(isNew) }
     val lit = now >= 40f
-    LaunchedEffect(now) { if (follows && lit) luxGoal(now).let { if (it != spec.lux) onChange(ChallengeSpec.Light(it)) } }
+    LaunchedEffect(now) { if (s.follows && lit) s.spec = ChallengeSpec.Light(luxGoal(now)) }
 
     val lamp by animateColorAsState(if (now >= spec.lux) Hue.Sun else Hue.Snow30, label = "lamp")
     Row(
@@ -284,8 +290,8 @@ private fun LightSetup(spec: ChallengeSpec.Light, isNew: Boolean, onChange: (Cha
     }
     Spacer(Modifier.height(12.dp))
     Stepper(spec.lux, ChallengeSpec.Light.RANGE, "At least ${spec.lux} lux", step = if (spec.lux < 200) 10 else 50) {
-        follows = false
-        onChange(ChallengeSpec.Light(it))
+        s.follows = false
+        s.spec = ChallengeSpec.Light(it)
     }
     when {
         !lit -> Hint("Switch your room light on now, and Arise sets this for you.")

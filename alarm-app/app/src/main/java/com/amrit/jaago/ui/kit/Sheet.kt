@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -16,10 +17,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,9 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
@@ -52,7 +60,8 @@ import kotlinx.coroutines.launch
 /**
  * A panel that comes up from the bottom. It lives in the same window as the rest,
  * so it also works above the lock screen, and it keeps its content while it leaves.
- * Pull it down, tap beside it or go back to close it.
+ * Pull it down, tap beside it or go back to close it. What is longer than the phone
+ * scrolls, but the buttons in the [foot] always stay in sight.
  */
 @Composable
 fun <T : Any> BoxScope.Sheet(
@@ -60,6 +69,7 @@ fun <T : Any> BoxScope.Sheet(
     title: (T) -> String? = { null },
     sub: (T) -> String? = { null },
     onClose: () -> Unit,
+    foot: (@Composable ColumnScope.(T) -> Unit)? = null,
     content: @Composable ColumnScope.(T) -> Unit
 ) {
     var shown by remember { mutableStateOf(target) }
@@ -117,10 +127,34 @@ fun <T : Any> BoxScope.Sheet(
             }
             if (title(item) != null) Spacer(Modifier.height(16.dp))
         }
+        val roll = rememberScrollState()
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = page.bottom + 4.dp)
+            Modifier.weight(1f, fill = false).fillMaxWidth().more(roll).verticalScroll(roll)
+                .padding(start = 24.dp, end = 24.dp, bottom = if (foot == null) page.bottom + 4.dp else 0.dp)
         ) { content(item) }
+        if (foot != null) {
+            // Above the keyboard there is no edge of the phone to keep clear of.
+            val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            Column(
+                Modifier.fillMaxWidth().padding(
+                    start = 24.dp, end = 24.dp,
+                    top = if (typing) 12.dp else 20.dp, bottom = if (typing) 12.dp else page.bottom + 4.dp
+                )
+            ) { foot(item) }
+        }
+    }
+}
+
+/** Lets the last lines fade as long as there is something below them. */
+private fun Modifier.more(roll: ScrollState) = drawWithContent {
+    drawContent()
+    if (roll.canScrollForward) {
+        val high = 34.dp.toPx()
+        val top = size.height - high
+        drawRect(
+            Brush.verticalGradient(listOf(Hue.Sheet.copy(alpha = 0f), Hue.Sheet), top, size.height),
+            Offset(0f, top), Size(size.width, high)
+        )
     }
 }
 
