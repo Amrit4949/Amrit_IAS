@@ -52,12 +52,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.body.rememberSenses
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
 import com.amrit.jaago.sky.Light
 import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.SystemBars
 import com.amrit.jaago.ui.WakeStats
+import com.amrit.jaago.ui.home.TargetList
 import com.amrit.jaago.ui.kit.BigButton
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.LocalPage
@@ -83,7 +86,7 @@ import kotlinx.coroutines.delay
 /** How long a mission may lie untouched before the full noise is back. */
 private const val THINKING_MS = 25_000L
 
-/** The same while you are up and looking for the code. */
+/** The same while you are up: walking to the washbasin, or counting squats. */
 private const val WALKING_MS = 75_000L
 
 /** What is on screen: the phase, and in the missions also which one. */
@@ -94,8 +97,10 @@ private data class Spot(val phase: Phase, val step: Int, val mission: ChallengeS
  * done brings more light, and when it goes quiet the sun is up.
  */
 @Composable
-fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: String? = null, pretendPassage: String? = null) {
+fun RingFlow(onFinished: () -> Unit) {
     val context = LocalContext.current
+    val senses = rememberSenses()
+    val pretendPull = LocalPretend.current.pull
     val page = LocalPage.current
     val still = LocalStill.current
     val focus = LocalFocusManager.current
@@ -103,13 +108,13 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
     val now by rememberNow()
     val leave by rememberUpdatedState(onFinished)
     val ringing by AlarmService.ringing.collectAsState()
-    var session by remember { mutableStateOf(ringing?.let { RingSession.of(context, it) }) }
+    var session by remember { mutableStateOf(ringing?.let { RingSession.of(context, it, senses) }) }
 
     LaunchedEffect(ringing) {
         val r = ringing
         val s = session
         when {
-            r != null -> session = RingSession.of(context, r)
+            r != null -> session = RingSession.of(context, r, senses)
             s == null -> { delay(4000); leave() }
             s.phase == Phase.LANDING || s.phase == Phase.MISSIONS ->
                 // It went quiet by itself: a test that ran out, or nobody got up.
@@ -121,11 +126,14 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
     val clock = Say.clock(now, is24)
     var pull by remember(s) { mutableFloatStateOf(pretendPull) }
     var top by remember { mutableFloatStateOf(362f) }
-    val stage = stageOf(s, page, clock, pull, top, is24, now)
+    val written by AlarmStore.targets.collectAsState()
+    val today = written?.takeIf { it.isFresh(now) }
+    val stage = stageOf(s, page, clock, pull, top, is24, now, today)
     val scene = remember { SceneState(stage, still) }
     LaunchedEffect(stage) { scene.moveTo(stage) }
 
-    val scanning = s?.phase == Phase.MISSIONS && s.mission is ChallengeSpec.Barcode
+    val mission = if (s?.phase == Phase.MISSIONS) s.mission else null
+    val scanning = mission.fillsScreen
     SystemBars(dark = scene.darkInk && !scanning)
     BackHandler { if (s == null || s.phase == Phase.MORNING || s.phase == Phase.TESTED) leave() }
 
@@ -136,18 +144,22 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
         touched = SystemClock.elapsedRealtime()
         if (loud && s?.phase == Phase.MISSIONS) { loud = false; AlarmService.setDucked(context, true) }
     }
-    LaunchedEffect(s, s?.phase, s?.step, scanning) {
-        if (s?.phase != Phase.MISSIONS) return@LaunchedEffect
+    LaunchedEffect(s, mission) {
+        if (mission == null) return@LaunchedEffect
         touch()
         while (!still) {
             delay(500)
             val idle = SystemClock.elapsedRealtime() - touched
-            if (!loud && idle > (if (scanning) WALKING_MS else THINKING_MS)) {
+            if (!loud && idle > (if (mission.needsWalking) WALKING_MS else THINKING_MS)) {
                 loud = true
                 AlarmService.setDucked(context, false)
             }
         }
     }
+    WatchLight(s, senses)
+    // The phone's own buzzing would be counted as steps.
+    val counting = mission?.usesMotion == true
+    LaunchedEffect(s, counting) { if (s != null && s.phase == Phase.MISSIONS) AlarmService.setStill(context, counting) }
 
     fun quiet() {
         focus.clearFocus()
@@ -161,7 +173,7 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
 
         val side = with(LocalDensity.current) { 46.dp.roundToPx() }
         AnimatedContent(
-            targetState = Spot(s.phase, if (s.phase == Phase.MISSIONS) s.step else 0, if (s.phase == Phase.MISSIONS) s.mission else null),
+            targetState = Spot(s.phase, if (s.phase == Phase.MISSIONS) s.step else 0, mission),
             modifier = Modifier.fillMaxSize(),
             transitionSpec = {
                 when {
@@ -181,22 +193,12 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
                         AlarmService.snooze(context)
                         s.phase = Phase.SNOOZED
                     }
-                    Phase.MISSIONS -> when (val mission = spot.mission) {
-                        is ChallengeSpec.Maths -> MathsStep(
-                            mission, loud, touch, onTop = { top = it },
-                            onSolved = { if (s.next()) quiet() }, pretendTyped = pretendTyped.orEmpty()
-                        )
-                        is ChallengeSpec.Typing -> TypeStep(
-                            mission, s.alarm.strictTyping, loud, touch, onNoKeyboard = { s.replaceTyping() },
-                            onSolved = { focus.clearFocus(); if (s.next()) quiet() },
-                            pretendTyped = pretendTyped, pretendPassage = pretendPassage
-                        )
-                        is ChallengeSpec.Barcode -> ScanStep(mission, s, loud, touch) { if (s.next()) quiet() }
-                        null -> Unit
+                    Phase.MISSIONS -> spot.mission?.let {
+                        MissionStep(it, s, loud, real = true, touch, onTop = { y -> top = y }) { if (s.next()) quiet() }
                     }
-                    Phase.MORNING -> GoodMorning(s, scene, now, is24, page) { leave() }
+                    Phase.MORNING -> GoodMorning(s, scene, now, is24, page, today) { leave() }
                     Phase.SNOOZED -> Snoozed(s, now, is24, page) { leave() }
-                    Phase.TESTED -> Tested(scene, page) { leave() }
+                    Phase.TESTED -> Tested(scene, page, "This is how it will wake you.") { leave() }
                 }
             }
         }
@@ -227,8 +229,7 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
                 words = if (s.missions.isEmpty()) "Pull the sun up to stop the alarm" else "Pull the sun up to start your missions",
                 onPull = { pull = it },
                 onUp = { if (s.missions.isEmpty()) quiet() else s.phase = Phase.MISSIONS },
-                onGone = { sun = false },
-                pretendPull = pretendPull
+                onGone = { sun = false }
             )
         }
         // Somebody pressed snooze in the notification, or it ended while the sun was in the hand.
@@ -243,29 +244,27 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
 private fun sunRest(s: RingSession, page: Page): Float =
     page.height.value - (page.bottom.value - 24f) - if (s.ringing.canSnooze || s.ringing.isTest) 202f else 168f
 
-private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top: Float, is24: Boolean, now: Long): Stage {
+private fun stageOf(
+    s: RingSession?, page: Page, clock: String, pull: Float, top: Float, is24: Boolean, now: Long, today: DayTargets?
+): Stage {
     val h = page.height.value
     val short = (800f - h).coerceIn(0f, 180f)
     val ring = Look.Ring.raised(short * .55f)
-    // Below a tall status bar the greeting stands lower, and so does the time under it.
-    val morning = Look.Morning.lifted(800f - h).let { it.copy(top = it.top + page.top.value, landShift = page.top.value) }
     val photo = s?.photo
     return when (s?.phase) {
         null, Phase.LANDING -> Stage(Light.FIRST + pull, clock, ring, quick = true, photo = photo)
-        Phase.MISSIONS -> Stage(
-            Light.CIVIL + s.step / s.missions.size.coerceAtLeast(1).toFloat(), clock,
-            when (s.mission) {
-                // Above the keyboard of a short phone there is no room left for the time.
-                is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h)).let { if (h < 700f) it.copy(risen = 0f) else it }
-                else -> Look.Mission.lifted((362f - top).coerceIn(-80f, 190f))
-            }.let { it.copy(top = it.top + page.top.value * .5f) }, // room for the trail, which stands lower too
-            photo = photo
-        )
-        Phase.MORNING -> Stage(Light.MORNING, clock, morning, photo = photo)
+        Phase.MISSIONS -> missionStage(s, page, clock, top)
+        Phase.MORNING -> Stage(Light.MORNING, clock, morningLook(page).lifted((today?.list?.size ?: 0) * 27f), photo = photo)
         Phase.SNOOZED -> Stage(.45f, Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24), ring, kind = "next", photo = photo)
-        Phase.TESTED -> Stage(3.4f, clock, morning, photo = photo)
+        Phase.TESTED -> testedStage(s, page, clock)
     }
 }
+
+/** Below a tall status bar the greeting stands lower, and so does the time under it. */
+private fun morningLook(page: Page): Look =
+    Look.Morning.lifted(800f - page.height.value).let { it.copy(top = it.top + page.top.value, landShift = page.top.value) }
+
+internal fun testedStage(s: RingSession, page: Page, clock: String): Stage = Stage(3.4f, clock, morningLook(page), photo = s.photo)
 
 // -------------------------------------------------------------------- landing
 
@@ -312,7 +311,9 @@ private fun BoxScope.Landing(s: RingSession, pull: Float, now: Long, page: Page,
 // --------------------------------------------------------------- good morning
 
 @Composable
-private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, is24: Boolean, page: Page, onDone: () -> Unit) {
+private fun BoxScope.GoodMorning(
+    s: RingSession, scene: SceneState, now: Long, is24: Boolean, page: Page, today: DayTargets?, onDone: () -> Unit
+) {
     val still = LocalStill.current
     val history by AlarmStore.history.collectAsState()
     val place by AlarmStore.place.collectAsState()
@@ -335,12 +336,21 @@ private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, i
     Column(Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp)) {
         val streak = remember(history) { WakeStats.streak(history, now) }
         val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        // With a list to tick off, a short phone has no room for the numbers.
+        if (today == null || page.height >= 700.dp) Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             if (seconds != null) Stat(Say.took(seconds), "to get up")
             if (streak > 0) Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
             Stat(Say.clock(sun.sunrise, is24), "sunrise")
         }
         Spacer(Modifier.height(26.dp))
+        if (today != null) {
+            Text("Today", Modifier.padding(horizontal = 4.dp), style = Type.Section, color = Hue.Snow)
+            Spacer(Modifier.height(3.dp))
+            TargetList(today, Modifier.padding(horizontal = 4.dp))
+            Spacer(Modifier.height(14.dp))
+        }
         BigButton("Start the day", onClick = onDone)
     }
 }
@@ -373,7 +383,7 @@ private fun BoxScope.Snoozed(s: RingSession, now: Long, is24: Boolean, page: Pag
 }
 
 @Composable
-private fun BoxScope.Tested(scene: SceneState, page: Page, onDone: () -> Unit) {
+internal fun BoxScope.Tested(scene: SceneState, page: Page, words: String, onDone: () -> Unit) {
     val still = LocalStill.current
     val done by rememberUpdatedState(onDone)
     LaunchedEffect(Unit) { if (!still) { delay(9000); done() } }
@@ -381,7 +391,7 @@ private fun BoxScope.Tested(scene: SceneState, page: Page, onDone: () -> Unit) {
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
         Text("It works", style = Type.Title, color = ink)
         Spacer(Modifier.height(3.dp))
-        Text("This is how it will wake you.", style = Type.of(16.0, 560, 1.3), color = ink.copy(alpha = .78f))
+        Text(words, style = Type.of(16.0, 560, 1.3), color = ink.copy(alpha = .78f))
     }
     BigButton("Good", Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp), onClick = onDone)
 }

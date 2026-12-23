@@ -34,6 +34,7 @@ object AlarmStore {
     private const val KEY_HISTORY = "history"
     private const val KEY_PASSAGES = "custom_passages"
     private const val KEY_USE_CUSTOM = "use_custom_passages"
+    private const val KEY_TARGETS = "targets"
     private const val SNOOZE_PREFIX = "snoozes_"
     private const val HISTORY_LIMIT = 400
 
@@ -48,6 +49,11 @@ object AlarmStore {
 
     private val _customPassages = MutableStateFlow<List<String>>(emptyList())
     val customPassages: StateFlow<List<String>> = _customPassages.asStateFlow()
+
+    private val _targets = MutableStateFlow<DayTargets?>(null)
+
+    /** What was last written down as the day's targets. */
+    val targets: StateFlow<DayTargets?> = _targets.asStateFlow()
 
     private val _changes = MutableStateFlow(0)
 
@@ -72,6 +78,7 @@ object AlarmStore {
         _alarms.value = readAlarms()
         _history.value = readHistory()
         _customPassages.value = readPassages()
+        _targets.value = DayTargets.from(prefs.getString(KEY_TARGETS, null))
         _place.value = Places.byName(prefs.getString(KEY_PLACE, null))
     }
 
@@ -82,6 +89,7 @@ object AlarmStore {
         _alarms.value = emptyList()
         _history.value = emptyList()
         _customPassages.value = emptyList()
+        _targets.value = null
         _place.value = Places.default
     }
 
@@ -368,6 +376,18 @@ object AlarmStore {
         set(value) {
             if (isReady) prefs.edit().putBoolean(KEY_USE_CUSTOM, value).apply()
         }
+
+    // ----- what the missions leave behind -----
+
+    fun setTargets(targets: DayTargets) {
+        if (isReady) prefs.edit().putString(KEY_TARGETS, targets.toJson()).apply()
+        _targets.value = targets
+    }
+
+    /** Which questions were asked and which come back, as JSON. */
+    var quizMemory: String
+        get() = if (isReady) prefs.getString("quiz_memory", "").orEmpty() else ""
+        set(value) { if (isReady) prefs.edit().putString("quiz_memory", value).apply() }
 
     /** Remembers the last alarm shape you built, so the next one starts from it. */
     fun saveTemplate(alarm: Alarm) {

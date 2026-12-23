@@ -35,6 +35,9 @@ import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.edit.EditPage
 import com.amrit.jaago.ui.edit.MissionsPage
 import com.amrit.jaago.ui.edit.ScanPage
+import com.amrit.jaago.ui.edit.Setup
+import com.amrit.jaago.ui.edit.SpotPage
+import com.amrit.jaago.ui.edit.TryPage
 import com.amrit.jaago.ui.home.HomePage
 import com.amrit.jaago.ui.home.homeStage
 import com.amrit.jaago.ui.kit.LocalNotices
@@ -55,7 +58,7 @@ import com.amrit.jaago.ui.settings.LicencesPage
 import com.amrit.jaago.ui.settings.PassagesPage
 import com.amrit.jaago.ui.settings.SettingsPage
 
-enum class Screen { SETUP, HOME, MORNINGS, EDIT, MISSIONS, SCAN, READY, SETTINGS, PASSAGES, LICENCES }
+enum class Screen { SETUP, HOME, MORNINGS, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
 
 /** Where the user is, and the alarm being worked on. */
 @Stable
@@ -74,7 +77,13 @@ class AppState(vararg start: Screen) {
     var isNew by mutableStateOf(false)
         private set
 
-    /** Which mission a scan replaces; null adds a new one. */
+    /** The mission whose sheet is open. It is still open after a rehearsal. */
+    var setup by mutableStateOf<Setup?>(null)
+
+    /** The mission that is being tried out. */
+    var trial: ChallengeSpec? = null
+
+    /** Which mission a scan or a new picture replaces; null adds a new one. */
     var scanSlot: Int? = null
 
     fun open(screen: Screen) {
@@ -95,6 +104,7 @@ class AppState(vararg start: Screen) {
         draft = alarm
         original = alarm
         this.isNew = isNew
+        setup = null
         open(Screen.EDIT)
     }
 
@@ -158,6 +168,8 @@ fun App(app: AppState) {
                         Screen.EDIT -> EditPage(app, scene, active)
                         Screen.MISSIONS -> MissionsPage(app)
                         Screen.SCAN -> ScanPage(app)
+                        Screen.SPOT -> SpotPage(app)
+                        Screen.TRY -> TryPage(app, scene, active)
                         Screen.READY -> ReadyPage(app, scene, active)
                         Screen.SETTINGS -> SettingsPage(app, scene, active)
                         Screen.PASSAGES -> PassagesPage(app)
@@ -172,7 +184,7 @@ fun App(app: AppState) {
 }
 
 /** Pages whose top is open sky, where the status bar has to follow the light. */
-private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS)
+private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS, Screen.TRY)
 
 private fun firstStage(screen: Screen, is24: Boolean): Stage {
     val now = Now.millis()

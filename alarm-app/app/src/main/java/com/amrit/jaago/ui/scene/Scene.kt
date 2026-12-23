@@ -108,6 +108,16 @@ data class Look(
             top = 98f, size = 132f, width = 218f, left = 122f, weight = 640, landShift = -146f,
             y0 = 222f, y1 = 263f, a1 = .5f, y2 = 304f
         )
+        /** A sun that fills up stands where the time was, high above the whole range. */
+        val Sun = Look(
+            top = 104f, size = 150f, width = 218f, left = 122f, weight = 640, risen = 0f,
+            y0 = 0f, a0 = .10f, y1 = 416f, a1 = .55f, y2 = 624f, a2 = .94f
+        )
+        /** Little more than a hint of the mountains, behind a page full of other things. */
+        val Dim = Look(
+            top = 60f, skyShift = -150f, landShift = -150f, risen = 0f,
+            y0 = 40f, a0 = .30f, y1 = 130f, a1 = .66f, y2 = 250f, a2 = .97f
+        )
         val Morning = Look(top = 126f, y0 = 470f, y1 = 590f, a1 = .74f, y2 = 690f)
         val Ready = Look(
             top = 60f, skyShift = -150f, landShift = -150f, risen = 0f,

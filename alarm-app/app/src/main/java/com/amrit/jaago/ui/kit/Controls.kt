@@ -209,15 +209,37 @@ fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, height: Dp
     ) { Text(label, style = Type.of(15.0, 620, 1.2), color = ink, maxLines = 1) }
 }
 
+/** A card that can be ticked, alone or together with others. */
 @Composable
-fun Stepper(value: Int, range: IntRange, text: String, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+fun Tick(label: String, on: Boolean, modifier: Modifier = Modifier, icon: Int? = null, height: Dp = 46.dp, onChange: (Boolean) -> Unit) {
+    val back by animateColorAsState(if (on) Hue.Snow else Hue.Raised, label = "tick")
+    val ink by animateColorAsState(if (on) Hue.Ink else Hue.Snow70, label = "tickInk")
+    Row(
+        modifier.height(height).semantics { this.stateDescription = if (on) "Chosen" else "Not chosen" }
+            .tap(label, Role.Checkbox) { onChange(!on) }
+            .background(back, RoundedCornerShape(height / 2)).padding(horizontal = 15.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        // The tick takes the place of the picture, so nothing moves when it is tapped.
+        if (icon != null) {
+            Sym(if (on) R.drawable.ic_check else icon, 21.dp, ink)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(label, style = Type.of(15.0, 620, 1.2), color = ink, maxLines = 1)
+    }
+}
+
+@Composable
+fun Stepper(value: Int, range: IntRange, text: String, modifier: Modifier = Modifier, step: Int = 1, onChange: (Int) -> Unit) {
+    // From 47 up in tens is 50, not 57.
+    fun next(up: Boolean) = (if (up) value / step * step + step else (value - 1) / step * step).coerceIn(range)
     Row(
         modifier.fillMaxWidth().height(56.dp).background(Hue.Raised, RoundedCornerShape(28.dp)).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StepperEnd("−", "Fewer", value > range.first) { onChange(value - 1) }
+        StepperEnd("−", "Fewer", value > range.first) { onChange(next(false)) }
         Text(text, Modifier.weight(1f), style = Type.of(17.0, 640, 1.2, align = TextAlign.Center), color = Hue.Snow, maxLines = 1)
-        StepperEnd("+", "More", value < range.last) { onChange(value + 1) }
+        StepperEnd("+", "More", value < range.last) { onChange(next(true)) }
     }
 }
 

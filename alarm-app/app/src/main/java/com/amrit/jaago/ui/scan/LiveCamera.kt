@@ -1,7 +1,9 @@
 package com.amrit.jaago.ui.scan
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.util.Log
 import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -9,7 +11,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -31,6 +35,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.amrit.jaago.vision.middleSquare
 import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -95,12 +100,20 @@ class Torch {
     }
 }
 
-/**
- * The back camera, reading every barcode and QR code it sees. [onCode] can fire
- * many times a second. Everything happens on the phone.
- */
+/** Looks at the camera's pictures, one after the other, on a thread of its own. */
+interface Eye {
+    /** Colour pictures, or the camera's own format, which the code reader likes best. */
+    val colour: Boolean
+
+    /** Has to close the [frame] when it has seen enough of it. */
+    fun look(frame: ImageProxy)
+
+    fun close()
+}
+
+/** The back camera on the whole of [modifier], with somebody looking at what it sees. */
 @Composable
-fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Unit, onCode: (value: String, format: String) -> Unit) {
+fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Unit, eye: (Context) -> Eye) {
     val pretend = LocalPretendCamera.current
     if (pretend != null) {
         LaunchedEffect(Unit) { torch.exists = true }
@@ -109,7 +122,6 @@ fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
     }
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
-    val found by rememberUpdatedState(onCode)
     val failed by rememberUpdatedState(onFailure)
     val view = remember {
         PreviewView(context).apply {
@@ -122,36 +134,27 @@ fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
     DisposableEffect(owner) {
         val worker = Executors.newSingleThreadExecutor()
         var provider: ProcessCameraProvider? = null
-        var reader: BarcodeScanner? = null
+        var looking: Eye? = null
         var gone = false
         val waiting = ProcessCameraProvider.getInstance(context)
         waiting.addListener({
             if (gone) return@addListener
             try {
-                val scanner = scanner(context)
-                reader = scanner
-                val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
-                val sharp = ResolutionSelector.Builder().setResolutionStrategy(
-                    ResolutionStrategy(Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
-                ).build()
+                val e = eye(context)
+                looking = e
+                // What is looked at has to be what is shown, so both pictures have the same shape.
+                fun shape() = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                val sharp = ResolutionStrategy(
+                    if (e.colour) Size(1280, 960) else Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                )
+                val preview = Preview.Builder().setResolutionSelector(shape().build()).build()
+                    .also { it.setSurfaceProvider(view.surfaceProvider) }
                 val analysis = ImageAnalysis.Builder()
-                    .setResolutionSelector(sharp)
+                    .setResolutionSelector(shape().setResolutionStrategy(sharp).build())
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .apply { if (e.colour) setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888) }
                     .build()
-                analysis.setAnalyzer(worker) { frame ->
-                    val image = frame.image
-                    if (image == null) {
-                        frame.close()
-                    } else {
-                        scanner.process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
-                            .addOnSuccessListener { codes ->
-                                codes.firstOrNull { !it.rawValue.isNullOrBlank() }
-                                    ?.let { found(it.rawValue.orEmpty(), formatName(it.format)) }
-                            }
-                            .addOnFailureListener { Log.w(TAG, "Scan failed", it) }
-                            .addOnCompleteListener { frame.close() }
-                    }
-                }
+                analysis.setAnalyzer(worker) { frame -> e.look(frame) }
                 val p = waiting.get()
                 provider = p
                 p.unbindAll()
@@ -167,14 +170,51 @@ fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
             gone = true
             torch.camera = null
             runCatching { provider?.unbindAll() }
-            runCatching { reader?.close() }
+            // After the picture that is being looked at, not under its feet.
+            worker.execute { runCatching { looking?.close() } }
             worker.shutdown()
         }
     }
     AndroidView(factory = { view }, modifier = modifier)
 }
 
-private fun scanner(context: android.content.Context): BarcodeScanner {
+/** Reads every barcode and QR code. [found] can fire many times a second. Everything happens on the phone. */
+internal fun codeEye(context: Context, found: (value: String, format: String) -> Unit): Eye = CodeEye(scanner(context), found)
+
+private class CodeEye(private val scanner: BarcodeScanner, private val found: (String, String) -> Unit) : Eye {
+    override val colour = false
+
+    override fun look(frame: ImageProxy) {
+        val image = frame.image ?: return frame.close()
+        scanner.process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
+            .addOnSuccessListener { codes ->
+                codes.firstOrNull { !it.rawValue.isNullOrBlank() }?.let { found(it.rawValue.orEmpty(), formatName(it.format)) }
+            }
+            .addOnFailureListener { Log.w(TAG, "Scan failed", it) }
+            .addOnCompleteListener { frame.close() }
+    }
+
+    override fun close() = scanner.close()
+}
+
+/** Gives the middle square of every picture, upright, to [seen], on the camera's own thread. */
+internal class SquareEye(private val gone: () -> Unit = {}, private val seen: (Bitmap) -> Unit) : Eye {
+    override val colour = true
+
+    override fun look(frame: ImageProxy) {
+        try {
+            seen(middleSquare(frame.toBitmap(), frame.imageInfo.rotationDegrees))
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not look at the picture", t)
+        } finally {
+            frame.close()
+        }
+    }
+
+    override fun close() = gone()
+}
+
+private fun scanner(context: Context): BarcodeScanner {
     val options = BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build()
     return try {
         BarcodeScanning.getClient(options)

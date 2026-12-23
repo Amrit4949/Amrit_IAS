@@ -55,7 +55,9 @@ class AlarmPlayer(private val context: Context) {
             takeFocus()
         }
         if (profile == SoundProfile.SYSTEM) startRingtone(rampSeconds) else startSynth(profile, extraLoud, rampSeconds)
-        if (vibrate) startVibration()
+        buzzes = vibrate
+        buzzing = false
+        setStill(false)
     }
 
     fun start(alarm: Alarm) =
@@ -63,7 +65,7 @@ class AlarmPlayer(private val context: Context) {
 
     /**
      * Turns the noise down while a mission is being worked on, so you can think,
-     * and back up the moment you stop. The vibration carries on regardless.
+     * and back up the moment you stop. The vibration carries on.
      */
     fun setDucked(ducked: Boolean) {
         level = if (ducked) DUCK_LEVEL else 1f
@@ -92,6 +94,7 @@ class AlarmPlayer(private val context: Context) {
             runCatching { mp.release() }
         }
         mediaPlayer = null
+        buzzing = false
         stopVibration()
         restoreAlarmVolume()
         giveFocusBack()
@@ -271,6 +274,21 @@ class AlarmPlayer(private val context: Context) {
     }
 
     // --- vibration ------------------------------------------------------------
+
+    /** Whether this alarm buzzes at all, and whether it does so right now. */
+    private var buzzes = false
+    private var buzzing = false
+
+    /**
+     * Holds the phone still while steps, shakes or squats are counted. Its own
+     * buzzing has a rhythm too, and would be counted along with them.
+     */
+    fun setStill(still: Boolean) {
+        val wanted = buzzes && !still
+        if (wanted == buzzing) return
+        buzzing = wanted
+        if (wanted) startVibration() else stopVibration()
+    }
 
     private fun vibrator(): Vibrator? = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

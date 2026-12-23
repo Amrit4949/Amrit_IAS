@@ -140,7 +140,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
             Text("Arise $version", style = Type.of(14.0, 600, 1.3), color = Hue.Snow70)
             Spacer(Modifier.height(3.dp))
             Text(
-                "Works without the internet. The app has no permission to go online, so your alarms, your photo and the codes you scan stay on this phone.",
+                "Works without the internet. The app has no permission to go online, so your alarms, your pictures and what the camera sees stay on this phone.",
                 style = Type.Small, color = Hue.Snow50
             )
             Spacer(Modifier.height(30.dp + page.bottom))

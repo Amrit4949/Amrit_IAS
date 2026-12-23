@@ -18,10 +18,11 @@ import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.ui.Perms
+import com.amrit.jaago.ui.scan.Spots
 import kotlin.math.ceil
 
 /** Where a tap on a failed check leads. */
-enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, CAMERA, DO_NOT_DISTURB, AUTO_START }
+enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, CAMERA, PICTURE, DO_NOT_DISTURB, AUTO_START }
 
 /** One line of the evening check. [detail] is the state in plain words. */
 data class Check(
@@ -42,6 +43,7 @@ object ReadyCheck {
         exact(context, ringsAt),
         volume(context, alarm),
         camera(context, alarm),
+        picture(context, alarm),
         battery(context, alarm, ringsAt, now),
         doNotDisturb(context),
         restart()
@@ -103,17 +105,34 @@ object ReadyCheck {
     }
 
     /**
-     * Only for an alarm with a code to scan. Somebody who answered "Only this time"
-     * when saving it has to be told: Android takes that back within minutes.
+     * Only for an alarm with something to show to the camera. Somebody who answered
+     * "Only this time" when saving it has to be told: Android takes that back within minutes.
      */
     private fun camera(context: Context, alarm: Alarm): Check? {
-        if (alarm.challenges.none { it is ChallengeSpec.Barcode }) return null
+        val eyes = alarm.challenges.filter { it.usesCamera }.distinctBy { it.typeId }
+        if (eyes.isEmpty()) return null
         val ok = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         return Check(
-            R.drawable.ic_barcode_scanner, "Camera",
-            if (ok) "Can read your code" else "Not allowed. Choose “While using the app”",
+            if (eyes[0] is ChallengeSpec.Barcode) R.drawable.ic_barcode_scanner else R.drawable.ic_photo_camera_fill, "Camera",
+            when {
+                !ok -> "Not allowed. Choose “While using the app”"
+                eyes.size > 1 -> "Ready for ${eyes.size} of your missions"
+                eyes[0] is ChallengeSpec.Barcode -> "Can read your code"
+                eyes[0] is ChallengeSpec.PhotoSpot -> "Can see your photo spot"
+                else -> "Can see what you find"
+            },
             ok, Fix.CAMERA,
-            "The camera is not allowed, so your code cannot be scanned."
+            "The camera is not allowed, but one of your missions needs it."
+        )
+    }
+
+    /** The evening's picture is kept as a file. Without it there is nothing to compare with. */
+    private fun picture(context: Context, alarm: Alarm): Check? {
+        val gone = alarm.challenges.any { it is ChallengeSpec.PhotoSpot && Spots.file(context, it.picture) == null }
+        if (!gone || !AlarmStore.isUnlocked(context)) return null
+        return Check(
+            R.drawable.ic_image_fill, "Photo spot", "The picture is gone. Take a new one", false, Fix.PICTURE,
+            "The picture of your photo spot is gone. Take a new one."
         )
     }
 

@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.PixelCopy
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,6 +17,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -26,19 +29,24 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.body.LocalSenses
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.WakeEvent
 import com.amrit.jaago.ui.App
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
 import com.amrit.jaago.ui.kit.Frame
 import com.amrit.jaago.ui.ring.LocalLuck
+import com.amrit.jaago.ui.ring.LocalPretend
+import com.amrit.jaago.ui.ring.Pretend
 import com.amrit.jaago.ui.scan.LocalPretendCamera
 import com.amrit.jaago.ui.scene.LocalStill
 import com.amrit.jaago.ui.scene.Paintings
@@ -46,6 +54,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.robolectric.Shadows.shadowOf
 import java.io.File
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -66,6 +75,21 @@ abstract class Studio(private val file: String) {
     /** How tall the status bar is. Phones with a large camera hole have more. */
     var head = 36
 
+    /** Off, nothing moves by itself and nothing goes on to the next screen. */
+    var still = true
+
+    /** What the sensors feel. */
+    val feel = Feel()
+
+    /** What the camera looks at; without it, a bathroom shelf with a barcode. */
+    var view: Bitmap? = null
+
+    /** No camera at all, only Android's question whether it may be used. */
+    var blind = false
+
+    /** What a mission shows as if somebody had done it. */
+    internal var pretend = Pretend()
+
     private var shot = 0
 
     fun time(hour: Int, minute: Int, day: Int = 18) = phone.clock(at(5, day, hour, minute))
@@ -74,11 +98,19 @@ abstract class Studio(private val file: String) {
 
     fun show(keyboard: Boolean = false, content: @Composable () -> Unit) {
         (0..6).forEach { Paintings.loadNow(context, it) }
+        // Something always moves on a real phone, so time only passes when it is told to.
+        if (!still) rule.mainClock.autoAdvance = false
         rule.setContent {
             CompositionLocalProvider(
-                LocalStill provides true,
+                LocalStill provides still,
                 LocalLuck provides remember { Random(seed) },
-                LocalPretendCamera provides { Shelf(it) }
+                LocalPretendCamera provides if (blind) null else { modifier ->
+                    val picture = view
+                    if (picture == null) Shelf(modifier)
+                    else Image(remember(picture) { picture.asImageBitmap() }, null, modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                },
+                LocalSenses provides feel,
+                LocalPretend provides pretend
             ) { Frame { content() } }
         }
         bars(keyboard)
@@ -145,12 +177,17 @@ abstract class Studio(private val file: String) {
         settle()
     }
 
+    /** Pushes the page up a few times, or down for less than none. */
     fun scrollDown(times: Int = 1) {
-        repeat(times) {
-            rule.onRoot().performTouchInput { swipeUp(startY = height * .8f, endY = height * .2f, durationMillis = 300) }
+        repeat(abs(times)) {
+            rule.onRoot().performTouchInput {
+                if (times > 0) swipeUp(startY = height * .8f, endY = height * .2f, durationMillis = 300)
+                else swipeDown(startY = height * .3f, endY = height * .8f, durationMillis = 300)
+            }
             settle()
         }
     }
+
 
     // ------------------------------------------------------------- the camera
 
@@ -210,6 +247,13 @@ abstract class Studio(private val file: String) {
             if (day == 4) AlarmStore.logEvent(WakeEvent(ring, "Polity", "Missed, silenced automatically", 900, ring))
             else AlarmStore.logEvent(woke(ring, 150 + luck.nextInt(620)))
         }
+    }
+
+    /** The evening's picture of the washbasin, kept as the app keeps it. */
+    fun spot(): ChallengeSpec.PhotoSpot {
+        val to = File(context.filesDir, "spots/basin.jpg").apply { parentFile!!.mkdirs() }
+        to.outputStream().use { Views.basin().compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        return ChallengeSpec.PhotoSpot(to.name, "Washbasin, bathroom")
     }
 
     /** A picture of the user's own: hills in the evening. */

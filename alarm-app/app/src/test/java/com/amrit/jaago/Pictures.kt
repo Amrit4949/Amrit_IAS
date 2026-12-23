@@ -1,17 +1,34 @@
 package com.amrit.jaago
 
+import android.Manifest
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.alarm.Ringing
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
+import com.amrit.jaago.model.Item
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.MemoryLevel
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.Subject
+import com.amrit.jaago.model.Target
 import com.amrit.jaago.model.TypingDifficulty
 import com.amrit.jaago.model.WakeEvent
+import com.amrit.jaago.quiz.Memo
+import com.amrit.jaago.quiz.Question
+import com.amrit.jaago.quiz.QuizBank
+import com.amrit.jaago.quiz.QuizLog
+import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.edit.Setup
+import com.amrit.jaago.ui.edit.SpotPage
 import com.amrit.jaago.ui.ring.Phase
+import com.amrit.jaago.ui.ring.Pretend
+import com.amrit.jaago.ui.ring.Recall
 import com.amrit.jaago.ui.ring.RingFlow
 import com.amrit.jaago.ui.ring.RingSession
+import com.amrit.jaago.vision.Sight
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -37,12 +54,24 @@ private fun Studio.edit(hour: Int = 5, minute: Int = 0, change: (Alarm) -> Alarm
     app(Screen.HOME) { edit(a, false) }
 }
 
-private fun Studio.missions(vararg list: ChallengeSpec) {
+private fun Studio.missions(vararg list: ChallengeSpec, prepare: AppState.() -> Unit = {}) {
     phone.allow()
     time(22, 49)
     val a = add(alarm(5, 0).copy(challenges = list.toList()))
-    app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS) }
+    app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS); prepare() }
 }
+
+/** The missions page with [spec] being set up, as a new one or as the one in place [slot]. */
+private fun Studio.setup(spec: ChallengeSpec, slot: Int? = null, vararg list: ChallengeSpec = arrayOf(MATHS)) =
+    missions(*list) { setup = Setup(spec, slot) }
+
+/** One mission being tried out in the evening. */
+private fun Studio.rehearse(spec: ChallengeSpec) = missions(MATHS) { trial = spec; open(Screen.TRY) }
+
+private fun targets(vararg text: String, done: Int = 0) =
+    AlarmStore.setTargets(DayTargets(Now.millis(), text.mapIndexed { i, t -> Target(t, i < done) }))
+
+private val DAY = arrayOf("Polity, chapter 7", "One answer on federalism", "Newspaper, one hour")
 
 val PAGES: Map<String, Shot> = linkedMapOf(
     shot("home_night") { home(22, 48) },
@@ -84,6 +113,18 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("home_new") { home(22, 48); pressIcon("New alarm") },
     shot("home_menu") { home(22, 48); hold("Sunday revision") },
     shot("home_nap") { home(14, 10); pressIcon("New alarm"); press("25 min") },
+    shot("home_targets") {
+        time(5, 9)
+        targets(*DAY, done = 1)
+        home(9, 40)
+        shoot()
+        press("One answer on federalism")
+        shoot("open")
+        // One tap ticks it off, a last one and the day is done.
+        press("Newspaper, one hour")
+        key("One answer on federalism")
+        shoot("done")
+    },
 
     shot("edit") { edit() },
     shot("edit_low") { edit(); scrollDown() },
@@ -104,19 +145,75 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("edit_give_up") { edit(); press("Gives up after") },
     shot("edit_leave") { edit(); key("pm"); pressIcon("Close") },
 
-    shot("missions") { missions(MATHS, TYPING, CODE) },
-    shot("missions_none") { missions() },
-    shot("missions_five") { missions(MATHS, TYPING, CODE, ChallengeSpec.Maths(MathDifficulty.EASY, 5), ChallengeSpec.Typing(TypingDifficulty.VERY_HARD, 2)); scrollDown() },
-    shot("missions_maths") { missions(MATHS, TYPING); press("3 hard questions") },
-    shot("missions_type") { missions(MATHS, TYPING); press("1 hard paragraph") },
-    shot("missions_code") { missions(MATHS, CODE); press("Toothpaste, bathroom shelf") },
+    shot("missions") { missions(MATHS, ChallengeSpec.Quiz(), CODE); shoot(); scrollDown(2); shoot("low") },
+    shot("missions_none") { missions(); shoot(); scrollDown(2); shoot("low") },
+    shot("missions_five") {
+        missions(MATHS, ChallengeSpec.Squats(), ChallengeSpec.Quiz(), spot(), ChallengeSpec.Targets())
+        shoot()
+        scrollDown(2)
+        shoot("low")
+        // There is room for five.
+        scrollDown(-2)
+        press("Steps")
+        shoot("full")
+    },
+    shot("missions_blind") { feel.hasLight = false; missions(MATHS); press("Light on") },
     shot("scan") { missions(MATHS); press("Barcode") },
+
+    shot("set_light") { feel.room.value = 212f; missions(MATHS); press("Light on"); shoot(); feel.room.value = 6f; shoot("dark") },
+    shot("set_light_less") { feel.room.value = 74f; setup(ChallengeSpec.Light(120), 1, MATHS, ChallengeSpec.Light(120)) },
+    shot("set_code") { missions(MATHS, CODE); press("Barcode") },
+    shot("set_spot") { missions(MATHS, spot()); press("Photo spot") },
+    shot("set_spot_gone") { missions(MATHS, ChallengeSpec.PhotoSpot("gone.jpg", "Washbasin, bathroom")); press("Photo spot") },
+    shot("set_maths") { missions(MATHS, TYPING); press("Maths") },
+    shot("set_type") { missions(MATHS, TYPING); press("Type it out") },
+    shot("set_quiz") {
+        // Two went wrong this morning.
+        val bank = QuizBank.all(context)
+        QuizLog().apply { listOf(3, 80).forEach { answer(bank[it].id, false, Now.day()) } }.save()
+        missions(MATHS)
+        press("Quiz")
+        shoot()
+        press("Geography")
+        press("Economy")
+        shoot("two")
+    },
+    shot("set_memory") { missions(MATHS); press("Memory"); shoot(); press("Hard"); shoot("hard") },
+    shot("set_targets") { missions(MATHS); press("Targets") },
+    shot("set_steps") { missions(MATHS); press("Steps"); pressIcon("More"); pressIcon("More") },
+    shot("set_shake") { missions(MATHS); press("Shake") },
+    shot("set_squats") { missions(MATHS, ChallengeSpec.Squats(20)); press("Squats") },
+    shot("set_find") { missions(MATHS); press("Find it"); shoot(); press("Book"); press("Potted plant"); pressIcon("More"); shoot("more") },
+
+    shot("spot") { view = Views.basin(); missions(MATHS); press("Photo spot") },
+    shot("spot_taken") {
+        phone.allow()
+        time(22, 49)
+        view = Views.basin()
+        val a = add(alarm(5, 0).copy(challenges = listOf(MATHS)))
+        val app = AppState(Screen.HOME).apply { edit(a, false) }
+        show { SpotPage(app, Views.basin()) }
+    },
+    shot("spot_refused") { blind = true; missions(MATHS); phone.forbid(Manifest.permission.CAMERA); press("Photo spot") },
+
+    shot("try_maths") { rehearse(MATHS) },
+    shot("try_light") { feel.room.value = 212f; rehearse(ChallengeSpec.Light(120)) },
+    shot("try_squats") { rehearse(ChallengeSpec.Squats(15)) },
+    shot("try_quiz") { rehearse(ChallengeSpec.Quiz()) },
+    shot("try_targets") { rehearse(ChallengeSpec.Targets(2)) },
+    shot("try_find") { view = Views.table(); rehearse(ChallengeSpec.FindIt()) },
 
     shot("ready") { phone.allow(); time(22, 48); alarms(); app(Screen.HOME, Screen.READY) },
     shot("ready_not") {
         time(22, 48)
         alarms().let { add(it.copy(volumePercent = 30)) }
         phone.battery(9)
+        app(Screen.HOME, Screen.READY)
+    },
+    shot("ready_spot") {
+        time(22, 48)
+        phone.allow()
+        add(alarm(5, 0).copy(challenges = listOf(ChallengeSpec.PhotoSpot("gone.jpg", "Washbasin"), ChallengeSpec.FindIt())))
         app(Screen.HOME, Screen.READY)
     },
     shot("ready_none") { phone.allow(); time(22, 48); app(Screen.HOME, Screen.READY) },
@@ -174,15 +271,30 @@ private fun Studio.ring(
     val since = at(5, 19, 5, 0) + ++rings
     val ringing = Ringing(alarm, since, alarm.missionsAfter(used), used)
     AlarmService.pretend(ringing, wake?.let { WakeEvent(since, "Polity", "Woke up", it, since) })
-    return RingSession.of(context, ringing).apply(prepare)
+    return RingSession.of(context, ringing, feel).apply(prepare)
 }
 
-private fun Studio.flow(pull: Float = 0f, typed: String? = null, passage: String? = null, keyboard: Boolean = false) =
-    show(keyboard) { RingFlow({}, pull, typed, passage) }
+private fun Studio.flow(pull: Float = 0f, typed: String? = null, passage: String? = null, keyboard: Boolean = false) {
+    if (pull != 0f || typed != null || passage != null) pretend = Pretend(pull = pull, typed = typed, passage = passage)
+    show(keyboard) { RingFlow({}) }
+}
+
+/** A ring that has come to [spec], the second of three missions. */
+private fun Studio.during(spec: ChallengeSpec, with: Pretend = Pretend(), keyboard: Boolean = false, prepare: RingSession.() -> Unit = {}) {
+    ring(only(MATHS, spec, TYPING)) { at(1); prepare() }
+    pretend = with
+    flow(keyboard = keyboard)
+}
 
 private fun RingSession.at(step: Int) {
     phase = Phase.MISSIONS
     repeat(step) { next() }
+}
+
+/** Makes the quiz begin with the question that has the most of something. */
+private fun longest(of: (Question) -> Int) {
+    val q = QuizBank.all(context).maxBy(of)
+    QuizLog(mapOf(q.id to Memo(1, 1, 1))).save()
 }
 
 private const val ARTICLE = "Article 21 says that no person shall be deprived of his life or personal liberty except according to procedure " +
@@ -224,7 +336,49 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     },
 
     shot("look_for") { ring { at(2) }; flow() },
-    shot("look_for_long") { ring { at(2); searched = 200 }; flow() },
+    shot("look_for_long") { ring { at(2); doing.searched = 200 }; flow() },
+
+    shot("light") { feel.room.value = 38f; during(ChallengeSpec.Light(90)) { seeLight(2f) } },
+    shot("light_dark") { feel.room.value = 0f; ring(only(ChallengeSpec.Light(90), MATHS)) { at(0) }; flow() },
+    shot("light_on") { feel.room.value = 140f; during(ChallengeSpec.Light(90)) { seeLight(2f) }; pass(1500) },
+    shot("light_bright") { feel.room.value = 300f; during(ChallengeSpec.Light(90)) },
+    shot("spot_go") { view = Views.table(); during(spot(), Pretend(near = .24f)) },
+    shot("spot_near") { view = Views.basin(); during(spot(), Pretend(near = .8f)) },
+    shot("spot_there") { view = Views.basin(); during(spot(), Pretend(near = 1f)) },
+    shot("quiz") { during(ChallengeSpec.Quiz(count = 3)) },
+    shot("quiz_wrong") { during(ChallengeSpec.Quiz(count = 3), Pretend(pick = 2)) },
+    shot("quiz_right") { seed = 23; during(ChallengeSpec.Quiz(setOf(Subject.GEOGRAPHY), 1), Pretend(pick = 0)) },
+    // The longest question, reason and answers there are.
+    shot("quiz_long") { longest { it.text.length }; during(ChallengeSpec.Quiz(count = 3)) },
+    shot("quiz_long_answers") { longest { q -> q.answers.sumOf { it.length } }; during(ChallengeSpec.Quiz(count = 3)) },
+    shot("quiz_long_why") { longest { it.why.length }; during(ChallengeSpec.Quiz(count = 3), Pretend(pick = 1)) },
+    shot("memory") { during(ChallengeSpec.Memory(MemoryLevel.MEDIUM, 3)) },
+    shot("memory_repeat") { during(ChallengeSpec.Memory(MemoryLevel.MEDIUM, 3), Pretend(recall = Recall.REPEAT)) },
+    shot("memory_wrong") { during(ChallengeSpec.Memory(MemoryLevel.HARD, 3), Pretend(recall = Recall.WRONG)) },
+    shot("memory_easy") { during(ChallengeSpec.Memory(MemoryLevel.EASY, 1), Pretend(recall = Recall.RIGHT)) },
+    shot("targets") { during(ChallengeSpec.Targets(3), keyboard = true) },
+    shot("targets_two") { during(ChallengeSpec.Targets(3), Pretend(targets = DAY.take(2)), keyboard = true) },
+    shot("targets_done") { during(ChallengeSpec.Targets(3), Pretend(targets = DAY.toList()), keyboard = true) },
+    shot("targets_closed") { during(ChallengeSpec.Targets(1)) },
+    shot("steps") { during(ChallengeSpec.Steps(30)) { doing.counted = 11; doing.progress = 11 / 30f } },
+    shot("steps_start") { ring(only(ChallengeSpec.Steps(30))) { at(0) }; flow() },
+    shot("shake") { during(ChallengeSpec.Shake(40)) { doing.counted = 27; doing.progress = 27 / 40f } },
+    shot("squats") { during(ChallengeSpec.Squats(15)) { doing.counted = 9; doing.progress = .6f } },
+    shot("squats_done") { ring(only(MATHS, ChallengeSpec.Squats(15))) { at(1); doing.counted = 15; doing.progress = 1f }; flow() },
+    shot("find") { view = Views.table(); during(ChallengeSpec.FindIt(setOf(Item.CUP), 1)) },
+    shot("find_seen") {
+        view = Views.table()
+        during(ChallengeSpec.FindIt(setOf(Item.CUP), 1), Pretend(sight = Sight(Item.CUP, .6f, .33f, .37f, .70f, .78f)))
+    },
+    shot("find_found") {
+        view = Views.table()
+        during(ChallengeSpec.FindIt(setOf(Item.CUP), 1), Pretend(sight = Sight(Item.CUP, .8f, .33f, .37f, .70f, .78f), found = true))
+    },
+    shot("find_long") { during(ChallengeSpec.FindIt(setOf(Item.MOTORBIKE, Item.FRUIT), 2)) },
+    shot("five") {
+        ring(only(MATHS, ChallengeSpec.Squats(), ChallengeSpec.Quiz(), ChallengeSpec.Targets(), CODE)) { at(2) }
+        flow()
+    },
 
     shot("morning") {
         AlarmStore.userName = "Asha"
@@ -236,6 +390,14 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     shot("morning_first") {
         AlarmStore.logEvent(woke(at(5, 19, 5, 0), 48))
         ring(hour = 7, minute = 1, wake = 48) { phase = Phase.MORNING }
+        flow()
+    },
+    shot("morning_targets") {
+        AlarmStore.userName = "Asha"
+        mornings()
+        AlarmStore.logEvent(woke(at(5, 19, 5, 0), 380))
+        ring(minute = 6, wake = 380) { phase = Phase.MORNING }
+        targets(*DAY, done = 1)
         flow()
     },
     // A long name on a phone with a tall status bar still leaves the time its room.
@@ -250,15 +412,22 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     shot("tested") { ring(only().copy(id = Alarm.TEST_ID)) { phase = Phase.TESTED }; flow() }
 )
 
-private val SHORT = listOf(
-    "home_night", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan",
-    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "snoozed"
+/** Every screen that holds a mission, on phones of every shape. */
+private val MISSIONS = listOf(
+    "light", "spot_go", "quiz", "quiz_long", "quiz_long_why", "memory_repeat", "targets_two", "steps", "squats_done", "find_seen", "find_long"
 )
+
+private val SHORT = listOf(
+    "home_night", "home_targets", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan",
+    "set_light", "set_quiz", "set_memory", "set_find", "set_spot", "set_type", "spot", "spot_taken", "try_squats",
+    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "morning_targets", "snoozed"
+) + MISSIONS
 
 private val TALL = listOf(
     "home_night", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan", "settings",
-    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "snoozed", "tested"
-)
+    "set_find", "spot", "try_light",
+    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "morning_targets", "snoozed", "tested"
+) + MISSIONS
 
 private fun names(shots: Collection<String>) = shots.map { arrayOf<Any>(it) }
 

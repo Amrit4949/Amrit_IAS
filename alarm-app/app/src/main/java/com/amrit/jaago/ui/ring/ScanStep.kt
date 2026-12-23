@@ -43,13 +43,14 @@ internal fun ScanStep(
     val view = LocalView.current
     val still = LocalStill.current
     val leave = rememberCameraLeave()
+    val doing = remember { session.doing }
     var mood by remember { mutableStateOf(ScanMood.LOOKING) }
     var broken by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (!still) {
             delay(1000)
-            session.searched++
+            doing.searched++
         }
     }
     LaunchedEffect(mood) {
@@ -86,20 +87,30 @@ internal fun ScanStep(
         },
         leave = leave
     ) {
-        val left = SEARCH_SECONDS - session.searched
-        if (mood == ScanMood.FOUND) Unit
-        else if (left <= 0 || broken || !leave.granted) Box(
-            Modifier.heightIn(min = 48.dp).tap("Use another mission") { onTouch(); session.replaceCode() }.padding(horizontal = 18.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                if (left <= 0) "Lost it? Solve something else" else "Solve something else instead",
-                style = Type.of(15.5, 640, 1.3, align = TextAlign.Center), color = Hue.Sun
-            )
-        } else Text(
-            "Lost it? Another mission opens in ${left / 60}:${(left % 60).toString().padStart(2, '0')}",
-            Modifier.padding(vertical = 14.dp), style = Type.of(14.5, 540, 1.3, align = TextAlign.Center), color = Hue.Snow70
-        )
+        if (mood != ScanMood.FOUND) WayOut(session, doing, open = broken || !leave.granted, "Lost it?", onTouch)
+    }
+}
+
+/**
+ * The words below a camera mission: how long until another mission may take its place,
+ * and then the way there. It is [open] at once when the camera does not work.
+ */
+@Composable
+internal fun WayOut(s: RingSession, doing: Doing, open: Boolean, why: String, onTouch: () -> Unit) {
+    val left = SEARCH_SECONDS - doing.searched
+    if (left <= 0 || open) QuietLink(if (left <= 0) "$why Solve something else" else "Solve something else instead") {
+        onTouch()
+        s.giveUpLooking()
+    } else Text(
+        "$why Another mission opens in ${left / 60}:${(left % 60).toString().padStart(2, '0')}",
+        Modifier.padding(vertical = 14.dp), style = Type.of(14.5, 540, 1.3, align = TextAlign.Center), color = Hue.Snow70
+    )
+}
+
+@Composable
+internal fun QuietLink(text: String, onClick: () -> Unit) {
+    Box(Modifier.heightIn(min = 48.dp).tap(text, onClick = onClick).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+        Text(text, style = Type.of(15.5, 640, 1.3, align = TextAlign.Center), color = Hue.Sun)
     }
 }
 

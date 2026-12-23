@@ -23,63 +23,6 @@ enum class SoundProfile(
     }
 }
 
-enum class MathDifficulty(val id: String, val title: String) {
-    EASY("easy", "Easy"),
-    MEDIUM("medium", "Medium"),
-    HARD("hard", "Hard");
-
-    companion object {
-        fun from(id: String?): MathDifficulty = values().firstOrNull { it.id == id } ?: MEDIUM
-    }
-}
-
-enum class TypingDifficulty(val id: String, val title: String) {
-    HARD("hard", "Hard"),
-    VERY_HARD("very_hard", "Very hard");
-
-    companion object {
-        fun from(id: String?): TypingDifficulty = values().firstOrNull { it.id == id } ?: HARD
-    }
-}
-
-/** One hurdle between you and silence. They are run in order. */
-sealed class ChallengeSpec {
-
-    abstract val typeId: String
-
-    /** Scan a physical barcode or QR code that you parked in another room. */
-    data class Barcode(
-        val value: String,
-        val format: String,
-        val label: String
-    ) : ChallengeSpec() {
-        override val typeId: String = TYPE
-        companion object { const val TYPE = "barcode" }
-    }
-
-    data class Maths(
-        val difficulty: MathDifficulty,
-        val count: Int
-    ) : ChallengeSpec() {
-        override val typeId: String = TYPE
-        companion object { const val TYPE = "maths" }
-    }
-
-    data class Typing(
-        val difficulty: TypingDifficulty,
-        val count: Int
-    ) : ChallengeSpec() {
-        override val typeId: String = TYPE
-        companion object { const val TYPE = "typing" }
-    }
-
-    fun describe(): String = when (this) {
-        is Barcode -> if (label.isBlank()) "Scan the saved code" else "Scan: $label"
-        is Maths -> "$count ${difficulty.title.lowercase()} maths question" + (if (count == 1) "" else "s")
-        is Typing -> "$count ${difficulty.title.lowercase()} passage" + (if (count == 1) "" else "s") + " to type"
-    }
-}
-
 data class Alarm(
     val id: Int,
     val hour: Int,
@@ -115,15 +58,21 @@ data class Alarm(
 
     /**
      * What has to be solved this time. Every snooze already used costs one more
-     * maths question: added to the maths mission if there is one, otherwise a
+     * question: added to the maths or the quiz if there is one, otherwise a
      * short maths mission of its own at the start.
      */
     fun missionsAfter(snoozesUsed: Int): List<ChallengeSpec> {
         if (snoozesUsed <= 0) return challenges
-        val index = challenges.indexOfFirst { it is ChallengeSpec.Maths }
+        val index = challenges.indexOfFirst { it is ChallengeSpec.Maths }.takeIf { it >= 0 }
+            ?: challenges.indexOfFirst { it is ChallengeSpec.Quiz }
         if (index < 0) return listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, snoozesUsed)) + challenges
         return challenges.mapIndexed { i, c ->
-            if (i == index && c is ChallengeSpec.Maths) c.copy(count = c.count + snoozesUsed) else c
+            when {
+                i != index -> c
+                c is ChallengeSpec.Maths -> c.copy(count = c.count + snoozesUsed)
+                c is ChallengeSpec.Quiz -> c.copy(count = c.count + snoozesUsed)
+                else -> c
+            }
         }
     }
 
@@ -258,7 +207,7 @@ object AlarmJson {
         o.put("wallpaper", a.wallpaper)
         o.put("rampSeconds", a.rampSeconds)
         val ch = JSONArray()
-        a.challenges.forEach { ch.put(challengeToJson(it)) }
+        a.challenges.forEach { ch.put(MissionJson.write(it)) }
         o.put("challenges", ch)
         return o
     }
@@ -271,7 +220,7 @@ object AlarmJson {
         val challenges = mutableListOf<ChallengeSpec>()
         o.optJSONArray("challenges")?.let { arr ->
             for (i in 0 until arr.length()) {
-                arr.optJSONObject(i)?.let { c -> challengeFromJson(c)?.let { challenges.add(it) } }
+                arr.optJSONObject(i)?.let { c -> MissionJson.read(c)?.let { challenges.add(it) } }
             }
         }
         return Alarm(
@@ -294,44 +243,6 @@ object AlarmJson {
             wallpaper = o.optString("wallpaper", "auto").ifBlank { "auto" },
             rampSeconds = o.optInt("rampSeconds", 0).coerceIn(0, 300)
         )
-    }
-
-    private fun challengeToJson(c: ChallengeSpec): JSONObject {
-        val o = JSONObject()
-        o.put("type", c.typeId)
-        when (c) {
-            is ChallengeSpec.Barcode -> {
-                o.put("value", c.value)
-                o.put("format", c.format)
-                o.put("label", c.label)
-            }
-            is ChallengeSpec.Maths -> {
-                o.put("difficulty", c.difficulty.id)
-                o.put("count", c.count)
-            }
-            is ChallengeSpec.Typing -> {
-                o.put("difficulty", c.difficulty.id)
-                o.put("count", c.count)
-            }
-        }
-        return o
-    }
-
-    private fun challengeFromJson(o: JSONObject): ChallengeSpec? = when (o.optString("type")) {
-        ChallengeSpec.Barcode.TYPE -> ChallengeSpec.Barcode(
-            value = o.optString("value", ""),
-            format = o.optString("format", ""),
-            label = o.optString("label", "")
-        ).takeIf { it.value.isNotBlank() }
-        ChallengeSpec.Maths.TYPE -> ChallengeSpec.Maths(
-            difficulty = MathDifficulty.from(o.optString("difficulty")),
-            count = o.optInt("count", 3).coerceIn(1, 20)
-        )
-        ChallengeSpec.Typing.TYPE -> ChallengeSpec.Typing(
-            difficulty = TypingDifficulty.from(o.optString("difficulty")),
-            count = o.optInt("count", 1).coerceIn(1, 10)
-        )
-        else -> null
     }
 
     fun eventToJson(e: WakeEvent): JSONObject = JSONObject()

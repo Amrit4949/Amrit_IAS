@@ -14,7 +14,9 @@ import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.MemoryLevel
 import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.Subject
 import com.amrit.jaago.model.TypingDifficulty
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -132,32 +134,93 @@ object Say {
     // ----- missions -----
 
     fun name(c: ChallengeSpec): String = when (c) {
+        is ChallengeSpec.Light -> "Light on"
+        is ChallengeSpec.Barcode -> "Barcode"
+        is ChallengeSpec.PhotoSpot -> "Photo spot"
         is ChallengeSpec.Maths -> "Maths"
         is ChallengeSpec.Typing -> "Type it out"
-        is ChallengeSpec.Barcode -> "Barcode"
+        is ChallengeSpec.Quiz -> "Quiz"
+        is ChallengeSpec.Memory -> "Memory"
+        is ChallengeSpec.Targets -> "Targets"
+        is ChallengeSpec.Steps -> "Steps"
+        is ChallengeSpec.Shake -> "Shake"
+        is ChallengeSpec.Squats -> "Squats"
+        is ChallengeSpec.FindIt -> "Find it"
     }
 
     /** One word, for the small print under a dot. */
-    fun shortName(c: ChallengeSpec): String = if (c is ChallengeSpec.Typing) "Type" else name(c)
+    fun shortName(c: ChallengeSpec): String = when (c) {
+        is ChallengeSpec.Typing -> "Type"
+        is ChallengeSpec.PhotoSpot -> "Photo"
+        else -> name(c)
+    }
 
     /** "3 hard questions". */
     fun detail(c: ChallengeSpec): String = when (c) {
-        is ChallengeSpec.Maths -> "${c.count} ${word(c.difficulty)} question" + (if (c.count == 1) "" else "s")
-        is ChallengeSpec.Typing -> "${c.count} ${if (c.difficulty == TypingDifficulty.VERY_HARD) "very hard" else "hard"} paragraph" +
-            (if (c.count == 1) "" else "s")
+        is ChallengeSpec.Light -> "Turn on the room light, ${c.lux} lux"
         is ChallengeSpec.Barcode -> c.label.ifBlank { "Scan the saved code" }
+        is ChallengeSpec.PhotoSpot -> c.label.ifBlank { "The place in your picture" }
+        is ChallengeSpec.Maths -> "${c.count} ${word(c.difficulty)} ${many(c.count, "question")}"
+        is ChallengeSpec.Typing -> "${c.count} ${if (c.difficulty == TypingDifficulty.VERY_HARD) "very hard" else "hard"} ${many(c.count, "paragraph")}"
+        is ChallengeSpec.Quiz -> "${c.count} ${many(c.count, "question")}, ${subjects(c.subjects)}"
+        is ChallengeSpec.Memory -> "${c.count} ${c.level.title.lowercase(Locale.ENGLISH)} ${many(c.count, "round")}"
+        is ChallengeSpec.Targets -> if (c.count == 1) "Write today’s target" else "Write ${c.count} targets for today"
+        is ChallengeSpec.Steps -> "Walk ${c.count} steps"
+        is ChallengeSpec.Shake -> "Shake the phone ${c.count} times"
+        is ChallengeSpec.Squats -> "Do ${c.count} squats"
+        is ChallengeSpec.FindIt -> when {
+            c.items.size == 1 -> "Find ${c.items.first().ask}"
+            c.count == 1 -> "One of ${c.items.size} things at home"
+            else -> "${c.count} of ${c.items.size} things at home"
+        }
     }
+
+    /** "all subjects", "history and economy", "polity". */
+    fun subjects(set: Set<Subject>): String {
+        val names = set.sorted().map { it.title.lowercase(Locale.ENGLISH) }
+        return when (names.size) {
+            0, Subject.values().size -> "all subjects"
+            1 -> names[0]
+            2 -> names[0] + " and " + names[1]
+            else -> "${names.size} subjects"
+        }
+    }
+
+    /** "round" or "rounds". */
+    fun many(n: Int, one: String): String = if (n == 1) one else one + "s"
 
     fun word(d: MathDifficulty): String = d.title.lowercase(Locale.ENGLISH)
 
     fun icon(c: ChallengeSpec, filled: Boolean = false): Int = when (c) {
+        is ChallengeSpec.Light -> if (filled) R.drawable.ic_lightbulb_fill else R.drawable.ic_lightbulb
+        is ChallengeSpec.Barcode -> R.drawable.ic_barcode_scanner
+        is ChallengeSpec.PhotoSpot -> if (filled) R.drawable.ic_photo_camera_fill else R.drawable.ic_photo_camera
         is ChallengeSpec.Maths -> if (filled) R.drawable.ic_calculate_fill else R.drawable.ic_calculate
         is ChallengeSpec.Typing -> if (filled) R.drawable.ic_keyboard_fill else R.drawable.ic_keyboard
-        is ChallengeSpec.Barcode -> R.drawable.ic_barcode_scanner
+        is ChallengeSpec.Quiz -> if (filled) R.drawable.ic_quiz_fill else R.drawable.ic_quiz
+        is ChallengeSpec.Memory -> if (filled) R.drawable.ic_grid_view_fill else R.drawable.ic_grid_view
+        is ChallengeSpec.Targets -> R.drawable.ic_checklist
+        is ChallengeSpec.Steps -> if (filled) R.drawable.ic_footprint_fill else R.drawable.ic_footprint
+        is ChallengeSpec.Shake -> if (filled) R.drawable.ic_mobile_vibrate_fill else R.drawable.ic_mobile_vibrate
+        is ChallengeSpec.Squats -> R.drawable.ic_squat
+        is ChallengeSpec.FindIt -> if (filled) R.drawable.ic_image_search_fill else R.drawable.ic_image_search
     }
 
     /** An honest guess at how long it takes somebody who just woke up. */
     fun seconds(c: ChallengeSpec): Int = when (c) {
+        is ChallengeSpec.Light -> 30
+        is ChallengeSpec.PhotoSpot -> 45
+        is ChallengeSpec.Quiz -> c.count * 20
+        is ChallengeSpec.Memory -> c.count * when (c.level) {
+            MemoryLevel.EASY -> 8
+            MemoryLevel.MEDIUM -> 11
+            MemoryLevel.HARD -> 15
+        }
+        is ChallengeSpec.Targets -> c.count * 25
+        is ChallengeSpec.Steps -> 5 + c.count * 7 / 10
+        is ChallengeSpec.Shake -> c.count * 4 / 10
+        is ChallengeSpec.Squats -> c.count * 5 / 2
+        is ChallengeSpec.FindIt -> c.count * 35
         is ChallengeSpec.Maths -> c.count * when (c.difficulty) {
             MathDifficulty.EASY -> 8
             MathDifficulty.MEDIUM -> 15

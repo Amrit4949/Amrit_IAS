@@ -6,6 +6,7 @@ import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.UserManager
 import com.amrit.jaago.alarm.AlarmReceiver
 import com.amrit.jaago.alarm.AlarmScheduler
@@ -18,9 +19,14 @@ import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmJson
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
 import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.Target
+import com.amrit.jaago.quiz.Memo
+import com.amrit.jaago.quiz.QuizLog
 import com.amrit.jaago.ui.QuickAlarms
 import com.amrit.jaago.ui.ring.RingSession
+import com.amrit.jaago.ui.scan.Spots
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,6 +39,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.io.File
 import java.util.Calendar
 
 /** Does it ring? */
@@ -269,7 +276,7 @@ class AlarmTest {
         val ringing = Ringing(a, 5L, a.challenges, 0)
         val s = RingSession.of(context, ringing)
         assertFalse(s.next())
-        s.replaceCode()
+        s.giveUpLooking()
         assertEquals(3, s.missions.size)
         assertTrue(s.mission is ChallengeSpec.Maths)
         assertTrue(s === RingSession.of(context, ringing))
@@ -307,6 +314,71 @@ class AlarmTest {
         // Without a code nobody needs the camera.
         val sums = a.copy(challenges = listOf(MATHS))
         assertEquals(emptyList<String>(), ReadyCheck.run(context, sums, AlarmScheduler.nextUp()!!.second).filter { !it.ok }.map { it.title })
+    }
+
+    @Test fun `the camera missions need the camera, and the photo spot its picture`() {
+        phone.allow()
+        val a = soon(6 * 60).copy(challenges = listOf(ChallengeSpec.FindIt()))
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        val at = AlarmScheduler.nextUp()!!.second
+        fun wrong(m: ChallengeSpec) = ReadyCheck.run(context, a.copy(challenges = listOf(m)), at).filter { !it.ok }.map { it.title }
+        val spot = ChallengeSpec.PhotoSpot("s7.jpg", "Washbasin")
+        assertEquals(emptyList<String>(), wrong(ChallengeSpec.FindIt()))
+        assertEquals("nobody took a picture yet", listOf("Photo spot"), wrong(spot))
+        File(context.filesDir, "spots/s7.jpg").apply { parentFile!!.mkdirs(); writeText("x") }
+        assertEquals(emptyList<String>(), wrong(spot))
+        phone.forbid(Manifest.permission.CAMERA)
+        assertEquals(listOf("Camera"), wrong(spot))
+        assertEquals(listOf("Camera"), wrong(ChallengeSpec.FindIt()))
+        assertEquals(emptyList<String>(), wrong(ChallengeSpec.Squats()))
+    }
+
+    @Test fun `what this phone cannot do now is replaced by something it can`() {
+        val feel = Feel()
+        fun now(c: ChallengeSpec, unlocked: Boolean = true) = RingSession.possible(context, c, unlocked, feel)
+        val spot = ChallengeSpec.PhotoSpot("s8.jpg", "Washbasin")
+        for (c in listOf(CODE, spot, ChallengeSpec.FindIt())) assertTrue("$c", now(c, unlocked = false) is ChallengeSpec.Maths)
+        assertTrue("without its picture", now(spot) is ChallengeSpec.Maths)
+        File(context.filesDir, "spots/s8.jpg").apply { parentFile!!.mkdirs(); writeText("x") }
+        assertEquals(spot, now(spot))
+        for (c in listOf(ChallengeSpec.Light(), ChallengeSpec.Steps(), ChallengeSpec.Quiz(), MATHS, TYPING)) {
+            assertEquals(c, now(c))
+            assertEquals("before the first unlock too", c, now(c, unlocked = false))
+        }
+        feel.hasLight = false
+        assertTrue(now(ChallengeSpec.Light()) is ChallengeSpec.Squats)
+        feel.hasMotion = false
+        for (c in listOf(ChallengeSpec.Light(), ChallengeSpec.Steps(), ChallengeSpec.Shake(), ChallengeSpec.Squats())) {
+            assertTrue("$c", now(c) is ChallengeSpec.Maths)
+        }
+    }
+
+    @Test fun `pictures that no alarm uses any more are thrown away`() {
+        val b = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
+        val first = Spots.keep(context, b, null)!!
+        AlarmStore.upsert(alarm(5, 0).copy(challenges = listOf(ChallengeSpec.PhotoSpot(first, "Stove"))))
+        Now.fixed = now + 5
+        val draft = Spots.keep(context, b, null)!!
+        Now.fixed = now + 5
+        val last = Spots.keep(context, b, alarm(6, 0).copy(challenges = listOf(ChallengeSpec.PhotoSpot(draft, "Door"))))!!
+        assertEquals("all three are in use", 3, listOf(first, draft, last).mapNotNull { Spots.file(context, it) }.toSet().size)
+        Now.fixed = now + 5
+        Spots.keep(context, b, null)
+        assertNotNull(Spots.file(context, first))
+        assertNull(Spots.file(context, draft))
+        lock(true)
+        assertNull("not before the first unlock", Spots.file(context, first))
+    }
+
+    @Test fun `what the quiz and the targets remember outlives the app`() {
+        AlarmStore.setTargets(DayTargets(now, listOf(Target("Polity, chapter 7"), Target("One answer", done = true))))
+        QuizLog(mapOf(5 to Memo(100, 101, 1))).save()
+        AlarmStore.forget()
+        assertNull(AlarmStore.targets.value)
+        AlarmStore.init(context)
+        assertEquals(1, AlarmStore.targets.value!!.left)
+        assertEquals(101, QuizLog.load().all.getValue(5).due)
     }
 
     @Test fun `with everything in order the check is quiet`() {

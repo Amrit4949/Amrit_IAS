@@ -80,8 +80,7 @@ internal fun MathsStep(
     loud: Boolean,
     onTouch: () -> Unit,
     onTop: (Float) -> Unit,
-    onSolved: () -> Unit,
-    pretendTyped: String = ""
+    onSolved: () -> Unit
 ) {
     val page = LocalPage.current
     val view = LocalView.current
@@ -89,7 +88,8 @@ internal fun MathsStep(
     val unit = LocalDensity.current.density
     var number by remember { mutableIntStateOf(1) }
     var question by remember { mutableStateOf(another(spec, null, luck)) }
-    var typed by remember { mutableStateOf(pretendTyped) }
+    val pretend = LocalPretend.current.typed.orEmpty()
+    var typed by remember { mutableStateOf(pretend) }
     var mood by remember { mutableStateOf(Mood.ASKING) }
     var wait by remember { mutableIntStateOf(0) }
     val shake = remember { Animatable(1f) }

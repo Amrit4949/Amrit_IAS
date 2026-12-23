@@ -80,14 +80,14 @@ fun SunPull(
     words: String,
     onPull: (Float) -> Unit,
     onUp: () -> Unit,
-    onGone: () -> Unit,
-    pretendPull: Float = 0f
+    onGone: () -> Unit
 ) {
     val view = LocalView.current
     val still = LocalStill.current
     val scope = rememberCoroutineScope()
     val unit = LocalDensity.current.density
-    val pull = remember { Animatable(pretendPull) }
+    val pretend = LocalPretend.current.pull
+    val pull = remember { Animatable(pretend) }
     val flight = remember { Animatable(0f) }
     var up by remember { mutableStateOf(false) }
     val beat by rememberBeat()

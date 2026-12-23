@@ -73,6 +73,11 @@ android {
         compose = true
     }
 
+    // The networks are read straight out of the installed app, which needs them uncompressed.
+    androidResources {
+        noCompress += "tflite"
+    }
+
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.8"
     }
@@ -120,6 +125,9 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
+
+    // Runs the two small networks that know things and places, on the phone itself
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
 
     testImplementation(platform("androidx.compose:compose-bom:2024.01.00"))
     testImplementation("junit:junit:4.13.2")

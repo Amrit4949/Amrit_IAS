@@ -10,3 +10,8 @@
 -keep class com.google.android.libraries.barhopper.** { *; }
 -keep class com.google.photos.vision.barhopper.** { *; }
 -keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
+
+# The runtime for the two small networks. Its C++ side reads fields and makes
+# objects of these classes by name.
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**

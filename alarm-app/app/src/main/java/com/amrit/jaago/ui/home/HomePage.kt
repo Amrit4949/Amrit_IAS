@@ -102,6 +102,7 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
     val alarms by AlarmStore.alarms.collectAsState()
     val changes by AlarmStore.changes.collectAsState()
     val place by AlarmStore.place.collectAsState()
+    val targets by AlarmStore.targets.collectAsState()
     val next = remember(alarms, changes, now) { AlarmScheduler.nextUp(now) }
     val stage = remember(alarms, changes, now, place) { homeStage(now, is24) }
     val scroll = rememberScrollState()
@@ -109,6 +110,7 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
 
     var menu by remember { mutableStateOf<Alarm?>(null) }
     var adding by remember { mutableStateOf(false) }
+    var ticking by remember { mutableStateOf(false) }
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
 
     fun turn(alarm: Alarm, on: Boolean) {
@@ -137,6 +139,16 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
             else NothingSet(alarms.isNotEmpty()) { app.newAlarm() }
 
             Spacer(Modifier.height(18.dp))
+            val day = targets?.takeIf { it.isFresh(now) }
+            if (day != null) {
+                val left = day.list.firstOrNull { !it.done }
+                OptionRow(
+                    R.drawable.ic_checklist, left?.text ?: "Everything is done",
+                    if (left == null) "Today’s ${Say.many(day.list.size, "target")}" else "Today, ${day.list.size - day.left} of ${day.list.size} done",
+                    Modifier.padding(start = 24.dp, end = 20.dp), tint = if (left == null) Hue.Leaf else Hue.Sun, onClick = { ticking = true }
+                )
+                Spacer(Modifier.height(4.dp))
+            }
             alarms.filter { it.id != next?.first?.id }.forEach { alarm ->
                 AlarmRow(
                     alarm, is24, now,
@@ -181,6 +193,12 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
 
         AlarmMenu(menu, app, is24) { menu = null }
         NewSheet(adding, app, is24) { adding = false }
+        Sheet(
+            if (ticking) targets else null,
+            title = { if (it.left == 0) "All done" else "Today" },
+            sub = { if (it.left == 0) "A good day." else "Tick off what is finished." },
+            onClose = { ticking = false }
+        ) { TargetList(it, height = 54.dp) }
     }
 }
 

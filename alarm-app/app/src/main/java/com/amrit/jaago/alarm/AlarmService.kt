@@ -86,6 +86,10 @@ class AlarmService : Service() {
                 val p = player
                 if (p == null || current == null) stopSelf() else p.setDucked(intent.getBooleanExtra(EXTRA_DUCKED, false))
             }
+            ACTION_STILL -> {
+                val p = player
+                if (p == null || current == null) stopSelf() else p.setStill(intent.getBooleanExtra(EXTRA_STILL, false))
+            }
             // Android brought the service back after the process was killed mid-ring.
             else -> if (current == null) resumeOrStop()
         }
@@ -359,8 +363,10 @@ class AlarmService : Service() {
         const val ACTION_SNOOZE = "com.amrit.jaago.action.SNOOZE"
         const val ACTION_DISMISS = "com.amrit.jaago.action.DISMISS"
         const val ACTION_DUCK = "com.amrit.jaago.action.DUCK"
+        const val ACTION_STILL = "com.amrit.jaago.action.STILL"
         const val EXTRA_ALARM_ID = "com.amrit.jaago.extra.ALARM_ID"
         const val EXTRA_DUCKED = "com.amrit.jaago.extra.DUCKED"
+        const val EXTRA_STILL = "com.amrit.jaago.extra.STILL"
 
         private val _ringing = MutableStateFlow<Ringing?>(null)
 
@@ -425,6 +431,15 @@ class AlarmService : Service() {
             val intent = Intent(context, AlarmService::class.java).apply {
                 action = ACTION_DUCK
                 putExtra(EXTRA_DUCKED, ducked)
+            }
+            runCatching { context.startService(intent) }
+        }
+
+        /** No buzzing for as long as the phone counts how it is moved. */
+        fun setStill(context: Context, still: Boolean) {
+            val intent = Intent(context, AlarmService::class.java).apply {
+                action = ACTION_STILL
+                putExtra(EXTRA_STILL, still)
             }
             runCatching { context.startService(intent) }
         }

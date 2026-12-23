@@ -1,0 +1,262 @@
+# One question on each line: question | right answer | three wrong ones | why
+# Only facts that do not change with the news. Answers are put in order by the app.
+
+[polity]
+Which Article lets a citizen move the Supreme Court directly to enforce Fundamental Rights? | Article 32 | Article 14 | Article 21 | Article 226 | Dr Ambedkar called Article 32 the heart and soul of the Constitution. Article 226 leads to a High Court.
+Which Amendment put the words “socialist”, “secular” and “integrity” into the Preamble? | 42nd | 24th | 44th | 52nd | The 42nd Amendment of 1976. It is the only time the Preamble was amended.
+On the advice of which committee were the Fundamental Duties added? | Swaran Singh Committee | Balwant Rai Mehta Committee | Santhanam Committee | Ashok Mehta Committee | The 42nd Amendment put them into Article 51A in 1976.
+Which Amendment made elementary education a Fundamental Right? | 86th | 42nd | 73rd | 93rd | The 86th, in 2002. Article 21A covers children from 6 to 14.
+Which Schedule holds the law against defection? | Tenth | Seventh | Ninth | Eleventh | The 52nd Amendment added the Tenth Schedule in 1985.
+Which Schedule holds the Union, State and Concurrent Lists? | Seventh | Fifth | Sixth | Eighth | Article 246 divides the power to make laws. The Seventh Schedule lists the subjects.
+How many languages stand in the Eighth Schedule? | 22 | 14 | 18 | 24 | It began with 14. Bodo, Dogri, Maithili and Santhali came last, by the 92nd Amendment.
+Who decides whether a Bill is a Money Bill? | The Speaker of the Lok Sabha | The President | The Finance Minister | The Chairman of the Rajya Sabha | Article 110 gives the last word to the Speaker.
+For how many days can the Rajya Sabha keep a Money Bill? | 14 days | 7 days | 30 days | 60 days | After 14 days it counts as passed by both Houses, under Article 109.
+Under which Article does the President make ordinances? | Article 123 | Article 72 | Article 110 | Article 213 | Article 213 gives a Governor the same power in a State.
+Which Article provides for President’s Rule in a State? | Article 356 | Article 352 | Article 360 | Article 368 | Article 352 is for a National Emergency and 360 for a Financial Emergency.
+Which emergency has never been declared in India? | Financial Emergency | National Emergency | President’s Rule | All three have been | Article 360 provides for a Financial Emergency. It has never been used.
+Which case gave us the basic structure doctrine? | Kesavananda Bharati | Golaknath | Minerva Mills | Maneka Gandhi | In 1973, by 7 judges to 6. Parliament may amend, but not destroy the basic structure.
+Which case said that a procedure under Article 21 must be just, fair and reasonable? | Maneka Gandhi | A. K. Gopalan | Shankari Prasad | S. R. Bommai | Maneka Gandhi v. Union of India, 1978, about a passport that was taken away.
+Which judgment set limits on the use of President’s Rule? | S. R. Bommai | Indra Sawhney | Berubari | Kihoto Hollohan | S. R. Bommai, 1994. A majority has to be tested on the floor of the House.
+Which case set the 50 per cent ceiling on reservations? | Indra Sawhney | Champakam Dorairajan | Vishaka | Golaknath | Indra Sawhney, 1992, also called the Mandal case.
+Under which Article does the Election Commission run elections? | Article 324 | Article 280 | Article 315 | Article 148 | 280 is the Finance Commission, 315 the Public Service Commissions, 148 the CAG.
+Under which Article is the Comptroller and Auditor General appointed? | Article 148 | Article 76 | Article 280 | Article 315 | Article 76 is the Attorney General. The Public Accounts Committee examines the CAG’s reports.
+Which Article sets up the Finance Commission? | Article 280 | Article 263 | Article 300A | Article 312 | Every five years. Article 263 is the Inter-State Council, 312 the All India Services.
+Who is the first law officer of the Government of India? | The Attorney General | The Solicitor General | The Law Minister | The Advocate General | Article 76. The Attorney General may speak in either House, but cannot vote.
+Which Article abolishes untouchability? | Article 17 | Article 14 | Article 15 | Article 18 | Article 18 abolishes titles.
+Which Article protects the right to property today? | Article 300A | Article 19 | Article 31 | Article 265 | The 44th Amendment took it out of the Fundamental Rights in 1978.
+“No tax shall be levied or collected except by authority of law.” Which Article? | Article 265 | Article 110 | Article 112 | Article 266 | Article 112 is the Budget, 266 the Consolidated Fund of India.
+What does the Constitution call the Budget? | Annual Financial Statement | Finance Bill | Appropriation Bill | Vote on Account | Article 112. The word budget is not used in the Constitution.
+Which Amendment gave Panchayats their place in the Constitution? | 73rd | 64th | 74th | 97th | The 73rd added Part IX. The 74th did the same for Municipalities.
+How many subjects does the Eleventh Schedule list for Panchayats? | 29 | 12 | 18 | 47 | The Twelfth Schedule lists 18 for Municipalities.
+Which Part of the Constitution holds the Directive Principles? | Part IV | Part III | Part IVA | Part IX | Part III holds the Fundamental Rights and Part IVA the Fundamental Duties.
+From which constitution did India take the Directive Principles? | Ireland | Canada | Australia | United States | The idea of Fundamental Rights came from the United States.
+A federation with a strong Centre was taken from which constitution? | Canada | Australia | Japan | Ireland | The residuary powers of the Centre follow Canada too.
+The idea of a Concurrent List came from which constitution? | Australia | Canada | Ireland | South Africa | The joint sitting of both Houses came from Australia as well.
+How old must a person be to stand for President of India? | 35 years | 25 years | 30 years | 40 years | Article 58. The same holds for the Vice-President and for Governors.
+How old must a member of the Rajya Sabha be? | 30 years | 21 years | 25 years | 35 years | 25 years is enough for the Lok Sabha.
+How many members does the President nominate to the Rajya Sabha? | 12 | 2 | 10 | 14 | People known for literature, science, art and social service.
+What is the largest strength the Rajya Sabha can have? | 250 | 238 | 245 | 260 | 238 from the States and Union Territories, and 12 nominated, under Article 80.
+Who presides over a joint sitting of the two Houses? | The Speaker of the Lok Sabha | The President | The Vice-President | The Prime Minister | The President calls it under Article 108. The Speaker presides.
+For which Bill can there be no joint sitting? | A Constitution Amendment Bill | A Bill on banking | A Bill on labour | A Bill on forests | Each House has to pass it separately, under Article 368.
+How many members have to be present for a sitting of the Lok Sabha? | One tenth | One fourth | One third | One half | Article 100. The same holds for the Rajya Sabha.
+Within what time must Parliament approve a National Emergency? | One month | Two weeks | Two months | Six months | The 44th Amendment cut it from two months to one. President’s Rule has two months.
+What is the longest gap allowed between two sessions of Parliament? | Six months | Three months | Four months | One year | Article 85.
+Which writ brings a person who is held before the court? | Habeas corpus | Mandamus | Certiorari | Quo warranto | It means “you may have the body”.
+Which writ asks by what right somebody holds a public office? | Quo warranto | Habeas corpus | Mandamus | Prohibition | It means “by what authority”.
+Which of these rights is for citizens only? | Article 19, six freedoms | Article 14, equality before law | Article 21, life and liberty | Article 25, freedom of religion | Articles 15, 16, 19, 29 and 30 are for citizens. The others protect everybody.
+Who was the constitutional adviser to the Constituent Assembly? | B. N. Rau | K. M. Munshi | S. N. Mukherjee | Alladi Krishnaswamy Ayyar | He prepared the first draft. Dr Ambedkar led the Drafting Committee.
+On which day did the Constituent Assembly adopt the Constitution? | 26 November 1949 | 15 August 1947 | 9 December 1946 | 26 January 1950 | It came fully into force on 26 January 1950.
+Under which Article is the Union Public Service Commission set up? | Article 315 | Article 148 | Article 280 | Article 324 | Articles 315 to 323 deal with the Public Service Commissions.
+How long does a member of the UPSC serve? | 6 years or up to age 65 | 5 years or up to age 62 | 6 years or up to age 62 | 5 years or up to age 65 | Members of a State commission leave at 62.
+At what age does a judge of the Supreme Court retire? | 65 | 60 | 62 | 70 | Judges of a High Court retire at 62.
+Which Article lets the Supreme Court do “complete justice”? | Article 142 | Article 131 | Article 136 | Article 143 | 136 is special leave to appeal, 143 is advice to the President.
+Which Article stands behind the National Commission for Scheduled Tribes? | Article 338A | Article 338 | Article 338B | Article 340 | 338 is for Scheduled Castes and 338B for Backward Classes.
+Which Amendment brought in the Goods and Services Tax? | 101st | 99th | 100th | 103rd | In 2016. Article 279A sets up the GST Council.
+Which Amendment brought the 10 per cent quota for economically weaker sections? | 103rd | 101st | 102nd | 104th | In 2019, through Articles 15(6) and 16(6).
+Which Amendment lowered the voting age from 21 to 18? | 61st | 44th | 52nd | 73rd | The 61st Amendment changed Article 326 in 1989.
+Which of these is a constitutional body? | Election Commission | NITI Aayog | National Human Rights Commission | Central Vigilance Commission | NITI Aayog came by a resolution, the other two rest on Acts of Parliament.
+During whose pleasure does a Governor hold office? | The President | The Chief Minister | The State Legislature | The Chief Justice of India | Article 156.
+Who gives the oath of office to the President? | The Chief Justice of India | The Vice-President | The Speaker | The Prime Minister | Article 60.
+Which House can never be dissolved? | Rajya Sabha | Lok Sabha | Legislative Assembly | Every House can | One third of its members retire every second year.
+Which House votes on the demands for grants? | Only the Lok Sabha | Only the Rajya Sabha | Both Houses | Neither House | Article 113. The Rajya Sabha can discuss the Budget, but not vote on grants.
+Which Schedule was added to protect land reform laws? | Ninth | Seventh | Eighth | Tenth | By the First Amendment in 1951. The courts can test what went in after 24 April 1973.
+In which States does the Sixth Schedule look after tribal areas? | Assam, Meghalaya, Tripura, Mizoram | Assam, Nagaland, Manipur, Sikkim | Odisha, Jharkhand, Chhattisgarh | Every State with tribal areas | Scheduled Areas in other States come under the Fifth Schedule.
+Which Article asks the State to work for a uniform civil code? | Article 44 | Article 40 | Article 48 | Article 50 | 40 is village panchayats, 50 keeps the judiciary apart from the executive.
+Which Article speaks of equal pay for equal work? | Article 39 | Article 41 | Article 43 | Article 45 | Article 39(d), a Directive Principle.
+Who decides if a member has lost the seat by defection? | The Speaker or Chairman of the House | The President | The Election Commission | The Supreme Court | The courts can review that decision afterwards: Kihoto Hollohan, 1992.
+Which Article gives Parliament the power to amend the Constitution? | Article 368 | Article 352 | Article 356 | Article 360 | It stands alone in Part XX.
+From which right does the freedom of the press come? | Article 19(1)(a) | Article 14 | Article 21A | Article 25 | It is part of the freedom of speech and expression. The Constitution does not name the press.
+
+[history]
+Which Harappan site had a dockyard? | Lothal | Kalibangan | Banawali | Ropar | Lothal lies near the Gulf of Khambhat in Gujarat.
+At which Harappan site was the Great Bath found? | Mohenjo-daro | Harappa | Dholavira | Lothal | Mohenjo-daro means “mound of the dead”. It lies in Sindh.
+Which Harappan site is known for its great water reservoirs? | Dholavira | Harappa | Chanhudaro | Kot Diji | It stands on Khadir island in the Rann of Kutch.
+At which Harappan site was a ploughed field found? | Kalibangan | Lothal | Harappa | Surkotada | In Rajasthan, on the dry bed of the Ghaggar.
+Which Veda is a book of melodies? | Samaveda | Rigveda | Yajurveda | Atharvaveda | Indian music traces its beginnings to it.
+From which text does the Gayatri Mantra come? | Rigveda | Samaveda | Bhagavad Gita | Atharvaveda | From the third Mandala, ascribed to Vishvamitra.
+From which Upanishad are the words “Satyameva Jayate” taken? | Mundaka | Katha | Chandogya | Isha | They stand below the Lion Capital in our State emblem.
+From which Upanishad do the words “Uttishthata jagrata”, arise, awake, come? | Katha | Mundaka | Kena | Mandukya | You see them every morning on this alarm. Swami Vivekananda made them famous.
+Where did the Buddha give his first sermon? | Sarnath | Bodh Gaya | Kushinagar | Lumbini | It is called Dharmachakrapravartana, the turning of the wheel.
+Who was the 23rd Tirthankara of the Jains? | Parshvanatha | Rishabhanatha | Neminatha | Mahavira | Mahavira was the 24th and last.
+Under which king was the Third Buddhist Council held at Pataliputra? | Ashoka | Ajatashatru | Kalashoka | Kanishka | The Fourth was held in Kashmir under Kanishka.
+Which Major Rock Edict of Ashoka tells of the Kalinga war? | XIII | I | VII | XII | In it he regrets the suffering the war had brought.
+Who wrote the Indica about Mauryan India? | Megasthenes | Fa-Hien | Hiuen Tsang | Ptolemy | He was the envoy of Seleucus at the court of Chandragupta Maurya.
+Who first read the Brahmi script of Ashoka’s edicts? | James Prinsep | William Jones | Alexander Cunningham | John Marshall | In 1837. William Jones founded the Asiatic Society in 1784.
+Whose victories does the Allahabad pillar inscription praise? | Samudragupta | Chandragupta I | Chandragupta II | Skandagupta | His court poet Harishena composed it.
+Which Chinese pilgrim came to India in the time of Harsha? | Hiuen Tsang | Fa-Hien | I-Tsing | Sung Yun | He studied at Nalanda. Fa-Hien came under Chandragupta II.
+Who wrote the Harshacharita? | Banabhatta | Kalidasa | Vishakhadatta | Harishena | Banabhatta wrote the Kadambari too.
+Who wrote the Mudrarakshasa, a play about Chanakya? | Vishakhadatta | Kalidasa | Shudraka | Bhavabhuti | Shudraka wrote the Mrichchhakatika.
+Which dynasty had the Kailasa temple at Ellora cut from the rock? | Rashtrakutas | Chalukyas | Pallavas | Cholas | Under Krishna I in the eighth century, from one rock, from the top down.
+Which dynasty built the Shore Temple at Mamallapuram? | Pallavas | Cholas | Pandyas | Cheras | Under Narasimhavarman II, also called Rajasimha.
+Who built the Brihadisvara temple at Thanjavur? | Rajaraja I | Rajendra I | Karikala | Kulottunga I | It was finished around 1010.
+Which Chola king sent a fleet against Srivijaya? | Rajendra I | Rajaraja I | Parantaka I | Kulottunga I | He also built the city Gangaikonda Cholapuram.
+What does the Uttaramerur inscription tell us about? | Village assemblies | Sea trade | Temple music | War elephants | It describes how members of a Chola village assembly were chosen by lot.
+Which Sultan moved the capital from Delhi to Daulatabad? | Muhammad bin Tughlaq | Alauddin Khalji | Balban | Firoz Shah Tughlaq | He also tried token coins of copper and brass.
+Which Sultan fixed prices in the markets of Delhi? | Alauddin Khalji | Iltutmish | Balban | Sikandar Lodi | He wanted to keep a large army at low pay.
+Who began the building of the Qutb Minar? | Qutbuddin Aibak | Iltutmish | Razia | Alauddin Khalji | Iltutmish, who came after him, completed it.
+Who introduced the silver tanka and the copper jital? | Iltutmish | Aibak | Balban | Firoz Shah Tughlaq | Iltutmish also set up the iqta system.
+Whom did Babur defeat at Panipat in 1526? | Ibrahim Lodi | Rana Sanga | Hemu | Sher Shah | Rana Sanga was defeated at Khanwa a year later.
+Which ruler introduced the silver coin called rupiya? | Sher Shah Suri | Akbar | Humayun | Alauddin Khalji | He also rebuilt the great road from Bengal to the north-west.
+Which minister of Akbar worked out the ten-year land revenue settlement? | Todar Mal | Birbal | Abul Fazl | Man Singh | The dahsala of 1580 took the average of ten years.
+Who wrote the Akbarnama and the Ain-i-Akbari? | Abul Fazl | Badauni | Faizi | Abdul Hamid Lahori | The Ain-i-Akbari is the third part of the Akbarnama.
+Which Mughal emperor gave the English permission to trade at Surat? | Jahangir | Akbar | Shah Jahan | Aurangzeb | Captain Hawkins and Sir Thomas Roe came to his court.
+Which Vijayanagara king wrote the Amuktamalyada? | Krishnadevaraya | Harihara I | Deva Raya II | Rama Raya | It is a poem in Telugu about Andal.
+Which battle broke the power of Vijayanagara in 1565? | Talikota | Khanwa | Haldighati | Raichur | The Deccan Sultanates fought it together.
+What was Shivaji’s council of eight ministers called? | Ashtapradhan | Ashtadiggajas | Navaratna | Sardeshmukhi | The Ashtadiggajas were eight poets at the court of Krishnadevaraya.
+In which year was the Battle of Plassey fought? | 1757 | 1748 | 1761 | 1764 | Clive defeated Siraj-ud-Daulah, with the help of Mir Jafar.
+After which battle did the Company get the Diwani of Bengal? | Buxar | Plassey | Wandiwash | Panipat | Buxar was fought in 1764. The Treaty of Allahabad followed in 1765.
+Who introduced the Permanent Settlement in Bengal? | Lord Cornwallis | Lord Wellesley | Warren Hastings | Lord Dalhousie | In 1793. It made the zamindars owners of the land.
+With whom is the Ryotwari system linked? | Thomas Munro | Holt Mackenzie | Lord Cornwallis | Warren Hastings | It dealt with each farmer directly. Holt Mackenzie thought out the Mahalwari system.
+Who introduced the Subsidiary Alliance? | Lord Wellesley | Lord Dalhousie | Lord Hastings | Lord Canning | Hyderabad was the first to accept it, in 1798.
+Who used the Doctrine of Lapse to take over States? | Lord Dalhousie | Lord Wellesley | Lord Lytton | Lord Ripon | Satara came first, in 1848. Jhansi and Nagpur followed.
+Under which Governor-General was sati forbidden? | William Bentinck | Lord Hastings | Lord Canning | Lord Auckland | By Regulation XVII of 1829. Raja Ram Mohan Roy had fought for it.
+Who founded the Arya Samaj? | Dayananda Saraswati | Raja Ram Mohan Roy | Vivekananda | Keshub Chandra Sen | In Bombay in 1875. His book is the Satyarth Prakash.
+Who wrote Gulamgiri and founded the Satyashodhak Samaj? | Jyotirao Phule | B. R. Ambedkar | Narayana Guru | Gopal Hari Deshmukh | Both in 1873, against the rule of caste.
+Which Viceroy is called the father of local self-government in India? | Lord Ripon | Lord Lytton | Lord Curzon | Lord Mayo | For his resolution of 1882.
+Which Viceroy brought the Vernacular Press Act of 1878? | Lord Lytton | Lord Ripon | Lord Curzon | Lord Dufferin | Ripon took it back in 1882.
+Who presided over the first session of the Congress in 1885? | W. C. Bonnerjee | A. O. Hume | Dadabhai Naoroji | Badruddin Tyabji | It met in Bombay with 72 delegates.
+Who wrote “Poverty and Un-British Rule in India”? | Dadabhai Naoroji | R. C. Dutt | M. G. Ranade | G. K. Gokhale | It holds his theory that wealth was drained from India to Britain.
+Who was Viceroy when Bengal was partitioned in 1905? | Lord Curzon | Lord Minto | Lord Hardinge | Lord Ripon | It was undone in 1911, under Lord Hardinge.
+In which city was the Muslim League founded in 1906? | Dhaka | Aligarh | Lahore | Karachi | At the invitation of Nawab Salimullah.
+At which session did the Congress split in 1907? | Surat | Calcutta | Lahore | Banaras | The two sides came together again at Lucknow in 1916.
+Which Act gave separate electorates to Muslims? | Indian Councils Act, 1909 | Indian Councils Act, 1892 | Government of India Act, 1919 | Government of India Act, 1935 | It is also called the Morley-Minto Reforms.
+Which Act brought dyarchy to the provinces? | Government of India Act, 1919 | Indian Councils Act, 1909 | Government of India Act, 1935 | Government of India Act, 1858 | The Act of 1935 ended it there and proposed it for the Centre.
+Where did Gandhi lead his first satyagraha in India? | Champaran | Kheda | Ahmedabad | Bardoli | In 1917, for farmers who were forced to grow indigo.
+Which event made Gandhi end the Non-Cooperation Movement? | Chauri Chaura | Jallianwala Bagh | The Kakori robbery | The Simon Commission | A police station was set on fire there in February 1922.
+Who led the Bardoli Satyagraha of 1928? | Vallabhbhai Patel | Mahatma Gandhi | Rajendra Prasad | Morarji Desai | The women of Bardoli gave him the title Sardar.
+At which session did the Congress ask for Purna Swaraj? | Lahore, 1929 | Calcutta, 1928 | Karachi, 1931 | Lucknow, 1916 | Jawaharlal Nehru presided. 26 January 1930 was kept as Independence Day.
+From where did the Dandi March set out? | Sabarmati Ashram | Sevagram | Champaran | Porbandar | On 12 March 1930. It reached the sea at Dandi on 5 April.
+With whom was the Poona Pact of 1932 made? | B. R. Ambedkar | M. A. Jinnah | Lord Irwin | Ramsay MacDonald | It gave reserved seats in place of separate electorates.
+Which Congress session passed the resolution on Fundamental Rights in 1931? | Karachi | Lahore | Haripura | Faizpur | Vallabhbhai Patel presided.
+Who founded the Forward Bloc in 1939? | Subhas Chandra Bose | M. N. Roy | Jayaprakash Narayan | Rash Behari Bose | After he had left the presidency of the Congress.
+In which city was the Quit India resolution passed in August 1942? | Bombay | Wardha | Calcutta | Delhi | At Gowalia Tank Maidan. Gandhi gave the call “Do or die”.
+Which plan led to the partition of India? | Mountbatten Plan | Cripps Mission | Wavell Plan | Cabinet Mission | It was announced on 3 June 1947.
+In which city did the Ghadar Party have its headquarters? | San Francisco | London | Berlin | Tokyo | Its paper Ghadar came out there from November 1913. Lala Har Dayal edited it.
+
+[geography]
+Which of these States does the Tropic of Cancer not cross? | Odisha | Tripura | Mizoram | Rajasthan | It crosses eight: Gujarat, Rajasthan, MP, Chhattisgarh, Jharkhand, West Bengal, Tripura, Mizoram.
+Which longitude sets Indian Standard Time? | 82°30′ East | 77°30′ East | 80° East | 85° East | It passes near Mirzapur. India is 5 hours 30 minutes ahead of Greenwich.
+What is the southernmost point of India? | Indira Point | Kanyakumari | Minicoy | Rameswaram | It lies on Great Nicobar. Kanyakumari is the southern tip of the mainland.
+Which channel parts the Andaman from the Nicobar Islands? | Ten Degree Channel | Eight Degree Channel | Nine Degree Channel | Duncan Passage | The Duncan Passage lies between South and Little Andaman.
+Which channel lies between Minicoy and the Maldives? | Eight Degree Channel | Nine Degree Channel | Ten Degree Channel | Palk Strait | The Nine Degree Channel parts Minicoy from the rest of Lakshadweep.
+What is the highest peak of peninsular India? | Anamudi | Doddabetta | Mahendragiri | Guru Shikhar | 2,695 metres, in Kerala.
+What is the highest peak of the Aravalli Range? | Guru Shikhar | Dhupgarh | Kalsubai | Doddabetta | Near Mount Abu. Dhupgarh is the highest of the Satpuras.
+Which is the oldest mountain range in India? | Aravalli | Himalaya | Vindhya | Satpura | It is worn down to low hills in many places.
+Which pass lies between Srinagar and Leh? | Zoji La | Nathu La | Shipki La | Rohtang | It joins the Kashmir valley and Ladakh. Snow blocks it in winter.
+In which State is the Nathu La pass? | Sikkim | Arunachal Pradesh | Himachal Pradesh | Uttarakhand | It leads to the Chumbi valley in Tibet.
+Near which pass does the Sutlej enter India? | Shipki La | Zoji La | Lipulekh | Bom Di La | In Himachal Pradesh. The river rises near Rakas Lake in Tibet.
+What is the Brahmaputra called in Tibet? | Tsangpo | Jamuna | Meghna | Teesta | In Arunachal Pradesh it is the Siang or Dihang, in Bangladesh the Jamuna.
+Which river is called Dakshin Ganga, the Ganga of the South? | Godavari | Krishna | Narmada | Mahanadi | It rises near Trimbakeshwar in Maharashtra.
+Which of these rivers flows into the Arabian Sea? | Narmada | Mahanadi | Krishna | Kaveri | The Narmada and the Tapi flow west through rift valleys.
+Between which ranges does the Narmada flow? | Vindhya and Satpura | Satpura and Ajanta | Aravalli and Vindhya | Eastern and Western Ghats | It rises at Amarkantak.
+Which river rises near Amarkantak and joins the Ganga near Patna? | Son | Betwa | Ken | Chambal | The Chambal, the Betwa and the Ken join the Yamuna.
+Where do the Alaknanda and the Bhagirathi meet? | Devprayag | Rudraprayag | Karnaprayag | Vishnuprayag | From there on the river is called Ganga.
+Which river is known as the sorrow of Bihar? | Kosi | Gandak | Son | Ghaghara | It carries much silt and has often changed its course.
+In which river does the island of Majuli lie? | Brahmaputra | Ganga | Godavari | Barak | In Assam. It is known for its satras, Vaishnava monasteries.
+On which river does the Hirakud dam stand? | Mahanadi | Godavari | Damodar | Brahmani | In Odisha, near Sambalpur.
+On which river does the Bhakra dam stand? | Sutlej | Beas | Ravi | Chenab | The Pong dam stands on the Beas.
+On which river does the Tehri dam stand? | Bhagirathi | Alaknanda | Yamuna | Mandakini | In Uttarakhand. It is the highest dam in India.
+On which river does the Nagarjuna Sagar dam stand? | Krishna | Godavari | Kaveri | Tungabhadra | Between Telangana and Andhra Pradesh.
+Between which two deltas does the Kolleru lake lie? | Krishna and Godavari | Godavari and Mahanadi | Krishna and Kaveri | Ganga and Mahanadi | In Andhra Pradesh. It is a large freshwater lake.
+What is the largest brackish water lagoon of India? | Chilika | Pulicat | Vembanad | Kolleru | In Odisha. In 1981 it was among the first Ramsar sites of India.
+On which lake do floating islands called phumdis drift? | Loktak | Wular | Dal | Umiam | In Manipur. Keibul Lamjao is a national park that floats on it.
+In which State is the Sambhar lake? | Rajasthan | Gujarat | Haryana | Madhya Pradesh | It is the largest inland salt lake of India.
+For which crop is black soil best known? | Cotton | Tea | Jute | Coffee | It is also called regur. It holds moisture for long.
+Which soil covers the largest part of India? | Alluvial | Black | Red | Laterite | Rivers laid it down over the northern plains and the deltas.
+How does laterite soil form? | Heavy rain washes minerals out | Rivers leave silt behind | Lava breaks down | Wind piles up sand | This leaching needs heat and heavy rain. Iron and aluminium stay behind.
+What brings winter rain to north-west India? | Western disturbances | North-east monsoon | Kalbaisakhi | The Loo | They come from the Mediterranean and are good for the rabi crop.
+When does the coast of Tamil Nadu get most of its rain? | October to December | June to August | March to May | January to February | From the north-east monsoon, which picks up moisture over the Bay of Bengal.
+Where do the storms called Kalbaisakhi strike? | West Bengal | Punjab | Kerala | Rajasthan | Before the monsoon. Also called Nor’westers, and Bardoli Chheerha in Assam.
+What is El Niño? | Unusual warming of the eastern Pacific | Unusual cooling of the eastern Pacific | A cold wind from the Andes | A warm current off Africa | In many such years the Indian monsoon is weak. La Niña is the cooling.
+Which way does the Coriolis force turn winds in the northern hemisphere? | To the right | To the left | Straight up | Not at all | In the southern hemisphere it turns them to the left.
+In which layer of the atmosphere does our weather happen? | Troposphere | Stratosphere | Mesosphere | Thermosphere | It reaches higher over the Equator than over the poles.
+In which layer does most of the ozone lie? | Stratosphere | Troposphere | Mesosphere | Exosphere | It holds back the ultraviolet rays of the sun.
+Which part of the Earth is liquid? | Outer core | Inner core | Mantle | Crust | Its moving iron and nickel make the magnetic field.
+What parts the crust of the Earth from the mantle? | Mohorovičić discontinuity | Gutenberg discontinuity | Lehmann discontinuity | Benioff zone | Moho for short. Gutenberg lies between mantle and core.
+Which earthquake waves cannot travel through liquids? | S waves | P waves | L waves | All of them can | That is how we know that the outer core is liquid.
+Around which ocean does the Ring of Fire lie? | Pacific | Atlantic | Indian | Arctic | Most of the world’s volcanoes and earthquakes are found along it.
+Off which country does the Great Barrier Reef lie? | Australia | Indonesia | Philippines | Fiji | Off Queensland. It is the largest coral reef system on Earth.
+Which strait links the Red Sea with the Gulf of Aden? | Bab-el-Mandeb | Hormuz | Malacca | Bosporus | Between Yemen on one side, Djibouti and Eritrea on the other.
+Which strait links the Persian Gulf with the Gulf of Oman? | Hormuz | Bab-el-Mandeb | Gibraltar | Sunda | A large part of the world’s oil passes through it.
+Which strait lies between the Malay Peninsula and Sumatra? | Malacca | Sunda | Lombok | Makassar | It is the shortest sea route from India to China.
+For which animal is Kaziranga best known? | One-horned rhinoceros | Asiatic lion | Snow leopard | Hangul | In Assam, on the flood plain of the Brahmaputra.
+Where do Asiatic lions live in the wild? | Gir | Ranthambore | Kanha | Bandipur | In Gujarat, on the Saurashtra peninsula.
+Which was the first national park of India? | Jim Corbett | Kanha | Kaziranga | Gir | It opened in 1936 as Hailey National Park.
+In which State is the Silent Valley National Park? | Kerala | Karnataka | Tamil Nadu | Goa | It is known for the lion-tailed macaque.
+After what are the Sundarbans named? | The sundari tree | A river | A goddess | A tribe | It is the largest mangrove forest in the world.
+In which range does the Siachen Glacier lie? | Karakoram | Zanskar | Pir Panjal | Ladakh | It feeds the Nubra river.
+Where is Barren Island, the only active volcano of India? | Andaman Sea | Lakshadweep Sea | Gulf of Mannar | Gulf of Kutch | It lies north-east of Sri Vijaya Puram, formerly Port Blair.
+Which State has the longest coastline of the mainland? | Gujarat | Tamil Nadu | Andhra Pradesh | Maharashtra | The Gulfs of Kutch and Khambhat make it so long.
+What is the calm belt near the Equator called? | Doldrums | Horse latitudes | Roaring Forties | Polar front | The air rises there, so there is little wind along the ground.
+Which current keeps north-west Europe mild in winter? | North Atlantic Drift | Labrador Current | Canary Current | Benguela Current | It carries on the Gulf Stream.
+What carves a U-shaped valley? | A glacier | A young river | The wind | The sea | A young river cuts a valley shaped like a V.
+Where do the Eastern and the Western Ghats meet? | Nilgiri Hills | Cardamom Hills | Palani Hills | Shevaroy Hills | Their highest peak is Doddabetta.
+Which State is known for its living root bridges? | Meghalaya | Nagaland | Mizoram | Sikkim | The Khasi and Jaintia people grow them from the roots of rubber figs.
+Which major port of India lies on a river? | Kolkata | Chennai | Visakhapatnam | Kochi | On the Hooghly. It is the oldest port still at work in India.
+Which desert is the largest hot desert of the world? | Sahara | Kalahari | Thar | Gobi | The Gobi is a cold desert.
+What do we call a river’s bend that was cut off and became a lake? | Oxbow lake | Lagoon | Tarn | Playa | It forms where a river winds in wide meanders.
+Which hills lie along the border of Nagaland and Myanmar? | Patkai | Garo | Rajmahal | Mikir | Saramati, the highest peak of Nagaland, stands on the same border.
+
+[economy]
+In which year did the Reserve Bank of India begin its work? | 1935 | 1921 | 1947 | 1949 | On 1 April 1935. It was nationalised in 1949.
+What is the repo rate? | The rate at which the RBI lends to banks | The rate at which banks lend to farmers | The rate at which banks lend to each other | The rate on savings accounts | Banks sell securities to the RBI and promise to buy them back.
+What does the RBI usually do to bring inflation down? | Raise the repo rate | Lower the repo rate | Print more notes | Lower the CRR | Dearer loans mean that people and firms spend less.
+Where do banks keep their Cash Reserve Ratio? | As cash with the RBI | As gold in their vaults | In government bonds | With other banks | They earn no interest on it.
+In what may banks hold their Statutory Liquidity Ratio? | Cash, gold and government securities | Only cash with the RBI | Company shares | Foreign currency only | They keep it with themselves, unlike the CRR.
+What are open market operations? | The RBI buys and sells government securities | Banks open on Sundays | Firms sell shares to the public | Farmers sell outside the mandi | Buying puts money into the system, selling takes it out.
+How many members does the Monetary Policy Committee have? | 6 | 4 | 5 | 7 | Three from the RBI and three named by the government. The Governor has a casting vote.
+Which index does the RBI look at for its inflation target? | Consumer Price Index | Wholesale Price Index | GDP deflator | Sensex | The Urjit Patel Committee had recommended it.
+Who publishes the Wholesale Price Index? | Office of the Economic Adviser | Reserve Bank of India | National Statistical Office | NITI Aayog | It belongs to the Ministry of Commerce and Industry. The NSO publishes the CPI.
+What does GDP measure? | Goods and services produced within the country | Everything owned by citizens | The money the government spends | Exports minus imports | Final goods only, in one year or quarter, whoever produced them.
+What do you add to GDP to get GNP? | Net factor income from abroad | Depreciation | Indirect taxes | Exports | It is what residents earn abroad, less what foreigners earn here.
+What is the GDP deflator? | Nominal GDP compared with real GDP | GDP minus depreciation | GDP for each person | GDP minus exports | It measures prices over the whole economy, not over a fixed basket.
+What does the fiscal deficit show? | How much the government must borrow | How much we import | How much tax is unpaid | How much banks have lost | Total spending minus all receipts other than borrowing.
+How do you get the primary deficit from the fiscal deficit? | Take away interest payments | Take away subsidies | Add interest payments | Add capital spending | It shows how much is borrowed for things other than old debt.
+Which of these is a capital receipt of the government? | Money from selling shares in PSUs | Income tax | Dividends from PSUs | Interest received | Capital receipts create a debt or reduce the assets of the government.
+Which of these is a direct tax? | Corporation tax | GST | Customs duty | Excise duty | The one who pays a direct tax also bears it.
+Which of these taxes became part of GST? | Service tax | Income tax | Basic customs duty | Stamp duty | Central excise on most goods, service tax and VAT went into GST on 1 July 2017.
+Who chairs the GST Council? | The Union Finance Minister | The Prime Minister | The Revenue Secretary | The RBI Governor | Article 279A. The Union has one third of the votes, the States two thirds.
+What does the Laffer curve link? | Tax rates and tax revenue | Inflation and unemployment | Income and food | Growth and pollution | Beyond some point a higher rate brings in less.
+What does the Gini coefficient measure? | Inequality | Inflation | Poverty | Productivity | It is worked out from the Lorenz curve.
+What does a Gini coefficient of zero mean? | Everybody has the same | One person has everything | Nobody has anything | There is no growth | One, or 100, stands for complete inequality.
+What does the Phillips curve link? | Inflation and unemployment | Tax rates and revenue | Income and savings | Price and supply | In the short run one falls as the other rises.
+What is stagflation? | High inflation with little growth | Falling prices | Rapid growth with stable prices | A fall in exports | The word was much used after the oil shock of the 1970s.
+What is disguised unemployment? | More people work than the work needs | People hide that they work | Work only in the harvest season | People refuse to work | It is common in farming. If some left, output would not fall.
+What does Gresham’s law say? | Bad money drives out good | Supply creates its own demand | Food takes a smaller share as income rises | Wages fall to the lowest level | Say’s law is that supply creates its own demand.
+What does Engel’s law say? | The share spent on food falls as income rises | Bad money drives out good | Demand falls as price rises | Savings fall as income rises | It is named after the statistician Ernst Engel.
+Which of these belongs to the current account? | Money sent home by workers abroad | Foreign direct investment | Loans from abroad | Foreign purchases of shares | The other three belong to the capital account.
+From what share in a listed company does foreign money count as FDI? | 10 per cent | 5 per cent | 26 per cent | 51 per cent | Below that it is portfolio investment.
+In which year did SEBI get its powers by law? | 1992 | 1982 | 1988 | 1996 | It was set up in 1988 and got its own Act in 1992.
+In which year was NABARD set up? | 1982 | 1969 | 1975 | 1991 | On the advice of the Sivaraman Committee.
+At which conference were the IMF and the World Bank born? | Bretton Woods | Yalta | San Francisco | Potsdam | In July 1944, in New Hampshire in the United States.
+Where does the WTO have its headquarters? | Geneva | Washington | New York | Paris | It took the place of GATT in 1995.
+Who issues Special Drawing Rights? | IMF | World Bank | WTO | RBI | Their value rests on a basket of five currencies.
+Which part of the World Bank Group lends to the poorest countries? | IDA | IFC | MIGA | ICSID | The International Development Association, at very low interest.
+Who publishes the Human Development Index? | UNDP | World Bank | UNICEF | WEF | It looks at health, education and income. Mahbub ul Haq and Amartya Sen shaped it.
+Who publishes the World Economic Outlook? | IMF | World Bank | WTO | OECD | The World Bank publishes the World Development Report.
+Where does the Asian Development Bank have its headquarters? | Manila | Tokyo | Beijing | Singapore | It opened in 1966.
+Where does the New Development Bank of the BRICS countries sit? | Shanghai | New Delhi | Moscow | Johannesburg | The idea goes back to the BRICS summit at New Delhi in 2012.
+What took the place of the Planning Commission in 2015? | NITI Aayog | Finance Commission | Inter-State Council | National Development Council | The Planning Commission had worked since 1950.
+On what did the First Five Year Plan put most weight? | Agriculture | Heavy industry | Exports | Defence | It ran from 1951 and grew faster than planned.
+On whose model was the Second Five Year Plan built? | P. C. Mahalanobis | V. K. R. V. Rao | D. R. Gadgil | C. D. Deshmukh | It gave priority to heavy industry.
+Who was Finance Minister when the reforms of 1991 began? | Manmohan Singh | P. V. Narasimha Rao | P. Chidambaram | Yashwant Sinha | P. V. Narasimha Rao was Prime Minister.
+In which year were 14 large banks nationalised? | 1969 | 1949 | 1955 | 1980 | Six more followed in 1980.
+Which crop did the Green Revolution raise first? | Wheat | Cotton | Pulses | Sugarcane | With seeds from Mexico. M. S. Swaminathan led the work in India.
+Who is called the father of the White Revolution? | Verghese Kurien | M. S. Swaminathan | Norman Borlaug | Sam Pitroda | Operation Flood began in 1970 and made India the largest producer of milk.
+Who recommends Minimum Support Prices? | CACP | FCI | NABARD | NITI Aayog | The Commission for Agricultural Costs and Prices. The Cabinet decides.
+For which crop is a Fair and Remunerative Price fixed? | Sugarcane | Cotton | Wheat | Tea | Sugar mills must pay farmers at least this price.
+Who buys and stores grain for the central pool? | Food Corporation of India | NAFED | NABARD | Central Warehousing Corporation | It was set up in 1965.
+What share of their lending must most banks give to the priority sector? | 40 per cent | 18 per cent | 25 per cent | 60 per cent | 18 per cent has to go to agriculture.
+Who signs the one rupee note? | The Finance Secretary | The RBI Governor | The Finance Minister | The President | It is issued by the Government of India, all others by the RBI.
+Which measure of money is called broad money? | M3 | M0 | M1 | M2 | M1 is narrow money. M3 adds time deposits with banks.
+What is reserve money, M0, also called? | High-powered money | Plastic money | Near money | Hot money | Banks can create much more money on top of it.
+What does a weaker rupee do? | It makes our exports cheaper abroad | It makes imports cheaper | It lowers the price of oil | It has no effect on trade | Imports such as oil become dearer.
+Against what is a countervailing duty charged? | Imports subsidised by another country | Imports sold below cost | Luxury goods | Smuggled gold | An anti-dumping duty is for goods sold here below their price at home.
+What is crowding out? | State borrowing leaves less for private firms | Too many shops in one market | Imports push out local goods | Workers leave the villages | Interest rates rise as the government borrows more.
+In which year did Parliament pass the FRBM Act? | 2003 | 1991 | 1999 | 2010 | It sets limits for the deficit and the debt of the government.
+After how many days without payment does a loan become an NPA? | 90 days | 30 days | 60 days | 180 days | NPA stands for non-performing asset.
+With what do the Basel norms deal? | Capital that banks must hold | Trade in farm goods | Carbon emissions | Patents on medicines | They are named after the city where the Bank for International Settlements sits.
+What are Giffen goods? | Goods bought more when their price rises | Goods that nobody owns | Goods made only for export | Goods that last many years | Usually very cheap food of the poor, for which there is nothing cheaper.
+Which exchange is the oldest in Asia? | Bombay Stock Exchange | National Stock Exchange | Tokyo Stock Exchange | Hong Kong Exchange | It was founded in 1875.
+What is a public good? | One use does not leave less for others | Anything a PSU sells | Goods sold at a fair price shop | Goods the government buys | Nobody can be kept from using it either. A street light is an example.
+What does the term “opportunity cost” mean? | The best thing given up for a choice | The price of a missed train | The cost of starting a firm | The interest on a loan | Every choice has one, even if no money is paid.

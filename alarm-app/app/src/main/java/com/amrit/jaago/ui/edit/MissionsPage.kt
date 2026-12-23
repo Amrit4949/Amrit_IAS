@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,15 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -42,59 +38,50 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.amrit.jaago.R
-import com.amrit.jaago.challenge.MathChallenge
-import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.body.rememberSenses
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.TypingDifficulty
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
-import com.amrit.jaago.ui.kit.BigButton
 import com.amrit.jaago.ui.kit.Buzz
-import com.amrit.jaago.ui.kit.Choices
 import com.amrit.jaago.ui.kit.Dot
-import com.amrit.jaago.ui.kit.Field
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.IconButton
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
-import com.amrit.jaago.ui.kit.OptionRow
 import com.amrit.jaago.ui.kit.Pill
 import com.amrit.jaago.ui.kit.Say
-import com.amrit.jaago.ui.kit.Sheet
-import com.amrit.jaago.ui.kit.Stepper
 import com.amrit.jaago.ui.kit.Sym
-import com.amrit.jaago.ui.kit.Tint
 import com.amrit.jaago.ui.kit.TopFade
 import com.amrit.jaago.ui.kit.Type
 import com.amrit.jaago.ui.kit.tap
-import com.amrit.jaago.ui.ring.pretty
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** The mission being set up. [slot] is where it stands in the list, or null for a new one. */
-class Setup(val spec: ChallengeSpec, val slot: Int?)
-
 /** Choose what has to be done before it goes quiet, and in which order. */
 @Composable
-fun MissionsPage(app: AppState, openWith: Setup? = null) {
+fun MissionsPage(app: AppState) {
     val alarm = app.draft ?: return
     val page = LocalPage.current
     val notices = LocalNotices.current
+    val senses = rememberSenses()
+    val scope = rememberCoroutineScope()
     val missions = alarm.challenges
-    var setup by remember { mutableStateOf(openWith) }
     val scroll = rememberScrollState()
+    var orderTop by remember { mutableIntStateOf(0) }
 
     fun change(list: List<ChallengeSpec>) { app.draft = (app.draft ?: alarm).copy(challenges = list) }
 
@@ -103,10 +90,13 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
             notices.show("Five is the most. Take one away first.", R.drawable.ic_info)
             return
         }
-        when (kind) {
-            Kind.MATHS -> setup = Setup(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3), null)
-            Kind.TYPE -> setup = Setup(ChallengeSpec.Typing(TypingDifficulty.HARD, 1), null)
-            Kind.BARCODE -> { app.scanSlot = null; app.open(Screen.SCAN) }
+        when {
+            kind == Kind.LIGHT && !senses.hasLight -> notices.show("This phone has no light sensor.", R.drawable.ic_info)
+            fresh(kind)?.usesMotion == true && !senses.hasMotion -> notices.show("This phone does not feel how it moves.", R.drawable.ic_info)
+            // These two begin with the camera.
+            kind == Kind.BARCODE -> { app.scanSlot = null; app.open(Screen.SCAN) }
+            kind == Kind.SPOT -> { app.scanSlot = null; app.open(Screen.SPOT) }
+            else -> app.setup = fresh(kind)?.let { Setup(it, null) }
         }
     }
 
@@ -114,16 +104,23 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Text("How will you wake?", Modifier.padding(start = 24.dp, top = 92.dp + page.top), style = Type.Title, color = Hue.Snow)
             Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Kind.values().forEach { kind ->
-                    val places = missions.indices.filter { kindOf(missions[it]) == kind }.map { it + 1 }
-                    MissionTile(kind, places, Modifier.weight(1f)) { add(kind) }
+            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Kind.values().toList().chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { kind ->
+                            val places = missions.indices.filter { Kind.of(missions[it]) == kind }
+                            MissionTile(kind, places.map { it + 1 }, Modifier.weight(1f)) {
+                                val first = places.firstOrNull()
+                                if (first == null) add(kind) else app.setup = Setup(missions[first], first)
+                            }
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(34.dp))
             Text(
                 if (missions.isEmpty()) "Nothing to solve yet" else "In this order",
-                Modifier.padding(horizontal = 24.dp), style = Type.Section, color = Hue.Snow
+                Modifier.padding(horizontal = 24.dp).onPlaced { orderTop = it.positionInParent().y.toInt() }, style = Type.Section, color = Hue.Snow
             )
             if (missions.isEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -133,10 +130,7 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Order(missions, onOrder = { change(it) }) { i ->
-                val spec = missions[i]
-                setup = Setup(spec, i)
-            }
+            Order(missions, onOrder = { change(it) }) { i -> app.setup = Setup(missions[i], i) }
             Spacer(Modifier.height(150.dp + page.bottom))
         }
 
@@ -144,16 +138,26 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
         Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
             IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
         }
-        Tray(missions, Modifier.align(Alignment.BottomCenter)) { app.back() }
+        val ceiling = with(LocalDensity.current) { (96.dp + page.top).roundToPx() }
+        Tray(missions, Modifier.align(Alignment.BottomCenter), onList = { scope.launch { scroll.animateScrollTo(orderTop - ceiling) } }) { app.back() }
 
-        SetupSheet(setup, app, alarm, onChange = { app.draft = it }, onClose = { setup = null })
+        SetupSheet(app, alarm) { add(it) }
     }
 }
 
-private fun kindOf(c: ChallengeSpec): Kind = when (c) {
-    is ChallengeSpec.Maths -> Kind.MATHS
-    is ChallengeSpec.Typing -> Kind.TYPE
-    is ChallengeSpec.Barcode -> Kind.BARCODE
+/** A mission as it is offered first. The two that begin with the camera have none. */
+private fun fresh(kind: Kind): ChallengeSpec? = when (kind) {
+    Kind.LIGHT -> ChallengeSpec.Light(80)
+    Kind.BARCODE, Kind.SPOT -> null
+    Kind.MATHS -> ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3)
+    Kind.TYPE -> ChallengeSpec.Typing(TypingDifficulty.HARD, 1)
+    Kind.QUIZ -> ChallengeSpec.Quiz()
+    Kind.MEMORY -> ChallengeSpec.Memory()
+    Kind.TARGETS -> ChallengeSpec.Targets()
+    Kind.STEPS -> ChallengeSpec.Steps()
+    Kind.SHAKE -> ChallengeSpec.Shake()
+    Kind.SQUATS -> ChallengeSpec.Squats()
+    Kind.FIND -> ChallengeSpec.FindIt()
 }
 
 /** The missions on their road to the sun. Drag one by its handle to move it. */
@@ -190,7 +194,7 @@ private fun Order(missions: List<ChallengeSpec>, onOrder: (List<ChallengeSpec>) 
             missions.forEachIndexed { i, spec ->
                 val lifted = held == i
                 val shift by animateFloatAsState(
-                    if (held < 0 || lifted) 0f else with(androidx.compose.ui.platform.LocalDensity.current) {
+                    if (held < 0 || lifted) 0f else with(LocalDensity.current) {
                         val h = rowHeight.toPx()
                         val t = target(h)
                         if (i in (held + 1)..t) -h else if (i in t until held) h else 0f
@@ -279,14 +283,14 @@ private fun Handle(modifier: Modifier) {
 }
 
 @Composable
-private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onDone: () -> Unit) {
+private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onList: () -> Unit, onDone: () -> Unit) {
     val page = LocalPage.current
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)).background(Hue.Sheet)
             .padding(start = 24.dp, end = 20.dp, top = 18.dp, bottom = page.bottom + 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).tap("Show the order", dip = .985f, onClick = onList)) {
             Text(Say.effort(missions), style = Type.of(16.5, 620, 1.25), color = Hue.Snow, maxLines = 1)
             Spacer(Modifier.height(7.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -301,96 +305,5 @@ private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onDone: () -
         }
         Spacer(Modifier.width(12.dp))
         Pill("Done", height = 52.dp, onClick = onDone)
-    }
-}
-
-// ------------------------------------------------------------- setting one up
-
-@Composable
-private fun BoxScope.SetupSheet(setup: Setup?, app: AppState, alarm: Alarm, onChange: (Alarm) -> Unit, onClose: () -> Unit) {
-    Sheet(
-        setup,
-        title = { Say.name(it.spec) },
-        sub = {
-            when (it.spec) {
-                is ChallengeSpec.Maths -> "A wrong answer costs three seconds and brings a new question."
-                is ChallengeSpec.Typing -> "Letter by letter. Pasting does not work."
-                is ChallengeSpec.Barcode -> "You get up, find it and scan it again."
-            }
-        },
-        onClose = onClose
-    ) { s ->
-        var spec by remember(s) { mutableStateOf(s.spec) }
-        fun keep() {
-            val list = alarm.challenges.toMutableList()
-            if (s.slot != null && s.slot in list.indices) list[s.slot] = spec
-            else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
-            onChange((app.draft ?: alarm).copy(challenges = list))
-            onClose()
-        }
-        when (val now = spec) {
-            is ChallengeSpec.Maths -> {
-                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
-                Spacer(Modifier.height(12.dp))
-                Example(remember(now.difficulty) { pretty(MathChallenge.generate(now.difficulty).prompt) })
-                Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..10, "${now.count} question" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
-            }
-            is ChallengeSpec.Typing -> {
-                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
-                Spacer(Modifier.height(12.dp))
-                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty).take(84).substringBeforeLast(' ') + " …" })
-                Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..5, "${now.count} paragraph" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
-                Spacer(Modifier.height(6.dp))
-                val draft = app.draft ?: alarm
-                SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
-                    onChange(draft.copy(strictTyping = it))
-                }
-                // What was chosen here is kept, so nothing is lost on the way back.
-                OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
-                    keep()
-                    app.open(Screen.PASSAGES)
-                })
-            }
-            is ChallengeSpec.Barcode -> {
-                Text("What is it, and where?", style = Type.Row, color = Hue.Snow)
-                Spacer(Modifier.height(9.dp))
-                Field(
-                    now.label, "Toothpaste, bathroom shelf",
-                    keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    actions = KeyboardActions(onDone = { keep() })
-                ) { spec = now.copy(label = it.take(40)) }
-                Spacer(Modifier.height(8.dp))
-                OptionRow(R.drawable.ic_barcode_scanner, "Scan another code", "Now: ${now.format} ${mask(now.value)}", onClick = {
-                    app.scanSlot = s.slot
-                    onClose()
-                    app.open(Screen.SCAN)
-                })
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        BigButton(if (s.slot == null) "Add it" else "Done") { keep() }
-        if (s.slot != null) {
-            Spacer(Modifier.height(10.dp))
-            BigButton("Take it away", tint = Tint.ROSE) {
-                onChange(alarm.copy(challenges = alarm.challenges.filterIndexed { i, _ -> i != s.slot }))
-                onClose()
-            }
-        }
-    }
-}
-
-/** What it can look like at five in the morning. */
-@Composable
-private fun Example(text: String) {
-    Column(Modifier.fillMaxWidth().background(Hue.Low, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 14.dp)) {
-        Text("For example", style = Type.Label, color = Hue.Snow50)
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text,
-            style = if (text.length < 22) Type.of(24.0, 640, 1.2) else Type.of(16.0, 540, 1.35),
-            color = Hue.Snow, maxLines = 3, overflow = TextOverflow.Ellipsis
-        )
     }
 }

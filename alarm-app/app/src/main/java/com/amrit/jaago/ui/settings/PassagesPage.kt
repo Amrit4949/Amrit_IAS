@@ -143,5 +143,7 @@ private val PARTS = listOf(
     Triple("Google Sans Flex", "Letters and numerals. SIL OFL 1.1", "GoogleSansFlex-OFL.txt"),
     Triple("Tiro Devanagari Sanskrit", "The verse in the morning. SIL OFL 1.1", "TiroDevanagariSanskrit-OFL.txt"),
     Triple("Material Symbols", "Icons. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
+    Triple("TensorFlow Lite", "Runs the camera’s two networks. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
+    Triple("EfficientDet and MobileNet", "Know things and places, by Google. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
     Triple("AndroidX, Kotlin and CameraX", "Building blocks. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt")
 )

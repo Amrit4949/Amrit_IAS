@@ -111,7 +111,7 @@ fun ReadyPage(app: AppState, scene: SceneState, active: Boolean) {
         when (check.fix) {
             Fix.LOCK_SCREEN, Fix.AUTO_START -> app.open(Screen.SETUP)
             Fix.EXACT -> Perms.openExact(context)
-            Fix.VOLUME -> next?.first?.let { app.edit(it, false) }
+            Fix.VOLUME, Fix.PICTURE -> next?.first?.let { app.edit(it, false) }
             Fix.CAMERA -> camera.launch(Manifest.permission.CAMERA)
             Fix.DO_NOT_DISTURB -> openDoNotDisturb(context)
             Fix.NONE -> Unit

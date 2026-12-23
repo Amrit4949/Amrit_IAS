@@ -86,6 +86,8 @@ paths listed below.
 - `app/src/main/assets/licenses/GoogleSansFlex-OFL.txt` (4 KB)
 - `app/src/main/assets/licenses/MaterialSymbols-Apache-2.0.txt` (11 KB)
 - `app/src/main/assets/licenses/TiroDevanagariSanskrit-OFL.txt` (4 KB)
+- `app/src/main/assets/models/places.tflite` (4021 KB)
+- `app/src/main/assets/models/things.tflite` (4495 KB)
 - `app/src/main/baseline-prof.txt` (0 KB)
 - `app/src/main/res/drawable-nodpi/him_land_civil.webp` (120 KB)
 - `app/src/main/res/drawable-nodpi/him_land_day.webp` (162 KB)
@@ -104,6 +106,7 @@ paths listed below.
 - `app/src/main/res/font/arise_num.ttf` (36 KB)
 - `app/src/main/res/font/arise_sanskrit.ttf` (9 KB)
 - `app/src/main/res/font/arise_text.ttf` (183 KB)
+- `app/src/main/res/raw/questions.txt` (42 KB)
 
 ## Files in this document
 
@@ -123,13 +126,19 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/alarm/AlarmService.kt`
 - `app/src/main/java/com/amrit/jaago/alarm/BootReceiver.kt`
 - `app/src/main/java/com/amrit/jaago/alarm/ToneSynth.kt`
+- `app/src/main/java/com/amrit/jaago/body/Motion.kt`
+- `app/src/main/java/com/amrit/jaago/body/Senses.kt`
 - `app/src/main/java/com/amrit/jaago/challenge/MathChallenge.kt`
 - `app/src/main/java/com/amrit/jaago/challenge/TypingChallenge.kt`
 - `app/src/main/java/com/amrit/jaago/check/NightCheck.kt`
 - `app/src/main/java/com/amrit/jaago/check/ReadyCheck.kt`
 - `app/src/main/java/com/amrit/jaago/model/Alarm.kt`
 - `app/src/main/java/com/amrit/jaago/model/AlarmStore.kt`
+- `app/src/main/java/com/amrit/jaago/model/Missions.kt`
 - `app/src/main/java/com/amrit/jaago/model/Now.kt`
+- `app/src/main/java/com/amrit/jaago/model/Targets.kt`
+- `app/src/main/java/com/amrit/jaago/quiz/QuizBank.kt`
+- `app/src/main/java/com/amrit/jaago/quiz/QuizLog.kt`
 - `app/src/main/java/com/amrit/jaago/sky/Light.kt`
 - `app/src/main/java/com/amrit/jaago/sky/Places.kt`
 - `app/src/main/java/com/amrit/jaago/sky/SunTimes.kt`
@@ -143,8 +152,12 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/ui/edit/EditSheets.kt`
 - `app/src/main/java/com/amrit/jaago/ui/edit/MissionsPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/edit/ScanPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/SetupSheet.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/SpotPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/edit/Tiles.kt`
+- `app/src/main/java/com/amrit/jaago/ui/edit/TryPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/home/HomePage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/home/TargetList.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Controls.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Fades.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Frame.kt`
@@ -159,15 +172,28 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/ui/mornings/MorningsPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ready/ReadyPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ready/SetupPage.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/FindStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/LightStep.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/MathsStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/MemoryStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/MissionStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/MoveStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/Pretend.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/QuizStep.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/RingActivity.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/RingFlow.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/RingSession.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/ScanStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/SpotStep.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/SunGauge.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/SunPull.kt`
+- `app/src/main/java/com/amrit/jaago/ui/ring/TargetsStep.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ring/TypeStep.kt`
-- `app/src/main/java/com/amrit/jaago/ui/scan/CodeCamera.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scan/Eyes.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scan/Lens.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scan/LiveCamera.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scan/ScanView.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scan/Spots.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scene/Numerals.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scene/Paintings.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scene/Phases.kt`
@@ -176,13 +202,23 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/ui/scene/Thumb.kt`
 - `app/src/main/java/com/amrit/jaago/ui/settings/PassagesPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/settings/SettingsPage.kt`
+- `app/src/main/java/com/amrit/jaago/vision/Net.kt`
+- `app/src/main/java/com/amrit/jaago/vision/PlaceReader.kt`
+- `app/src/main/java/com/amrit/jaago/vision/Squares.kt`
+- `app/src/main/java/com/amrit/jaago/vision/ThingReader.kt`
 - `app/src/test/java/com/amrit/jaago/AlarmTest.kt`
+- `app/src/test/java/com/amrit/jaago/BodyTest.kt`
+- `app/src/test/java/com/amrit/jaago/EyeTest.kt`
 - `app/src/test/java/com/amrit/jaago/Honest.kt`
 - `app/src/test/java/com/amrit/jaago/LogicTest.kt`
+- `app/src/test/java/com/amrit/jaago/MissionTest.kt`
 - `app/src/test/java/com/amrit/jaago/OpenTest.kt`
 - `app/src/test/java/com/amrit/jaago/Phone.kt`
 - `app/src/test/java/com/amrit/jaago/Pictures.kt`
+- `app/src/test/java/com/amrit/jaago/QuizTest.kt`
 - `app/src/test/java/com/amrit/jaago/Studio.kt`
+- `app/src/test/java/com/amrit/jaago/Views.kt`
+- `app/src/test/java/com/amrit/jaago/WalkTest.kt`
 - `app/src/test/resources/robolectric.properties`
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`
@@ -194,7 +230,7 @@ paths listed below.
 - `app/src/main/res/xml/data_extraction_rules.xml`
 - `phone/make_poster.py`
 - `phone/try_it.py`
-- `app/src/main/res/drawable/` (55 icons, one line each)
+- `app/src/main/res/drawable/` (76 icons, one line each)
 - `.github/workflows/alarm-apk.yml`
 
 ---
@@ -455,6 +491,11 @@ android {
         compose = true
     }
 
+    // The networks are read straight out of the installed app, which needs them uncompressed.
+    androidResources {
+        noCompress += "tflite"
+    }
+
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.8"
     }
@@ -503,6 +544,9 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraX")
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
 
+    // Runs the two small networks that know things and places, on the phone itself
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
+
     testImplementation(platform("androidx.compose:compose-bom:2024.01.00"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
@@ -529,6 +573,11 @@ dependencies {
 -keep class com.google.android.libraries.barhopper.** { *; }
 -keep class com.google.photos.vision.barhopper.** { *; }
 -keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
+
+# The runtime for the two small networks. Its C++ side reads fields and makes
+# objects of these classes by name.
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**
 ```
 
 ---
@@ -993,7 +1042,9 @@ class AlarmPlayer(private val context: Context) {
             takeFocus()
         }
         if (profile == SoundProfile.SYSTEM) startRingtone(rampSeconds) else startSynth(profile, extraLoud, rampSeconds)
-        if (vibrate) startVibration()
+        buzzes = vibrate
+        buzzing = false
+        setStill(false)
     }
 
     fun start(alarm: Alarm) =
@@ -1001,7 +1052,7 @@ class AlarmPlayer(private val context: Context) {
 
     /**
      * Turns the noise down while a mission is being worked on, so you can think,
-     * and back up the moment you stop. The vibration carries on regardless.
+     * and back up the moment you stop. The vibration carries on.
      */
     fun setDucked(ducked: Boolean) {
         level = if (ducked) DUCK_LEVEL else 1f
@@ -1030,6 +1081,7 @@ class AlarmPlayer(private val context: Context) {
             runCatching { mp.release() }
         }
         mediaPlayer = null
+        buzzing = false
         stopVibration()
         restoreAlarmVolume()
         giveFocusBack()
@@ -1209,6 +1261,21 @@ class AlarmPlayer(private val context: Context) {
     }
 
     // --- vibration ------------------------------------------------------------
+
+    /** Whether this alarm buzzes at all, and whether it does so right now. */
+    private var buzzes = false
+    private var buzzing = false
+
+    /**
+     * Holds the phone still while steps, shakes or squats are counted. Its own
+     * buzzing has a rhythm too, and would be counted along with them.
+     */
+    fun setStill(still: Boolean) {
+        val wanted = buzzes && !still
+        if (wanted == buzzing) return
+        buzzing = wanted
+        if (wanted) startVibration() else stopVibration()
+    }
 
     private fun vibrator(): Vibrator? = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -1722,6 +1789,10 @@ class AlarmService : Service() {
                 val p = player
                 if (p == null || current == null) stopSelf() else p.setDucked(intent.getBooleanExtra(EXTRA_DUCKED, false))
             }
+            ACTION_STILL -> {
+                val p = player
+                if (p == null || current == null) stopSelf() else p.setStill(intent.getBooleanExtra(EXTRA_STILL, false))
+            }
             // Android brought the service back after the process was killed mid-ring.
             else -> if (current == null) resumeOrStop()
         }
@@ -1995,8 +2066,10 @@ class AlarmService : Service() {
         const val ACTION_SNOOZE = "com.amrit.jaago.action.SNOOZE"
         const val ACTION_DISMISS = "com.amrit.jaago.action.DISMISS"
         const val ACTION_DUCK = "com.amrit.jaago.action.DUCK"
+        const val ACTION_STILL = "com.amrit.jaago.action.STILL"
         const val EXTRA_ALARM_ID = "com.amrit.jaago.extra.ALARM_ID"
         const val EXTRA_DUCKED = "com.amrit.jaago.extra.DUCKED"
+        const val EXTRA_STILL = "com.amrit.jaago.extra.STILL"
 
         private val _ringing = MutableStateFlow<Ringing?>(null)
 
@@ -2061,6 +2134,15 @@ class AlarmService : Service() {
             val intent = Intent(context, AlarmService::class.java).apply {
                 action = ACTION_DUCK
                 putExtra(EXTRA_DUCKED, ducked)
+            }
+            runCatching { context.startService(intent) }
+        }
+
+        /** No buzzing for as long as the phone counts how it is moved. */
+        fun setStill(context: Context, still: Boolean) {
+            val intent = Intent(context, AlarmService::class.java).apply {
+                action = ACTION_STILL
+                putExtra(EXTRA_STILL, still)
             }
             runCatching { context.startService(intent) }
         }
@@ -2245,6 +2327,283 @@ class ToneSynth(
         private const val PEAK = 30000.0 // a little under Short.MAX_VALUE to avoid wrapping
         private const val MIN_RAMP_SECONDS = 1.3
     }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/body/Motion.kt`
+
+```kotlin
+package com.amrit.jaago.body
+
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sqrt
+
+/** One reading of the accelerometer, in m/s², gravity included. [at] is in seconds. */
+class Push(val at: Double, val x: Float, val y: Float, val z: Float) {
+    val size: Double get() = sqrt((x * x + y * y + z * z).toDouble())
+}
+
+/** Watches the phone move and says how many times something was just done. */
+interface Counter {
+    /** How many more to count after this reading; nearly always 0. */
+    fun feel(p: Push): Int
+}
+
+/**
+ * The strength of the push, without its direction and without its shaking, compared
+ * with what it was over the last seconds. That way it does not matter how the phone
+ * is held, nor that no two phones agree on what 9.81 is.
+ */
+private class Strength(private val cut: Double, private val memory: Double, private val gravityOnly: Boolean) {
+    private var last = Double.NaN
+    private var one = 0.0
+    private var two = 0.0
+    private var rest = 0.0
+    var dt = 0.0
+        private set
+
+    fun of(p: Push): Double {
+        val m = p.size
+        if (last.isNaN()) {
+            val start = if (!gravityOnly || m in 8.8..10.8) m else GRAVITY
+            one = start
+            two = start
+            rest = start
+            last = p.at
+            return 0.0
+        }
+        dt = (p.at - last).coerceIn(0.0, .1)
+        last = p.at
+        val k = 1 - exp(-2 * PI * cut * dt)
+        one += (m - one) * k
+        two += (one - two) * k
+        rest += (two - rest) * dt / memory
+        if (gravityOnly) rest = rest.coerceIn(9.2, 10.4)
+        return two - rest
+    }
+}
+
+/**
+ * Squats. Standing up takes one broad push from the legs, and that push is what is
+ * counted: its strength added up over its length. Tapping, turning or trembling the
+ * phone gives short peaks that never add up to as much. Checked against 390 squats
+ * of 10 people recorded with real phones (design/README.md).
+ */
+class SquatCounter : Counter {
+    private val strength = Strength(cut = 1.6, memory = 5.0, gravityOnly = true)
+    private var since = Double.NaN
+    private var area = 0.0
+    private var top = 0.0
+    private var last = Double.NEGATIVE_INFINITY
+
+    override fun feel(p: Push): Int {
+        val a = strength.of(p)
+        if (since.isNaN()) {
+            if (a <= EDGE) return 0
+            since = p.at
+            area = 0.0
+            top = 0.0
+        }
+        area += a * strength.dt
+        top = maxOf(top, a)
+        if (a >= EDGE) return 0
+        val long = p.at - since
+        since = Double.NaN
+        if (area <= AREA || top <= PEAK || long <= SHORT || long >= LONG || p.at - last <= GAP) return 0
+        last = p.at
+        return 1
+    }
+
+    private companion object {
+        const val EDGE = .15
+        const val AREA = .4
+        const val PEAK = .9
+        const val SHORT = .3
+        const val LONG = 2.6
+        const val GAP = 1.0
+    }
+}
+
+/**
+ * Steps. Every step is one peak, and only peaks in the rhythm of walking count: the
+ * first four are held back until the fourth has come, so that picking the phone up
+ * is not a walk. Hard shaking is far stronger than any step and starts it all over.
+ * Checked against walks measured with sensors in the shoes (design/README.md).
+ */
+class StepCounter : Counter {
+    private val strength = Strength(cut = 3.0, memory = 1.6, gravityOnly = false)
+    private var up = false
+    private var top = 0.0
+    private var at = 0.0
+    private var last = Double.NEGATIVE_INFINITY
+    private var run = 0
+
+    override fun feel(p: Push): Int {
+        val a = strength.of(p)
+        if (!up) {
+            if (a > PEAK) {
+                up = true
+                top = a
+                at = p.at
+            }
+            return 0
+        }
+        if (a > top) {
+            top = a
+            at = p.at
+        }
+        if (a > 0) return 0
+        up = false
+        val gap = at - last
+        if (top > SHAKEN) {
+            run = 0
+            last = at
+            return 0
+        }
+        if (gap < SHORT) {
+            if (gap < SHORT / 2) last = at
+            return 0
+        }
+        last = at
+        run = if (gap < LONG) run + 1 else 1
+        return if (run < IN_A_ROW) 0 else if (run == IN_A_ROW) IN_A_ROW else 1
+    }
+
+    private companion object {
+        const val PEAK = .48
+        const val SHAKEN = 8.0
+        const val SHORT = .30
+        const val LONG = 1.4
+        const val IN_A_ROW = 4
+    }
+}
+
+/**
+ * Shakes. One shake is there and back again: the phone is thrown hard one way, then
+ * hard the other way. Gravity is taken out first, so turning it over is not a shake.
+ */
+class ShakeCounter : Counter {
+    private var last = Double.NaN
+    private val down = DoubleArray(3)
+    /** The throw that is going on: where it was strongest, and since when. */
+    private val way = DoubleArray(3)
+    private var since = Double.NEGATIVE_INFINITY
+    private var turns = 0
+
+    override fun feel(p: Push): Int {
+        val now = doubleArrayOf(p.x.toDouble(), p.y.toDouble(), p.z.toDouble())
+        if (last.isNaN()) {
+            now.copyInto(down)
+            last = p.at
+            return 0
+        }
+        val k = 1 - exp(-(p.at - last).coerceIn(0.0, .1) / .4)
+        last = p.at
+        for (i in 0..2) {
+            down[i] += (now[i] - down[i]) * k
+            now[i] -= down[i]
+        }
+        val force = length(now)
+        if (force < HARD) return 0
+        val gap = p.at - since
+        if (gap > SLOW) {
+            // The first throw after a rest counts only once it has come back.
+            turns = 0
+        } else {
+            val along = now[0] * way[0] + now[1] * way[1] + now[2] * way[2]
+            if (along > -.35 * force * length(way)) {
+                if (force > length(way)) now.copyInto(way)
+                return 0
+            }
+            if (gap < FAST) return 0
+            turns++
+        }
+        now.copyInto(way)
+        since = p.at
+        return if (turns > 0 && turns % 2 == 0) 1 else 0
+    }
+
+    private fun length(v: DoubleArray) = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+
+    private companion object {
+        const val HARD = 8.0
+        const val FAST = .035
+        const val SLOW = .6
+    }
+}
+
+private const val GRAVITY = 9.81
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/body/Senses.kt`
+
+```kotlin
+package com.amrit.jaago.body
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.callbackFlow
+
+/** What the phone can feel by itself. Neither of the two needs a permission. */
+interface Senses {
+    val hasLight: Boolean
+    val hasMotion: Boolean
+
+    /** How bright it is around the phone, in lux, every time that changes. */
+    fun light(): Flow<Float>
+
+    /** About fifty readings a second, for as long as somebody listens. */
+    fun motion(): Flow<Push>
+}
+
+class PhoneSenses(context: Context) : Senses {
+
+    private val manager = context.applicationContext.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+    private val eye: Sensor? = manager?.getDefaultSensor(Sensor.TYPE_LIGHT)
+    private val ear: Sensor? = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+
+    override val hasLight: Boolean get() = eye != null
+    override val hasMotion: Boolean get() = ear != null
+
+    override fun light(): Flow<Float> = listen(eye, SensorManager.SENSOR_DELAY_UI) { it.values[0] }
+
+    override fun motion(): Flow<Push> = listen(ear, SensorManager.SENSOR_DELAY_GAME) {
+        Push(it.timestamp / 1e9, it.values[0], it.values[1], it.values[2])
+    }
+
+    private fun <T : Any> listen(sensor: Sensor?, rate: Int, read: (SensorEvent) -> T): Flow<T> = callbackFlow {
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) { trySend(read(event)) }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+        }
+        if (sensor != null) manager?.registerListener(listener, sensor, rate)
+        awaitClose { manager?.unregisterListener(listener) }
+    }.buffer(256)
+}
+
+/** Stands in for the sensors in pictures and tests. */
+val LocalSenses = staticCompositionLocalOf<Senses?> { null }
+
+@Composable
+fun rememberSenses(): Senses {
+    val pretend = LocalSenses.current
+    val context = LocalContext.current
+    return pretend ?: remember { PhoneSenses(context) }
 }
 ```
 
@@ -2718,10 +3077,11 @@ import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.Now
 import com.amrit.jaago.ui.Perms
+import com.amrit.jaago.ui.scan.Spots
 import kotlin.math.ceil
 
 /** Where a tap on a failed check leads. */
-enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, CAMERA, DO_NOT_DISTURB, AUTO_START }
+enum class Fix { NONE, LOCK_SCREEN, EXACT, VOLUME, CAMERA, PICTURE, DO_NOT_DISTURB, AUTO_START }
 
 /** One line of the evening check. [detail] is the state in plain words. */
 data class Check(
@@ -2742,6 +3102,7 @@ object ReadyCheck {
         exact(context, ringsAt),
         volume(context, alarm),
         camera(context, alarm),
+        picture(context, alarm),
         battery(context, alarm, ringsAt, now),
         doNotDisturb(context),
         restart()
@@ -2803,17 +3164,34 @@ object ReadyCheck {
     }
 
     /**
-     * Only for an alarm with a code to scan. Somebody who answered "Only this time"
-     * when saving it has to be told: Android takes that back within minutes.
+     * Only for an alarm with something to show to the camera. Somebody who answered
+     * "Only this time" when saving it has to be told: Android takes that back within minutes.
      */
     private fun camera(context: Context, alarm: Alarm): Check? {
-        if (alarm.challenges.none { it is ChallengeSpec.Barcode }) return null
+        val eyes = alarm.challenges.filter { it.usesCamera }.distinctBy { it.typeId }
+        if (eyes.isEmpty()) return null
         val ok = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         return Check(
-            R.drawable.ic_barcode_scanner, "Camera",
-            if (ok) "Can read your code" else "Not allowed. Choose “While using the app”",
+            if (eyes[0] is ChallengeSpec.Barcode) R.drawable.ic_barcode_scanner else R.drawable.ic_photo_camera_fill, "Camera",
+            when {
+                !ok -> "Not allowed. Choose “While using the app”"
+                eyes.size > 1 -> "Ready for ${eyes.size} of your missions"
+                eyes[0] is ChallengeSpec.Barcode -> "Can read your code"
+                eyes[0] is ChallengeSpec.PhotoSpot -> "Can see your photo spot"
+                else -> "Can see what you find"
+            },
             ok, Fix.CAMERA,
-            "The camera is not allowed, so your code cannot be scanned."
+            "The camera is not allowed, but one of your missions needs it."
+        )
+    }
+
+    /** The evening's picture is kept as a file. Without it there is nothing to compare with. */
+    private fun picture(context: Context, alarm: Alarm): Check? {
+        val gone = alarm.challenges.any { it is ChallengeSpec.PhotoSpot && Spots.file(context, it.picture) == null }
+        if (!gone || !AlarmStore.isUnlocked(context)) return null
+        return Check(
+            R.drawable.ic_image_fill, "Photo spot", "The picture is gone. Take a new one", false, Fix.PICTURE,
+            "The picture of your photo spot is gone. Take a new one."
         )
     }
 
@@ -2911,63 +3289,6 @@ enum class SoundProfile(
     }
 }
 
-enum class MathDifficulty(val id: String, val title: String) {
-    EASY("easy", "Easy"),
-    MEDIUM("medium", "Medium"),
-    HARD("hard", "Hard");
-
-    companion object {
-        fun from(id: String?): MathDifficulty = values().firstOrNull { it.id == id } ?: MEDIUM
-    }
-}
-
-enum class TypingDifficulty(val id: String, val title: String) {
-    HARD("hard", "Hard"),
-    VERY_HARD("very_hard", "Very hard");
-
-    companion object {
-        fun from(id: String?): TypingDifficulty = values().firstOrNull { it.id == id } ?: HARD
-    }
-}
-
-/** One hurdle between you and silence. They are run in order. */
-sealed class ChallengeSpec {
-
-    abstract val typeId: String
-
-    /** Scan a physical barcode or QR code that you parked in another room. */
-    data class Barcode(
-        val value: String,
-        val format: String,
-        val label: String
-    ) : ChallengeSpec() {
-        override val typeId: String = TYPE
-        companion object { const val TYPE = "barcode" }
-    }
-
-    data class Maths(
-        val difficulty: MathDifficulty,
-        val count: Int
-    ) : ChallengeSpec() {
-        override val typeId: String = TYPE
-        companion object { const val TYPE = "maths" }
-    }
-
-    data class Typing(
-        val difficulty: TypingDifficulty,
-        val count: Int
-    ) : ChallengeSpec() {
-        override val typeId: String = TYPE
-        companion object { const val TYPE = "typing" }
-    }
-
-    fun describe(): String = when (this) {
-        is Barcode -> if (label.isBlank()) "Scan the saved code" else "Scan: $label"
-        is Maths -> "$count ${difficulty.title.lowercase()} maths question" + (if (count == 1) "" else "s")
-        is Typing -> "$count ${difficulty.title.lowercase()} passage" + (if (count == 1) "" else "s") + " to type"
-    }
-}
-
 data class Alarm(
     val id: Int,
     val hour: Int,
@@ -3003,15 +3324,21 @@ data class Alarm(
 
     /**
      * What has to be solved this time. Every snooze already used costs one more
-     * maths question: added to the maths mission if there is one, otherwise a
+     * question: added to the maths or the quiz if there is one, otherwise a
      * short maths mission of its own at the start.
      */
     fun missionsAfter(snoozesUsed: Int): List<ChallengeSpec> {
         if (snoozesUsed <= 0) return challenges
-        val index = challenges.indexOfFirst { it is ChallengeSpec.Maths }
+        val index = challenges.indexOfFirst { it is ChallengeSpec.Maths }.takeIf { it >= 0 }
+            ?: challenges.indexOfFirst { it is ChallengeSpec.Quiz }
         if (index < 0) return listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, snoozesUsed)) + challenges
         return challenges.mapIndexed { i, c ->
-            if (i == index && c is ChallengeSpec.Maths) c.copy(count = c.count + snoozesUsed) else c
+            when {
+                i != index -> c
+                c is ChallengeSpec.Maths -> c.copy(count = c.count + snoozesUsed)
+                c is ChallengeSpec.Quiz -> c.copy(count = c.count + snoozesUsed)
+                else -> c
+            }
         }
     }
 
@@ -3146,7 +3473,7 @@ object AlarmJson {
         o.put("wallpaper", a.wallpaper)
         o.put("rampSeconds", a.rampSeconds)
         val ch = JSONArray()
-        a.challenges.forEach { ch.put(challengeToJson(it)) }
+        a.challenges.forEach { ch.put(MissionJson.write(it)) }
         o.put("challenges", ch)
         return o
     }
@@ -3159,7 +3486,7 @@ object AlarmJson {
         val challenges = mutableListOf<ChallengeSpec>()
         o.optJSONArray("challenges")?.let { arr ->
             for (i in 0 until arr.length()) {
-                arr.optJSONObject(i)?.let { c -> challengeFromJson(c)?.let { challenges.add(it) } }
+                arr.optJSONObject(i)?.let { c -> MissionJson.read(c)?.let { challenges.add(it) } }
             }
         }
         return Alarm(
@@ -3182,44 +3509,6 @@ object AlarmJson {
             wallpaper = o.optString("wallpaper", "auto").ifBlank { "auto" },
             rampSeconds = o.optInt("rampSeconds", 0).coerceIn(0, 300)
         )
-    }
-
-    private fun challengeToJson(c: ChallengeSpec): JSONObject {
-        val o = JSONObject()
-        o.put("type", c.typeId)
-        when (c) {
-            is ChallengeSpec.Barcode -> {
-                o.put("value", c.value)
-                o.put("format", c.format)
-                o.put("label", c.label)
-            }
-            is ChallengeSpec.Maths -> {
-                o.put("difficulty", c.difficulty.id)
-                o.put("count", c.count)
-            }
-            is ChallengeSpec.Typing -> {
-                o.put("difficulty", c.difficulty.id)
-                o.put("count", c.count)
-            }
-        }
-        return o
-    }
-
-    private fun challengeFromJson(o: JSONObject): ChallengeSpec? = when (o.optString("type")) {
-        ChallengeSpec.Barcode.TYPE -> ChallengeSpec.Barcode(
-            value = o.optString("value", ""),
-            format = o.optString("format", ""),
-            label = o.optString("label", "")
-        ).takeIf { it.value.isNotBlank() }
-        ChallengeSpec.Maths.TYPE -> ChallengeSpec.Maths(
-            difficulty = MathDifficulty.from(o.optString("difficulty")),
-            count = o.optInt("count", 3).coerceIn(1, 20)
-        )
-        ChallengeSpec.Typing.TYPE -> ChallengeSpec.Typing(
-            difficulty = TypingDifficulty.from(o.optString("difficulty")),
-            count = o.optInt("count", 1).coerceIn(1, 10)
-        )
-        else -> null
     }
 
     fun eventToJson(e: WakeEvent): JSONObject = JSONObject()
@@ -3280,6 +3569,7 @@ object AlarmStore {
     private const val KEY_HISTORY = "history"
     private const val KEY_PASSAGES = "custom_passages"
     private const val KEY_USE_CUSTOM = "use_custom_passages"
+    private const val KEY_TARGETS = "targets"
     private const val SNOOZE_PREFIX = "snoozes_"
     private const val HISTORY_LIMIT = 400
 
@@ -3294,6 +3584,11 @@ object AlarmStore {
 
     private val _customPassages = MutableStateFlow<List<String>>(emptyList())
     val customPassages: StateFlow<List<String>> = _customPassages.asStateFlow()
+
+    private val _targets = MutableStateFlow<DayTargets?>(null)
+
+    /** What was last written down as the day's targets. */
+    val targets: StateFlow<DayTargets?> = _targets.asStateFlow()
 
     private val _changes = MutableStateFlow(0)
 
@@ -3318,6 +3613,7 @@ object AlarmStore {
         _alarms.value = readAlarms()
         _history.value = readHistory()
         _customPassages.value = readPassages()
+        _targets.value = DayTargets.from(prefs.getString(KEY_TARGETS, null))
         _place.value = Places.byName(prefs.getString(KEY_PLACE, null))
     }
 
@@ -3328,6 +3624,7 @@ object AlarmStore {
         _alarms.value = emptyList()
         _history.value = emptyList()
         _customPassages.value = emptyList()
+        _targets.value = null
         _place.value = Places.default
     }
 
@@ -3615,6 +3912,18 @@ object AlarmStore {
             if (isReady) prefs.edit().putBoolean(KEY_USE_CUSTOM, value).apply()
         }
 
+    // ----- what the missions leave behind -----
+
+    fun setTargets(targets: DayTargets) {
+        if (isReady) prefs.edit().putString(KEY_TARGETS, targets.toJson()).apply()
+        _targets.value = targets
+    }
+
+    /** Which questions were asked and which come back, as JSON. */
+    var quizMemory: String
+        get() = if (isReady) prefs.getString("quiz_memory", "").orEmpty() else ""
+        set(value) { if (isReady) prefs.edit().putString("quiz_memory", value).apply() }
+
     /** Remembers the last alarm shape you built, so the next one starts from it. */
     fun saveTemplate(alarm: Alarm) {
         if (!isReady) return
@@ -3635,10 +3944,288 @@ object AlarmStore {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/model/Missions.kt`
+
+```kotlin
+package com.amrit.jaago.model
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class MathDifficulty(val id: String, val title: String) {
+    EASY("easy", "Easy"),
+    MEDIUM("medium", "Medium"),
+    HARD("hard", "Hard");
+
+    companion object {
+        fun from(id: String?): MathDifficulty = values().firstOrNull { it.id == id } ?: MEDIUM
+    }
+}
+
+enum class TypingDifficulty(val id: String, val title: String) {
+    HARD("hard", "Hard"),
+    VERY_HARD("very_hard", "Very hard");
+
+    companion object {
+        fun from(id: String?): TypingDifficulty = values().firstOrNull { it.id == id } ?: HARD
+    }
+}
+
+/** How big the board of the memory mission is, and how many tiles light up on it at first. */
+enum class MemoryLevel(val id: String, val title: String, val side: Int, val tiles: Int) {
+    EASY("easy", "Easy", 3, 3),
+    MEDIUM("medium", "Medium", 4, 4),
+    HARD("hard", "Hard", 5, 6);
+
+    companion object {
+        fun from(id: String?): MemoryLevel = values().firstOrNull { it.id == id } ?: MEDIUM
+    }
+}
+
+/** What the quiz asks about. */
+enum class Subject(val id: String, val title: String) {
+    POLITY("polity", "Polity"),
+    HISTORY("history", "History"),
+    GEOGRAPHY("geography", "Geography"),
+    ECONOMY("economy", "Economy");
+
+    companion object {
+        fun from(id: String?): Subject? = values().firstOrNull { it.id == id }
+    }
+}
+
+/**
+ * Things at home that the camera recognises by itself. [classes] are their places in
+ * the list the network was trained on, and [sure] is how sure it has to be. Both come
+ * from trying it on two thousand pictures of such things (design/README.md).
+ */
+enum class Item(val id: String, val title: String, val ask: String, val sure: Float, vararg val classes: Int) {
+    CUP("cup", "Cup", "a cup", .42f, 46),
+    BOTTLE("bottle", "Water bottle", "a water bottle", .42f, 43),
+    SINK("sink", "Washbasin", "a washbasin", .32f, 80),
+    FRIDGE("fridge", "Fridge", "the fridge", .42f, 81),
+    CLOCK("clock", "Wall clock", "a wall clock", .38f, 84),
+    CHAIR("chair", "Chair", "a chair", .45f, 61),
+    BOOK("book", "Book", "a book", .32f, 83),
+    PLANT("plant", "Potted plant", "a potted plant", .30f, 63),
+    FRUIT("fruit", "Fruit", "an apple, orange or banana", .42f, 51, 52, 54),
+    BACKPACK("backpack", "Backpack", "a backpack", .34f, 26),
+    SOFA("sofa", "Sofa", "a sofa", .38f, 62),
+    TV("tv", "Television", "the television", .48f, 71),
+    LAPTOP("laptop", "Laptop", "a laptop", .48f, 72),
+    SCISSORS("scissors", "Scissors", "a pair of scissors", .36f, 86),
+    BICYCLE("bicycle", "Bicycle", "a bicycle", .42f, 1),
+    MOTORBIKE("motorbike", "Motorbike", "a motorbike or scooter", .42f, 3);
+
+    companion object {
+        fun from(id: String?): Item? = values().firstOrNull { it.id == id }
+
+        /** What nearly every home has outside the bedroom. */
+        val USUAL = setOf(CUP, BOTTLE, SINK, FRIDGE)
+    }
+}
+
+/** One hurdle between you and silence. They are run in order. */
+sealed class ChallengeSpec {
+
+    abstract val typeId: String
+
+    /** Reach the switch: the room has to become at least [lux] bright. */
+    data class Light(val lux: Int = 120) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "light"; val RANGE = 40..600 }
+    }
+
+    /** Scan a physical barcode or QR code that you parked in another room. */
+    data class Barcode(
+        val value: String,
+        val format: String,
+        val label: String
+    ) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "barcode" }
+    }
+
+    /** Stand where the evening's [picture] was taken and show the camera the same place. */
+    data class PhotoSpot(val picture: String, val label: String) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "spot" }
+    }
+
+    data class Maths(
+        val difficulty: MathDifficulty,
+        val count: Int
+    ) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "maths" }
+    }
+
+    data class Typing(
+        val difficulty: TypingDifficulty,
+        val count: Int
+    ) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "typing" }
+    }
+
+    /** [count] right answers to questions in the style of the Prelims. */
+    data class Quiz(val subjects: Set<Subject> = Subject.values().toSet(), val count: Int = 2) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "quiz"; val RANGE = 1..10 }
+    }
+
+    /** Tiles light up and go dark; tap them again from memory. */
+    data class Memory(val level: MemoryLevel = MemoryLevel.MEDIUM, val count: Int = 3) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "memory"; val RANGE = 1..6 }
+    }
+
+    /** Write down what has to be done today. */
+    data class Targets(val count: Int = 3) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "targets"; val RANGE = 1..3 }
+    }
+
+    data class Steps(val count: Int = 30) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "steps"; val RANGE = 20..200 }
+    }
+
+    data class Shake(val count: Int = 40) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "shake"; val RANGE = 20..200 }
+    }
+
+    data class Squats(val count: Int = 15) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "squats"; val RANGE = 5..50 }
+    }
+
+    /** The app names [count] of these [items]; the camera has to see them. */
+    data class FindIt(val items: Set<Item> = Item.USUAL, val count: Int = 1) : ChallengeSpec() {
+        override val typeId: String = TYPE
+        companion object { const val TYPE = "find"; val RANGE = 1..3 }
+    }
+
+    /** It cannot be done without the camera. */
+    val usesCamera: Boolean get() = this is Barcode || this is PhotoSpot || this is FindIt
+
+    /** It is counted by the sensor that feels the phone move. */
+    val usesMotion: Boolean get() = this is Steps || this is Shake || this is Squats
+
+    fun describe(): String = when (this) {
+        is Light -> "Switch on the light"
+        is Barcode -> if (label.isBlank()) "Scan the saved code" else "Scan: $label"
+        is PhotoSpot -> if (label.isBlank()) "Go to your photo spot" else "Photograph: $label"
+        is Maths -> "$count ${difficulty.title.lowercase()} maths question" + (if (count == 1) "" else "s")
+        is Typing -> "$count ${difficulty.title.lowercase()} passage" + (if (count == 1) "" else "s") + " to type"
+        is Quiz -> "$count UPSC question" + (if (count == 1) "" else "s")
+        is Memory -> "$count memory round" + (if (count == 1) "" else "s")
+        is Targets -> if (count == 1) "Write today’s target" else "Write $count targets for today"
+        is Steps -> "Walk $count steps"
+        is Shake -> "Shake the phone $count times"
+        is Squats -> "Do $count squats"
+        is FindIt -> if (count == 1) "Find something at home" else "Find $count things at home"
+    }
+}
+
+/** Missions as JSON. A kind this version does not know is left out. */
+internal object MissionJson {
+
+    fun write(c: ChallengeSpec): JSONObject {
+        val o = JSONObject()
+        o.put("type", c.typeId)
+        when (c) {
+            is ChallengeSpec.Light -> o.put("lux", c.lux)
+            is ChallengeSpec.Barcode -> {
+                o.put("value", c.value)
+                o.put("format", c.format)
+                o.put("label", c.label)
+            }
+            is ChallengeSpec.PhotoSpot -> {
+                o.put("picture", c.picture)
+                o.put("label", c.label)
+            }
+            is ChallengeSpec.Maths -> {
+                o.put("difficulty", c.difficulty.id)
+                o.put("count", c.count)
+            }
+            is ChallengeSpec.Typing -> {
+                o.put("difficulty", c.difficulty.id)
+                o.put("count", c.count)
+            }
+            is ChallengeSpec.Quiz -> {
+                o.put("subjects", JSONArray(c.subjects.sorted().map { it.id }))
+                o.put("count", c.count)
+            }
+            is ChallengeSpec.Memory -> {
+                o.put("level", c.level.id)
+                o.put("count", c.count)
+            }
+            is ChallengeSpec.Targets -> o.put("count", c.count)
+            is ChallengeSpec.Steps -> o.put("count", c.count)
+            is ChallengeSpec.Shake -> o.put("count", c.count)
+            is ChallengeSpec.Squats -> o.put("count", c.count)
+            is ChallengeSpec.FindIt -> {
+                o.put("items", JSONArray(c.items.sorted().map { it.id }))
+                o.put("count", c.count)
+            }
+        }
+        return o
+    }
+
+    fun read(o: JSONObject): ChallengeSpec? = when (o.optString("type")) {
+        ChallengeSpec.Light.TYPE -> ChallengeSpec.Light(o.optInt("lux", 120).coerceIn(ChallengeSpec.Light.RANGE))
+        ChallengeSpec.Barcode.TYPE -> ChallengeSpec.Barcode(
+            value = o.optString("value", ""),
+            format = o.optString("format", ""),
+            label = o.optString("label", "")
+        ).takeIf { it.value.isNotBlank() }
+        ChallengeSpec.PhotoSpot.TYPE -> ChallengeSpec.PhotoSpot(
+            picture = o.optString("picture", ""),
+            label = o.optString("label", "")
+        ).takeIf { it.picture.isNotBlank() }
+        ChallengeSpec.Maths.TYPE -> ChallengeSpec.Maths(
+            difficulty = MathDifficulty.from(o.optString("difficulty")),
+            count = o.optInt("count", 3).coerceIn(1, 20)
+        )
+        ChallengeSpec.Typing.TYPE -> ChallengeSpec.Typing(
+            difficulty = TypingDifficulty.from(o.optString("difficulty")),
+            count = o.optInt("count", 1).coerceIn(1, 10)
+        )
+        ChallengeSpec.Quiz.TYPE -> ChallengeSpec.Quiz(
+            subjects = ids(o, "subjects").mapNotNull { Subject.from(it) }.toSet().ifEmpty { Subject.values().toSet() },
+            count = o.optInt("count", 2).coerceIn(ChallengeSpec.Quiz.RANGE)
+        )
+        ChallengeSpec.Memory.TYPE -> ChallengeSpec.Memory(
+            level = MemoryLevel.from(o.optString("level")),
+            count = o.optInt("count", 3).coerceIn(ChallengeSpec.Memory.RANGE)
+        )
+        ChallengeSpec.Targets.TYPE -> ChallengeSpec.Targets(o.optInt("count", 3).coerceIn(ChallengeSpec.Targets.RANGE))
+        ChallengeSpec.Steps.TYPE -> ChallengeSpec.Steps(o.optInt("count", 30).coerceIn(ChallengeSpec.Steps.RANGE))
+        ChallengeSpec.Shake.TYPE -> ChallengeSpec.Shake(o.optInt("count", 40).coerceIn(ChallengeSpec.Shake.RANGE))
+        ChallengeSpec.Squats.TYPE -> ChallengeSpec.Squats(o.optInt("count", 15).coerceIn(ChallengeSpec.Squats.RANGE))
+        ChallengeSpec.FindIt.TYPE -> ids(o, "items").mapNotNull { Item.from(it) }.toSet().ifEmpty { Item.USUAL }.let {
+            ChallengeSpec.FindIt(it, o.optInt("count", 1).coerceIn(ChallengeSpec.FindIt.RANGE).coerceAtMost(it.size))
+        }
+        else -> null
+    }
+
+    private fun ids(o: JSONObject, name: String): List<String> {
+        val list = o.optJSONArray(name) ?: return emptyList()
+        return List(list.length()) { list.optString(it) }
+    }
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/model/Now.kt`
 
 ```kotlin
 package com.amrit.jaago.model
+
+import java.util.TimeZone
 
 /** The clock the whole app reads. Tests and pictures can stop it. */
 object Now {
@@ -3646,6 +4233,168 @@ object Now {
     var fixed: Long? = null
 
     fun millis(): Long = fixed ?: System.currentTimeMillis()
+
+    /** Today as a number that goes up by one at every midnight here. */
+    fun day(at: Long = millis()): Int = Math.floorDiv(at + TimeZone.getDefault().getOffset(at), 86_400_000L).toInt()
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/model/Targets.kt`
+
+```kotlin
+package com.amrit.jaago.model
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** One thing that has to be done today. */
+data class Target(val text: String, val done: Boolean = false)
+
+/** What somebody wrote down one morning, to switch the alarm off. */
+data class DayTargets(val at: Long, val list: List<Target>) {
+
+    /** They stay in sight until late in the evening, also for those who sit up after midnight. */
+    fun isFresh(now: Long): Boolean = list.isNotEmpty() && now >= at - 60_000L && now - at < 20 * 3_600_000L
+
+    val left: Int get() = list.count { !it.done }
+
+    fun turn(index: Int): DayTargets = copy(list = list.mapIndexed { i, t -> if (i == index) t.copy(done = !t.done) else t })
+
+    fun toJson(): String = JSONObject().put("at", at).put(
+        "list", JSONArray().also { arr -> list.forEach { arr.put(JSONObject().put("text", it.text).put("done", it.done)) } }
+    ).toString()
+
+    companion object {
+        fun from(raw: String?): DayTargets? = runCatching {
+            val o = JSONObject(raw.orEmpty())
+            val arr = o.getJSONArray("list")
+            DayTargets(o.getLong("at"), List(arr.length()) { i -> arr.getJSONObject(i).let { Target(it.getString("text"), it.optBoolean("done")) } })
+        }.getOrNull()
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/quiz/QuizBank.kt`
+
+```kotlin
+package com.amrit.jaago.quiz
+
+import android.content.Context
+import com.amrit.jaago.R
+import com.amrit.jaago.model.Subject
+
+/** One question with four answers, the right one first, and a line that says why. */
+class Question(val subject: Subject, val text: String, val answers: List<String>, val why: String) {
+    /** Stays the same from version to version, as long as the words do. */
+    val id: Int = text.hashCode()
+    val right: String get() = answers[0]
+}
+
+/** The questions that come with the app, in res/raw/questions.txt. */
+object QuizBank {
+
+    @Volatile
+    private var read: List<Question>? = null
+
+    fun all(context: Context): List<Question> = read
+        ?: context.resources.openRawResource(R.raw.questions).bufferedReader().useLines { parse(it) }.also { read = it }
+
+    /** "[polity]" opens a subject; then one line each: question | right | wrong | wrong | wrong | why. */
+    fun parse(lines: Sequence<String>): List<Question> {
+        val out = ArrayList<Question>()
+        var subject: Subject? = null
+        for (raw in lines) {
+            val line = raw.trim()
+            when {
+                line.isEmpty() || line.startsWith("#") -> Unit
+                line.startsWith("[") -> subject = Subject.from(line.trim('[', ']'))
+                else -> {
+                    val parts = line.split(" | ").map { it.trim() }
+                    val now = subject
+                    if (now != null && parts.size == 6) out += Question(now, parts[0], parts.subList(1, 5), parts[5])
+                }
+            }
+        }
+        return out
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/quiz/QuizLog.kt`
+
+```kotlin
+package com.amrit.jaago.quiz
+
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Subject
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.random.Random
+
+/** One question's past. Days are numbers, see Now.day(). */
+class Memo(
+    /** The day it was last asked. */
+    val asked: Int,
+    /** The day it comes back because it was answered wrong, or 0. */
+    val due: Int = 0,
+    /** How many days it was put off for: 1 after a wrong answer, 3 after the first right one. */
+    val gap: Int = 0
+)
+
+/**
+ * What the quiz remembers. A question that went wrong comes back the next morning,
+ * and once more three days after it went right. Then it rests with the others.
+ */
+class QuizLog(start: Map<Int, Memo> = emptyMap()) {
+
+    private val memos = HashMap(start)
+    val all: Map<Int, Memo> get() = memos
+
+    private fun isDue(id: Int, today: Int): Boolean = memos[id]?.let { it.due in 1..today } == true
+
+    /** Questions that wait to be asked again, today or later. */
+    val waiting: Int get() = memos.values.count { it.due > 0 }
+
+    /** What comes back first, then what was never asked, then what was asked longest ago. */
+    fun draw(bank: List<Question>, subjects: Set<Subject>, count: Int, today: Int, luck: Random, except: Set<Int> = emptySet()): List<Question> {
+        val pool = bank.filter { it.subject in subjects && it.id !in except }.shuffled(luck)
+        val (back, rest) = pool.partition { isDue(it.id, today) }
+        val (known, fresh) = rest.partition { it.id in memos }
+        return (back.sortedBy { memos.getValue(it.id).due } + fresh + known.sortedBy { memos.getValue(it.id).asked }).take(count)
+    }
+
+    fun answer(id: Int, right: Boolean, today: Int) {
+        val gap = memos[id]?.gap ?: 0
+        memos[id] = when {
+            !right -> Memo(today, today + 1, 1)
+            gap == 1 -> Memo(today, today + 3, 3)
+            else -> Memo(today)
+        }
+    }
+
+    fun save() {
+        val o = JSONObject()
+        memos.forEach { (id, m) -> o.put(id.toString(), JSONArray(listOf(m.asked, m.due, m.gap))) }
+        AlarmStore.quizMemory = o.toString()
+    }
+
+    companion object {
+        fun load(): QuizLog = QuizLog(read(AlarmStore.quizMemory))
+
+        fun read(raw: String): Map<Int, Memo> = runCatching {
+            val o = JSONObject(raw)
+            o.keys().asSequence().mapNotNull { key ->
+                val a = o.optJSONArray(key) ?: return@mapNotNull null
+                key.toIntOrNull()?.let { it to Memo(a.optInt(0), a.optInt(1), a.optInt(2)) }
+            }.toMap()
+        }.getOrDefault(emptyMap())
+    }
 }
 ```
 
@@ -3959,6 +4708,9 @@ import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.edit.EditPage
 import com.amrit.jaago.ui.edit.MissionsPage
 import com.amrit.jaago.ui.edit.ScanPage
+import com.amrit.jaago.ui.edit.Setup
+import com.amrit.jaago.ui.edit.SpotPage
+import com.amrit.jaago.ui.edit.TryPage
 import com.amrit.jaago.ui.home.HomePage
 import com.amrit.jaago.ui.home.homeStage
 import com.amrit.jaago.ui.kit.LocalNotices
@@ -3979,7 +4731,7 @@ import com.amrit.jaago.ui.settings.LicencesPage
 import com.amrit.jaago.ui.settings.PassagesPage
 import com.amrit.jaago.ui.settings.SettingsPage
 
-enum class Screen { SETUP, HOME, MORNINGS, EDIT, MISSIONS, SCAN, READY, SETTINGS, PASSAGES, LICENCES }
+enum class Screen { SETUP, HOME, MORNINGS, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
 
 /** Where the user is, and the alarm being worked on. */
 @Stable
@@ -3998,7 +4750,13 @@ class AppState(vararg start: Screen) {
     var isNew by mutableStateOf(false)
         private set
 
-    /** Which mission a scan replaces; null adds a new one. */
+    /** The mission whose sheet is open. It is still open after a rehearsal. */
+    var setup by mutableStateOf<Setup?>(null)
+
+    /** The mission that is being tried out. */
+    var trial: ChallengeSpec? = null
+
+    /** Which mission a scan or a new picture replaces; null adds a new one. */
     var scanSlot: Int? = null
 
     fun open(screen: Screen) {
@@ -4019,6 +4777,7 @@ class AppState(vararg start: Screen) {
         draft = alarm
         original = alarm
         this.isNew = isNew
+        setup = null
         open(Screen.EDIT)
     }
 
@@ -4082,6 +4841,8 @@ fun App(app: AppState) {
                         Screen.EDIT -> EditPage(app, scene, active)
                         Screen.MISSIONS -> MissionsPage(app)
                         Screen.SCAN -> ScanPage(app)
+                        Screen.SPOT -> SpotPage(app)
+                        Screen.TRY -> TryPage(app, scene, active)
                         Screen.READY -> ReadyPage(app, scene, active)
                         Screen.SETTINGS -> SettingsPage(app, scene, active)
                         Screen.PASSAGES -> PassagesPage(app)
@@ -4096,7 +4857,7 @@ fun App(app: AppState) {
 }
 
 /** Pages whose top is open sky, where the status bar has to follow the light. */
-private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS)
+private val SKY_PAGES = setOf(Screen.HOME, Screen.EDIT, Screen.MORNINGS, Screen.TRY)
 
 private fun firstStage(screen: Screen, is24: Boolean): Stage {
     val now = Now.millis()
@@ -5311,7 +6072,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -5323,15 +6083,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -5345,59 +6102,50 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.amrit.jaago.R
-import com.amrit.jaago.challenge.MathChallenge
-import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.body.rememberSenses
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.TypingDifficulty
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
-import com.amrit.jaago.ui.kit.BigButton
 import com.amrit.jaago.ui.kit.Buzz
-import com.amrit.jaago.ui.kit.Choices
 import com.amrit.jaago.ui.kit.Dot
-import com.amrit.jaago.ui.kit.Field
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.IconButton
 import com.amrit.jaago.ui.kit.LocalNotices
 import com.amrit.jaago.ui.kit.LocalPage
-import com.amrit.jaago.ui.kit.OptionRow
 import com.amrit.jaago.ui.kit.Pill
 import com.amrit.jaago.ui.kit.Say
-import com.amrit.jaago.ui.kit.Sheet
-import com.amrit.jaago.ui.kit.Stepper
 import com.amrit.jaago.ui.kit.Sym
-import com.amrit.jaago.ui.kit.Tint
 import com.amrit.jaago.ui.kit.TopFade
 import com.amrit.jaago.ui.kit.Type
 import com.amrit.jaago.ui.kit.tap
-import com.amrit.jaago.ui.ring.pretty
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** The mission being set up. [slot] is where it stands in the list, or null for a new one. */
-class Setup(val spec: ChallengeSpec, val slot: Int?)
-
 /** Choose what has to be done before it goes quiet, and in which order. */
 @Composable
-fun MissionsPage(app: AppState, openWith: Setup? = null) {
+fun MissionsPage(app: AppState) {
     val alarm = app.draft ?: return
     val page = LocalPage.current
     val notices = LocalNotices.current
+    val senses = rememberSenses()
+    val scope = rememberCoroutineScope()
     val missions = alarm.challenges
-    var setup by remember { mutableStateOf(openWith) }
     val scroll = rememberScrollState()
+    var orderTop by remember { mutableIntStateOf(0) }
 
     fun change(list: List<ChallengeSpec>) { app.draft = (app.draft ?: alarm).copy(challenges = list) }
 
@@ -5406,10 +6154,13 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
             notices.show("Five is the most. Take one away first.", R.drawable.ic_info)
             return
         }
-        when (kind) {
-            Kind.MATHS -> setup = Setup(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3), null)
-            Kind.TYPE -> setup = Setup(ChallengeSpec.Typing(TypingDifficulty.HARD, 1), null)
-            Kind.BARCODE -> { app.scanSlot = null; app.open(Screen.SCAN) }
+        when {
+            kind == Kind.LIGHT && !senses.hasLight -> notices.show("This phone has no light sensor.", R.drawable.ic_info)
+            fresh(kind)?.usesMotion == true && !senses.hasMotion -> notices.show("This phone does not feel how it moves.", R.drawable.ic_info)
+            // These two begin with the camera.
+            kind == Kind.BARCODE -> { app.scanSlot = null; app.open(Screen.SCAN) }
+            kind == Kind.SPOT -> { app.scanSlot = null; app.open(Screen.SPOT) }
+            else -> app.setup = fresh(kind)?.let { Setup(it, null) }
         }
     }
 
@@ -5417,16 +6168,23 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Text("How will you wake?", Modifier.padding(start = 24.dp, top = 92.dp + page.top), style = Type.Title, color = Hue.Snow)
             Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Kind.values().forEach { kind ->
-                    val places = missions.indices.filter { kindOf(missions[it]) == kind }.map { it + 1 }
-                    MissionTile(kind, places, Modifier.weight(1f)) { add(kind) }
+            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Kind.values().toList().chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { kind ->
+                            val places = missions.indices.filter { Kind.of(missions[it]) == kind }
+                            MissionTile(kind, places.map { it + 1 }, Modifier.weight(1f)) {
+                                val first = places.firstOrNull()
+                                if (first == null) add(kind) else app.setup = Setup(missions[first], first)
+                            }
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(34.dp))
             Text(
                 if (missions.isEmpty()) "Nothing to solve yet" else "In this order",
-                Modifier.padding(horizontal = 24.dp), style = Type.Section, color = Hue.Snow
+                Modifier.padding(horizontal = 24.dp).onPlaced { orderTop = it.positionInParent().y.toInt() }, style = Type.Section, color = Hue.Snow
             )
             if (missions.isEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -5436,10 +6194,7 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Order(missions, onOrder = { change(it) }) { i ->
-                val spec = missions[i]
-                setup = Setup(spec, i)
-            }
+            Order(missions, onOrder = { change(it) }) { i -> app.setup = Setup(missions[i], i) }
             Spacer(Modifier.height(150.dp + page.bottom))
         }
 
@@ -5447,16 +6202,26 @@ fun MissionsPage(app: AppState, openWith: Setup? = null) {
         Box(Modifier.padding(start = 14.dp, top = 40.dp + page.top)) {
             IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
         }
-        Tray(missions, Modifier.align(Alignment.BottomCenter)) { app.back() }
+        val ceiling = with(LocalDensity.current) { (96.dp + page.top).roundToPx() }
+        Tray(missions, Modifier.align(Alignment.BottomCenter), onList = { scope.launch { scroll.animateScrollTo(orderTop - ceiling) } }) { app.back() }
 
-        SetupSheet(setup, app, alarm, onChange = { app.draft = it }, onClose = { setup = null })
+        SetupSheet(app, alarm) { add(it) }
     }
 }
 
-private fun kindOf(c: ChallengeSpec): Kind = when (c) {
-    is ChallengeSpec.Maths -> Kind.MATHS
-    is ChallengeSpec.Typing -> Kind.TYPE
-    is ChallengeSpec.Barcode -> Kind.BARCODE
+/** A mission as it is offered first. The two that begin with the camera have none. */
+private fun fresh(kind: Kind): ChallengeSpec? = when (kind) {
+    Kind.LIGHT -> ChallengeSpec.Light(80)
+    Kind.BARCODE, Kind.SPOT -> null
+    Kind.MATHS -> ChallengeSpec.Maths(MathDifficulty.MEDIUM, 3)
+    Kind.TYPE -> ChallengeSpec.Typing(TypingDifficulty.HARD, 1)
+    Kind.QUIZ -> ChallengeSpec.Quiz()
+    Kind.MEMORY -> ChallengeSpec.Memory()
+    Kind.TARGETS -> ChallengeSpec.Targets()
+    Kind.STEPS -> ChallengeSpec.Steps()
+    Kind.SHAKE -> ChallengeSpec.Shake()
+    Kind.SQUATS -> ChallengeSpec.Squats()
+    Kind.FIND -> ChallengeSpec.FindIt()
 }
 
 /** The missions on their road to the sun. Drag one by its handle to move it. */
@@ -5493,7 +6258,7 @@ private fun Order(missions: List<ChallengeSpec>, onOrder: (List<ChallengeSpec>) 
             missions.forEachIndexed { i, spec ->
                 val lifted = held == i
                 val shift by animateFloatAsState(
-                    if (held < 0 || lifted) 0f else with(androidx.compose.ui.platform.LocalDensity.current) {
+                    if (held < 0 || lifted) 0f else with(LocalDensity.current) {
                         val h = rowHeight.toPx()
                         val t = target(h)
                         if (i in (held + 1)..t) -h else if (i in t until held) h else 0f
@@ -5582,14 +6347,14 @@ private fun Handle(modifier: Modifier) {
 }
 
 @Composable
-private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onDone: () -> Unit) {
+private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onList: () -> Unit, onDone: () -> Unit) {
     val page = LocalPage.current
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)).background(Hue.Sheet)
             .padding(start = 24.dp, end = 20.dp, top = 18.dp, bottom = page.bottom + 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).tap("Show the order", dip = .985f, onClick = onList)) {
             Text(Say.effort(missions), style = Type.of(16.5, 620, 1.25), color = Hue.Snow, maxLines = 1)
             Spacer(Modifier.height(7.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -5604,97 +6369,6 @@ private fun Tray(missions: List<ChallengeSpec>, modifier: Modifier, onDone: () -
         }
         Spacer(Modifier.width(12.dp))
         Pill("Done", height = 52.dp, onClick = onDone)
-    }
-}
-
-// ------------------------------------------------------------- setting one up
-
-@Composable
-private fun BoxScope.SetupSheet(setup: Setup?, app: AppState, alarm: Alarm, onChange: (Alarm) -> Unit, onClose: () -> Unit) {
-    Sheet(
-        setup,
-        title = { Say.name(it.spec) },
-        sub = {
-            when (it.spec) {
-                is ChallengeSpec.Maths -> "A wrong answer costs three seconds and brings a new question."
-                is ChallengeSpec.Typing -> "Letter by letter. Pasting does not work."
-                is ChallengeSpec.Barcode -> "You get up, find it and scan it again."
-            }
-        },
-        onClose = onClose
-    ) { s ->
-        var spec by remember(s) { mutableStateOf(s.spec) }
-        fun keep() {
-            val list = alarm.challenges.toMutableList()
-            if (s.slot != null && s.slot in list.indices) list[s.slot] = spec
-            else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
-            onChange((app.draft ?: alarm).copy(challenges = list))
-            onClose()
-        }
-        when (val now = spec) {
-            is ChallengeSpec.Maths -> {
-                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
-                Spacer(Modifier.height(12.dp))
-                Example(remember(now.difficulty) { pretty(MathChallenge.generate(now.difficulty).prompt) })
-                Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..10, "${now.count} question" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
-            }
-            is ChallengeSpec.Typing -> {
-                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
-                Spacer(Modifier.height(12.dp))
-                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty).take(84).substringBeforeLast(' ') + " …" })
-                Spacer(Modifier.height(12.dp))
-                Stepper(now.count, 1..5, "${now.count} paragraph" + if (now.count == 1) "" else "s") { spec = now.copy(count = it) }
-                Spacer(Modifier.height(6.dp))
-                val draft = app.draft ?: alarm
-                SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
-                    onChange(draft.copy(strictTyping = it))
-                }
-                // What was chosen here is kept, so nothing is lost on the way back.
-                OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
-                    keep()
-                    app.open(Screen.PASSAGES)
-                })
-            }
-            is ChallengeSpec.Barcode -> {
-                Text("What is it, and where?", style = Type.Row, color = Hue.Snow)
-                Spacer(Modifier.height(9.dp))
-                Field(
-                    now.label, "Toothpaste, bathroom shelf",
-                    keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    actions = KeyboardActions(onDone = { keep() })
-                ) { spec = now.copy(label = it.take(40)) }
-                Spacer(Modifier.height(8.dp))
-                OptionRow(R.drawable.ic_barcode_scanner, "Scan another code", "Now: ${now.format} ${mask(now.value)}", onClick = {
-                    app.scanSlot = s.slot
-                    onClose()
-                    app.open(Screen.SCAN)
-                })
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        BigButton(if (s.slot == null) "Add it" else "Done") { keep() }
-        if (s.slot != null) {
-            Spacer(Modifier.height(10.dp))
-            BigButton("Take it away", tint = Tint.ROSE) {
-                onChange(alarm.copy(challenges = alarm.challenges.filterIndexed { i, _ -> i != s.slot }))
-                onClose()
-            }
-        }
-    }
-}
-
-/** What it can look like at five in the morning. */
-@Composable
-private fun Example(text: String) {
-    Column(Modifier.fillMaxWidth().background(Hue.Low, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 14.dp)) {
-        Text("For example", style = Type.Label, color = Hue.Snow50)
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text,
-            style = if (text.length < 22) Type.of(24.0, 640, 1.2) else Type.of(16.0, 540, 1.35),
-            color = Hue.Snow, maxLines = 3, overflow = TextOverflow.Ellipsis
-        )
     }
 }
 ```
@@ -5835,6 +6509,549 @@ internal fun mask(value: String): String {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/ui/edit/SetupSheet.kt`
+
+```kotlin
+package com.amrit.jaago.ui.edit
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.body.rememberSenses
+import com.amrit.jaago.challenge.MathChallenge
+import com.amrit.jaago.challenge.TypingChallenge
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Item
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.MemoryLevel
+import com.amrit.jaago.model.Subject
+import com.amrit.jaago.model.TypingDifficulty
+import com.amrit.jaago.quiz.QuizBank
+import com.amrit.jaago.quiz.QuizLog
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Choices
+import com.amrit.jaago.ui.kit.Field
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.OptionRow
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.Stepper
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tick
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.ring.LocalLuck
+import com.amrit.jaago.ui.ring.pretty
+import com.amrit.jaago.ui.scan.Spots
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
+
+/** The mission being set up. [slot] is where it stands in the list, or null for a new one. */
+class Setup(val spec: ChallengeSpec, val slot: Int?)
+
+/**
+ * How bright the room has to become when the lamp gives [lamp] lux: well below that,
+ * because in the morning the phone is held another way.
+ */
+internal fun luxGoal(lamp: Float): Int = ((lamp * .6f / 10).roundToInt() * 10).coerceIn(ChallengeSpec.Light.RANGE.first, 120)
+
+@Composable
+internal fun BoxScope.SetupSheet(app: AppState, alarm: Alarm, onAnother: (Kind) -> Unit) {
+    Sheet(
+        app.setup,
+        title = { Say.name(it.spec) },
+        sub = {
+            when (it.spec) {
+                is ChallengeSpec.Light -> "The phone feels the room get brighter. You have to leave the bed to do it."
+                is ChallengeSpec.Barcode -> "You get up, find it and scan it again."
+                is ChallengeSpec.PhotoSpot -> "You go there and show the camera the same view."
+                is ChallengeSpec.Maths -> "A wrong answer costs three seconds and brings a new question."
+                is ChallengeSpec.Typing -> "Letter by letter. Pasting does not work."
+                is ChallengeSpec.Quiz -> "Questions for the Prelims. Wrong ones return another morning."
+                is ChallengeSpec.Memory -> "Some tiles light up. Tap the same ones when they are dark again."
+                is ChallengeSpec.Targets -> "Write down what you will finish. You see it again all day."
+                is ChallengeSpec.Steps -> "Take the phone with you and walk. It feels every step."
+                is ChallengeSpec.Shake -> "Hard, there and back. The sun fills with every shake."
+                is ChallengeSpec.Squats -> "Hold the phone in front of you with both hands. It counts each one."
+                is ChallengeSpec.FindIt -> "It names a thing. You find it and point the camera at it."
+            }
+        },
+        onClose = { app.setup = null }
+    ) { s ->
+        var spec by remember(s) { mutableStateOf(s.spec) }
+        fun keep() {
+            val now = app.draft ?: alarm
+            val list = now.challenges.toMutableList()
+            if (s.slot != null && s.slot in list.indices) list[s.slot] = spec
+            else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
+            app.draft = now.copy(challenges = list)
+            app.setup = null
+        }
+        when (val now = spec) {
+            is ChallengeSpec.Light -> LightSetup(now, isNew = s.slot == null) { spec = it }
+            is ChallengeSpec.Barcode -> {
+                Label(now.label, "Toothpaste, bathroom shelf", onDone = { keep() }) { spec = now.copy(label = it) }
+                Spacer(Modifier.height(8.dp))
+                OptionRow(R.drawable.ic_barcode_scanner, "Scan another code", "Now: ${now.format} ${mask(now.value)}", onClick = {
+                    app.setup = null
+                    app.scanSlot = s.slot
+                    app.open(Screen.SCAN)
+                })
+            }
+            is ChallengeSpec.PhotoSpot -> {
+                val picture = rememberSpot(now.picture)
+                if (picture != null) {
+                    Image(
+                        picture, "Your picture", Modifier.fillMaxWidth().height(172.dp).clip(RoundedCornerShape(24.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                    Spacer(Modifier.height(16.dp))
+                }
+                Label(now.label, "Washbasin, bathroom", onDone = { keep() }) { spec = now.copy(label = it) }
+                Spacer(Modifier.height(8.dp))
+                OptionRow(
+                    R.drawable.ic_photo_camera, "Take another picture",
+                    if (picture == null) "The old one is gone" else null,
+                    onClick = {
+                        app.setup = null
+                        app.scanSlot = s.slot
+                        app.open(Screen.SPOT)
+                    }
+                )
+            }
+            is ChallengeSpec.Maths -> {
+                Choices(MathDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Spacer(Modifier.height(12.dp))
+                Example(remember(now.difficulty) { pretty(MathChallenge.generate(now.difficulty).prompt) })
+                Spacer(Modifier.height(12.dp))
+                Stepper(now.count, 1..10, "${now.count} ${Say.many(now.count, "question")}") { spec = now.copy(count = it) }
+            }
+            is ChallengeSpec.Typing -> {
+                Choices(TypingDifficulty.values().map { it to it.title }, now.difficulty, height = 50.dp) { spec = now.copy(difficulty = it) }
+                Spacer(Modifier.height(12.dp))
+                Example(remember(now.difficulty) { TypingChallenge.pick(now.difficulty).take(84).substringBeforeLast(' ') + " …" })
+                Spacer(Modifier.height(12.dp))
+                Stepper(now.count, 1..5, "${now.count} ${Say.many(now.count, "paragraph")}") { spec = now.copy(count = it) }
+                Spacer(Modifier.height(6.dp))
+                val draft = app.draft ?: alarm
+                SwitchRow(R.drawable.ic_keyboard_fill, "Capital letters must match", null, draft.strictTyping) {
+                    app.draft = draft.copy(strictTyping = it)
+                }
+                // What was chosen here is kept, so nothing is lost on the way back.
+                OptionRow(R.drawable.ic_menu_book, "My own paragraphs", "Type your notes instead", onClick = {
+                    keep()
+                    app.open(Screen.PASSAGES)
+                })
+            }
+            is ChallengeSpec.Quiz -> QuizSetup(now) { spec = it }
+            is ChallengeSpec.Memory -> MemorySetup(now) { spec = it }
+            is ChallengeSpec.Targets ->
+                Stepper(now.count, ChallengeSpec.Targets.RANGE, "${now.count} ${Say.many(now.count, "target")}") { spec = now.copy(count = it) }
+            is ChallengeSpec.Steps -> {
+                Stepper(now.count, ChallengeSpec.Steps.RANGE, "${now.count} steps", step = 10) { spec = now.copy(count = it) }
+                Hint("About ${(now.count * .65f / 5).roundToInt() * 5} metres, there and back.")
+            }
+            is ChallengeSpec.Shake -> {
+                Stepper(now.count, ChallengeSpec.Shake.RANGE, "${now.count} shakes", step = 10) { spec = now.copy(count = it) }
+                Hint("About ${(now.count / 3f / 5).roundToInt().coerceAtLeast(1) * 5} seconds if you do not stop.")
+            }
+            is ChallengeSpec.Squats -> {
+                Stepper(now.count, ChallengeSpec.Squats.RANGE, "${now.count} squats", step = 5) { spec = now.copy(count = it) }
+                Hint("If your knees hurt, take steps instead.")
+            }
+            is ChallengeSpec.FindIt -> FindSetup(now) { spec = it }
+        }
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BigButton("Try it", Modifier.weight(1f), R.drawable.ic_play_arrow_fill, Tint.QUIET) {
+                // The sheet is still open, and as it was left, on the way back.
+                app.setup = Setup(spec, s.slot)
+                app.trial = spec
+                app.open(Screen.TRY)
+            }
+            BigButton(if (s.slot == null) "Add it" else "Done", Modifier.weight(1.25f)) { keep() }
+        }
+        if (s.slot != null) {
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton("Take it away", Modifier.weight(1f), tint = Tint.ROSE, height = 50.dp) {
+                    val draft = app.draft ?: alarm
+                    app.draft = draft.copy(challenges = draft.challenges.filterIndexed { i, _ -> i != s.slot })
+                    app.setup = null
+                }
+                if (alarm.challenges.size < Alarm.MAX_MISSIONS) BigButton("Add another", Modifier.weight(1f), tint = Tint.SOFT, height = 50.dp) {
+                    keep()
+                    onAnother(Kind.of(s.spec))
+                }
+            }
+        }
+    }
+}
+
+/** A picture of a place, read once. */
+@Composable
+internal fun rememberSpot(name: String): ImageBitmap? {
+    val context = LocalContext.current
+    val picture by produceState<ImageBitmap?>(null, name) {
+        value = withContext(Dispatchers.IO) { Spots.load(context, name)?.asImageBitmap() }
+    }
+    return picture
+}
+
+/** "Toothpaste, bathroom shelf": what it is, a comma, and where. */
+@Composable
+internal fun Label(text: String, hint: String, onDone: () -> Unit, onChange: (String) -> Unit) {
+    Text("What is it, and where?", style = Type.Row, color = Hue.Snow)
+    Spacer(Modifier.height(9.dp))
+    Field(
+        text, hint,
+        keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        actions = KeyboardActions(onDone = { onDone() })
+    ) { onChange(it.take(40)) }
+}
+
+@Composable
+private fun Hint(text: String, color: Color = Hue.Snow50) {
+    Text(text, Modifier.padding(start = 4.dp, end = 4.dp, top = 11.dp), style = Type.Small, color = color)
+}
+
+/** What it can look like at five in the morning. */
+@Composable
+private fun Example(text: String) {
+    Column(Modifier.fillMaxWidth().background(Hue.Low, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 14.dp)) {
+        Text("For example", style = Type.Label, color = Hue.Snow50)
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text,
+            style = if (text.length < 22) Type.of(24.0, 640, 1.2) else Type.of(16.0, 540, 1.35),
+            color = Hue.Snow, maxLines = 3, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun LightSetup(spec: ChallengeSpec.Light, isNew: Boolean, onChange: (ChallengeSpec.Light) -> Unit) {
+    val senses = rememberSenses()
+    val lux by produceState<Float?>(null, senses) { senses.light().collect { value = it } }
+    val now = lux ?: 0f
+    // The goal follows the lamp until somebody sets it by hand.
+    var follows by remember { mutableStateOf(isNew) }
+    val lit = now >= 40f
+    LaunchedEffect(now) { if (follows && lit) luxGoal(now).let { if (it != spec.lux) onChange(ChallengeSpec.Light(it)) } }
+
+    val lamp by animateColorAsState(if (now >= spec.lux) Hue.Sun else Hue.Snow30, label = "lamp")
+    Row(
+        Modifier.fillMaxWidth().background(Hue.Low, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Your room now", style = Type.Label, color = Hue.Snow50)
+            Spacer(Modifier.height(3.dp))
+            Text(if (lux == null) "…" else "${now.roundToInt()} lux", style = Type.of(26.0, 650, 1.2, -.02), color = Hue.Snow)
+        }
+        Sym(R.drawable.ic_lightbulb_fill, 40.dp, lamp)
+    }
+    Spacer(Modifier.height(12.dp))
+    Stepper(spec.lux, ChallengeSpec.Light.RANGE, "At least ${spec.lux} lux", step = if (spec.lux < 200) 10 else 50) {
+        follows = false
+        onChange(ChallengeSpec.Light(it))
+    }
+    when {
+        !lit -> Hint("Switch your room light on now, and Arise sets this for you.")
+        now >= spec.lux -> Hint("This light is enough. If the room is bright already, you do squats instead.", Hue.Leaf)
+        else -> Hint("This light would not be enough. Choose less.", Hue.Rose)
+    }
+}
+
+private fun picture(s: Subject): Int = when (s) {
+    Subject.POLITY -> R.drawable.ic_account_balance_fill
+    Subject.HISTORY -> R.drawable.ic_history_edu_fill
+    Subject.GEOGRAPHY -> R.drawable.ic_public_fill
+    Subject.ECONOMY -> R.drawable.ic_payments_fill
+}
+
+@Composable
+private fun QuizSetup(spec: ChallengeSpec.Quiz, onChange: (ChallengeSpec.Quiz) -> Unit) {
+    val context = LocalContext.current
+    val luck = LocalLuck.current
+    val waiting = remember { QuizLog.load().waiting }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Subject.values().toList().chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { subject ->
+                    Tick(subject.title, subject in spec.subjects, Modifier.weight(1f), picture(subject), 50.dp) { on ->
+                        // One subject has to stay.
+                        val now = if (on) spec.subjects + subject else spec.subjects - subject
+                        if (now.isNotEmpty()) onChange(spec.copy(subjects = now))
+                    }
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Example(remember(spec.subjects) { QuizBank.all(context).filter { it.subject in spec.subjects }.random(luck).text })
+    Spacer(Modifier.height(12.dp))
+    Stepper(spec.count, ChallengeSpec.Quiz.RANGE, "${spec.count} right ${Say.many(spec.count, "answer")}") { onChange(spec.copy(count = it)) }
+    if (waiting > 0) Hint(if (waiting == 1) "One question waits for its second try." else "$waiting questions wait for their second try.", Hue.Sun)
+}
+
+@Composable
+private fun MemorySetup(spec: ChallengeSpec.Memory, onChange: (ChallengeSpec.Memory) -> Unit) {
+    Choices(MemoryLevel.values().map { it to it.title }, spec.level, height = 50.dp) { onChange(spec.copy(level = it)) }
+    Spacer(Modifier.height(12.dp))
+    val side = spec.level.side
+    val luck = LocalLuck.current
+    val lit = remember(spec.level) { (0 until side * side).shuffled(luck).take(spec.level.tiles).toSet() }
+    Row(
+        Modifier.fillMaxWidth().background(Hue.Low, RoundedCornerShape(22.dp)).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Canvas(Modifier.size(92.dp)) {
+            val gap = size.width / (side * 7f - 1)
+            val tile = gap * 6
+            for (i in 0 until side * side) drawRoundRect(
+                if (i in lit) Hue.Sun else Color(0xFF24424F),
+                Offset(i % side * (tile + gap), i / side * (tile + gap)), Size(tile, tile), CornerRadius(tile * .28f)
+            )
+        }
+        Spacer(Modifier.width(18.dp))
+        Column {
+            Text("${spec.level.tiles} tiles at first", style = Type.of(18.0, 640, 1.25), color = Hue.Snow)
+            Spacer(Modifier.height(3.dp))
+            Text("One more in each of\nthe next two rounds", style = Type.Small, color = Hue.Snow70)
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Stepper(spec.count, ChallengeSpec.Memory.RANGE, "${spec.count} ${Say.many(spec.count, "round")}") { onChange(spec.copy(count = it)) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FindSetup(spec: ChallengeSpec.FindIt, onChange: (ChallengeSpec.FindIt) -> Unit) {
+    Text("What do you have outside your bedroom?", style = Type.Row, color = Hue.Snow)
+    Spacer(Modifier.height(11.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Item.values().forEach { item ->
+            Tick(item.title, item in spec.items, height = 42.dp) { on ->
+                val now = if (on) spec.items + item else spec.items - item
+                if (now.isNotEmpty()) onChange(spec.copy(items = now, count = spec.count.coerceAtMost(now.size)))
+            }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    val most = minOf(ChallengeSpec.FindIt.RANGE.last, spec.items.size)
+    Stepper(spec.count, 1..most, "Find ${spec.count} of ${spec.items.size}") { onChange(spec.copy(count = it)) }
+    Hint("The more you tick, the less you know in advance.")
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/edit/SpotPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.edit
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.amrit.jaago.R
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalNotices
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Sheet
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scan.Aim
+import com.amrit.jaago.ui.scan.ScanMood
+import com.amrit.jaago.ui.scan.Spots
+import com.amrit.jaago.ui.scan.SquareEye
+import com.amrit.jaago.ui.scan.SquareLens
+import com.amrit.jaago.vision.Fault
+import com.amrit.jaago.vision.faultOf
+import java.util.concurrent.atomic.AtomicBoolean
+
+/** Takes the picture of the place to go to in the morning. It stays on this phone. */
+@Composable
+fun SpotPage(app: AppState, taken: Bitmap? = null) {
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val view = LocalView.current
+    val focus = LocalFocusManager.current
+    val notices = LocalNotices.current
+    var picture by remember { mutableStateOf(taken) }
+    var place by remember {
+        mutableStateOf((app.scanSlot?.let { app.draft?.challenges?.getOrNull(it) } as? ChallengeSpec.PhotoSpot)?.label.orEmpty())
+    }
+    // Pressed, and waiting for the camera's next picture
+    val pressed = remember { AtomicBoolean(false) }
+
+    fun use(square: Bitmap) {
+        val alarm = app.draft ?: return app.back()
+        val name = Spots.keep(context, square, alarm) ?: return notices.show("The picture could not be saved.", R.drawable.ic_info)
+        val spec = ChallengeSpec.PhotoSpot(name, place.trim())
+        val list = alarm.challenges.toMutableList()
+        val slot = app.scanSlot
+        if (slot != null && slot in list.indices) list[slot] = spec
+        else if (list.size < Alarm.MAX_MISSIONS) list.add(spec)
+        app.draft = alarm.copy(challenges = list)
+        app.scanSlot = null
+        app.back()
+    }
+
+    Box(Modifier.fillMaxSize().background(Hue.Ground)) {
+        SquareLens(
+            title = "Take its picture",
+            sub = "A place far from your bed.\nIn the morning you have to stand there again.",
+            mood = if (picture == null) ScanMood.LOOKING else ScanMood.FOUND,
+            aim = Aim.Mark(null),
+            why = "to take the picture",
+            eye = { c ->
+                val main = ContextCompat.getMainExecutor(c)
+                SquareEye { square ->
+                    if (!pressed.getAndSet(false)) return@SquareEye
+                    val fault = faultOf(square)
+                    main.execute {
+                        when (fault) {
+                            Fault.DARK -> { Buzz.no(view); notices.show("Too dark to know it again. Switch a light on.", R.drawable.ic_info) }
+                            Fault.PLAIN -> { Buzz.no(view); notices.show("Too plain to know it again. Take in more.", R.drawable.ic_info) }
+                            null -> { Buzz.yes(view); picture = square }
+                        }
+                    }
+                }
+            },
+            onFailure = {},
+            under = 84.dp,
+            // As much room on the left as the lamp takes on the right.
+            beside = { Box(Modifier.fillMaxWidth().padding(start = 72.dp), contentAlignment = Alignment.Center) { Shutter { pressed.set(true) } } }
+        ) {
+            Text(
+                "Washbasin, stove, balcony door: things that stay.",
+                style = Type.of(15.0, 520, 1.3, align = TextAlign.Center), color = Hue.Snow70
+            )
+        }
+        Box(Modifier.padding(start = 14.dp, top = 44.dp + page.top)) {
+            IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.scanSlot = null; app.back() }
+        }
+
+        Sheet(picture, onClose = { picture = null }) { square ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    remember(square) { square.asImageBitmap() }, "Your picture",
+                    Modifier.size(112.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop
+                )
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text("Got it", style = Type.Header, color = Hue.Snow)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Take it with the light you will have in the morning.", style = Type.Note, color = Hue.Snow70)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Label(place, "Washbasin, bathroom", onDone = { focus.clearFocus() }) { place = it }
+            Spacer(Modifier.height(20.dp))
+            BigButton("Use this picture") { use(square) }
+            Spacer(Modifier.height(10.dp))
+            BigButton("Take another picture", tint = Tint.SOFT) { picture = null }
+        }
+    }
+}
+
+@Composable
+private fun Shutter(onPress: () -> Unit) {
+    Box(
+        Modifier.size(76.dp).semantics { contentDescription = "Take the picture" }.tap("Take the picture", dip = .9f, onClick = onPress)
+            .border(4.dp, Hue.Snow, CircleShape).padding(8.dp).background(Hue.Snow, CircleShape)
+    )
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/ui/edit/Tiles.kt`
 
 ```kotlin
@@ -5862,9 +7079,17 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -5873,12 +7098,44 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.Type
 import com.amrit.jaago.ui.kit.tap
 import com.amrit.jaago.ui.scene.Numerals
 
-enum class Kind(val label: String) { MATHS("Maths"), TYPE("Type it out"), BARCODE("Barcode") }
+/** The kinds of missions, in the order they stand on the page. */
+enum class Kind(val label: String, val card: Color) {
+    LIGHT("Light on", Color(0xFFF2A33A)),
+    BARCODE("Barcode", Color(0xFFF4ECDD)),
+    SPOT("Photo spot", Color(0xFF2C6E7F)),
+    MATHS("Maths", Color(0xFF253A73)),
+    TYPE("Type it out", Color(0xFFF9F3E6)),
+    QUIZ("Quiz", Color(0xFF5E8F6B)),
+    MEMORY("Memory", Color(0xFF152B4C)),
+    TARGETS("Targets", Color(0xFFE98567)),
+    STEPS("Steps", Color(0xFF8CB49A)),
+    SHAKE("Shake", Color(0xFF6C5A9B)),
+    SQUATS("Squats", Color(0xFFE3B987)),
+    FIND("Find it", Color(0xFFD9D3F0));
+
+    companion object {
+        fun of(c: ChallengeSpec): Kind = when (c) {
+            is ChallengeSpec.Light -> LIGHT
+            is ChallengeSpec.Barcode -> BARCODE
+            is ChallengeSpec.PhotoSpot -> SPOT
+            is ChallengeSpec.Maths -> MATHS
+            is ChallengeSpec.Typing -> TYPE
+            is ChallengeSpec.Quiz -> QUIZ
+            is ChallengeSpec.Memory -> MEMORY
+            is ChallengeSpec.Targets -> TARGETS
+            is ChallengeSpec.Steps -> STEPS
+            is ChallengeSpec.Shake -> SHAKE
+            is ChallengeSpec.Squats -> SQUATS
+            is ChallengeSpec.FindIt -> FIND
+        }
+    }
+}
 
 /** A mission as a small poster. [places] are its turns in the morning, first is 1. */
 @Composable
@@ -5886,25 +7143,18 @@ fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, on
     val context = LocalContext.current
     val measurer = rememberTextMeasurer()
     val numerals = remember { Numerals(context.applicationContext) }
-    Column(modifier.tap("Add ${kind.label}", onClick = onClick)) {
+    Column(modifier.tap(if (places.isEmpty()) "Add ${kind.label}" else "Change ${kind.label}", onClick = onClick)) {
         Box(Modifier.fillMaxWidth().height(92.dp)) {
             Canvas(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))) {
                 // The art is drawn on a card of 104 by 92 and fills the tile.
                 val k = maxOf(size.width / 104f, size.height / 92f)
                 val x0 = (size.width - 104 * k) / 2
-                when (kind) {
-                    Kind.MATHS -> {
-                        drawRect(Color(0xFF253A73))
-                        drawIntoCanvas {
-                            numerals.draw(
-                                it.nativeCanvas, "7×8", x0 + 9 * k, 62 * k, 45 * k, 86 * k, 700, null,
-                                color = 0xFFFFD79A.toInt()
-                            )
-                        }
-                    }
-                    Kind.TYPE -> typeArt(measurer, x0, k)
-                    Kind.BARCODE -> barcodeArt(measurer, x0, k)
+                drawRect(kind.card)
+                withTransform({ translate(x0, 0f); scale(k, k, Offset.Zero) }) { shapes(kind) }
+                if (kind == Kind.MATHS) drawIntoCanvas {
+                    numerals.draw(it.nativeCanvas, "7×8", x0 + 9 * k, 62 * k, 45 * k, 86 * k, 700, null, color = 0xFFFFD79A.toInt())
                 }
+                letters(kind, measurer, x0, k)
             }
             if (places.isNotEmpty()) Box(
                 Modifier.align(Alignment.TopEnd).padding(6.dp).height(25.dp).widthIn(min = 25.dp)
@@ -5916,41 +7166,268 @@ fun MissionTile(kind: Kind, places: List<Int>, modifier: Modifier = Modifier, on
             }
         }
         Spacer(Modifier.height(7.dp))
-        Text(kind.label, Modifier.padding(start = 1.dp), style = Type.of(13.5, 600, 1.2), color = Hue.Snow)
+        Text(kind.label, Modifier.padding(start = 1.dp), style = Type.of(13.5, 600, 1.2), color = Hue.Snow, maxLines = 1)
     }
 }
 
-private fun DrawScope.words(m: TextMeasurer, text: String, x: Float, baseline: Float, size: Double, weight: Int, color: Color, k: Float) {
-    // Units of the card, whatever the tile's real size and the phone's text size are.
-    val laid = m.measure(text, Type.of(size * k / density / fontScale, weight, 1.2, 0.0))
-    drawText(laid, color, Offset(x, baseline * k - laid.firstBaseline))
+// ------------------------------------------------------------ what is drawn on them
+
+private fun path(d: String): Path = PathParser().parsePathString(d).toPath()
+
+/** Outlines that are the same in every picture, read once. */
+private object Art {
+    val bulb by lazy {
+        path(
+            "M52 27c-10 0-17 7-17 16.5 0 6 3.2 9.4 6 12.3 1.7 1.9 2.7 3.7 2.7 6.2h16.6c0-2.5 1-4.3 2.7-6.2 " +
+                "2.8-2.9 6-6.3 6-12.3C69 34 62 27 52 27z"
+        )
+    }
+    val socket by lazy { path("M44.5 66.5h15M46.5 71.5h11") }
+    val wire by lazy { path("M46 45l6 5 6-5M52 50v11") }
+    val finder by lazy {
+        path(
+            "M20 34V24a6 6 0 0 1 6-6h10M84 34V24a6 6 0 0 0-6-6H68M20 60v10a6 6 0 0 0 6 6h10M84 60v10a6 6 0 0 1-6 6H68"
+        )
+    }
+    val faucet by lazy { path("M36 38h22a9 9 0 0 1 9 9v5h-9v-4H36z") }
+    val drop by lazy { path("M62.5 57c3 4 4.2 6 4.2 8a4.2 4.2 0 0 1-8.4 0c0-2 1.2-4 4.2-8z") }
+    val leftFoot by lazy { path("M31 64c-6-1-9-7-8-15 .8-7 4-12 9-12s8 5 8 11c0 5-2 7-2 11 0 3.5-3 5.5-7 5z") }
+    val rightFoot by lazy { path("M31 64c-5 1-8-1-8-5 0-4-2-6-2-11 0-6 3-11 8-11s8.5 5 9 12c1 8-1.5 14-7 15z") }
+    val standing by lazy { path("M30 34v20M30 54v24M30 38l14 3") }
+    val squatting by lazy { path("M66 45l-5 17 17 2-2 15M65 49l18-3") }
+    val down by lazy { path("M50 26v26m-5-6l5 6 5-6") }
+    val cup by lazy { path("M27 34h30v22a10 10 0 0 1-10 10H37a10 10 0 0 1-10-10z") }
+    val handle by lazy { path("M57 39h4a7 7 0 0 1 0 14h-4") }
+    val steam by lazy { path("M36 28c-2-3 2-5 0-9M46 28c-2-3 2-5 0-9") }
 }
 
-private fun DrawScope.typeArt(m: TextMeasurer, x0: Float, k: Float) {
-    val ink = Color(0xFF14252E)
-    val faint = Color(0xFFB9AF9B)
-    drawRect(Color(0xFFF9F3E6))
-    words(m, "WE, THE", x0 + 13 * k, 29f, 11.5, 700, ink, k)
-    words(m, "PEOPLE OF", x0 + 13 * k, 45f, 11.5, 700, ink, k)
-    words(m, "INDIA,", x0 + 13 * k, 61f, 11.5, 700, ink, k)
-    words(m, "having", x0 + 54 * k, 61f, 11.5, 560, faint, k)
-    words(m, "solemnly re", x0 + 13 * k, 77f, 11.5, 560, faint, k)
-    drawRoundRect(Color(0xFFEF7B5B), Offset(x0 + 49.5f * k, 50 * k), Size(2.4f * k, 14 * k), CornerRadius(1.2f * k))
+private fun DrawScope.line(p: Path, color: Color, width: Float, alpha: Float = 1f) =
+    drawPath(p, color, alpha, Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+
+private fun DrawScope.block(color: Color, x: Float, y: Float, w: Float, h: Float, r: Float = 0f, alpha: Float = 1f) =
+    drawRoundRect(color, Offset(x, y), Size(w, h), CornerRadius(r), alpha = alpha)
+
+private fun check(x: Float, y: Float, s: Float): Path = Path().apply {
+    moveTo(x, y)
+    relativeLineTo(2.7f * s, 2.8f * s)
+    relativeLineTo(5f * s, -5.4f * s)
 }
 
 private val BARS = floatArrayOf(3f, 1.5f, 1.5f, 4f, 2f, 1.5f, 3f, 1.5f, 2f, 4.5f, 1.5f, 3f, 2f, 1.5f, 4f, 1.5f, 3f)
 
-private fun DrawScope.barcodeArt(m: TextMeasurer, x0: Float, k: Float) {
-    val ink = Color(0xFF14252E)
-    drawRect(Color(0xFFF4ECDD))
-    var x = 16f
-    BARS.forEachIndexed { i, w ->
-        drawRect(ink, Offset(x0 + x * k, 20 * k), Size(w * k, (if (i % 5 == 0) 51f else 45f) * k))
-        x += w + if (i % 3 != 0) 1.7f else 2.6f
+private fun DrawScope.shapes(kind: Kind) {
+    val snow = Color(0xFFF7F1E6)
+    when (kind) {
+        Kind.LIGHT -> {
+            drawCircle(Color(0xFFFFC062), 40f, Offset(52f, 50f))
+            drawCircle(Color(0xFFFFE2A6), 27f, Offset(52f, 50f))
+            drawPath(Art.bulb, Color(0xFFFFFDF4))
+            line(Art.socket, Color(0xFF7A4A0C), 3f)
+            line(Art.wire, Color(0xFFF2A33A), 2.6f)
+        }
+        Kind.BARCODE -> {
+            val ink = Color(0xFF14252E)
+            var x = 16f
+            BARS.forEachIndexed { i, w ->
+                block(ink, x, 20f, w, if (i % 5 == 0) 51f else 45f)
+                x += w + if (i % 3 != 0) 1.7f else 2.6f
+            }
+            block(Color(0xFFF0523D), 6f, 34f, 92f, 20f, alpha = .13f)
+            block(Color(0xFFF0523D), 6f, 42f, 92f, 3.2f, 1.6f)
+        }
+        Kind.SPOT -> {
+            line(Art.finder, snow, 4f)
+            drawPath(Art.faucet, snow)
+            block(snow, 42f, 30f, 7f, 9f)
+            block(snow, 37f, 27f, 17f, 5f, 2.5f)
+            drawPath(Art.drop, Color(0xFF8FD3E6))
+        }
+        Kind.MATHS -> Unit
+        Kind.TYPE -> block(Color(0xFFEF7B5B), 49.5f, 50f, 2.4f, 14f, 1.2f)
+        Kind.QUIZ -> {
+            for (i in 0..3) {
+                val on = i == 2
+                block(if (on) Color(0xFFFFF8E8) else snow, 14f, 14f + 17 * i, 76f, 13f, 6.5f, if (on) 1f else .28f)
+            }
+            line(check(75f, 54.5f, 1.1f), Color(0xFF2F6B41), 2.6f)
+        }
+        Kind.MEMORY -> for (i in 0..8) {
+            val on = i == 1 || i == 3 || i == 8
+            block(if (on) Color(0xFFFFC062) else Color(0xFF2B4670), 21f + i % 3 * 22, 13f + i / 3 * 22, 19f, 19f, 6f)
+        }
+        Kind.TARGETS -> {
+            val cream = Color(0xFFFFF3E4)
+            for (i in 0..2) {
+                val y = 22f + 20 * i
+                val c = Offset(24f, y + 3)
+                if (i < 2) drawCircle(cream, 8.7f, c) else drawCircle(cream, 7.5f, c, style = Stroke(2.4f))
+                if (i < 2) line(check(20.5f, y + 3, .92f), Color(0xFFC4573A), 2.4f)
+                block(cream, 40f, y, floatArrayOf(46f, 36f, 26f)[i], 6.5f, 3.25f, if (i < 2) 1f else .55f)
+            }
+        }
+        Kind.STEPS -> {
+            val ink = Color(0xFF153528)
+            drawPath(Art.leftFoot, ink)
+            drawOval(ink, Offset(26.5f, 68f), Size(11f, 10f))
+            translate(34f, -18f) {
+                drawPath(Art.rightFoot, ink)
+                drawOval(ink, Offset(24.5f, 68f), Size(11f, 10f))
+            }
+        }
+        Kind.SHAKE -> for (r in listOf(-16f, 16f, 0f)) rotate(r, Offset(52f, 74f)) {
+            val on = r == 0f
+            block(Color(0xFFF1EAFB), 36f, 16f, 32f, 58f, 8f, if (on) 1f else .34f)
+            block(kind.card, 40f, 22f, 24f, 42f, 3f, if (on) .55f else .10f)
+        }
+        Kind.SQUATS -> {
+            val ink = Color(0xFF4A2C12)
+            line(Art.standing, ink, 6.5f, .34f)
+            drawCircle(ink, 7f, Offset(30f, 22f), .34f)
+            line(Art.squatting, ink, 6.5f)
+            drawCircle(ink, 7.5f, Offset(68f, 33f))
+            line(Art.down, ink, 3f, .6f)
+        }
+        Kind.FIND -> {
+            val violet = Color(0xFF5B4B9A)
+            val dark = Color(0xFF2C2154)
+            drawPath(Art.cup, violet)
+            line(Art.handle, violet, 4.5f)
+            line(Art.steam, violet, 3f)
+            drawCircle(Color.White, 17f, Offset(66f, 55f), .55f)
+            drawCircle(dark, 17f, Offset(66f, 55f), style = Stroke(5f))
+            drawLine(dark, Offset(78f, 68f), Offset(88f, 79f), 7f, StrokeCap.Round)
+        }
     }
-    drawRect(Color(0xFFF0523D), Offset(x0, 34 * k), Size(104 * k, 20 * k), alpha = .13f)
-    drawRoundRect(Color(0xFFF0523D), Offset(x0 + 6 * k, 42 * k), Size(92 * k, 3.2f * k), CornerRadius(1.6f * k))
-    words(m, "8 901030 865275", x0 + 17 * k, 82f, 9.5, 560, ink, k)
+}
+
+private fun DrawScope.letters(kind: Kind, m: TextMeasurer, x0: Float, k: Float) {
+    /** Text in units of the card, whatever the tile's real size and the phone's text size are. */
+    fun words(text: String, x: Float, baseline: Float, size: Double, weight: Int, color: Color, anchor: Float = 0f) {
+        val laid = m.measure(text, Type.of(size * k / density / fontScale, weight, 1.2, 0.0))
+        drawText(laid, color, Offset(x0 + x * k - laid.size.width * anchor, baseline * k - laid.firstBaseline))
+    }
+    val ink = Color(0xFF14252E)
+    when (kind) {
+        Kind.BARCODE -> words("8 901030 865275", 50f, 82f, 9.5, 560, ink, .5f)
+        Kind.TYPE -> {
+            val faint = Color(0xFFB9AF9B)
+            words("WE, THE", 13f, 29f, 11.5, 700, ink)
+            words("PEOPLE OF", 13f, 45f, 11.5, 700, ink)
+            words("INDIA,", 13f, 61f, 11.5, 700, ink)
+            words("having", 54f, 61f, 11.5, 560, faint)
+            words("solemnly re", 13f, 77f, 11.5, 560, faint)
+        }
+        Kind.QUIZ -> {
+            words("A", 21f, 24.2f, 9.0, 700, Color.White, .5f)
+            words("B", 21f, 41.2f, 9.0, 700, Color.White, .5f)
+            words("Art. 32", 24f, 58.2f, 9.5, 700, Color(0xFF234A30))
+            words("D", 21f, 75.2f, 9.0, 700, Color.White, .5f)
+        }
+        Kind.STEPS -> words("30", 86f, 82f, 19.0, 720, Color(0xFF153528), .5f)
+        else -> Unit
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/edit/TryPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.edit
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.body.rememberSenses
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.kit.rememberNow
+import com.amrit.jaago.ui.ring.MissionStep
+import com.amrit.jaago.ui.ring.Phase
+import com.amrit.jaago.ui.ring.RingSession
+import com.amrit.jaago.ui.ring.Tested
+import com.amrit.jaago.ui.ring.WatchLight
+import com.amrit.jaago.ui.ring.missionStage
+import com.amrit.jaago.ui.ring.testedStage
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+
+/** One mission exactly as it will be in the morning, but without any noise. */
+@Composable
+fun TryPage(app: AppState, scene: SceneState, active: Boolean) {
+    val spec = app.trial ?: return
+    val alarm = app.draft ?: return
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val view = LocalView.current
+    val still = LocalStill.current
+    val focus = LocalFocusManager.current
+    val senses = rememberSenses()
+    val is24 = rememberIs24()
+    val now by rememberNow()
+    val clock = Say.clock(now, is24)
+    val s = remember { RingSession.rehearse(context, alarm, spec, senses) }
+    var top by remember { mutableFloatStateOf(362f) }
+    val over = s.phase != Phase.MISSIONS
+
+    scene.Show(if (over) testedStage(s, page, clock) else missionStage(s, page, clock, top), active)
+    WatchLight(s, senses)
+    // Nobody touches the screen while doing squats.
+    DisposableEffect(view) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
+
+    AnimatedContent(
+        if (over) null else s.mission, Modifier.fillMaxSize(),
+        transitionSpec = {
+            if (still) EnterTransition.None togetherWith ExitTransition.None else fadeIn(tween(320, 120)) togetherWith fadeOut(tween(170))
+        },
+        label = "try"
+    ) { mission ->
+        Box(Modifier.fillMaxSize()) {
+            if (mission != null) MissionStep(mission, s, loud = false, real = false, onTouch = {}, onTop = { top = it }) {
+                if (s.next()) { focus.clearFocus(); s.phase = Phase.TESTED }
+            } else Tested(scene, page, "In the morning it goes quiet now.") { app.back() }
+        }
+    }
+    if (!over) Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 45.dp + page.top)) {
+        IconButton(R.drawable.ic_close, "Stop trying", Hue.Snow) { app.back() }
+        Box(
+            Modifier.align(Alignment.Center).height(34.dp).background(Hue.Ground.copy(alpha = .55f), RoundedCornerShape(17.dp))
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.Center
+        ) { Text("Just trying, no noise", style = Type.of(14.5, 600, 1.2), color = Hue.Snow) }
+    }
 }
 ```
 
@@ -6063,6 +7540,7 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
     val alarms by AlarmStore.alarms.collectAsState()
     val changes by AlarmStore.changes.collectAsState()
     val place by AlarmStore.place.collectAsState()
+    val targets by AlarmStore.targets.collectAsState()
     val next = remember(alarms, changes, now) { AlarmScheduler.nextUp(now) }
     val stage = remember(alarms, changes, now, place) { homeStage(now, is24) }
     val scroll = rememberScrollState()
@@ -6070,6 +7548,7 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
 
     var menu by remember { mutableStateOf<Alarm?>(null) }
     var adding by remember { mutableStateOf(false) }
+    var ticking by remember { mutableStateOf(false) }
     val ink by animateColorAsState(scene.inkColour(), label = "ink")
 
     fun turn(alarm: Alarm, on: Boolean) {
@@ -6098,6 +7577,16 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
             else NothingSet(alarms.isNotEmpty()) { app.newAlarm() }
 
             Spacer(Modifier.height(18.dp))
+            val day = targets?.takeIf { it.isFresh(now) }
+            if (day != null) {
+                val left = day.list.firstOrNull { !it.done }
+                OptionRow(
+                    R.drawable.ic_checklist, left?.text ?: "Everything is done",
+                    if (left == null) "Today’s ${Say.many(day.list.size, "target")}" else "Today, ${day.list.size - day.left} of ${day.list.size} done",
+                    Modifier.padding(start = 24.dp, end = 20.dp), tint = if (left == null) Hue.Leaf else Hue.Sun, onClick = { ticking = true }
+                )
+                Spacer(Modifier.height(4.dp))
+            }
             alarms.filter { it.id != next?.first?.id }.forEach { alarm ->
                 AlarmRow(
                     alarm, is24, now,
@@ -6142,6 +7631,12 @@ fun HomePage(app: AppState, scene: SceneState, active: Boolean) {
 
         AlarmMenu(menu, app, is24) { menu = null }
         NewSheet(adding, app, is24) { adding = false }
+        Sheet(
+            if (ticking) targets else null,
+            title = { if (it.left == 0) "All done" else "Today" },
+            sub = { if (it.left == 0) "A good day." else "Tick off what is finished." },
+            onClose = { ticking = false }
+        ) { TargetList(it, height = 54.dp) }
     }
 }
 
@@ -6320,6 +7815,71 @@ private fun BoxScope.NewSheet(open: Boolean, app: AppState, is24: Boolean, onClo
                         notices.show("Nap until ${nap.clockFull(is24)}", R.drawable.ic_timer)
                     }
                 }
+            }
+        }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/home/TargetList.kt`
+
+```kotlin
+package com.amrit.jaago.ui.home
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.DayTargets
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+
+/** What was written down this morning. A tap ticks it off, another one takes that back. */
+@Composable
+fun TargetList(targets: DayTargets, modifier: Modifier = Modifier, height: Dp = 46.dp) {
+    val view = LocalView.current
+    Column(modifier) {
+        targets.list.forEachIndexed { i, target ->
+            val mark by animateColorAsState(if (target.done) Hue.Leaf else Hue.Snow50, label = "mark")
+            Row(
+                Modifier.fillMaxWidth().height(height)
+                    .semantics { stateDescription = if (target.done) "Done" else "Not done yet" }
+                    .tap(if (target.done) "Take the tick back" else "Tick it off", Role.Checkbox, dip = .985f) {
+                        if (!target.done) Buzz.yes(view)
+                        AlarmStore.targets.value?.let { AlarmStore.setTargets(it.turn(i)) }
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Sym(if (target.done) R.drawable.ic_check_circle_fill else R.drawable.ic_radio_button_unchecked, 25.dp, mark)
+                Spacer(Modifier.width(13.dp))
+                Text(
+                    target.text, Modifier.weight(1f),
+                    style = Type.of(17.0, 580, 1.25).copy(textDecoration = if (target.done) TextDecoration.LineThrough else null),
+                    color = if (target.done) Hue.Snow50 else Hue.Snow, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -6542,15 +8102,37 @@ fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, height: Dp
     ) { Text(label, style = Type.of(15.0, 620, 1.2), color = ink, maxLines = 1) }
 }
 
+/** A card that can be ticked, alone or together with others. */
 @Composable
-fun Stepper(value: Int, range: IntRange, text: String, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+fun Tick(label: String, on: Boolean, modifier: Modifier = Modifier, icon: Int? = null, height: Dp = 46.dp, onChange: (Boolean) -> Unit) {
+    val back by animateColorAsState(if (on) Hue.Snow else Hue.Raised, label = "tick")
+    val ink by animateColorAsState(if (on) Hue.Ink else Hue.Snow70, label = "tickInk")
+    Row(
+        modifier.height(height).semantics { this.stateDescription = if (on) "Chosen" else "Not chosen" }
+            .tap(label, Role.Checkbox) { onChange(!on) }
+            .background(back, RoundedCornerShape(height / 2)).padding(horizontal = 15.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        // The tick takes the place of the picture, so nothing moves when it is tapped.
+        if (icon != null) {
+            Sym(if (on) R.drawable.ic_check else icon, 21.dp, ink)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(label, style = Type.of(15.0, 620, 1.2), color = ink, maxLines = 1)
+    }
+}
+
+@Composable
+fun Stepper(value: Int, range: IntRange, text: String, modifier: Modifier = Modifier, step: Int = 1, onChange: (Int) -> Unit) {
+    // From 47 up in tens is 50, not 57.
+    fun next(up: Boolean) = (if (up) value / step * step + step else (value - 1) / step * step).coerceIn(range)
     Row(
         modifier.fillMaxWidth().height(56.dp).background(Hue.Raised, RoundedCornerShape(28.dp)).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StepperEnd("−", "Fewer", value > range.first) { onChange(value - 1) }
+        StepperEnd("−", "Fewer", value > range.first) { onChange(next(false)) }
         Text(text, Modifier.weight(1f), style = Type.of(17.0, 640, 1.2, align = TextAlign.Center), color = Hue.Snow, maxLines = 1)
-        StepperEnd("+", "More", value < range.last) { onChange(value + 1) }
+        StepperEnd("+", "More", value < range.last) { onChange(next(true)) }
     }
 }
 
@@ -7471,7 +9053,9 @@ import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.MemoryLevel
 import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.Subject
 import com.amrit.jaago.model.TypingDifficulty
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -7589,32 +9173,93 @@ object Say {
     // ----- missions -----
 
     fun name(c: ChallengeSpec): String = when (c) {
+        is ChallengeSpec.Light -> "Light on"
+        is ChallengeSpec.Barcode -> "Barcode"
+        is ChallengeSpec.PhotoSpot -> "Photo spot"
         is ChallengeSpec.Maths -> "Maths"
         is ChallengeSpec.Typing -> "Type it out"
-        is ChallengeSpec.Barcode -> "Barcode"
+        is ChallengeSpec.Quiz -> "Quiz"
+        is ChallengeSpec.Memory -> "Memory"
+        is ChallengeSpec.Targets -> "Targets"
+        is ChallengeSpec.Steps -> "Steps"
+        is ChallengeSpec.Shake -> "Shake"
+        is ChallengeSpec.Squats -> "Squats"
+        is ChallengeSpec.FindIt -> "Find it"
     }
 
     /** One word, for the small print under a dot. */
-    fun shortName(c: ChallengeSpec): String = if (c is ChallengeSpec.Typing) "Type" else name(c)
+    fun shortName(c: ChallengeSpec): String = when (c) {
+        is ChallengeSpec.Typing -> "Type"
+        is ChallengeSpec.PhotoSpot -> "Photo"
+        else -> name(c)
+    }
 
     /** "3 hard questions". */
     fun detail(c: ChallengeSpec): String = when (c) {
-        is ChallengeSpec.Maths -> "${c.count} ${word(c.difficulty)} question" + (if (c.count == 1) "" else "s")
-        is ChallengeSpec.Typing -> "${c.count} ${if (c.difficulty == TypingDifficulty.VERY_HARD) "very hard" else "hard"} paragraph" +
-            (if (c.count == 1) "" else "s")
+        is ChallengeSpec.Light -> "Turn on the room light, ${c.lux} lux"
         is ChallengeSpec.Barcode -> c.label.ifBlank { "Scan the saved code" }
+        is ChallengeSpec.PhotoSpot -> c.label.ifBlank { "The place in your picture" }
+        is ChallengeSpec.Maths -> "${c.count} ${word(c.difficulty)} ${many(c.count, "question")}"
+        is ChallengeSpec.Typing -> "${c.count} ${if (c.difficulty == TypingDifficulty.VERY_HARD) "very hard" else "hard"} ${many(c.count, "paragraph")}"
+        is ChallengeSpec.Quiz -> "${c.count} ${many(c.count, "question")}, ${subjects(c.subjects)}"
+        is ChallengeSpec.Memory -> "${c.count} ${c.level.title.lowercase(Locale.ENGLISH)} ${many(c.count, "round")}"
+        is ChallengeSpec.Targets -> if (c.count == 1) "Write today’s target" else "Write ${c.count} targets for today"
+        is ChallengeSpec.Steps -> "Walk ${c.count} steps"
+        is ChallengeSpec.Shake -> "Shake the phone ${c.count} times"
+        is ChallengeSpec.Squats -> "Do ${c.count} squats"
+        is ChallengeSpec.FindIt -> when {
+            c.items.size == 1 -> "Find ${c.items.first().ask}"
+            c.count == 1 -> "One of ${c.items.size} things at home"
+            else -> "${c.count} of ${c.items.size} things at home"
+        }
     }
+
+    /** "all subjects", "history and economy", "polity". */
+    fun subjects(set: Set<Subject>): String {
+        val names = set.sorted().map { it.title.lowercase(Locale.ENGLISH) }
+        return when (names.size) {
+            0, Subject.values().size -> "all subjects"
+            1 -> names[0]
+            2 -> names[0] + " and " + names[1]
+            else -> "${names.size} subjects"
+        }
+    }
+
+    /** "round" or "rounds". */
+    fun many(n: Int, one: String): String = if (n == 1) one else one + "s"
 
     fun word(d: MathDifficulty): String = d.title.lowercase(Locale.ENGLISH)
 
     fun icon(c: ChallengeSpec, filled: Boolean = false): Int = when (c) {
+        is ChallengeSpec.Light -> if (filled) R.drawable.ic_lightbulb_fill else R.drawable.ic_lightbulb
+        is ChallengeSpec.Barcode -> R.drawable.ic_barcode_scanner
+        is ChallengeSpec.PhotoSpot -> if (filled) R.drawable.ic_photo_camera_fill else R.drawable.ic_photo_camera
         is ChallengeSpec.Maths -> if (filled) R.drawable.ic_calculate_fill else R.drawable.ic_calculate
         is ChallengeSpec.Typing -> if (filled) R.drawable.ic_keyboard_fill else R.drawable.ic_keyboard
-        is ChallengeSpec.Barcode -> R.drawable.ic_barcode_scanner
+        is ChallengeSpec.Quiz -> if (filled) R.drawable.ic_quiz_fill else R.drawable.ic_quiz
+        is ChallengeSpec.Memory -> if (filled) R.drawable.ic_grid_view_fill else R.drawable.ic_grid_view
+        is ChallengeSpec.Targets -> R.drawable.ic_checklist
+        is ChallengeSpec.Steps -> if (filled) R.drawable.ic_footprint_fill else R.drawable.ic_footprint
+        is ChallengeSpec.Shake -> if (filled) R.drawable.ic_mobile_vibrate_fill else R.drawable.ic_mobile_vibrate
+        is ChallengeSpec.Squats -> R.drawable.ic_squat
+        is ChallengeSpec.FindIt -> if (filled) R.drawable.ic_image_search_fill else R.drawable.ic_image_search
     }
 
     /** An honest guess at how long it takes somebody who just woke up. */
     fun seconds(c: ChallengeSpec): Int = when (c) {
+        is ChallengeSpec.Light -> 30
+        is ChallengeSpec.PhotoSpot -> 45
+        is ChallengeSpec.Quiz -> c.count * 20
+        is ChallengeSpec.Memory -> c.count * when (c.level) {
+            MemoryLevel.EASY -> 8
+            MemoryLevel.MEDIUM -> 11
+            MemoryLevel.HARD -> 15
+        }
+        is ChallengeSpec.Targets -> c.count * 25
+        is ChallengeSpec.Steps -> 5 + c.count * 7 / 10
+        is ChallengeSpec.Shake -> c.count * 4 / 10
+        is ChallengeSpec.Squats -> c.count * 5 / 2
+        is ChallengeSpec.FindIt -> c.count * 35
         is ChallengeSpec.Maths -> c.count * when (c.difficulty) {
             MathDifficulty.EASY -> 8
             MathDifficulty.MEDIUM -> 15
@@ -8474,7 +10119,7 @@ fun ReadyPage(app: AppState, scene: SceneState, active: Boolean) {
         when (check.fix) {
             Fix.LOCK_SCREEN, Fix.AUTO_START -> app.open(Screen.SETUP)
             Fix.EXACT -> Perms.openExact(context)
-            Fix.VOLUME -> next?.first?.let { app.edit(it, false) }
+            Fix.VOLUME, Fix.PICTURE -> next?.first?.let { app.edit(it, false) }
             Fix.CAMERA -> camera.launch(Manifest.permission.CAMERA)
             Fix.DO_NOT_DISTURB -> openDoNotDisturb(context)
             Fix.NONE -> Unit
@@ -8803,6 +10448,177 @@ private fun NeedRow(need: Need, isNext: Boolean) {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/ui/ring/FindStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalView
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.scan.Aim
+import com.amrit.jaago.ui.scan.ScanMood
+import com.amrit.jaago.ui.scan.SquareLens
+import com.amrit.jaago.ui.scan.rememberCameraLeave
+import com.amrit.jaago.ui.scan.thingEye
+import com.amrit.jaago.ui.scene.LocalStill
+import com.amrit.jaago.vision.Doubt
+import com.amrit.jaago.vision.Sight
+import kotlinx.coroutines.delay
+
+/** Seconds of looking before another thing may be named instead. */
+private const val NOT_HERE = 20
+
+/** The app names something, you find it, the camera has to agree. */
+@Composable
+internal fun FindStep(
+    spec: ChallengeSpec.FindIt,
+    s: RingSession,
+    loud: Boolean,
+    onTouch: () -> Unit,
+    onSolved: () -> Unit
+) {
+    val view = LocalView.current
+    val still = LocalStill.current
+    val luck = LocalLuck.current
+    val leave = rememberCameraLeave()
+    val pretend = LocalPretend.current
+    val doing = remember { s.doing.apply { nameThings(spec, luck) } }
+    val item = doing.things.getOrNull(doing.counted)
+    val wanted by rememberUpdatedState(item)
+    var sight by remember(item) { mutableStateOf<Sight?>(pretend.sight) }
+    var found by remember(item) { mutableStateOf(pretend.found) }
+    var looked by remember(item) { mutableIntStateOf(0) }
+    var broken by remember { mutableStateOf(false) }
+    val doubt = remember(item) { item?.let { Doubt(it.sure) } }
+
+    LaunchedEffect(item) { while (!still) { delay(1000); doing.searched++; looked++ } }
+    LaunchedEffect(found) {
+        if (!found || still) return@LaunchedEffect
+        onTouch()
+        Buzz.yes(view)
+        delay(1000)
+        doing.progress = (doing.counted + 1) / doing.things.size.toFloat()
+        if (doing.counted + 1 >= doing.things.size) onSolved() else doing.counted++
+    }
+
+    // A box appears as soon as it could be the thing, and turns green when it is.
+    val seen = sight?.takeIf { item != null && (found || it.sure >= item.sure * .8f) }
+    SquareLens(
+        title = if (found) "That’s it" else "Find ${item?.ask ?: "it"}",
+        sub = when {
+            found -> if (doing.counted + 1 < doing.things.size) "One more." else "Good. You are on your feet."
+            loud -> "Loud again. It stops when you find it."
+            seen != null -> "Hold it there."
+            doing.things.size > 1 -> "Number ${doing.counted + 1} of ${doing.things.size}. Show it to the camera."
+            else -> "Get up and show it to the camera."
+        },
+        mood = if (found) ScanMood.FOUND else ScanMood.LOOKING,
+        aim = Aim.Mark(seen?.let { Rect(it.left, it.top, it.right, it.bottom) }),
+        why = "to see what you found",
+        alert = loud && !found,
+        eye = { c ->
+            thingEye(c, { wanted }, seen = { now ->
+                // A picture of the last thing can still arrive when the next has been named.
+                if (now.item == wanted && !found) {
+                    sight = now
+                    if (doubt?.settles(now.sure, now.area) == true) found = true
+                }
+            }, failed = { broken = true })
+        },
+        onFailure = { broken = true },
+        leave = leave
+    ) {
+        if (found) return@SquareLens
+        val other = remember(item) { doing.canNameAnother(spec) }
+        if (!broken && leave.granted && other && looked >= NOT_HERE && doing.searched < SEARCH_SECONDS) {
+            QuietLink("Not at home? Name another thing") { onTouch(); doing.nameAnother(spec, luck) }
+        } else WayOut(s, doing, open = broken || !leave.granted, "Can’t find it?", onTouch)
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/LightStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import com.amrit.jaago.R
+import com.amrit.jaago.body.rememberSenses
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+/** A car passing the window is not a lamp: it has to stay bright for this long. */
+private const val STEADY_MS = 800L
+
+/** Reach the switch. The phone feels the room get brighter and fills a sun with it. */
+@Composable
+internal fun LightStep(
+    spec: ChallengeSpec.Light, s: RingSession, loud: Boolean, real: Boolean, onTouch: () -> Unit, onSolved: () -> Unit
+) {
+    val view = LocalView.current
+    val still = LocalStill.current
+    val senses = rememberSenses()
+    val doing = remember { s.doing }
+    val lux = s.lux ?: 0f
+    var done by remember { mutableStateOf(false) }
+    // It has not been dark for a moment since the alarm began, so there is no switch to reach.
+    val bright = !done && s.lux != null && s.darkest >= spec.lux
+    val enough = !bright && lux >= spec.lux
+    val share = if (done) 1f else if (bright) 0f else (lux / spec.lux).coerceIn(0f, 1f)
+
+    LaunchedEffect(share) { doing.progress = share }
+    LaunchedEffect(enough) { if (enough) { delay(STEADY_MS); done = true } }
+    LaunchedEffect(done) { if (done) { onTouch(); Buzz.yes(view); if (!still) { delay(1100); onSolved() } } }
+    LaunchedEffect(bright) { if (bright && real && !still) { delay(3200); s.swap(s.moveInstead(senses)) } }
+
+    val instead = s.moveInstead(senses) is ChallengeSpec.Squats
+    GaugePage(
+        share = share,
+        big = minOf(lux.roundToInt(), spec.lux).toString(),
+        small = "of ${spec.lux} lux",
+        done = done,
+        title = if (done) "The light is on" else if (bright) "It is bright already" else "Switch on the light",
+        sub = when {
+            done -> "Good. You are out of bed."
+            bright && !real -> "To try it, switch the light off\nand then on again."
+            bright -> if (instead) "Then get up another way: 20 squats." else "Then solve something instead."
+            loud -> "Loud again. It stops\nwhen the room is bright."
+            else -> "Reach the switch and let the phone see it.\nThe sun fills as the room brightens."
+        },
+        alert = loud && !done && !bright
+    ) {
+        if (!done && !bright) FootBar(R.drawable.ic_bolt_fill, if (instead) "Power cut? Do 20 squats" else "Power cut? Solve maths") {
+            onTouch()
+            s.swap(s.moveInstead(senses))
+        }
+    }
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/ui/ring/MathsStep.kt`
 
 ```kotlin
@@ -8888,8 +10704,7 @@ internal fun MathsStep(
     loud: Boolean,
     onTouch: () -> Unit,
     onTop: (Float) -> Unit,
-    onSolved: () -> Unit,
-    pretendTyped: String = ""
+    onSolved: () -> Unit
 ) {
     val page = LocalPage.current
     val view = LocalView.current
@@ -8897,7 +10712,8 @@ internal fun MathsStep(
     val unit = LocalDensity.current.density
     var number by remember { mutableIntStateOf(1) }
     var question by remember { mutableStateOf(another(spec, null, luck)) }
-    var typed by remember { mutableStateOf(pretendTyped) }
+    val pretend = LocalPretend.current.typed.orEmpty()
+    var typed by remember { mutableStateOf(pretend) }
     var mood by remember { mutableStateOf(Mood.ASKING) }
     var wait by remember { mutableIntStateOf(0) }
     val shake = remember { Animatable(1f) }
@@ -9037,6 +10853,629 @@ private fun Answer(typed: String, mood: Mood) {
             Spacer(Modifier.width(4.dp))
             Box(Modifier.size(3.dp, 36.dp).background(if (blink && mood == Mood.ASKING) Hue.Sun else Color.Transparent, RoundedCornerShape(2.dp)))
         }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/MemoryStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+
+/** Where one round of the memory mission stands. */
+internal enum class Recall { WATCH, REPEAT, RIGHT, WRONG }
+
+/** Misses after which the pattern gets one tile smaller. It should wake you, not beat you. */
+private const val MERCY = 3
+
+/** Some tiles light up together and go dark again. Tap the same ones, in any order. */
+@Composable
+internal fun MemoryStep(
+    spec: ChallengeSpec.Memory,
+    loud: Boolean,
+    onTouch: () -> Unit,
+    onTop: (Float) -> Unit,
+    onSolved: () -> Unit
+) {
+    val page = LocalPage.current
+    val view = LocalView.current
+    val luck = LocalLuck.current
+    val still = LocalStill.current
+    val unit = LocalDensity.current.density
+    val side = spec.level.side
+    val pretend = LocalPretend.current.recall
+    var round by remember { mutableIntStateOf(0) }
+    var turn by remember { mutableIntStateOf(0) }
+    var misses by remember { mutableIntStateOf(0) }
+    val lit = remember(turn) {
+        val tiles = (spec.level.tiles + minOf(round, 2) - misses / MERCY).coerceAtLeast(2)
+        (0 until side * side).shuffled(luck).take(tiles).toSet()
+    }
+    var found by remember(turn) { mutableStateOf(if (pretend == null || pretend == Recall.WATCH) emptySet() else lit.take(lit.size / 2).toSet()) }
+    var wrong by remember(turn) { mutableStateOf(if (pretend == Recall.WRONG) (0 until side * side).first { it !in lit } else null) }
+    var mood by remember(turn) { mutableStateOf(pretend ?: Recall.WATCH) }
+
+    LaunchedEffect(turn, mood) {
+        if (still) return@LaunchedEffect
+        when (mood) {
+            Recall.WATCH -> { delay(700L + 1500L + 280L * lit.size); mood = Recall.REPEAT }
+            Recall.REPEAT -> Unit
+            Recall.RIGHT -> {
+                Buzz.yes(view)
+                delay(700)
+                if (round + 1 >= spec.count) onSolved() else { round++; turn++ }
+            }
+            Recall.WRONG -> { Buzz.no(view); misses++; delay(2000); turn++ }
+        }
+    }
+
+    val board = minOf(320.dp, page.height * .4f)
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = page.bottom + 6.dp + board)
+                .onSizeChanged { onTop(page.height.value - (page.bottom.value + 6f + board.value) - it.height / unit) }
+        ) {
+            StepHead(
+                left = when {
+                    loud -> "Loud again. Go on and it gets quieter"
+                    spec.count == 1 -> "One round"
+                    else -> "Round ${round + 1} of ${spec.count}"
+                },
+                right = spec.level.title, alert = loud
+            )
+            Spacer(Modifier.height(9.dp))
+            Text(
+                when (mood) {
+                    Recall.WATCH -> "Look closely"
+                    Recall.REPEAT -> (lit.size - found.size).let { if (it == lit.size) "Now tap those $it tiles" else if (it == 1) "One more" else "$it more" }
+                    Recall.RIGHT -> "Right"
+                    Recall.WRONG -> "Not that one. Look again"
+                },
+                Modifier.padding(horizontal = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = Type.of(26.0, 650, 1.2), color = if (mood == Recall.WRONG) Hue.Rose else if (mood == Recall.RIGHT) Hue.Leaf else Hue.Snow
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+        Column(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = page.bottom + 6.dp).size(board),
+            verticalArrangement = Arrangement.spacedBy(gap(side))
+        ) {
+            repeat(side) { row ->
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(gap(side))) {
+                    repeat(side) { col ->
+                        val i = row * side + col
+                        val shows = when (mood) {
+                            Recall.WATCH -> i in lit
+                            Recall.WRONG -> i in lit
+                            else -> i in found
+                        }
+                        Tile(
+                            Modifier.weight(1f).fillMaxHeight(), i, shows, i == wrong,
+                            glad = mood == Recall.RIGHT, faint = mood == Recall.WRONG && i !in found,
+                            enabled = mood == Recall.REPEAT && i !in found, round = tileRound(side)
+                        ) {
+                            onTouch()
+                            if (i in lit) {
+                                found = found + i
+                                if (found.size == lit.size) mood = Recall.RIGHT
+                            } else {
+                                wrong = i
+                                mood = Recall.WRONG
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun gap(side: Int): Dp = if (side >= 5) 8.dp else 10.dp
+
+private fun tileRound(side: Int): Dp = when (side) { 3 -> 26.dp; 4 -> 21.dp; else -> 17.dp }
+
+@Composable
+private fun Tile(
+    modifier: Modifier, place: Int, lit: Boolean, wrong: Boolean, glad: Boolean, faint: Boolean, enabled: Boolean, round: Dp, onTap: () -> Unit
+) {
+    val colour by animateColorAsState(
+        when {
+            wrong -> Hue.Rose
+            lit && glad -> Hue.Leaf
+            lit && faint -> Hue.Sun.copy(alpha = .5f)
+            lit -> Hue.Sun
+            else -> Color(0xFF1B3644)
+        }, tween(170), label = "tile"
+    )
+    // A lit tile stands out of the board a little.
+    val size by animateFloatAsState(if (lit || wrong) 1f else .955f, spring(.5f, 500f), label = "size")
+    Box(
+        modifier.graphicsLayer { scaleX = size; scaleY = size }
+            .semantics { contentDescription = "Tile ${place + 1}"; selected = lit }
+            .then(if (enabled) Modifier.tap("Tap", dip = .92f, onClick = onTap) else Modifier)
+            .background(colour, RoundedCornerShape(round))
+    )
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/MissionStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalFocusManager
+import com.amrit.jaago.body.Senses
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.sky.Light
+import com.amrit.jaago.ui.kit.Page
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.Stage
+
+/**
+ * The screen of one mission, in a real morning or in a rehearsal. A rehearsal is not
+ * [real]: it writes nothing down. [onTop] tells where the text of the mission begins,
+ * so that the mountains can make room for it.
+ */
+@Composable
+internal fun MissionStep(
+    mission: ChallengeSpec,
+    s: RingSession,
+    loud: Boolean,
+    real: Boolean,
+    onTouch: () -> Unit,
+    onTop: (Float) -> Unit,
+    onSolved: () -> Unit
+) {
+    val focus = LocalFocusManager.current
+    val typed = { focus.clearFocus(); onSolved() }
+    val sums = { focus.clearFocus(); s.swap(ChallengeSpec.Maths(MathDifficulty.HARD, 4)) }
+    when (mission) {
+        is ChallengeSpec.Light -> LightStep(mission, s, loud, real, onTouch, onSolved)
+        is ChallengeSpec.Barcode -> ScanStep(mission, s, loud, onTouch, onSolved)
+        is ChallengeSpec.PhotoSpot -> SpotStep(mission, s, loud, onTouch, onSolved)
+        is ChallengeSpec.Maths -> MathsStep(mission, loud, onTouch, onTop, onSolved)
+        is ChallengeSpec.Typing -> TypeStep(mission, s.alarm.strictTyping, loud, onTouch, sums, typed)
+        is ChallengeSpec.Quiz -> QuizStep(mission, loud, learn = real, onTouch, onTop, onSolved)
+        is ChallengeSpec.Memory -> MemoryStep(mission, loud, onTouch, onTop, onSolved)
+        is ChallengeSpec.Targets -> TargetsStep(mission, loud, keep = real, onTouch, sums, typed)
+        is ChallengeSpec.Steps, is ChallengeSpec.Shake, is ChallengeSpec.Squats -> MoveStep(mission, s, loud, onTouch, onSolved)
+        is ChallengeSpec.FindIt -> FindStep(mission, s, loud, onTouch, onSolved)
+    }
+}
+
+/** The whole screen is the camera. */
+internal val ChallengeSpec?.fillsScreen: Boolean get() = this is ChallengeSpec.Barcode
+
+/** Somebody has to get up and walk for it, so it may take a while before anything happens. */
+internal val ChallengeSpec?.needsWalking: Boolean
+    get() = this != null && (usesCamera || usesMotion || this is ChallengeSpec.Light)
+
+/** The room's light is read from the first ring on, so that the mission knows how dark it was. */
+@Composable
+internal fun WatchLight(s: RingSession?, senses: Senses) {
+    val wanted = s != null && (s.phase == Phase.LANDING || s.phase == Phase.MISSIONS) && s.missions.any { it is ChallengeSpec.Light }
+    LaunchedEffect(s, senses, wanted) { if (wanted) senses.light().collect { s?.seeLight(it) } }
+}
+
+/** The landscape behind the current mission. [top] is where its text begins, in units. */
+internal fun missionStage(s: RingSession, page: Page, clock: String, top: Float): Stage {
+    val h = page.height.value
+    val size = s.missions.size.coerceAtLeast(1).toFloat()
+    val light = Light.CIVIL + s.step / size
+    // The trail stands lower below a tall status bar, and the time needs to follow it.
+    fun Look.below(): Look = copy(this.top + page.top.value * .5f)
+    return when (s.mission) {
+        // Above the keyboard of a short phone there is no room left for the time.
+        is ChallengeSpec.Typing ->
+            Stage(light, clock, Look.Typing.lifted(300f - typingTop(h)).let { if (h < 700f) it.copy(risen = 0f) else it }.below(), photo = s.photo)
+        // The sky grows brighter with everything that is felt.
+        is ChallengeSpec.Light, is ChallengeSpec.Steps, is ChallengeSpec.Shake, is ChallengeSpec.Squats -> {
+            val from = if (s.step == 0) Light.FIRST else light
+            val to = Light.CIVIL + (s.step + 1) / size
+            Stage(from + (to - from) * s.doing.progress, clock, Look.Sun.lifted((800f - h) * .6f), photo = s.photo)
+        }
+        is ChallengeSpec.PhotoSpot, is ChallengeSpec.FindIt, is ChallengeSpec.Targets -> Stage(light, clock, Look.Dim, photo = s.photo)
+        else -> Stage(light, clock, Look.Mission.lifted((362f - top).coerceIn(-80f, 190f)).below(), photo = s.photo)
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/MoveStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import com.amrit.jaago.R
+import com.amrit.jaago.body.Counter
+import com.amrit.jaago.body.ShakeCounter
+import com.amrit.jaago.body.SquatCounter
+import com.amrit.jaago.body.StepCounter
+import com.amrit.jaago.body.rememberSenses
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+
+/** Seconds without anything to count before another mission is offered. */
+private const val NOTHING_FELT = 25
+
+/** Steps, shakes or squats. The phone counts each one by the push it feels. */
+@Composable
+internal fun MoveStep(spec: ChallengeSpec, s: RingSession, loud: Boolean, onTouch: () -> Unit, onSolved: () -> Unit) {
+    val view = LocalView.current
+    val still = LocalStill.current
+    val senses = rememberSenses()
+    val doing = remember { s.doing }
+    val goal = when (spec) {
+        is ChallengeSpec.Steps -> spec.count
+        is ChallengeSpec.Shake -> spec.count
+        is ChallengeSpec.Squats -> spec.count
+        else -> 1
+    }
+    val counter: Counter = remember {
+        when (spec) {
+            is ChallengeSpec.Steps -> StepCounter()
+            is ChallengeSpec.Shake -> ShakeCounter()
+            else -> SquatCounter()
+        }
+    }
+    var waited by remember { mutableIntStateOf(0) }
+    val done = doing.counted >= goal
+
+    LaunchedEffect(Unit) {
+        senses.motion().collect {
+            val more = counter.feel(it)
+            if (more > 0 && doing.counted < goal) {
+                doing.counted = minOf(goal, doing.counted + more)
+                doing.progress = doing.counted / goal.toFloat()
+                waited = 0
+                onTouch()
+                // A knock for every squat and step, so nobody has to look at the screen.
+                if (spec !is ChallengeSpec.Shake) Buzz.tick(view)
+            }
+        }
+    }
+    LaunchedEffect(Unit) { while (!still) { delay(1000); waited++ } }
+    LaunchedEffect(done) { if (done && !still) { Buzz.yes(view); delay(1100); onSolved() } }
+
+    GaugePage(
+        share = doing.counted / goal.toFloat(),
+        big = doing.counted.toString(),
+        small = "of $goal " + when (spec) {
+            is ChallengeSpec.Steps -> "steps"
+            is ChallengeSpec.Shake -> "shakes"
+            else -> "squats"
+        },
+        done = done,
+        title = when {
+            done -> "You are up"
+            spec is ChallengeSpec.Steps -> "Walk $goal steps"
+            spec is ChallengeSpec.Shake -> "Shake the phone"
+            else -> "Do $goal squats"
+        },
+        sub = when {
+            done -> "That is what this was for."
+            loud -> "Loud again. Go on and it gets quieter."
+            spec is ChallengeSpec.Steps -> "Take the phone with you.\nIt begins to count at the fourth step."
+            spec is ChallengeSpec.Shake -> "Hard, there and back.\nHold on tight."
+            else -> "Hold the phone in front of you with both hands.\nGo down, then push yourself up."
+        },
+        alert = loud && !done
+    ) {
+        if (!done && waited >= NOTHING_FELT) FootBar(R.drawable.ic_calculate, "It does not count? Solve maths") {
+            onTouch()
+            s.swap(ChallengeSpec.Maths(MathDifficulty.HARD, 5))
+        }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/Pretend.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.amrit.jaago.vision.Sight
+
+/** Puts a mission into the state that a picture wants to show, without anybody doing it. */
+@Immutable
+internal class Pretend(
+    /** How far the sun has been pulled up. */
+    val pull: Float = 0f,
+    /** What has been typed, as an answer or into the paragraph. */
+    val typed: String? = null,
+    val passage: String? = null,
+    val recall: Recall? = null,
+    /** The answer tapped in the quiz, 0 being the right one. */
+    val pick: Int? = null,
+    val targets: List<String> = emptyList(),
+    /** How near the photo spot is. */
+    val near: Float = 0f,
+    /** What the camera sees, and whether that settles it. */
+    val sight: Sight? = null,
+    val found: Boolean = false
+)
+
+internal val LocalPretend = staticCompositionLocalOf { Pretend() }
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/QuizStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.quiz.Question
+import com.amrit.jaago.quiz.QuizBank
+import com.amrit.jaago.quiz.QuizLog
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+import kotlin.random.Random
+
+/** Seconds to read why, before the next question comes. */
+private const val READING = 5
+
+private class Asked(val question: Question, luck: Random) {
+    val answers = question.answers.shuffled(luck)
+    val right = answers.indexOf(question.right)
+}
+
+/**
+ * Four answers, one of them right. A wrong one shows why and brings another question,
+ * and the same question comes back tomorrow. Without [learn] nothing is remembered.
+ */
+@Composable
+internal fun QuizStep(
+    spec: ChallengeSpec.Quiz,
+    loud: Boolean,
+    learn: Boolean,
+    onTouch: () -> Unit,
+    onTop: (Float) -> Unit,
+    onSolved: () -> Unit
+) {
+    val context = LocalContext.current
+    val page = LocalPage.current
+    val view = LocalView.current
+    val luck = LocalLuck.current
+    val still = LocalStill.current
+    val pretend = LocalPretend.current.pick
+    val unit = LocalDensity.current.density
+    val log = remember { QuizLog.load() }
+    val seen = remember { HashSet<Int>() }
+    fun draw(): Asked {
+        fun one() = log.draw(QuizBank.all(context), spec.subjects, 1, Now.day(), luck, seen).firstOrNull()
+        // After every question there is, the first ones come round again.
+        val question = one() ?: run { seen.clear(); one()!! }
+        seen += question.id
+        return Asked(question, luck)
+    }
+
+    var asked by remember { mutableStateOf(draw()) }
+    var score by remember { mutableIntStateOf(0) }
+    var picked by remember { mutableStateOf(pretend?.let { asked.answers.indexOf(asked.question.answers[it]) }) }
+    var wait by remember { mutableIntStateOf(READING) }
+    val right = picked == asked.right
+    val wrong = picked != null && !right
+
+    LaunchedEffect(asked, picked) {
+        if (still || picked == null) return@LaunchedEffect
+        if (right) {
+            Buzz.yes(view)
+            delay(900)
+            if (score + 1 >= spec.count) return@LaunchedEffect onSolved()
+            score++
+        } else {
+            Buzz.no(view)
+            for (left in READING downTo 1) { wait = left; delay(1000) }
+        }
+        picked = null
+        asked = draw()
+    }
+
+    val tall = if (page.height < 700.dp) 54.dp else 62.dp
+    val gap = if (page.height < 700.dp) 7.dp else 8.dp
+    val board = tall * 4 + gap * 3
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = page.bottom + 6.dp + board)
+                .onSizeChanged { onTop(page.height.value - (page.bottom.value + 6f + board.value) - it.height / unit) }
+        ) {
+            StepHead(
+                left = when {
+                    wrong && learn -> "Not right. It comes back tomorrow"
+                    wrong -> "Not right"
+                    loud -> "Loud again. Go on and it gets quieter"
+                    spec.count == 1 -> asked.question.subject.title
+                    else -> "${asked.question.subject.title}, ${score + 1} of ${spec.count}"
+                },
+                right = if (wrong) "$wait" else "", alert = wrong || loud
+            )
+            Spacer(Modifier.height(9.dp))
+            Text(
+                if (wrong) asked.question.why else asked.question.text,
+                Modifier.padding(horizontal = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = if (wrong) Type.of(20.0, 560, 1.34) else Type.of(21.0, 620, 1.27), color = Hue.Snow
+            )
+            Spacer(Modifier.height(20.dp))
+        }
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp),
+            verticalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            val long = asked.answers.maxOf { it.length } > 25
+            asked.answers.forEachIndexed { i, answer ->
+                Answer(
+                    "ABCD"[i], answer, tall, long,
+                    look = when {
+                        picked == null -> Mark.OPEN
+                        i == asked.right -> Mark.RIGHT
+                        i == picked -> Mark.WRONG
+                        else -> Mark.PALE
+                    }
+                ) {
+                    if (picked == null) {
+                        onTouch()
+                        picked = i
+                        if (learn) {
+                            log.answer(asked.question.id, i == asked.right, Now.day())
+                            log.save()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private enum class Mark { OPEN, RIGHT, WRONG, PALE }
+
+@Composable
+private fun Answer(letter: Char, text: String, tall: Dp, long: Boolean, look: Mark, onClick: () -> Unit) {
+    val back by animateColorAsState(
+        when (look) { Mark.RIGHT -> Hue.Leaf; Mark.WRONG -> Hue.Rose; else -> Hue.Key }, label = "answer"
+    )
+    val ink by animateColorAsState(
+        when (look) { Mark.RIGHT -> Hue.OnLeaf; Mark.WRONG -> Hue.OnRose; Mark.PALE -> Hue.Snow50; Mark.OPEN -> Hue.Snow }, label = "ink"
+    )
+    val marked = look == Mark.RIGHT || look == Mark.WRONG
+    Row(
+        Modifier.fillMaxWidth().height(tall)
+            .semantics { stateDescription = when (look) { Mark.RIGHT -> "Right"; Mark.WRONG -> "Not right"; else -> "" } }
+            .then(if (look == Mark.OPEN) Modifier.tap("Answer", dip = .975f, onClick = onClick) else Modifier)
+            .background(back, RoundedCornerShape(20.dp)).padding(start = 14.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(32.dp).background(if (marked) ink else Color(0xFF26424E), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            when (look) {
+                Mark.RIGHT -> Sym(R.drawable.ic_check, 22.dp, Hue.Leaf)
+                Mark.WRONG -> Sym(R.drawable.ic_close, 21.dp, Hue.Rose)
+                else -> Text(letter.toString(), style = Type.of(15.0, 680, 1.0), color = ink)
+            }
+        }
+        Spacer(Modifier.width(13.dp))
+        Text(
+            text, Modifier.weight(1f), style = if (long) Type.of(16.0, 600, 1.2) else Type.of(18.0, 600, 1.2),
+            color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis
+        )
     }
 }
 ```
@@ -9229,12 +11668,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.amrit.jaago.R
 import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.body.rememberSenses
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
 import com.amrit.jaago.sky.Light
 import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.SystemBars
 import com.amrit.jaago.ui.WakeStats
+import com.amrit.jaago.ui.home.TargetList
 import com.amrit.jaago.ui.kit.BigButton
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.LocalPage
@@ -9260,7 +11702,7 @@ import kotlinx.coroutines.delay
 /** How long a mission may lie untouched before the full noise is back. */
 private const val THINKING_MS = 25_000L
 
-/** The same while you are up and looking for the code. */
+/** The same while you are up: walking to the washbasin, or counting squats. */
 private const val WALKING_MS = 75_000L
 
 /** What is on screen: the phase, and in the missions also which one. */
@@ -9271,8 +11713,10 @@ private data class Spot(val phase: Phase, val step: Int, val mission: ChallengeS
  * done brings more light, and when it goes quiet the sun is up.
  */
 @Composable
-fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: String? = null, pretendPassage: String? = null) {
+fun RingFlow(onFinished: () -> Unit) {
     val context = LocalContext.current
+    val senses = rememberSenses()
+    val pretendPull = LocalPretend.current.pull
     val page = LocalPage.current
     val still = LocalStill.current
     val focus = LocalFocusManager.current
@@ -9280,13 +11724,13 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
     val now by rememberNow()
     val leave by rememberUpdatedState(onFinished)
     val ringing by AlarmService.ringing.collectAsState()
-    var session by remember { mutableStateOf(ringing?.let { RingSession.of(context, it) }) }
+    var session by remember { mutableStateOf(ringing?.let { RingSession.of(context, it, senses) }) }
 
     LaunchedEffect(ringing) {
         val r = ringing
         val s = session
         when {
-            r != null -> session = RingSession.of(context, r)
+            r != null -> session = RingSession.of(context, r, senses)
             s == null -> { delay(4000); leave() }
             s.phase == Phase.LANDING || s.phase == Phase.MISSIONS ->
                 // It went quiet by itself: a test that ran out, or nobody got up.
@@ -9298,11 +11742,14 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
     val clock = Say.clock(now, is24)
     var pull by remember(s) { mutableFloatStateOf(pretendPull) }
     var top by remember { mutableFloatStateOf(362f) }
-    val stage = stageOf(s, page, clock, pull, top, is24, now)
+    val written by AlarmStore.targets.collectAsState()
+    val today = written?.takeIf { it.isFresh(now) }
+    val stage = stageOf(s, page, clock, pull, top, is24, now, today)
     val scene = remember { SceneState(stage, still) }
     LaunchedEffect(stage) { scene.moveTo(stage) }
 
-    val scanning = s?.phase == Phase.MISSIONS && s.mission is ChallengeSpec.Barcode
+    val mission = if (s?.phase == Phase.MISSIONS) s.mission else null
+    val scanning = mission.fillsScreen
     SystemBars(dark = scene.darkInk && !scanning)
     BackHandler { if (s == null || s.phase == Phase.MORNING || s.phase == Phase.TESTED) leave() }
 
@@ -9313,18 +11760,22 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
         touched = SystemClock.elapsedRealtime()
         if (loud && s?.phase == Phase.MISSIONS) { loud = false; AlarmService.setDucked(context, true) }
     }
-    LaunchedEffect(s, s?.phase, s?.step, scanning) {
-        if (s?.phase != Phase.MISSIONS) return@LaunchedEffect
+    LaunchedEffect(s, mission) {
+        if (mission == null) return@LaunchedEffect
         touch()
         while (!still) {
             delay(500)
             val idle = SystemClock.elapsedRealtime() - touched
-            if (!loud && idle > (if (scanning) WALKING_MS else THINKING_MS)) {
+            if (!loud && idle > (if (mission.needsWalking) WALKING_MS else THINKING_MS)) {
                 loud = true
                 AlarmService.setDucked(context, false)
             }
         }
     }
+    WatchLight(s, senses)
+    // The phone's own buzzing would be counted as steps.
+    val counting = mission?.usesMotion == true
+    LaunchedEffect(s, counting) { if (s != null && s.phase == Phase.MISSIONS) AlarmService.setStill(context, counting) }
 
     fun quiet() {
         focus.clearFocus()
@@ -9338,7 +11789,7 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
 
         val side = with(LocalDensity.current) { 46.dp.roundToPx() }
         AnimatedContent(
-            targetState = Spot(s.phase, if (s.phase == Phase.MISSIONS) s.step else 0, if (s.phase == Phase.MISSIONS) s.mission else null),
+            targetState = Spot(s.phase, if (s.phase == Phase.MISSIONS) s.step else 0, mission),
             modifier = Modifier.fillMaxSize(),
             transitionSpec = {
                 when {
@@ -9358,22 +11809,12 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
                         AlarmService.snooze(context)
                         s.phase = Phase.SNOOZED
                     }
-                    Phase.MISSIONS -> when (val mission = spot.mission) {
-                        is ChallengeSpec.Maths -> MathsStep(
-                            mission, loud, touch, onTop = { top = it },
-                            onSolved = { if (s.next()) quiet() }, pretendTyped = pretendTyped.orEmpty()
-                        )
-                        is ChallengeSpec.Typing -> TypeStep(
-                            mission, s.alarm.strictTyping, loud, touch, onNoKeyboard = { s.replaceTyping() },
-                            onSolved = { focus.clearFocus(); if (s.next()) quiet() },
-                            pretendTyped = pretendTyped, pretendPassage = pretendPassage
-                        )
-                        is ChallengeSpec.Barcode -> ScanStep(mission, s, loud, touch) { if (s.next()) quiet() }
-                        null -> Unit
+                    Phase.MISSIONS -> spot.mission?.let {
+                        MissionStep(it, s, loud, real = true, touch, onTop = { y -> top = y }) { if (s.next()) quiet() }
                     }
-                    Phase.MORNING -> GoodMorning(s, scene, now, is24, page) { leave() }
+                    Phase.MORNING -> GoodMorning(s, scene, now, is24, page, today) { leave() }
                     Phase.SNOOZED -> Snoozed(s, now, is24, page) { leave() }
-                    Phase.TESTED -> Tested(scene, page) { leave() }
+                    Phase.TESTED -> Tested(scene, page, "This is how it will wake you.") { leave() }
                 }
             }
         }
@@ -9404,8 +11845,7 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
                 words = if (s.missions.isEmpty()) "Pull the sun up to stop the alarm" else "Pull the sun up to start your missions",
                 onPull = { pull = it },
                 onUp = { if (s.missions.isEmpty()) quiet() else s.phase = Phase.MISSIONS },
-                onGone = { sun = false },
-                pretendPull = pretendPull
+                onGone = { sun = false }
             )
         }
         // Somebody pressed snooze in the notification, or it ended while the sun was in the hand.
@@ -9420,29 +11860,27 @@ fun RingFlow(onFinished: () -> Unit, pretendPull: Float = 0f, pretendTyped: Stri
 private fun sunRest(s: RingSession, page: Page): Float =
     page.height.value - (page.bottom.value - 24f) - if (s.ringing.canSnooze || s.ringing.isTest) 202f else 168f
 
-private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top: Float, is24: Boolean, now: Long): Stage {
+private fun stageOf(
+    s: RingSession?, page: Page, clock: String, pull: Float, top: Float, is24: Boolean, now: Long, today: DayTargets?
+): Stage {
     val h = page.height.value
     val short = (800f - h).coerceIn(0f, 180f)
     val ring = Look.Ring.raised(short * .55f)
-    // Below a tall status bar the greeting stands lower, and so does the time under it.
-    val morning = Look.Morning.lifted(800f - h).let { it.copy(top = it.top + page.top.value, landShift = page.top.value) }
     val photo = s?.photo
     return when (s?.phase) {
         null, Phase.LANDING -> Stage(Light.FIRST + pull, clock, ring, quick = true, photo = photo)
-        Phase.MISSIONS -> Stage(
-            Light.CIVIL + s.step / s.missions.size.coerceAtLeast(1).toFloat(), clock,
-            when (s.mission) {
-                // Above the keyboard of a short phone there is no room left for the time.
-                is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h)).let { if (h < 700f) it.copy(risen = 0f) else it }
-                else -> Look.Mission.lifted((362f - top).coerceIn(-80f, 190f))
-            }.let { it.copy(top = it.top + page.top.value * .5f) }, // room for the trail, which stands lower too
-            photo = photo
-        )
-        Phase.MORNING -> Stage(Light.MORNING, clock, morning, photo = photo)
+        Phase.MISSIONS -> missionStage(s, page, clock, top)
+        Phase.MORNING -> Stage(Light.MORNING, clock, morningLook(page).lifted((today?.list?.size ?: 0) * 27f), photo = photo)
         Phase.SNOOZED -> Stage(.45f, Say.clock(now + s.alarm.snoozeMinutes * 60_000L, is24), ring, kind = "next", photo = photo)
-        Phase.TESTED -> Stage(3.4f, clock, morning, photo = photo)
+        Phase.TESTED -> testedStage(s, page, clock)
     }
 }
+
+/** Below a tall status bar the greeting stands lower, and so does the time under it. */
+private fun morningLook(page: Page): Look =
+    Look.Morning.lifted(800f - page.height.value).let { it.copy(top = it.top + page.top.value, landShift = page.top.value) }
+
+internal fun testedStage(s: RingSession, page: Page, clock: String): Stage = Stage(3.4f, clock, morningLook(page), photo = s.photo)
 
 // -------------------------------------------------------------------- landing
 
@@ -9489,7 +11927,9 @@ private fun BoxScope.Landing(s: RingSession, pull: Float, now: Long, page: Page,
 // --------------------------------------------------------------- good morning
 
 @Composable
-private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, is24: Boolean, page: Page, onDone: () -> Unit) {
+private fun BoxScope.GoodMorning(
+    s: RingSession, scene: SceneState, now: Long, is24: Boolean, page: Page, today: DayTargets?, onDone: () -> Unit
+) {
     val still = LocalStill.current
     val history by AlarmStore.history.collectAsState()
     val place by AlarmStore.place.collectAsState()
@@ -9512,12 +11952,21 @@ private fun BoxScope.GoodMorning(s: RingSession, scene: SceneState, now: Long, i
     Column(Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp)) {
         val streak = remember(history) { WakeStats.streak(history, now) }
         val seconds = wake?.takeIf { it.atMillis == s.ringing.since }?.secondsToGetUp
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        // With a list to tick off, a short phone has no room for the numbers.
+        if (today == null || page.height >= 700.dp) Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             if (seconds != null) Stat(Say.took(seconds), "to get up")
             if (streak > 0) Stat("$streak", if (streak == 1) "morning in a row" else "mornings in a row")
             Stat(Say.clock(sun.sunrise, is24), "sunrise")
         }
         Spacer(Modifier.height(26.dp))
+        if (today != null) {
+            Text("Today", Modifier.padding(horizontal = 4.dp), style = Type.Section, color = Hue.Snow)
+            Spacer(Modifier.height(3.dp))
+            TargetList(today, Modifier.padding(horizontal = 4.dp))
+            Spacer(Modifier.height(14.dp))
+        }
         BigButton("Start the day", onClick = onDone)
     }
 }
@@ -9550,7 +11999,7 @@ private fun BoxScope.Snoozed(s: RingSession, now: Long, is24: Boolean, page: Pag
 }
 
 @Composable
-private fun BoxScope.Tested(scene: SceneState, page: Page, onDone: () -> Unit) {
+internal fun BoxScope.Tested(scene: SceneState, page: Page, words: String, onDone: () -> Unit) {
     val still = LocalStill.current
     val done by rememberUpdatedState(onDone)
     LaunchedEffect(Unit) { if (!still) { delay(9000); done() } }
@@ -9558,7 +12007,7 @@ private fun BoxScope.Tested(scene: SceneState, page: Page, onDone: () -> Unit) {
     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 52.dp + page.top)) {
         Text("It works", style = Type.Title, color = ink)
         Spacer(Modifier.height(3.dp))
-        Text("This is how it will wake you.", style = Type.of(16.0, 560, 1.3), color = ink.copy(alpha = .78f))
+        Text(words, style = Type.of(16.0, 560, 1.3), color = ink.copy(alpha = .78f))
     }
     BigButton("Good", Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 6.dp), onClick = onDone)
 }
@@ -9574,16 +12023,22 @@ package com.amrit.jaago.ui.ring
 import android.content.Context
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.amrit.jaago.alarm.Ringing
+import com.amrit.jaago.body.PhoneSenses
+import com.amrit.jaago.body.Senses
+import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Item
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.TypingDifficulty
+import com.amrit.jaago.ui.scan.Spots
 import kotlin.random.Random
 
 /** Where the questions and paragraphs come from. Pictures and tests load the dice. */
@@ -9598,6 +12053,45 @@ enum class Phase {
     SNOOZED,
     /** The ten-second test has run out. */
     TESTED
+}
+
+/**
+ * How far one mission has got. Every mission begins with a new one, so the screen of
+ * the last one stays as it was while it leaves.
+ */
+@Stable
+class Doing {
+
+    /** Seconds spent so far looking for a code, a place or a thing. */
+    var searched by mutableIntStateOf(0)
+
+    /** Steps, shakes or squats felt, or things found. */
+    var counted by mutableIntStateOf(0)
+
+    /** How much of it is done, from 0 to 1. The sky grows brighter with it. */
+    var progress by mutableFloatStateOf(0f)
+
+    /** The things that have to be found; [counted] of them have been. */
+    var things by mutableStateOf<List<Item>>(emptyList())
+        private set
+    private val refused = HashSet<Item>()
+
+    /** Chooses what has to be found, once for this mission. */
+    fun nameThings(spec: ChallengeSpec.FindIt, luck: Random) {
+        if (things.isEmpty()) things = spec.items.shuffled(luck).take(spec.count)
+    }
+
+    private fun others(spec: ChallengeSpec.FindIt) = spec.items.filter { it !in things && it !in refused }
+
+    fun canNameAnother(spec: ChallengeSpec.FindIt): Boolean = others(spec).isNotEmpty()
+
+    /** The thing asked for now is not at home, or stands somewhere out of reach. */
+    fun nameAnother(spec: ChallengeSpec.FindIt, luck: Random) {
+        val now = things.getOrNull(counted) ?: return
+        val next = others(spec).randomOrNull(luck) ?: return
+        refused += now
+        things = things.map { if (it == now) next else it }
+    }
 }
 
 /**
@@ -9616,43 +12110,74 @@ class RingSession(val ringing: Ringing, missions: List<ChallengeSpec>, val photo
     var step by mutableIntStateOf(0)
         private set
 
-    /** Seconds spent so far looking for a code. */
-    var searched by mutableIntStateOf(0)
+    /** How far the current mission has got. */
+    var doing by mutableStateOf(Doing())
+        private set
+
+    /** How bright the room is, and the darkest it has been since the alarm began. */
+    var lux by mutableStateOf<Float?>(null)
+        private set
+    var darkest by mutableFloatStateOf(Float.MAX_VALUE)
+        private set
 
     val mission: ChallengeSpec? get() = missions.getOrNull(step)
+
+    fun seeLight(now: Float) {
+        lux = now
+        if (now < darkest) darkest = now
+    }
 
     /** Marks the current mission as done. True when it was the last one. */
     fun next(): Boolean {
         step++
-        searched = 0
+        doing = Doing()
         return step >= missions.size
     }
 
-    /** The code is lost: something harder than finding it takes its place. */
-    fun replaceCode() {
-        if (mission !is ChallengeSpec.Barcode) return
+    /** This one cannot be done here and now. Something else takes its place. */
+    fun swap(vararg instead: ChallengeSpec) {
+        if (mission == null) return
         missions.removeAt(step)
-        missions.addAll(step, listOf(ChallengeSpec.Maths(MathDifficulty.HARD, 5), ChallengeSpec.Typing(TypingDifficulty.VERY_HARD, 1)))
+        missions.addAll(step, instead.toList())
+        doing = Doing()
     }
 
-    /** No keyboard on this phone wants to open. */
-    fun replaceTyping() {
-        if (mission !is ChallengeSpec.Typing) return
-        missions[step] = ChallengeSpec.Maths(MathDifficulty.HARD, 4)
-    }
+    /** What stands in for something that is lost: harder than looking for it. */
+    fun giveUpLooking() = swap(ChallengeSpec.Maths(MathDifficulty.HARD, 5), ChallengeSpec.Typing(TypingDifficulty.VERY_HARD, 1))
+
+    /** What stands in for the light switch: something else that gets you out of bed. */
+    fun moveInstead(senses: Senses): ChallengeSpec =
+        if (senses.hasMotion) ChallengeSpec.Squats(20) else ChallengeSpec.Maths(MathDifficulty.HARD, 5)
 
     companion object {
         private var last: RingSession? = null
 
-        fun of(context: Context, ringing: Ringing): RingSession {
+        fun of(context: Context, ringing: Ringing, senses: Senses = PhoneSenses(context)): RingSession {
             last?.takeIf { it.ringing.since == ringing.since && it.alarm.id == ringing.alarm.id }?.let { return it }
-            // Before the first unlock after a restart the camera library and the
-            // user's picture are out of reach.
             val unlocked = AlarmStore.isUnlocked(context)
-            val missions = if (unlocked) ringing.missions else ringing.missions.map {
-                if (it is ChallengeSpec.Barcode) ChallengeSpec.Maths(MathDifficulty.HARD, 3) else it
-            }
+            val missions = ringing.missions.map { possible(context, it, unlocked, senses) }
             return RingSession(ringing, missions, if (unlocked) ringing.alarm.photo else null).also { last = it }
+        }
+
+        /** One mission on its own, to try it out in the evening. Nothing rings. */
+        fun rehearse(context: Context, alarm: Alarm, spec: ChallengeSpec, senses: Senses): RingSession =
+            RingSession(Ringing(alarm, 0L, listOf(spec), 0), listOf(possible(context, spec, true, senses)), alarm.photo)
+                .apply { phase = Phase.MISSIONS }
+
+        /**
+         * The mission itself, or what takes its place when this phone cannot do it now.
+         * Before the first unlock after a restart the camera library and the user's
+         * pictures are out of reach.
+         */
+        internal fun possible(context: Context, c: ChallengeSpec, unlocked: Boolean, senses: Senses): ChallengeSpec {
+            val sums = ChallengeSpec.Maths(MathDifficulty.HARD, 3)
+            return when {
+                c.usesCamera && !unlocked -> sums
+                c is ChallengeSpec.PhotoSpot && Spots.file(context, c.picture) == null -> sums
+                c.usesMotion && !senses.hasMotion -> sums
+                c is ChallengeSpec.Light && !senses.hasLight -> if (senses.hasMotion) ChallengeSpec.Squats(20) else sums
+                else -> c
+            }
         }
     }
 }
@@ -9708,13 +12233,14 @@ internal fun ScanStep(
     val view = LocalView.current
     val still = LocalStill.current
     val leave = rememberCameraLeave()
+    val doing = remember { session.doing }
     var mood by remember { mutableStateOf(ScanMood.LOOKING) }
     var broken by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (!still) {
             delay(1000)
-            session.searched++
+            doing.searched++
         }
     }
     LaunchedEffect(mood) {
@@ -9751,20 +12277,30 @@ internal fun ScanStep(
         },
         leave = leave
     ) {
-        val left = SEARCH_SECONDS - session.searched
-        if (mood == ScanMood.FOUND) Unit
-        else if (left <= 0 || broken || !leave.granted) Box(
-            Modifier.heightIn(min = 48.dp).tap("Use another mission") { onTouch(); session.replaceCode() }.padding(horizontal = 18.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                if (left <= 0) "Lost it? Solve something else" else "Solve something else instead",
-                style = Type.of(15.5, 640, 1.3, align = TextAlign.Center), color = Hue.Sun
-            )
-        } else Text(
-            "Lost it? Another mission opens in ${left / 60}:${(left % 60).toString().padStart(2, '0')}",
-            Modifier.padding(vertical = 14.dp), style = Type.of(14.5, 540, 1.3, align = TextAlign.Center), color = Hue.Snow70
-        )
+        if (mood != ScanMood.FOUND) WayOut(session, doing, open = broken || !leave.granted, "Lost it?", onTouch)
+    }
+}
+
+/**
+ * The words below a camera mission: how long until another mission may take its place,
+ * and then the way there. It is [open] at once when the camera does not work.
+ */
+@Composable
+internal fun WayOut(s: RingSession, doing: Doing, open: Boolean, why: String, onTouch: () -> Unit) {
+    val left = SEARCH_SECONDS - doing.searched
+    if (left <= 0 || open) QuietLink(if (left <= 0) "$why Solve something else" else "Solve something else instead") {
+        onTouch()
+        s.giveUpLooking()
+    } else Text(
+        "$why Another mission opens in ${left / 60}:${(left % 60).toString().padStart(2, '0')}",
+        Modifier.padding(vertical = 14.dp), style = Type.of(14.5, 540, 1.3, align = TextAlign.Center), color = Hue.Snow70
+    )
+}
+
+@Composable
+internal fun QuietLink(text: String, onClick: () -> Unit) {
+    Box(Modifier.heightIn(min = 48.dp).tap(text, onClick = onClick).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+        Text(text, style = Type.of(15.5, 640, 1.3, align = TextAlign.Center), color = Hue.Sun)
     }
 }
 
@@ -9790,6 +12326,348 @@ internal fun sameCode(a: String, b: String): Boolean {
     if (a == b) return true
     fun product(s: String) = s.length in 11..14 && s.all { it.isDigit() }
     return product(a) && product(b) && a.trimStart('0') == b.trimStart('0')
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/SpotStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.scan.Aim
+import com.amrit.jaago.ui.scan.ScanMood
+import com.amrit.jaago.ui.scan.Spots
+import com.amrit.jaago.ui.scan.SquareLens
+import com.amrit.jaago.ui.scan.placeEye
+import com.amrit.jaago.ui.scan.rememberCameraLeave
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/** Get up, go to the place in the evening's picture and show it to the camera. */
+@Composable
+internal fun SpotStep(
+    spec: ChallengeSpec.PhotoSpot,
+    s: RingSession,
+    loud: Boolean,
+    onTouch: () -> Unit,
+    onSolved: () -> Unit
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val still = LocalStill.current
+    val leave = rememberCameraLeave()
+    val doing = remember { s.doing }
+    val pretend = LocalPretend.current.near
+    val evening by produceState<ImageBitmap?>(null, spec) {
+        value = withContext(Dispatchers.IO) { Spots.load(context, spec.picture)?.asImageBitmap() }
+    }
+    var near by remember { mutableFloatStateOf(pretend) }
+    var dark by remember { mutableStateOf(false) }
+    var broken by remember { mutableStateOf(false) }
+    var found by remember { mutableStateOf(pretend >= 1f) }
+    val warm = near >= .7f
+
+    LaunchedEffect(Unit) { while (!still) { delay(1000); doing.searched++ } }
+    LaunchedEffect(warm) { if (warm) onTouch() }
+    LaunchedEffect(found) { if (found && !still) { onTouch(); Buzz.yes(view); delay(900); onSolved() } }
+
+    val place = remember(spec) { Thing.of(spec.label) }
+    SquareLens(
+        title = if (found) "That’s the place" else "Go to ${place?.name ?: "your photo spot"}",
+        sub = when {
+            found -> "Good. You are out of bed."
+            dark -> "Too dark to see. Switch a light on."
+            loud -> "Loud again. It stops when you are there."
+            warm -> "Nearly. Hold the phone as in your picture."
+            else -> place?.place ?: "Show it the place in your picture."
+        },
+        mood = if (found) ScanMood.FOUND else ScanMood.LOOKING,
+        aim = Aim.Fill(near),
+        why = "to see the place",
+        alert = loud && !found,
+        eye = { c ->
+            placeEye(c, spec.picture, seen = { now, tooDark ->
+                near = now
+                dark = tooDark
+                if (now >= 1f) found = true
+            }, failed = { broken = true })
+        },
+        onFailure = { broken = true },
+        leave = leave,
+        under = 92.dp,
+        beside = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                evening?.let {
+                    Image(it, "Your picture of the place", Modifier.size(92.dp).clip(RoundedCornerShape(22.dp)), contentScale = ContentScale.Crop)
+                    Spacer(Modifier.width(14.dp))
+                }
+                Column {
+                    Text("Your picture", style = Type.of(16.0, 640, 1.2), color = Hue.Snow)
+                    Spacer(Modifier.height(3.dp))
+                    Text("The frame fills as\nyou get there.", style = Type.of(13.5, 500, 1.3), color = Hue.Snow70)
+                }
+            }
+        }
+    ) { if (!found) WayOut(s, doing, open = broken || !leave.granted, "Can’t get there?", onTouch) }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/SunGauge.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+private const val RAYS = 24
+private val Cream = Color(0xFFFFE7BC)
+
+/**
+ * A sun that fills up as something gets done, drawn on 280 by 280. [share] runs from
+ * 0 to 1: that much of the disc is filled, and that many of its rays are lit.
+ */
+@Composable
+internal fun SunGauge(share: Float, big: String, small: String, done: Boolean, modifier: Modifier = Modifier) {
+    val still = LocalStill.current
+    val measurer = rememberTextMeasurer()
+    val level by animateFloatAsState(share.coerceIn(0f, 1f), if (still) snap() else spring(.72f, 110f), label = "level")
+    val sway = if (still) .1f else {
+        val t by rememberInfiniteTransition(label = "sway").animateFloat(
+            0f, 1f, infiniteRepeatable(tween(3400, easing = LinearEasing)), label = "sway"
+        )
+        t
+    }
+    val burst = remember { Animatable(if (done && still) 1f else 0f) }
+    LaunchedEffect(done) { if (done && !still) burst.animateTo(1f, spring(.5f, 260f)) }
+    val number = remember(big) { measurer.measure(big, Type.of(78.0, 640, 1.0, -.04), maxLines = 1, softWrap = false) }
+    val words = remember(small) { measurer.measure(small, Type.of(16.0, 600, 1.0), maxLines = 1, softWrap = false) }
+
+    Canvas(
+        modifier.size(280.dp).semantics {
+            contentDescription = if (done) "Done" else "$big $small"
+            progressBarRangeInfo = ProgressBarRangeInfo(share.coerceIn(0f, 1f), 0f..1f)
+        }
+    ) {
+        val u = size.width / 280f
+        val c = Offset(140 * u, 140 * u)
+        val grown = burst.value.coerceIn(0f, 1.2f)
+
+        // Its light on the sky around it
+        val reach = (200 + 90 * level + 40 * grown) * u
+        drawCircle(
+            Brush.radialGradient(
+                0f to Color(0xFFFFBA62).copy(alpha = .24f + .3f * level),
+                .5f to Color(0xFFFFA050).copy(alpha = .10f + .1f * level),
+                1f to Color(0x00FFA050), center = c, radius = reach
+            ), reach, c
+        )
+        for (i in 0 until RAYS) {
+            val lit = (level * RAYS - i).coerceIn(0f, 1f)
+            val a = (i * 2 * PI / RAYS - PI / 2).toFloat()
+            val way = Offset(cos(a), sin(a))
+            drawLine(
+                Hue.SunSoft.copy(alpha = .28f + .72f * lit),
+                c + way * ((118 + 3 * grown) * u), c + way * ((127 + 6 * lit + 5 * grown) * u), 6 * u, StrokeCap.Round
+            )
+        }
+
+        val disc = Path().apply { addOval(Rect(c, 104 * u)) }
+        drawPath(disc, Color(0xFF0D2230), alpha = .78f)
+        val foot = 151 * u
+        val stands = 120 * u
+        if (!done) {
+            write(number, c.x, stands, Hue.Snow)
+            write(words, c.x, foot, Hue.Snow)
+        }
+        // From just below the disc to just above it, so that empty is empty and full is full.
+        val y = (252 - 224 * level) * u
+        val front = wave(y, 6 * u, 172 * u, sway, u)
+        clipPath(disc) {
+            drawPath(wave(y + 3 * u, 7 * u, 138 * u, -sway + .35f, u), Color(0xFFFFE3AE), alpha = .35f)
+            drawPath(front, Brush.verticalGradient(listOf(Color(0xFFFFD98C), Color(0xFFFF9A55)), minOf(y, 160 * u), 250 * u))
+            // The same words again, dark where the light has risen behind them.
+            if (!done) clipPath(front) {
+                write(number, c.x, stands, Hue.OnSun)
+                write(words, c.x, foot, Hue.OnSun)
+            }
+        }
+        drawCircle(Cream, 104 * u, c, .9f, Stroke(3 * u))
+        if (done) check(c, u, grown)
+    }
+}
+
+private fun DrawScope.write(text: TextLayoutResult, x: Float, baseline: Float, color: Color) {
+    drawText(text, color, Offset(x - text.size.width / 2f, baseline - text.firstBaseline))
+}
+
+/** The surface of the light inside the disc, from its left edge to its right, and all below. */
+private fun wave(y: Float, high: Float, long: Float, sway: Float, u: Float): Path = Path().apply {
+    val end = 250 * u
+    var x = 30 * u
+    moveTo(x, y + high * sin((x / long + sway) * 2 * PI).toFloat())
+    while (x < end) {
+        x += 5 * u
+        lineTo(x, y + high * sin((x / long + sway) * 2 * PI).toFloat())
+    }
+    lineTo(end, 260 * u)
+    lineTo(30 * u, 260 * u)
+    close()
+}
+
+private fun DrawScope.check(c: Offset, u: Float, grown: Float) {
+    val k = u * grown.coerceAtLeast(.01f)
+    val p = Path().apply {
+        moveTo(c.x - 38 * k, c.y + 2 * k)
+        lineTo(c.x - 11 * k, c.y + 29 * k)
+        lineTo(c.x + 39 * k, c.y - 27 * k)
+    }
+    drawPath(p, Hue.OnSun, style = Stroke(13 * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+/** The page of every mission that fills a sun: the gauge, what to do, and a way out below. */
+@Composable
+internal fun GaugePage(
+    share: Float,
+    big: String,
+    small: String,
+    done: Boolean,
+    title: String,
+    sub: String,
+    alert: Boolean,
+    foot: @Composable () -> Unit = {}
+) {
+    val page = LocalPage.current
+    val short = (800f - page.height.value).coerceIn(0f, 180f)
+    val ink by animateColorAsState(if (alert) Hue.Rose else Hue.Snow70, label = "sub")
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = (190f - short * .56f + page.top.value * .6f).dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            SunGauge(share, big, small, done)
+            Spacer(Modifier.height((36f - short * .12f).dp))
+            Text(title, style = Type.of(30.0, 660, 1.1, -.03, align = TextAlign.Center), color = Hue.Snow)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                sub, Modifier.semantics { if (alert) liveRegion = LiveRegionMode.Assertive },
+                style = Type.of(15.0, 500, 1.38, align = TextAlign.Center), color = ink
+            )
+        }
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 12.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) { foot() }
+    }
+}
+
+/** The way out at the foot of a mission, as quiet as the snooze button. */
+@Composable
+internal fun FootBar(icon: Int, text: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(58.dp).tap(text, onClick = onClick)
+            .background(Hue.Bar.copy(alpha = .86f), RoundedCornerShape(29.dp)),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        Sym(icon, 24.dp, Hue.Snow)
+        Spacer(Modifier.width(9.dp))
+        Text(text, style = Type.of(16.5, 600, 1.2), color = Hue.Snow, maxLines = 1)
+    }
 }
 ```
 
@@ -9880,14 +12758,14 @@ fun SunPull(
     words: String,
     onPull: (Float) -> Unit,
     onUp: () -> Unit,
-    onGone: () -> Unit,
-    pretendPull: Float = 0f
+    onGone: () -> Unit
 ) {
     val view = LocalView.current
     val still = LocalStill.current
     val scope = rememberCoroutineScope()
     val unit = LocalDensity.current.density
-    val pull = remember { Animatable(pretendPull) }
+    val pretend = LocalPretend.current.pull
+    val pull = remember { Animatable(pretend) }
     val flight = remember { Animatable(0f) }
     var up by remember { mutableStateOf(false) }
     val beat by rememberBeat()
@@ -9982,6 +12860,200 @@ fun SunPull(
 }
 
 private val ARROWS = floatArrayOf(1f, .62f, .35f)
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/ring/TargetsStep.kt`
+
+```kotlin
+package com.amrit.jaago.ui.ring
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.Target
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Buzz
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+import kotlinx.coroutines.delay
+
+private val HINTS = listOf("Polity, chapter 7", "Write one answer", "Newspaper, one hour")
+
+/** "Polity" is a target. "a", "aaaa" and the same thing twice are not. */
+internal fun isTarget(text: String, others: List<String>): Boolean {
+    val t = text.trim()
+    return t.length >= 4 && t.lowercase().toSet().size >= 3 && others.none { it.trim().equals(t, ignoreCase = true) }
+}
+
+/** Write down what has to be done today. Without [keep] it is only practice. */
+@Composable
+internal fun TargetsStep(
+    spec: ChallengeSpec.Targets,
+    loud: Boolean,
+    keep: Boolean,
+    onTouch: () -> Unit,
+    onNoKeyboard: () -> Unit,
+    onSolved: () -> Unit
+) {
+    val page = LocalPage.current
+    val view = LocalView.current
+    val still = LocalStill.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val pretend = LocalPretend.current.targets
+    val texts = remember { mutableStateListOf<String>().apply { repeat(spec.count) { add(pretend.getOrElse(it) { "" }) } } }
+    val focus = remember { List(spec.count) { FocusRequester() } }
+    var stuck by remember { mutableStateOf(false) }
+    val good = texts.mapIndexed { i, t -> isTarget(t, texts.take(i)) }
+    val left = good.count { !it }
+
+    fun open(i: Int) {
+        runCatching { focus[i].requestFocus() }
+        keyboard?.show()
+    }
+    fun finish() {
+        val open = good.indexOf(false)
+        if (open >= 0) return open(open)
+        if (keep) AlarmStore.setTargets(DayTargets(Now.millis(), texts.map { Target(it.trim()) }))
+        Buzz.yes(view)
+        onSolved()
+    }
+    LaunchedEffect(Unit) {
+        delay(if (still) 0 else 260)
+        open(good.indexOf(false).coerceAtLeast(0))
+        // On some phones the keyboard misses the first call above the lock screen.
+        repeat(3) { delay(900); if (keyboardClosed(view) && texts.all { it.isEmpty() }) open(0) }
+        delay(7000)
+        if (keyboardClosed(view) && left > 0) stuck = true
+    }
+
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().padding(top = 98.dp + page.top).verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = if (page.height < 700.dp) 4.dp else 18.dp, bottom = 10.dp)
+        ) {
+            Text(
+                if (spec.count == 1) "What is today’s target?" else "Your ${if (spec.count == 2) "two" else "three"} targets for today",
+                Modifier.padding(horizontal = 4.dp), style = Type.of(25.0, 660, 1.15, -.028), color = Hue.Snow
+            )
+            Spacer(Modifier.height(5.dp))
+            val sub by animateColorAsState(if (loud) Hue.Rose else Hue.Snow70, label = "sub")
+            Text(
+                if (loud) "Loud again. Go on and it gets quieter" else "You see them again all day.",
+                Modifier.padding(horizontal = 4.dp).semantics { if (loud) liveRegion = LiveRegionMode.Assertive },
+                style = Type.of(15.0, 540, 1.3), color = sub
+            )
+            Spacer(Modifier.height(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                texts.forEachIndexed { i, text ->
+                    Line(
+                        i, text, good[i], Modifier.focusRequester(focus[i]),
+                        last = i == texts.lastIndex, onNext = { if (i == texts.lastIndex) finish() else open(i + 1) }
+                    ) { onTouch(); texts[i] = it.take(60) }
+                }
+            }
+            if (stuck) Text(
+                "No keyboard? Solve maths instead",
+                Modifier.padding(horizontal = 4.dp, vertical = 16.dp).tap("Solve maths instead", onClick = onNoKeyboard),
+                style = Type.of(16.0, 620, 1.3), color = Hue.Sun
+            )
+        }
+        // Straight above the keyboard, or at the foot of the screen without one.
+        val closed = WindowInsets.ime.getBottom(LocalDensity.current) == 0
+        BigButton(
+            if (left == 0) "That’s my day" else "Write $left ${Say.many(left, "target")}${if (left == spec.count) "" else " more"}",
+            Modifier.padding(start = 20.dp, end = 20.dp, bottom = if (closed) page.bottom + 6.dp else 10.dp),
+            enabled = left == 0, height = if (closed) 60.dp else 54.dp
+        ) { finish() }
+    }
+}
+
+@Composable
+private fun Line(
+    index: Int, text: String, good: Boolean, modifier: Modifier, last: Boolean, onNext: () -> Unit, onChange: (String) -> Unit
+) {
+    val back by animateColorAsState(if (good) Hue.Leaf else Hue.High, label = "number")
+    BasicTextField(
+        value = text, onValueChange = onChange,
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = "Target ${index + 1}" },
+        textStyle = Type.of(17.0, 580, 1.3).copy(color = Hue.Snow), singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences, imeAction = if (last) ImeAction.Done else ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(onNext = { onNext() }, onDone = { onNext() }),
+        cursorBrush = SolidColor(Hue.Sun),
+        decorationBox = { inner ->
+            Row(
+                Modifier.fillMaxWidth().height(56.dp).background(Hue.Raised, RoundedCornerShape(20.dp)).padding(start = 13.dp, end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(30.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {
+                    if (good) Sym(R.drawable.ic_check, 21.dp, Hue.OnLeaf)
+                    else Text("${index + 1}", style = Type.of(15.0, 680, 1.0), color = Hue.Snow)
+                }
+                Spacer(Modifier.width(13.dp))
+                Box(Modifier.weight(1f)) {
+                    if (text.isEmpty()) Text(HINTS[index], style = Type.of(17.0, 540, 1.3), color = Hue.Snow50, maxLines = 1)
+                    inner()
+                }
+            }
+        }
+    )
+}
 ```
 
 ---
@@ -10100,9 +13172,7 @@ internal fun TypeStep(
     loud: Boolean,
     onTouch: () -> Unit,
     onNoKeyboard: () -> Unit,
-    onSolved: () -> Unit,
-    pretendTyped: String? = null,
-    pretendPassage: String? = null
+    onSolved: () -> Unit
 ) {
     val page = LocalPage.current
     val view = LocalView.current
@@ -10110,9 +13180,10 @@ internal fun TypeStep(
     val still = LocalStill.current
     val keyboard = LocalSoftwareKeyboardController.current
     val density = LocalDensity.current
-    val passages = remember { pretendPassage?.let { listOf(it) } ?: TypingChallenge.draw(spec.difficulty, spec.count, luck) }
+    val pretend = LocalPretend.current
+    val passages = remember { pretend.passage?.let { listOf(it) } ?: TypingChallenge.draw(spec.difficulty, spec.count, luck) }
     var number by remember { mutableIntStateOf(0) }
-    var field by remember { mutableStateOf(TextFieldValue(pretendTyped.orEmpty())) }
+    var field by remember { mutableStateOf(TextFieldValue(pretend.typed.orEmpty())) }
     var stuck by remember { mutableStateOf(false) }
     val passage = passages[number]
     val typed = remember(field.text) { Normalizer.normalize(field.text, Normalizer.Form.NFC) }
@@ -10250,7 +13321,7 @@ private fun Modifier.softEdges(scroll: ScrollState): Modifier =
         )
     }
 
-private fun keyboardClosed(view: View): Boolean =
+internal fun keyboardClosed(view: View): Boolean =
     ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == false
 
 /** [at], or the end of the letter it falls into: Indian scripts build one letter from several characters. */
@@ -10264,13 +13335,355 @@ private fun edge(text: String, at: Int): Int {
 
 ---
 
-## `app/src/main/java/com/amrit/jaago/ui/scan/CodeCamera.kt`
+## `app/src/main/java/com/amrit/jaago/ui/scan/Eyes.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scan
+
+import android.content.Context
+import android.util.Log
+import androidx.core.content.ContextCompat
+import com.amrit.jaago.model.Item
+import com.amrit.jaago.vision.Closeness
+import com.amrit.jaago.vision.Fault
+import com.amrit.jaago.vision.PlaceReader
+import com.amrit.jaago.vision.Sight
+import com.amrit.jaago.vision.ThingReader
+import com.amrit.jaago.vision.faultOf
+import com.amrit.jaago.vision.likeness
+
+/** Pictures in a row that could not be looked at before the way out opens. */
+private const val PATIENCE = 3
+
+/**
+ * Compares what the camera sees with the evening's [picture]. [seen] says how near it
+ * is, 1 being the place itself, and whether it is too dark to tell. [seen] and
+ * [failed] are called on the main thread.
+ */
+internal fun placeEye(context: Context, picture: String, seen: (near: Float, dark: Boolean) -> Unit, failed: () -> Unit): Eye {
+    val main = ContextCompat.getMainExecutor(context)
+    val closeness = Closeness()
+    var reader: PlaceReader? = null
+    var evening: FloatArray? = null
+    var trouble = 0
+    return SquareEye(gone = { reader?.close() }) { square ->
+        try {
+            val r = reader ?: PlaceReader(context).also { reader = it }
+            val then = evening ?: r.read(checkNotNull(Spots.load(context, picture)) { "The picture is gone" }).also { evening = it }
+            val near = closeness.after(likeness(r.read(square), then))
+            val dark = faultOf(square) == Fault.DARK
+            trouble = 0
+            main.execute { seen(near, dark) }
+        } catch (t: Throwable) {
+            Log.w("AriseEye", "Could not compare the place", t)
+            if (++trouble == PATIENCE) main.execute(failed)
+        }
+    }
+}
+
+/** Looks for the [wanted] thing. [seen] gets the best sight of it in every picture. */
+internal fun thingEye(context: Context, wanted: () -> Item?, seen: (Sight) -> Unit, failed: () -> Unit): Eye {
+    val main = ContextCompat.getMainExecutor(context)
+    var reader: ThingReader? = null
+    var trouble = 0
+    return SquareEye(gone = { reader?.close() }) { square ->
+        val item = wanted() ?: return@SquareEye
+        try {
+            val r = reader ?: ThingReader(context).also { reader = it }
+            val sight = r.look(square, listOf(item)).first()
+            trouble = 0
+            main.execute { seen(sight) }
+        } catch (t: Throwable) {
+            Log.w("AriseEye", "Could not look for the thing", t)
+            if (++trouble == PATIENCE) main.execute(failed)
+        }
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scan/Lens.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scan
+
+import android.content.Context
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.ui.Perms
+import com.amrit.jaago.ui.kit.BigButton
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.Page
+import com.amrit.jaago.ui.kit.Sym
+import com.amrit.jaago.ui.kit.Tint
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.LocalStill
+
+internal val LAMP = 68.dp
+
+/** The room the words at the very bottom need. */
+internal val FOOT = 62.dp
+
+/** The camera on a page: whether it may be used, whether it opened, and its lamp. */
+@Stable
+class Lens(val leave: CameraLeave) {
+    val torch = Torch()
+    var broken by mutableStateOf(false)
+    internal var asked by mutableStateOf(false)
+    val sees: Boolean get() = leave.granted && !broken
+}
+
+@Composable
+internal fun rememberLens(leave: CameraLeave): Lens {
+    val lens = remember(leave) { Lens(leave) }
+    LaunchedEffect(lens) {
+        if (!leave.granted) {
+            lens.asked = true
+            leave.request()
+        }
+    }
+    return lens
+}
+
+/** What to say and do instead of a picture. [why] ends "Arise needs the camera …". */
+@Composable
+internal fun LensTrouble(lens: Lens, why: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            if (lens.broken) "The camera would not open. Another app may be using it."
+            else "Arise needs the camera $why. Choose “While using the app”. Nothing it sees leaves your phone.",
+            style = Type.of(16.0, 520, 1.4, align = TextAlign.Center), color = Hue.Snow
+        )
+        Spacer(Modifier.height(18.dp))
+        BigButton(if (lens.broken) "Try again" else "Allow the camera") {
+            if (lens.broken) lens.broken = false else lens.leave.request()
+        }
+        if (!lens.broken && lens.asked) {
+            Spacer(Modifier.height(10.dp))
+            BigButton("Open the app’s settings", tint = Tint.QUIET) { Perms.openAppDetails(context) }
+        }
+    }
+}
+
+@Composable
+internal fun Lamp(torch: Torch, modifier: Modifier = Modifier, size: Dp = LAMP) {
+    val back by animateColorAsState(if (torch.on) Hue.Sun else Color(0xB30A1820), label = "torch")
+    Box(
+        modifier.size(size).tap(if (torch.on) "Torch off" else "Torch on", dip = .92f) { torch.toggle() }
+            .background(back, CircleShape),
+        contentAlignment = Alignment.Center
+    ) { Sym(R.drawable.ic_flashlight_on_fill, size * .44f, if (torch.on) Hue.OnSun else Hue.Snow, "Torch") }
+}
+
+/** What is drawn on the square window. */
+internal sealed interface Aim {
+    /** Its frame fills with light, all the way round at 1. */
+    class Fill(val share: Float) : Aim
+
+    /** A box around what was seen, all four sides as parts of the window; or nothing yet. */
+    class Mark(val box: Rect?) : Aim
+}
+
+/** How large the window can be, in units, so that [under] still fits between it and the words at the foot. */
+internal fun windowSide(page: Page, top: Dp, under: Dp): Dp = minOf(312.dp, page.height - page.bottom - FOOT - under - top - 30.dp)
+
+/**
+ * A page with the camera in a large square window. The window shows all the camera
+ * sees from side to side, and exactly what is shown is what [eye] gets to see.
+ */
+@Composable
+internal fun SquareLens(
+    title: String,
+    sub: String,
+    mood: ScanMood,
+    aim: Aim,
+    why: String,
+    eye: (Context) -> Eye,
+    onFailure: () -> Unit,
+    leave: CameraLeave = rememberCameraLeave(),
+    alert: Boolean = false,
+    /** What stands below the window, next to the lamp, and how much room it takes. */
+    under: Dp = LAMP,
+    beside: (@Composable () -> Unit)? = null,
+    foot: @Composable BoxScope.() -> Unit
+) {
+    val page = LocalPage.current
+    val lens = rememberLens(leave)
+    val top = page.top * .7f + page.height * .266f
+    val side = windowSide(page, top, under)
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxWidth().padding(top = page.top * .8f + page.height * .14f, start = 24.dp, end = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            val ink by animateColorAsState(if (alert) Hue.Rose else Hue.Snow70, label = "sub")
+            Text(title, style = Type.of(if (title.length > 20) 24.0 else 30.0, 660, 1.12, -.03, align = TextAlign.Center), color = Hue.Snow, maxLines = 2)
+            Spacer(Modifier.height(6.dp))
+            Text(sub, style = Type.of(15.0, 500, 1.35, align = TextAlign.Center), color = ink)
+        }
+        if (lens.sees) {
+            Box(Modifier.align(Alignment.TopCenter).padding(top = top).size(side)) {
+                LiveCamera(
+                    lens.torch, Modifier.fillMaxSize().clip(RoundedCornerShape(30.dp)).background(Color(0xFF0A1014)),
+                    onFailure = { lens.broken = true; onFailure() }, eye = eye
+                )
+                WindowFrame(mood, aim, Modifier.fillMaxSize())
+            }
+            Row(
+                Modifier.align(Alignment.TopCenter).padding(top = top + side + 18.dp).width(side).height(under),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { beside?.invoke() }
+                if (lens.torch.exists) Lamp(lens.torch, Modifier.padding(start = 12.dp), if (beside == null) LAMP else 60.dp)
+                // Without anything beside it the lamp stands in the middle.
+                if (beside == null) Spacer(Modifier.weight(1f))
+            }
+        } else LensTrouble(lens, why, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 12.dp),
+            contentAlignment = Alignment.Center
+        ) { foot() }
+    }
+}
+
+@Composable
+private fun WindowFrame(mood: ScanMood, aim: Aim, modifier: Modifier) {
+    val still = LocalStill.current
+    val share by animateFloatAsState(
+        if (aim is Aim.Fill) (if (mood == ScanMood.FOUND) 1f else aim.share) else 0f, if (still) snap() else spring(.8f, 90f), label = "share"
+    )
+    val frame by animateColorAsState(
+        when (mood) {
+            ScanMood.LOOKING -> Color(0xFFFFF6E2)
+            ScanMood.WRONG -> Hue.Rose
+            ScanMood.FOUND -> Hue.Leaf
+        }, label = "frame"
+    )
+    Canvas(modifier) {
+        val u = 1.dp.toPx()
+        val w = Rect(0f, 0f, size.width, size.height)
+        when (aim) {
+            is Aim.Fill -> {
+                val all = PathMeasure().apply { setPath(round(w, 30 * u), false) }
+                drawPath(round(w, 30 * u), Hue.Snow.copy(alpha = .38f), style = Stroke(3 * u))
+                if (share > .005f) {
+                    val lit = Path()
+                    all.getSegment(0f, all.length * share.coerceIn(0f, 1f), lit, true)
+                    drawPath(lit, if (mood == ScanMood.FOUND) Hue.Leaf else Hue.Sun, style = Stroke(8 * u, cap = StrokeCap.Round))
+                }
+            }
+            is Aim.Mark -> {
+                corners(w, 30 * u, u, frame)
+                aim.box?.let { b ->
+                    val box = Rect(
+                        w.width * b.left.coerceIn(.02f, .98f), w.height * b.top.coerceIn(.02f, .98f),
+                        w.width * b.right.coerceIn(.02f, .98f), w.height * b.bottom.coerceIn(.02f, .98f)
+                    )
+                    val colour = if (mood == ScanMood.FOUND) Hue.Leaf else Hue.Sun
+                    val r = CornerRadius(minOf(18 * u, box.width / 3, box.height / 3))
+                    drawRoundRect(colour.copy(alpha = .16f), box.topLeft, box.size, r)
+                    drawRoundRect(colour, box.topLeft, box.size, r, Stroke(4 * u))
+                }
+            }
+        }
+    }
+}
+
+/** The frame as one line that starts at the top in the middle and goes round with the clock. */
+private fun round(w: Rect, r: Float): Path = Path().apply {
+    moveTo(w.center.x, w.top)
+    lineTo(w.right - r, w.top)
+    arcTo(Rect(w.right - 2 * r, w.top, w.right, w.top + 2 * r), 270f, 90f, false)
+    lineTo(w.right, w.bottom - r)
+    arcTo(Rect(w.right - 2 * r, w.bottom - 2 * r, w.right, w.bottom), 0f, 90f, false)
+    lineTo(w.left + r, w.bottom)
+    arcTo(Rect(w.left, w.bottom - 2 * r, w.left + 2 * r, w.bottom), 90f, 90f, false)
+    lineTo(w.left, w.top + r)
+    arcTo(Rect(w.left, w.top, w.left + 2 * r, w.top + 2 * r), 180f, 90f, false)
+    close()
+}
+
+/** The four corners of a window, [r] round, for things that have to be held inside it. */
+internal fun DrawScope.corners(w: Rect, r: Float, u: Float, color: Color) {
+    val arm = 58 * u
+    val p = Path().apply {
+        moveTo(w.left, w.top + arm)
+        lineTo(w.left, w.top + r)
+        arcTo(Rect(w.left, w.top, w.left + 2 * r, w.top + 2 * r), 180f, 90f, false)
+        lineTo(w.left + arm, w.top)
+        moveTo(w.right - arm, w.top)
+        lineTo(w.right - r, w.top)
+        arcTo(Rect(w.right - 2 * r, w.top, w.right, w.top + 2 * r), 270f, 90f, false)
+        lineTo(w.right, w.top + arm)
+        moveTo(w.right, w.bottom - arm)
+        lineTo(w.right, w.bottom - r)
+        arcTo(Rect(w.right - 2 * r, w.bottom - 2 * r, w.right, w.bottom), 0f, 90f, false)
+        lineTo(w.right - arm, w.bottom)
+        moveTo(w.left + arm, w.bottom)
+        lineTo(w.left + r, w.bottom)
+        arcTo(Rect(w.left, w.bottom - 2 * r, w.left + 2 * r, w.bottom), 90f, 90f, false)
+        lineTo(w.left, w.bottom - arm)
+    }
+    drawPath(p, color, style = Stroke(5.5f * u, cap = StrokeCap.Round))
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scan/LiveCamera.kt`
 
 ```kotlin
 package com.amrit.jaago.ui.scan
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.util.Log
 import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -10278,7 +13691,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -10300,6 +13715,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.amrit.jaago.vision.middleSquare
 import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -10364,12 +13780,20 @@ class Torch {
     }
 }
 
-/**
- * The back camera, reading every barcode and QR code it sees. [onCode] can fire
- * many times a second. Everything happens on the phone.
- */
+/** Looks at the camera's pictures, one after the other, on a thread of its own. */
+interface Eye {
+    /** Colour pictures, or the camera's own format, which the code reader likes best. */
+    val colour: Boolean
+
+    /** Has to close the [frame] when it has seen enough of it. */
+    fun look(frame: ImageProxy)
+
+    fun close()
+}
+
+/** The back camera on the whole of [modifier], with somebody looking at what it sees. */
 @Composable
-fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Unit, onCode: (value: String, format: String) -> Unit) {
+fun LiveCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Unit, eye: (Context) -> Eye) {
     val pretend = LocalPretendCamera.current
     if (pretend != null) {
         LaunchedEffect(Unit) { torch.exists = true }
@@ -10378,7 +13802,6 @@ fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
     }
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
-    val found by rememberUpdatedState(onCode)
     val failed by rememberUpdatedState(onFailure)
     val view = remember {
         PreviewView(context).apply {
@@ -10391,36 +13814,27 @@ fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
     DisposableEffect(owner) {
         val worker = Executors.newSingleThreadExecutor()
         var provider: ProcessCameraProvider? = null
-        var reader: BarcodeScanner? = null
+        var looking: Eye? = null
         var gone = false
         val waiting = ProcessCameraProvider.getInstance(context)
         waiting.addListener({
             if (gone) return@addListener
             try {
-                val scanner = scanner(context)
-                reader = scanner
-                val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
-                val sharp = ResolutionSelector.Builder().setResolutionStrategy(
-                    ResolutionStrategy(Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
-                ).build()
+                val e = eye(context)
+                looking = e
+                // What is looked at has to be what is shown, so both pictures have the same shape.
+                fun shape() = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                val sharp = ResolutionStrategy(
+                    if (e.colour) Size(1280, 960) else Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                )
+                val preview = Preview.Builder().setResolutionSelector(shape().build()).build()
+                    .also { it.setSurfaceProvider(view.surfaceProvider) }
                 val analysis = ImageAnalysis.Builder()
-                    .setResolutionSelector(sharp)
+                    .setResolutionSelector(shape().setResolutionStrategy(sharp).build())
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .apply { if (e.colour) setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888) }
                     .build()
-                analysis.setAnalyzer(worker) { frame ->
-                    val image = frame.image
-                    if (image == null) {
-                        frame.close()
-                    } else {
-                        scanner.process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
-                            .addOnSuccessListener { codes ->
-                                codes.firstOrNull { !it.rawValue.isNullOrBlank() }
-                                    ?.let { found(it.rawValue.orEmpty(), formatName(it.format)) }
-                            }
-                            .addOnFailureListener { Log.w(TAG, "Scan failed", it) }
-                            .addOnCompleteListener { frame.close() }
-                    }
-                }
+                analysis.setAnalyzer(worker) { frame -> e.look(frame) }
                 val p = waiting.get()
                 provider = p
                 p.unbindAll()
@@ -10436,14 +13850,51 @@ fun CodeCamera(torch: Torch, modifier: Modifier = Modifier, onFailure: () -> Uni
             gone = true
             torch.camera = null
             runCatching { provider?.unbindAll() }
-            runCatching { reader?.close() }
+            // After the picture that is being looked at, not under its feet.
+            worker.execute { runCatching { looking?.close() } }
             worker.shutdown()
         }
     }
     AndroidView(factory = { view }, modifier = modifier)
 }
 
-private fun scanner(context: android.content.Context): BarcodeScanner {
+/** Reads every barcode and QR code. [found] can fire many times a second. Everything happens on the phone. */
+internal fun codeEye(context: Context, found: (value: String, format: String) -> Unit): Eye = CodeEye(scanner(context), found)
+
+private class CodeEye(private val scanner: BarcodeScanner, private val found: (String, String) -> Unit) : Eye {
+    override val colour = false
+
+    override fun look(frame: ImageProxy) {
+        val image = frame.image ?: return frame.close()
+        scanner.process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
+            .addOnSuccessListener { codes ->
+                codes.firstOrNull { !it.rawValue.isNullOrBlank() }?.let { found(it.rawValue.orEmpty(), formatName(it.format)) }
+            }
+            .addOnFailureListener { Log.w(TAG, "Scan failed", it) }
+            .addOnCompleteListener { frame.close() }
+    }
+
+    override fun close() = scanner.close()
+}
+
+/** Gives the middle square of every picture, upright, to [seen], on the camera's own thread. */
+internal class SquareEye(private val gone: () -> Unit = {}, private val seen: (Bitmap) -> Unit) : Eye {
+    override val colour = true
+
+    override fun look(frame: ImageProxy) {
+        try {
+            seen(middleSquare(frame.toBitmap(), frame.imageInfo.rotationDegrees))
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not look at the picture", t)
+        } finally {
+            frame.close()
+        }
+    }
+
+    override fun close() = gone()
+}
+
+private fun scanner(context: Context): BarcodeScanner {
     val options = BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build()
     return try {
         BarcodeScanning.getClient(options)
@@ -10499,15 +13950,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -10520,26 +13966,13 @@ import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.amrit.jaago.R
-import com.amrit.jaago.ui.Perms
-import com.amrit.jaago.ui.kit.BigButton
 import com.amrit.jaago.ui.kit.Hue
 import com.amrit.jaago.ui.kit.LocalPage
-import com.amrit.jaago.ui.kit.Sym
-import com.amrit.jaago.ui.kit.Tint
 import com.amrit.jaago.ui.kit.Type
-import com.amrit.jaago.ui.kit.tap
 import com.amrit.jaago.ui.scene.LocalStill
-
-/** The button of the torch, and the room the words at the very bottom need. */
-private val LAMP = 68.dp
-private val FOOT = 62.dp
 
 /** What the frame around the code says. */
 enum class ScanMood { LOOKING, WRONG, FOUND }
@@ -10559,24 +13992,18 @@ fun ScanView(
     foot: @Composable BoxScope.() -> Unit
 ) {
     val page = LocalPage.current
-    val context = LocalContext.current
-    val torch = remember { Torch() }
-    var broken by remember { mutableStateOf(false) }
-    var asked by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (!leave.granted) {
-            asked = true
-            leave.request()
-        }
-    }
+    val lens = rememberLens(leave)
+    val found by rememberUpdatedState(onCode)
 
     Box(Modifier.fillMaxSize().background(Color(0xFF0A1014))) {
         val top = page.height * .365f
         // On a short phone the window gives way, so that the lamp and the words below it have room.
         val below = page.height - page.bottom - FOOT - LAMP - top
         val tall = minOf(270.dp, below - 44.dp)
-        if (leave.granted && !broken) {
-            CodeCamera(torch, Modifier.fillMaxSize(), onFailure = { broken = true; onFailure() }, onCode = onCode)
+        if (lens.sees) {
+            LiveCamera(lens.torch, Modifier.fillMaxSize(), onFailure = { lens.broken = true; onFailure() }) { context ->
+                codeEye(context) { value, format -> found(value, format) }
+            }
             Finder(mood, top.value, tall.value)
         }
         Column(
@@ -10587,33 +14014,10 @@ fun ScanView(
             Spacer(Modifier.height(6.dp))
             Text(sub, style = Type.of(15.0, 500, 1.35, align = TextAlign.Center), color = Hue.Snow.copy(alpha = .82f))
         }
-        if (!leave.granted || broken) Column(
-            Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                if (broken) "The camera would not open. Another app may be using it."
-                else "Arise needs the camera to read the code. Choose “While using the app”. Nothing it sees leaves your phone.",
-                style = Type.of(16.0, 520, 1.4, align = TextAlign.Center), color = Hue.Snow
-            )
-            Spacer(Modifier.height(18.dp))
-            BigButton(if (broken) "Try again" else "Allow the camera") {
-                if (broken) broken = false else leave.request()
-            }
-            if (!broken && asked) {
-                Spacer(Modifier.height(10.dp))
-                BigButton("Open the app’s settings", tint = Tint.QUIET) { Perms.openAppDetails(context) }
-            }
-        }
-        if (leave.granted && torch.exists && !broken) {
-            val back by animateColorAsState(if (torch.on) Hue.Sun else Color(0xB30A1820), label = "torch")
-            Box(
-                Modifier.align(Alignment.TopCenter).padding(top = top + tall + minOf(58.dp, below - tall)).size(LAMP)
-                    .tap(if (torch.on) "Torch off" else "Torch on", dip = .92f) { torch.toggle() }
-                    .background(back, CircleShape),
-                contentAlignment = Alignment.Center
-            ) { Sym(R.drawable.ic_flashlight_on_fill, 30.dp, if (torch.on) Hue.OnSun else Hue.Snow, "Torch") }
-        }
+        if (!lens.sees) LensTrouble(lens, "to read the code", Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
+        else if (lens.torch.exists) Lamp(
+            lens.torch, Modifier.align(Alignment.TopCenter).padding(top = top + tall + minOf(58.dp, below - tall))
+        )
         Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = page.bottom + 12.dp),
             contentAlignment = Alignment.Center
@@ -10643,7 +14047,7 @@ private fun Finder(mood: ScanMood, top: Float, tall: Float) {
         val w = Rect(60 * u, top * u, 300 * u, (top + tall) * u)
         val hole = Path().apply { addRoundRect(RoundRect(w, CornerRadius(26 * u))) }
         clipPath(hole, ClipOp.Difference) { drawRect(Color(0xFF071015), alpha = .56f) }
-        corners(w, u, frame)
+        corners(w, 26 * u, u, frame)
         if (mood != ScanMood.FOUND) {
             val y = w.top + 26 * u + (w.height - 52 * u) * sweep
             drawRect(
@@ -10654,29 +14058,51 @@ private fun Finder(mood: ScanMood, top: Float, tall: Float) {
         }
     }
 }
+```
 
-private fun DrawScope.corners(w: Rect, u: Float, color: Color) {
-    val r = 26 * u
-    val arm = 58 * u
-    val p = Path().apply {
-        moveTo(w.left, w.top + arm)
-        lineTo(w.left, w.top + r)
-        arcTo(Rect(w.left, w.top, w.left + 2 * r, w.top + 2 * r), 180f, 90f, false)
-        lineTo(w.left + arm, w.top)
-        moveTo(w.right - arm, w.top)
-        lineTo(w.right - r, w.top)
-        arcTo(Rect(w.right - 2 * r, w.top, w.right, w.top + 2 * r), 270f, 90f, false)
-        lineTo(w.right, w.top + arm)
-        moveTo(w.right, w.bottom - arm)
-        lineTo(w.right, w.bottom - r)
-        arcTo(Rect(w.right - 2 * r, w.bottom - 2 * r, w.right, w.bottom), 0f, 90f, false)
-        lineTo(w.right - arm, w.bottom)
-        moveTo(w.left + arm, w.bottom)
-        lineTo(w.left + r, w.bottom)
-        arcTo(Rect(w.left, w.bottom - 2 * r, w.left + 2 * r, w.bottom), 90f, 90f, false)
-        lineTo(w.left, w.bottom - arm)
+---
+
+## `app/src/main/java/com/amrit/jaago/ui/scan/Spots.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scan
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Log
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.Now
+import java.io.File
+
+/**
+ * The pictures of the places to go to in the morning. Like the user's other pictures
+ * they stay in the locked part of the phone and are read again only by this app.
+ */
+object Spots {
+
+    private const val FOLDER = "spots"
+
+    fun file(context: Context, name: String): File? {
+        if (name.isBlank() || !AlarmStore.isUnlocked(context)) return null
+        return File(File(context.filesDir, FOLDER), name).takeIf { it.exists() }
     }
-    drawPath(p, color, style = Stroke(5.5f * u, cap = StrokeCap.Round))
+
+    fun load(context: Context, name: String): Bitmap? =
+        runCatching { file(context, name)?.let { BitmapFactory.decodeFile(it.absolutePath) } }.getOrNull()
+
+    /** Keeps a picture and forgets those that no alarm uses any more, [draft] included. */
+    fun keep(context: Context, square: Bitmap, draft: Alarm?): String? = runCatching {
+        val folder = File(context.filesDir, FOLDER).apply { mkdirs() }
+        val used = (AlarmStore.all() + listOfNotNull(AlarmStore.template(), draft)).flatMap { it.challenges }
+            .filterIsInstance<ChallengeSpec.PhotoSpot>().map { it.picture }.toSet()
+        folder.listFiles()?.filter { it.name !in used }?.forEach { it.delete() }
+        val name = "s${Now.millis()}.jpg"
+        File(folder, name).outputStream().use { square.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        name
+    }.onFailure { Log.w("AriseSpots", "Could not keep the picture", it) }.getOrNull()
 }
 ```
 
@@ -11120,6 +14546,16 @@ data class Look(
         val Typing = Look(
             top = 98f, size = 132f, width = 218f, left = 122f, weight = 640, landShift = -146f,
             y0 = 222f, y1 = 263f, a1 = .5f, y2 = 304f
+        )
+        /** A sun that fills up stands where the time was, high above the whole range. */
+        val Sun = Look(
+            top = 104f, size = 150f, width = 218f, left = 122f, weight = 640, risen = 0f,
+            y0 = 0f, a0 = .10f, y1 = 416f, a1 = .55f, y2 = 624f, a2 = .94f
+        )
+        /** Little more than a hint of the mountains, behind a page full of other things. */
+        val Dim = Look(
+            top = 60f, skyShift = -150f, landShift = -150f, risen = 0f,
+            y0 = 40f, a0 = .30f, y1 = 130f, a1 = .66f, y2 = 250f, a2 = .97f
         )
         val Morning = Look(top = 126f, y0 = 470f, y1 = 590f, a1 = .74f, y2 = 690f)
         val Ready = Look(
@@ -11676,6 +15112,8 @@ private val PARTS = listOf(
     Triple("Google Sans Flex", "Letters and numerals. SIL OFL 1.1", "GoogleSansFlex-OFL.txt"),
     Triple("Tiro Devanagari Sanskrit", "The verse in the morning. SIL OFL 1.1", "TiroDevanagariSanskrit-OFL.txt"),
     Triple("Material Symbols", "Icons. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
+    Triple("TensorFlow Lite", "Runs the camera’s two networks. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
+    Triple("EfficientDet and MobileNet", "Know things and places, by Google. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt"),
     Triple("AndroidX, Kotlin and CameraX", "Building blocks. Apache License 2.0", "MaterialSymbols-Apache-2.0.txt")
 )
 ```
@@ -11827,7 +15265,7 @@ fun SettingsPage(app: AppState, scene: SceneState, active: Boolean, openWith: Se
             Text("Arise $version", style = Type.of(14.0, 600, 1.3), color = Hue.Snow70)
             Spacer(Modifier.height(3.dp))
             Text(
-                "Works without the internet. The app has no permission to go online, so your alarms, your photo and the codes you scan stay on this phone.",
+                "Works without the internet. The app has no permission to go online, so your alarms, your pictures and what the camera sees stay on this phone.",
                 style = Type.Small, color = Hue.Snow50
             )
             Spacer(Modifier.height(30.dp + page.bottom))
@@ -11913,6 +15351,305 @@ private fun Cities(onChosen: () -> Unit) {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/vision/Net.kt`
+
+```kotlin
+package com.amrit.jaago.vision
+
+import android.content.Context
+import org.tensorflow.lite.Interpreter
+import java.io.Closeable
+import java.io.FileInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.channels.FileChannel
+
+/**
+ * A small trained network out of the app's own files. It runs on the phone itself:
+ * the app has no internet permission, so no picture could go anywhere.
+ */
+internal class Net(context: Context, name: String) : Closeable {
+
+    // Read straight from the installed app, which is why the files are not compressed in it.
+    private val file = context.assets.openFd("models/$name").use { fd ->
+        FileInputStream(fd.fileDescriptor).use { it.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength) }
+    }
+    private val brain = Interpreter(
+        file, Interpreter.Options().setNumThreads(Runtime.getRuntime().availableProcessors().coerceIn(1, 4))
+    )
+
+    fun run(input: ByteBuffer, outputs: Map<Int, ByteBuffer>) {
+        input.rewind()
+        outputs.values.forEach { it.rewind() }
+        brain.runForMultipleInputsOutputs(arrayOf(input), outputs)
+    }
+
+    override fun close() = brain.close()
+}
+
+internal fun room(bytes: Int): ByteBuffer = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder())
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/vision/PlaceReader.kt`
+
+```kotlin
+package com.amrit.jaago.vision
+
+import android.content.Context
+import android.graphics.Bitmap
+import java.io.Closeable
+import kotlin.math.sqrt
+
+/**
+ * Turns the picture of a place into 1,024 numbers. Two pictures of the same place
+ * give nearly the same ones, whatever stands on the shelf today. The network is a
+ * MobileNetV3.
+ */
+class PlaceReader(context: Context) : Closeable {
+
+    private val net = Net(context, "places.tflite")
+    private val input = room(SIDE * SIDE * 3 * 4)
+    private val output = room(NUMBERS * 4)
+    private val pixels = IntArray(SIDE * SIDE)
+
+    fun read(square: Bitmap): FloatArray {
+        shrink(square, SIDE).getPixels(pixels, 0, SIDE, 0, 0, SIDE, SIDE)
+        input.rewind()
+        for (p in pixels) {
+            input.putFloat((p shr 16 and 255) / 255f)
+            input.putFloat((p shr 8 and 255) / 255f)
+            input.putFloat((p and 255) / 255f)
+        }
+        net.run(input, mapOf(0 to output))
+        val v = FloatArray(NUMBERS)
+        output.apply { rewind() }.asFloatBuffer().get(v)
+        var sum = 0.0
+        for (x in v) sum += x * x
+        val k = (1 / sqrt(sum.coerceAtLeast(1e-9))).toFloat()
+        for (i in v.indices) v[i] *= k
+        return v
+    }
+
+    override fun close() = net.close()
+
+    private companion object {
+        const val SIDE = 224
+        const val NUMBERS = 1024
+    }
+}
+
+/** From 0, nothing in common, to 1, the same picture. */
+internal fun likeness(a: FloatArray, b: FloatArray): Float {
+    var sum = 0f
+    for (i in a.indices) sum += a[i] * b[i]
+    return sum
+}
+
+/** Watches the likeness over the last three pictures, so that one lucky blur is not enough. */
+class Closeness {
+    private val last = ArrayDeque<Float>()
+
+    /** How near the place is now, from 0 to 1. At 1 it is found. */
+    fun after(likeness: Float): Float {
+        last.addLast(likeness)
+        if (last.size > 3) last.removeFirst()
+        val mean = last.sum() / 3
+        return ((mean - FAR) / (SAME - FAR)).coerceIn(0f, 1f)
+    }
+
+    private companion object {
+        /** Other rooms of the same home reach .5 at most (design/README.md). */
+        const val SAME = .55f
+        const val FAR = .15f
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/vision/Squares.kt`
+
+```kotlin
+package com.amrit.jaago.vision
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import kotlin.math.abs
+import kotlin.math.sqrt
+
+/**
+ * The largest square from the middle of a picture, turned upright: what the window on
+ * the screen shows. [turn] is how far the picture has to be turned clockwise.
+ */
+internal fun middleSquare(from: Bitmap, turn: Int): Bitmap {
+    val side = minOf(from.width, from.height)
+    // The middle stays the middle however it is turned.
+    val m = Matrix().apply {
+        postTranslate(-from.width / 2f, -from.height / 2f)
+        postRotate(turn.toFloat())
+        postTranslate(side / 2f, side / 2f)
+    }
+    val out = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    Canvas(out).drawBitmap(from, m, Paint(Paint.FILTER_BITMAP_FLAG))
+    return out
+}
+
+/** Smaller in steps of one half, so that nothing between the pixels is lost. */
+internal fun shrink(from: Bitmap, to: Int): Bitmap {
+    var b = from
+    while (b.width >= 2 * to && b.height >= 2 * to) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
+    return if (b.width == to && b.height == to) b else Bitmap.createScaledBitmap(b, to, to, true)
+}
+
+/** What is wrong with a picture that has to be recognised tomorrow. */
+enum class Fault { DARK, PLAIN }
+
+/** A dark picture or a bare wall looks like many others. Null when it is good enough. */
+internal fun faultOf(square: Bitmap): Fault? {
+    val n = 64
+    val px = IntArray(n * n)
+    shrink(square, n).getPixels(px, 0, n, 0, 0, n, n)
+    val grey = FloatArray(px.size) { i -> ((px[i] shr 16 and 255) * .3f + (px[i] shr 8 and 255) * .59f + (px[i] and 255) * .11f) }
+    return faultOf(grey, n)
+}
+
+/** The same on [n] by [n] grey values from 0 to 255. */
+internal fun faultOf(grey: FloatArray, n: Int): Fault? {
+    val mean = grey.average()
+    if (mean < 28) return Fault.DARK
+    val spread = sqrt(grey.sumOf { (it - mean) * (it - mean) } / grey.size)
+    var edges = 0
+    for (y in 0 until n - 1) for (x in 0 until n - 1) {
+        val here = grey[y * n + x]
+        if (abs(grey[y * n + x + 1] - here) > 14 || abs(grey[(y + 1) * n + x] - here) > 14) edges++
+    }
+    return if (spread < 12 || edges < n * n / 50) Fault.PLAIN else null
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/vision/ThingReader.kt`
+
+```kotlin
+package com.amrit.jaago.vision
+
+import android.content.Context
+import android.graphics.Bitmap
+import com.amrit.jaago.model.Item
+import java.io.Closeable
+import kotlin.math.exp
+import kotlin.math.pow
+
+/** Something the camera sees, how sure that is, and where: all four sides as parts of the picture, 0 to 1. */
+class Sight(val item: Item, val sure: Float, val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    val area: Float get() = (right - left).coerceAtLeast(0f) * (bottom - top).coerceAtLeast(0f)
+}
+
+/**
+ * Finds things in a picture. The network is EfficientDet-Lite0. For 19,206 places in
+ * the picture it says how much each looks like each of 90 kinds of things.
+ */
+class ThingReader(context: Context) : Closeable {
+
+    private val net = Net(context, "things.tflite")
+    private val input = room(SIDE * SIDE * 3)
+    private val scores = room(PLACES * KINDS * 4)
+    private val boxes = room(PLACES * 4 * 4)
+    private val pixels = IntArray(SIDE * SIDE)
+
+    /** The best sight of each of the [items], however unsure it is. */
+    fun look(square: Bitmap, items: Collection<Item>): List<Sight> {
+        shrink(square, SIDE).getPixels(pixels, 0, SIDE, 0, 0, SIDE, SIDE)
+        input.rewind()
+        for (p in pixels) {
+            input.put((p shr 16).toByte())
+            input.put((p shr 8).toByte())
+            input.put(p.toByte())
+        }
+        net.run(input, mapOf(0 to scores, 1 to boxes))
+        val s = scores.apply { rewind() }.asFloatBuffer()
+        val b = boxes.apply { rewind() }.asFloatBuffer()
+        return items.map { item ->
+            var best = 0f
+            var at = 0
+            for (kind in item.classes) for (i in 0 until PLACES) {
+                val v = s.get(i * KINDS + kind)
+                if (v > best) {
+                    best = v
+                    at = i
+                }
+            }
+            val (left, top, right, bottom) = box(at, b.get(at * 4), b.get(at * 4 + 1), b.get(at * 4 + 2), b.get(at * 4 + 3))
+            Sight(item, best, left, top, right, bottom)
+        }
+    }
+
+    override fun close() = net.close()
+
+    internal companion object {
+        const val SIDE = 320
+        const val KINDS = 90
+        const val PLACES = 19_206
+        private val WIDER = doubleArrayOf(1.0, 1.4, .7)
+        private val HIGHER = doubleArrayOf(1.0, .7, 1.4)
+
+        /**
+         * Where place number [index] is, once the network has moved it by [y] and [x] and
+         * stretched it by [h] and [w]. The places lie on five grids, from fine to coarse,
+         * nine shapes in every cell.
+         */
+        fun box(index: Int, y: Float, x: Float, h: Float, w: Float): FloatArray {
+            var i = index
+            for (level in 3..7) {
+                val cell = 1 shl level
+                val n = (SIDE + cell - 1) / cell
+                if (i >= n * n * 9) {
+                    i -= n * n * 9
+                    continue
+                }
+                val shape = i % 9
+                val base = 3.0 * cell * 2.0.pow(shape / 3 / 3.0)
+                val high = base * HIGHER[shape % 3]
+                val wide = base * WIDER[shape % 3]
+                val cy = y * high + (i / 9 / n + .5) * cell
+                val cx = x * wide + (i / 9 % n + .5) * cell
+                val dy = exp(h.toDouble()) * high / 2
+                val dx = exp(w.toDouble()) * wide / 2
+                return floatArrayOf(
+                    ((cx - dx) / SIDE).toFloat(), ((cy - dy) / SIDE).toFloat(), ((cx + dx) / SIDE).toFloat(), ((cy + dy) / SIDE).toFloat()
+                )
+            }
+            return FloatArray(4)
+        }
+    }
+}
+
+/**
+ * One look can be wrong. A thing counts as found when three of the last four pictures
+ * showed it, or two in a row beyond doubt, and it was not just a speck far away.
+ */
+class Doubt(private val need: Float) {
+    private val last = ArrayDeque<Float>()
+
+    fun settles(sure: Float, area: Float): Boolean {
+        last.addLast(if (area >= SPECK) sure else 0f)
+        if (last.size > 4) last.removeFirst()
+        return last.count { it >= need } >= 3 || last.size >= 2 && last.takeLast(2).all { it >= need + .2f }
+    }
+
+    private companion object {
+        const val SPECK = .03f
+    }
+}
+```
+
+---
+
 ## `app/src/test/java/com/amrit/jaago/AlarmTest.kt`
 
 ```kotlin
@@ -11924,6 +15661,7 @@ import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.UserManager
 import com.amrit.jaago.alarm.AlarmReceiver
 import com.amrit.jaago.alarm.AlarmScheduler
@@ -11936,9 +15674,14 @@ import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmJson
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
 import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.Target
+import com.amrit.jaago.quiz.Memo
+import com.amrit.jaago.quiz.QuizLog
 import com.amrit.jaago.ui.QuickAlarms
 import com.amrit.jaago.ui.ring.RingSession
+import com.amrit.jaago.ui.scan.Spots
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11951,6 +15694,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.io.File
 import java.util.Calendar
 
 /** Does it ring? */
@@ -12187,7 +15931,7 @@ class AlarmTest {
         val ringing = Ringing(a, 5L, a.challenges, 0)
         val s = RingSession.of(context, ringing)
         assertFalse(s.next())
-        s.replaceCode()
+        s.giveUpLooking()
         assertEquals(3, s.missions.size)
         assertTrue(s.mission is ChallengeSpec.Maths)
         assertTrue(s === RingSession.of(context, ringing))
@@ -12227,6 +15971,71 @@ class AlarmTest {
         assertEquals(emptyList<String>(), ReadyCheck.run(context, sums, AlarmScheduler.nextUp()!!.second).filter { !it.ok }.map { it.title })
     }
 
+    @Test fun `the camera missions need the camera, and the photo spot its picture`() {
+        phone.allow()
+        val a = soon(6 * 60).copy(challenges = listOf(ChallengeSpec.FindIt()))
+        AlarmStore.upsert(a)
+        AlarmScheduler.schedule(context, a)
+        val at = AlarmScheduler.nextUp()!!.second
+        fun wrong(m: ChallengeSpec) = ReadyCheck.run(context, a.copy(challenges = listOf(m)), at).filter { !it.ok }.map { it.title }
+        val spot = ChallengeSpec.PhotoSpot("s7.jpg", "Washbasin")
+        assertEquals(emptyList<String>(), wrong(ChallengeSpec.FindIt()))
+        assertEquals("nobody took a picture yet", listOf("Photo spot"), wrong(spot))
+        File(context.filesDir, "spots/s7.jpg").apply { parentFile!!.mkdirs(); writeText("x") }
+        assertEquals(emptyList<String>(), wrong(spot))
+        phone.forbid(Manifest.permission.CAMERA)
+        assertEquals(listOf("Camera"), wrong(spot))
+        assertEquals(listOf("Camera"), wrong(ChallengeSpec.FindIt()))
+        assertEquals(emptyList<String>(), wrong(ChallengeSpec.Squats()))
+    }
+
+    @Test fun `what this phone cannot do now is replaced by something it can`() {
+        val feel = Feel()
+        fun now(c: ChallengeSpec, unlocked: Boolean = true) = RingSession.possible(context, c, unlocked, feel)
+        val spot = ChallengeSpec.PhotoSpot("s8.jpg", "Washbasin")
+        for (c in listOf(CODE, spot, ChallengeSpec.FindIt())) assertTrue("$c", now(c, unlocked = false) is ChallengeSpec.Maths)
+        assertTrue("without its picture", now(spot) is ChallengeSpec.Maths)
+        File(context.filesDir, "spots/s8.jpg").apply { parentFile!!.mkdirs(); writeText("x") }
+        assertEquals(spot, now(spot))
+        for (c in listOf(ChallengeSpec.Light(), ChallengeSpec.Steps(), ChallengeSpec.Quiz(), MATHS, TYPING)) {
+            assertEquals(c, now(c))
+            assertEquals("before the first unlock too", c, now(c, unlocked = false))
+        }
+        feel.hasLight = false
+        assertTrue(now(ChallengeSpec.Light()) is ChallengeSpec.Squats)
+        feel.hasMotion = false
+        for (c in listOf(ChallengeSpec.Light(), ChallengeSpec.Steps(), ChallengeSpec.Shake(), ChallengeSpec.Squats())) {
+            assertTrue("$c", now(c) is ChallengeSpec.Maths)
+        }
+    }
+
+    @Test fun `pictures that no alarm uses any more are thrown away`() {
+        val b = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
+        val first = Spots.keep(context, b, null)!!
+        AlarmStore.upsert(alarm(5, 0).copy(challenges = listOf(ChallengeSpec.PhotoSpot(first, "Stove"))))
+        Now.fixed = now + 5
+        val draft = Spots.keep(context, b, null)!!
+        Now.fixed = now + 5
+        val last = Spots.keep(context, b, alarm(6, 0).copy(challenges = listOf(ChallengeSpec.PhotoSpot(draft, "Door"))))!!
+        assertEquals("all three are in use", 3, listOf(first, draft, last).mapNotNull { Spots.file(context, it) }.toSet().size)
+        Now.fixed = now + 5
+        Spots.keep(context, b, null)
+        assertNotNull(Spots.file(context, first))
+        assertNull(Spots.file(context, draft))
+        lock(true)
+        assertNull("not before the first unlock", Spots.file(context, first))
+    }
+
+    @Test fun `what the quiz and the targets remember outlives the app`() {
+        AlarmStore.setTargets(DayTargets(now, listOf(Target("Polity, chapter 7"), Target("One answer", done = true))))
+        QuizLog(mapOf(5 to Memo(100, 101, 1))).save()
+        AlarmStore.forget()
+        assertNull(AlarmStore.targets.value)
+        AlarmStore.init(context)
+        assertEquals(1, AlarmStore.targets.value!!.left)
+        assertEquals(101, QuizLog.load().all.getValue(5).due)
+    }
+
     @Test fun `with everything in order the check is quiet`() {
         phone.allow()
         val a = soon(6 * 60)
@@ -12235,6 +16044,202 @@ class AlarmTest {
         assertEquals(emptyList<String>(), NightCheck.run(context).map { it.title })
         phone.battery(9)
         assertEquals(listOf("Battery 9%"), NightCheck.run(context).map { it.title })
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/BodyTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import com.amrit.jaago.body.Push
+import com.amrit.jaago.body.ShakeCounter
+import com.amrit.jaago.body.SquatCounter
+import com.amrit.jaago.body.StepCounter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** The three counters, fed with movements worked out by hand. The real recordings are in design/README.md. */
+class BodyTest {
+
+    private class Felt(val steps: Int, val shakes: Int, val squats: Int) {
+        override fun toString() = "$steps steps, $shakes shakes, $squats squats"
+    }
+
+    /** Fifty readings a second, with the noise of a real sensor. */
+    private fun feel(moves: Sequence<Push>): Felt {
+        val luck = Random(3)
+        fun noise() = luck.nextDouble(-.06, .06).toFloat()
+        val steps = StepCounter()
+        val shakes = ShakeCounter()
+        val squats = SquatCounter()
+        var a = 0
+        var b = 0
+        var c = 0
+        for (m in moves) {
+            val p = Push(m.at, m.x + noise(), m.y + noise(), m.z + noise())
+            a += steps.feel(p)
+            b += shakes.feel(p)
+            c += squats.feel(p)
+        }
+        return Felt(a, b, c)
+    }
+
+    @Test fun `every squat is counted once, however the phone is held`() {
+        for (tilt in listOf(0.0, 45.0, 90.0, 160.0)) for (n in listOf(5, 15)) {
+            val felt = feel(Moves.squats(n, tilt))
+            assertEquals("tilt $tilt: $felt", n, felt.squats)
+        }
+    }
+
+    @Test fun `a walk is counted step by step`() {
+        for (pace in listOf(1.5, 1.8, 2.1)) {
+            val felt = feel(Moves.walk(40, pace))
+            assertTrue("at $pace a second: $felt", felt.steps in 39..41)
+            assertEquals("at $pace a second: $felt", 0, felt.squats)
+        }
+    }
+
+    @Test fun `three steps are not a walk yet`() = assertEquals(0, feel(Moves.walk(3, 1.8)).steps)
+
+    @Test fun `one shake is there and back`() {
+        for (a in listOf(2.5, 3.0, 4.0)) {
+            val felt = feel(Moves.shake(30, a))
+            assertTrue("$a a second: $felt", felt.shakes in 28..31)
+        }
+    }
+
+    @Test fun `a phone that lies there or is turned over does nothing`() {
+        feel(Moves.rest(60.0)).let { assertEquals("0 steps, 0 shakes, 0 squats", it.toString()) }
+        val over = Moves.play(20.0) { t -> (PI * t / 2).let { f -> Triple(G * sin(f), 0.0, G * cos(f)) } }
+        feel(over).let { assertEquals("$it", 0, it.shakes + it.squats) }
+    }
+
+    @Test fun `typing on the screen counts for nothing`() {
+        val taps = Moves.play(20.0) { t -> Triple(0.0, 0.0, G + if (t % .4 < .04) 1.2 else 0.0) }
+        feel(taps).let { assertEquals("$it", 0, it.steps + it.shakes + it.squats) }
+    }
+}
+
+private const val G = 9.81
+
+/** Movements as the sensor would feel them. */
+object Moves {
+
+    fun play(seconds: Double, from: Double = 1000.0, how: (Double) -> Triple<Double, Double, Double>): Sequence<Push> =
+        (0 until (seconds * 50).toInt()).asSequence().map { i ->
+            val t = i * .02
+            how(t).let { (x, y, z) -> Push(from + t, x.toFloat(), y.toFloat(), z.toFloat()) }
+        }
+
+    fun rest(seconds: Double) = play(seconds) { Triple(0.0, 0.0, G) }
+
+    /** Down forty centimetres and up again in 1.8 seconds, and a short breath. */
+    fun squats(n: Int, tilt: Double = 0.0): Sequence<Push> = play(1.0 + n * 2.4 + 1) { t ->
+        val u = (t - 1) % 2.4
+        val push = if (t < 1 || t >= 1 + n * 2.4 || u > 1.8) 0.0 else -.2 * (2 * PI / 1.8) * (2 * PI / 1.8) * cos(2 * PI * u / 1.8)
+        val a = tilt * PI / 180
+        Triple((G + push) * sin(a), 0.0, (G + push) * cos(a))
+    }
+
+    /** [n] steps, [pace] of them in a second. */
+    fun walk(n: Int, pace: Double): Sequence<Push> = play(1.0 + n / pace + 1) { t ->
+        val on = t >= 1 && t < 1 + n / pace
+        Triple(0.0, if (on) .5 * sin(PI * pace * t) else 0.0, G + if (on) 2.4 * sin(2 * PI * pace * (t - 1)) else 0.0)
+    }
+
+    /** [n] times there and back, [pace] of them in a second, twelve centimetres wide. */
+    fun shake(n: Int, pace: Double): Sequence<Push> = play(1.0 + n / pace + 1) { t ->
+        val w = 2 * PI * pace
+        val on = t >= 1 && t < 1 + n / pace
+        val push = if (on) .06 * w * w * sin(w * (t - 1)) else 0.0
+        Triple(push, .2 * push, G)
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/EyeTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import com.amrit.jaago.vision.Closeness
+import com.amrit.jaago.vision.Doubt
+import com.amrit.jaago.vision.Fault
+import com.amrit.jaago.vision.ThingReader
+import com.amrit.jaago.vision.faultOf
+import com.amrit.jaago.vision.likeness
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** What the app makes of the numbers that come out of the two networks. The networks themselves run on the test phone. */
+class EyeTest {
+
+    @Test fun `a box lands where the network means it`() {
+        // Worked out separately in Python, in the way the network was trained.
+        fun box(at: Int, y: Float, x: Float, h: Float, w: Float, vararg want: Double) {
+            val got = ThingReader.box(at, y, x, h, w)
+            want.forEachIndexed { i, v -> assertEquals("place $at, side $i", v, got[i].toDouble(), .0002) }
+        }
+        box(0, 0f, 0f, 0f, 0f, -.025, -.025, .05, .05)
+        box(1, 0f, 0f, 0f, 0f, -.04, -.0137, .065, .0387)
+        box(5, .1f, -.2f, .3f, -.4f, -.0229, -.0636, .0214, .115)
+        box(14_399, 0f, 0f, 0f, 0f, .9458, .9042, 1.0292, 1.0708)
+        box(14_400, 0f, 0f, 0f, 0f, -.05, -.05, .1, .1)
+        box(18_000, .5f, .25f, -.1f, .2f, -.0582, .0643, .3082, .3357)
+        box(19_125, 0f, 0f, 0f, 0f, -.4, -.4, .8, .8)
+        box(19_205, -.3f, .2f, .1f, 0f, .6, -1.2737, 1.9334, 1.6736)
+    }
+
+    @Test fun `one lucky look does not settle it`() {
+        val d = Doubt(.4f)
+        assertFalse(d.settles(.5f, .2f))
+        assertFalse(d.settles(.1f, .2f))
+        assertFalse(d.settles(.5f, .2f))
+        assertTrue("three of the last four", d.settles(.5f, .2f))
+        val sure = Doubt(.4f)
+        assertFalse(sure.settles(.8f, .2f))
+        assertTrue("two in a row beyond doubt", sure.settles(.8f, .2f))
+        val far = Doubt(.4f)
+        repeat(6) { assertFalse("only a speck", far.settles(.9f, .01f)) }
+    }
+
+    @Test fun `the frame fills on the way there and is full only at the place`() {
+        val c = Closeness()
+        assertEquals(0f, c.after(.1f), .001f)
+        val way = listOf(.2f, .3f, .4f, .45f).map { c.after(it) }
+        assertTrue("$way", way.zipWithNext().all { (a, b) -> b > a } && way.last() < 1f)
+        assertTrue("one good picture is not enough", c.after(.7f) < 1f)
+        assertEquals(1f, listOf(.7f, .7f).map { c.after(it) }.last(), 0f)
+        // Another room of the same home reaches one half.
+        val other = Closeness()
+        repeat(10) { assertTrue(other.after(.5f) < 1f) }
+        assertEquals(1f, likeness(floatArrayOf(.6f, .8f), floatArrayOf(.6f, .8f)), .0001f)
+    }
+
+    @Test fun `a dark room and a bare wall make no picture to go by`() {
+        val n = 64
+        val luck = Random(2)
+        fun grey(f: (Int, Int) -> Double) = FloatArray(n * n) { (f(it % n, it / n) + luck.nextDouble(-2.0, 2.0)).toFloat().coerceIn(0f, 255f) }
+        assertEquals(Fault.DARK, faultOf(grey { x, _ -> 12.0 + x * .2 }, n))
+        assertEquals(Fault.PLAIN, faultOf(grey { _, _ -> 180.0 }, n))
+        assertEquals("a wall with a shadow on it", Fault.PLAIN, faultOf(grey { x, _ -> 90.0 + x * 1.5 }, n))
+        assertNull(faultOf(grey { x, y -> 120.0 + 60 * sin(x * .5) + if (y in 20..40 && x in 10..30) 70 else 0 }, n))
     }
 }
 ```
@@ -12550,6 +16555,129 @@ class LogicTest {
 
 ---
 
+## `app/src/test/java/com/amrit/jaago/MissionTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
+import com.amrit.jaago.model.Item
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.MemoryLevel
+import com.amrit.jaago.model.MissionJson
+import com.amrit.jaago.model.Subject
+import com.amrit.jaago.model.Target
+import com.amrit.jaago.ui.edit.Kind
+import com.amrit.jaago.ui.edit.luxGoal
+import com.amrit.jaago.ui.kit.Say
+import com.amrit.jaago.ui.ring.Doing
+import com.amrit.jaago.ui.ring.isTarget
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+/** The twelve missions as they are stored, named and paid for. */
+class MissionTest {
+
+    private val all = listOf(
+        ChallengeSpec.Light(90), CODE, ChallengeSpec.PhotoSpot("s1.jpg", "Washbasin, bathroom"), MATHS, TYPING,
+        ChallengeSpec.Quiz(setOf(Subject.POLITY, Subject.ECONOMY), 4), ChallengeSpec.Memory(MemoryLevel.HARD, 2), ChallengeSpec.Targets(2),
+        ChallengeSpec.Steps(60), ChallengeSpec.Shake(80), ChallengeSpec.Squats(25), ChallengeSpec.FindIt(setOf(Item.CUP, Item.BOOK, Item.SOFA), 2)
+    )
+
+    @Test fun `there are twelve, and each has its own tile`() =
+        assertEquals(Kind.values().toList(), all.map { Kind.of(it) }.sorted())
+
+    @Test fun `every mission survives being written down`() {
+        for (m in all) assertEquals(m, MissionJson.read(JSONObject(MissionJson.write(m).toString())))
+    }
+
+    @Test fun `strange numbers are pulled back into sense`() {
+        fun read(s: String) = MissionJson.read(JSONObject(s))
+        assertEquals(ChallengeSpec.Light(600), read("{\"type\":\"light\",\"lux\":99999}"))
+        assertEquals(ChallengeSpec.Steps(20), read("{\"type\":\"steps\",\"count\":-3}"))
+        assertEquals(ChallengeSpec.Quiz(Subject.values().toSet(), 2), read("{\"type\":\"quiz\",\"subjects\":[\"alchemy\"]}"))
+        assertEquals(ChallengeSpec.FindIt(setOf(Item.CUP), 1), read("{\"type\":\"find\",\"items\":[\"cup\"],\"count\":3}"))
+        assertNull(read("{\"type\":\"spot\"}"))
+        assertNull(read("{\"type\":\"from the future\"}"))
+    }
+
+    @Test fun `each has a name, a short one and a line that fits`() {
+        for (m in all) {
+            assertTrue(Say.name(m), Say.name(m).length in 4..16)
+            assertTrue(Say.shortName(m), Say.shortName(m).length in 3..11)
+            assertTrue(Say.detail(m), Say.detail(m).length in 5..46)
+            assertTrue(m.describe().isNotBlank())
+        }
+        assertEquals("the names tell them apart", 12, all.map { Say.name(it) }.toSet().size)
+        assertEquals("so do the pictures", 12, all.map { Say.icon(it) }.toSet().size)
+    }
+
+    @Test fun `snoozing costs a question, whatever the missions are`() {
+        fun after(n: Int, vararg m: ChallengeSpec) = Alarm(1, 5, 0, challenges = m.toList()).missionsAfter(n)
+        val quiz = ChallengeSpec.Quiz(count = 3)
+        assertEquals(listOf(quiz.copy(count = 5), TYPING), after(2, quiz, TYPING))
+        assertEquals("the sums pay first", listOf(quiz, MATHS.copy(count = 4)), after(1, quiz, MATHS))
+        assertEquals(listOf(ChallengeSpec.Maths(MathDifficulty.MEDIUM, 1), ChallengeSpec.Squats(15)), after(1, ChallengeSpec.Squats(15)))
+        assertEquals(listOf(quiz), after(0, quiz))
+    }
+
+    @Test fun `the light asks for less than the lamp gives`() {
+        assertEquals(40, luxGoal(45f))
+        assertEquals(60, luxGoal(100f))
+        assertEquals(120, luxGoal(200f))
+        assertEquals("a very bright lamp seen from below the blanket", 120, luxGoal(900f))
+    }
+
+    @Test fun `a target has to be one`() {
+        assertTrue(isTarget("Polity, chapter 7", emptyList()))
+        assertTrue(isTarget("राजव्यवस्था", emptyList()))
+        for (t in listOf("", "   ", "abc", "aaaaaa", "a a a a")) assertFalse(t, isTarget(t, emptyList()))
+        assertFalse("twice the same", isTarget(" polity ", listOf("Polity")))
+    }
+
+    @Test fun `the targets stay for the day and can be ticked off`() {
+        val now = at(5, 19, 5, 6)
+        val t = DayTargets(now, listOf(Target("Polity, chapter 7"), Target("Write \"one\" answer")))
+        assertEquals(t, DayTargets.from(t.toJson()))
+        assertTrue(t.isFresh(now) && t.isFresh(at(5, 20, 0, 40)))
+        assertFalse(t.isFresh(at(5, 20, 5, 0)))
+        // A clock that was put back does not bring them out again.
+        assertFalse(t.isFresh(at(5, 18, 20, 0)))
+        assertEquals(1, t.turn(0).left)
+        assertEquals(t, t.turn(1).turn(1))
+        assertNull(DayTargets.from(null))
+        assertNull(DayTargets.from("{}"))
+    }
+
+    @Test fun `what is not at home is not asked for again`() {
+        val spec = ChallengeSpec.FindIt(setOf(Item.CUP, Item.BOOK, Item.SOFA), 1)
+        val doing = Doing()
+        val seen = HashSet<Item>()
+        doing.nameThings(spec, Random(1))
+        seen += doing.things.single()
+        while (doing.canNameAnother(spec)) {
+            doing.nameAnother(spec, Random(1))
+            assertTrue("asked twice", seen.add(doing.things.single()))
+        }
+        assertEquals(spec.items, seen)
+        // Two at once are always two different ones.
+        repeat(20) { i ->
+            val two = Doing().apply { nameThings(spec.copy(count = 2), Random(i)) }
+            assertEquals(2, two.things.toSet().size)
+        }
+    }
+}
+```
+
+---
+
 ## `app/src/test/java/com/amrit/jaago/OpenTest.kt`
 
 ```kotlin
@@ -12736,6 +16864,8 @@ class Phone : ExternalResource() {
         battery(84)
     }
 
+    fun forbid(permission: String) = shadowOf(context as Application).denyPermissions(permission)
+
     fun battery(percent: Int) {
         @Suppress("DEPRECATION")
         context.sendStickyBroadcast(
@@ -12769,18 +16899,35 @@ fun woke(first: Long, seconds: Int, label: String = "Polity") = WakeEvent(first,
 ```kotlin
 package com.amrit.jaago
 
+import android.Manifest
 import com.amrit.jaago.alarm.AlarmService
 import com.amrit.jaago.alarm.Ringing
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.DayTargets
+import com.amrit.jaago.model.Item
 import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.MemoryLevel
+import com.amrit.jaago.model.Now
+import com.amrit.jaago.model.Subject
+import com.amrit.jaago.model.Target
 import com.amrit.jaago.model.TypingDifficulty
 import com.amrit.jaago.model.WakeEvent
+import com.amrit.jaago.quiz.Memo
+import com.amrit.jaago.quiz.Question
+import com.amrit.jaago.quiz.QuizBank
+import com.amrit.jaago.quiz.QuizLog
+import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.edit.Setup
+import com.amrit.jaago.ui.edit.SpotPage
 import com.amrit.jaago.ui.ring.Phase
+import com.amrit.jaago.ui.ring.Pretend
+import com.amrit.jaago.ui.ring.Recall
 import com.amrit.jaago.ui.ring.RingFlow
 import com.amrit.jaago.ui.ring.RingSession
+import com.amrit.jaago.vision.Sight
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -12806,12 +16953,24 @@ private fun Studio.edit(hour: Int = 5, minute: Int = 0, change: (Alarm) -> Alarm
     app(Screen.HOME) { edit(a, false) }
 }
 
-private fun Studio.missions(vararg list: ChallengeSpec) {
+private fun Studio.missions(vararg list: ChallengeSpec, prepare: AppState.() -> Unit = {}) {
     phone.allow()
     time(22, 49)
     val a = add(alarm(5, 0).copy(challenges = list.toList()))
-    app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS) }
+    app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS); prepare() }
 }
+
+/** The missions page with [spec] being set up, as a new one or as the one in place [slot]. */
+private fun Studio.setup(spec: ChallengeSpec, slot: Int? = null, vararg list: ChallengeSpec = arrayOf(MATHS)) =
+    missions(*list) { setup = Setup(spec, slot) }
+
+/** One mission being tried out in the evening. */
+private fun Studio.rehearse(spec: ChallengeSpec) = missions(MATHS) { trial = spec; open(Screen.TRY) }
+
+private fun targets(vararg text: String, done: Int = 0) =
+    AlarmStore.setTargets(DayTargets(Now.millis(), text.mapIndexed { i, t -> Target(t, i < done) }))
+
+private val DAY = arrayOf("Polity, chapter 7", "One answer on federalism", "Newspaper, one hour")
 
 val PAGES: Map<String, Shot> = linkedMapOf(
     shot("home_night") { home(22, 48) },
@@ -12853,6 +17012,18 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("home_new") { home(22, 48); pressIcon("New alarm") },
     shot("home_menu") { home(22, 48); hold("Sunday revision") },
     shot("home_nap") { home(14, 10); pressIcon("New alarm"); press("25 min") },
+    shot("home_targets") {
+        time(5, 9)
+        targets(*DAY, done = 1)
+        home(9, 40)
+        shoot()
+        press("One answer on federalism")
+        shoot("open")
+        // One tap ticks it off, a last one and the day is done.
+        press("Newspaper, one hour")
+        key("One answer on federalism")
+        shoot("done")
+    },
 
     shot("edit") { edit() },
     shot("edit_low") { edit(); scrollDown() },
@@ -12873,19 +17044,75 @@ val PAGES: Map<String, Shot> = linkedMapOf(
     shot("edit_give_up") { edit(); press("Gives up after") },
     shot("edit_leave") { edit(); key("pm"); pressIcon("Close") },
 
-    shot("missions") { missions(MATHS, TYPING, CODE) },
-    shot("missions_none") { missions() },
-    shot("missions_five") { missions(MATHS, TYPING, CODE, ChallengeSpec.Maths(MathDifficulty.EASY, 5), ChallengeSpec.Typing(TypingDifficulty.VERY_HARD, 2)); scrollDown() },
-    shot("missions_maths") { missions(MATHS, TYPING); press("3 hard questions") },
-    shot("missions_type") { missions(MATHS, TYPING); press("1 hard paragraph") },
-    shot("missions_code") { missions(MATHS, CODE); press("Toothpaste, bathroom shelf") },
+    shot("missions") { missions(MATHS, ChallengeSpec.Quiz(), CODE); shoot(); scrollDown(2); shoot("low") },
+    shot("missions_none") { missions(); shoot(); scrollDown(2); shoot("low") },
+    shot("missions_five") {
+        missions(MATHS, ChallengeSpec.Squats(), ChallengeSpec.Quiz(), spot(), ChallengeSpec.Targets())
+        shoot()
+        scrollDown(2)
+        shoot("low")
+        // There is room for five.
+        scrollDown(-2)
+        press("Steps")
+        shoot("full")
+    },
+    shot("missions_blind") { feel.hasLight = false; missions(MATHS); press("Light on") },
     shot("scan") { missions(MATHS); press("Barcode") },
+
+    shot("set_light") { feel.room.value = 212f; missions(MATHS); press("Light on"); shoot(); feel.room.value = 6f; shoot("dark") },
+    shot("set_light_less") { feel.room.value = 74f; setup(ChallengeSpec.Light(120), 1, MATHS, ChallengeSpec.Light(120)) },
+    shot("set_code") { missions(MATHS, CODE); press("Barcode") },
+    shot("set_spot") { missions(MATHS, spot()); press("Photo spot") },
+    shot("set_spot_gone") { missions(MATHS, ChallengeSpec.PhotoSpot("gone.jpg", "Washbasin, bathroom")); press("Photo spot") },
+    shot("set_maths") { missions(MATHS, TYPING); press("Maths") },
+    shot("set_type") { missions(MATHS, TYPING); press("Type it out") },
+    shot("set_quiz") {
+        // Two went wrong this morning.
+        val bank = QuizBank.all(context)
+        QuizLog().apply { listOf(3, 80).forEach { answer(bank[it].id, false, Now.day()) } }.save()
+        missions(MATHS)
+        press("Quiz")
+        shoot()
+        press("Geography")
+        press("Economy")
+        shoot("two")
+    },
+    shot("set_memory") { missions(MATHS); press("Memory"); shoot(); press("Hard"); shoot("hard") },
+    shot("set_targets") { missions(MATHS); press("Targets") },
+    shot("set_steps") { missions(MATHS); press("Steps"); pressIcon("More"); pressIcon("More") },
+    shot("set_shake") { missions(MATHS); press("Shake") },
+    shot("set_squats") { missions(MATHS, ChallengeSpec.Squats(20)); press("Squats") },
+    shot("set_find") { missions(MATHS); press("Find it"); shoot(); press("Book"); press("Potted plant"); pressIcon("More"); shoot("more") },
+
+    shot("spot") { view = Views.basin(); missions(MATHS); press("Photo spot") },
+    shot("spot_taken") {
+        phone.allow()
+        time(22, 49)
+        view = Views.basin()
+        val a = add(alarm(5, 0).copy(challenges = listOf(MATHS)))
+        val app = AppState(Screen.HOME).apply { edit(a, false) }
+        show { SpotPage(app, Views.basin()) }
+    },
+    shot("spot_refused") { blind = true; missions(MATHS); phone.forbid(Manifest.permission.CAMERA); press("Photo spot") },
+
+    shot("try_maths") { rehearse(MATHS) },
+    shot("try_light") { feel.room.value = 212f; rehearse(ChallengeSpec.Light(120)) },
+    shot("try_squats") { rehearse(ChallengeSpec.Squats(15)) },
+    shot("try_quiz") { rehearse(ChallengeSpec.Quiz()) },
+    shot("try_targets") { rehearse(ChallengeSpec.Targets(2)) },
+    shot("try_find") { view = Views.table(); rehearse(ChallengeSpec.FindIt()) },
 
     shot("ready") { phone.allow(); time(22, 48); alarms(); app(Screen.HOME, Screen.READY) },
     shot("ready_not") {
         time(22, 48)
         alarms().let { add(it.copy(volumePercent = 30)) }
         phone.battery(9)
+        app(Screen.HOME, Screen.READY)
+    },
+    shot("ready_spot") {
+        time(22, 48)
+        phone.allow()
+        add(alarm(5, 0).copy(challenges = listOf(ChallengeSpec.PhotoSpot("gone.jpg", "Washbasin"), ChallengeSpec.FindIt())))
         app(Screen.HOME, Screen.READY)
     },
     shot("ready_none") { phone.allow(); time(22, 48); app(Screen.HOME, Screen.READY) },
@@ -12943,15 +17170,30 @@ private fun Studio.ring(
     val since = at(5, 19, 5, 0) + ++rings
     val ringing = Ringing(alarm, since, alarm.missionsAfter(used), used)
     AlarmService.pretend(ringing, wake?.let { WakeEvent(since, "Polity", "Woke up", it, since) })
-    return RingSession.of(context, ringing).apply(prepare)
+    return RingSession.of(context, ringing, feel).apply(prepare)
 }
 
-private fun Studio.flow(pull: Float = 0f, typed: String? = null, passage: String? = null, keyboard: Boolean = false) =
-    show(keyboard) { RingFlow({}, pull, typed, passage) }
+private fun Studio.flow(pull: Float = 0f, typed: String? = null, passage: String? = null, keyboard: Boolean = false) {
+    if (pull != 0f || typed != null || passage != null) pretend = Pretend(pull = pull, typed = typed, passage = passage)
+    show(keyboard) { RingFlow({}) }
+}
+
+/** A ring that has come to [spec], the second of three missions. */
+private fun Studio.during(spec: ChallengeSpec, with: Pretend = Pretend(), keyboard: Boolean = false, prepare: RingSession.() -> Unit = {}) {
+    ring(only(MATHS, spec, TYPING)) { at(1); prepare() }
+    pretend = with
+    flow(keyboard = keyboard)
+}
 
 private fun RingSession.at(step: Int) {
     phase = Phase.MISSIONS
     repeat(step) { next() }
+}
+
+/** Makes the quiz begin with the question that has the most of something. */
+private fun longest(of: (Question) -> Int) {
+    val q = QuizBank.all(context).maxBy(of)
+    QuizLog(mapOf(q.id to Memo(1, 1, 1))).save()
 }
 
 private const val ARTICLE = "Article 21 says that no person shall be deprived of his life or personal liberty except according to procedure " +
@@ -12993,7 +17235,49 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     },
 
     shot("look_for") { ring { at(2) }; flow() },
-    shot("look_for_long") { ring { at(2); searched = 200 }; flow() },
+    shot("look_for_long") { ring { at(2); doing.searched = 200 }; flow() },
+
+    shot("light") { feel.room.value = 38f; during(ChallengeSpec.Light(90)) { seeLight(2f) } },
+    shot("light_dark") { feel.room.value = 0f; ring(only(ChallengeSpec.Light(90), MATHS)) { at(0) }; flow() },
+    shot("light_on") { feel.room.value = 140f; during(ChallengeSpec.Light(90)) { seeLight(2f) }; pass(1500) },
+    shot("light_bright") { feel.room.value = 300f; during(ChallengeSpec.Light(90)) },
+    shot("spot_go") { view = Views.table(); during(spot(), Pretend(near = .24f)) },
+    shot("spot_near") { view = Views.basin(); during(spot(), Pretend(near = .8f)) },
+    shot("spot_there") { view = Views.basin(); during(spot(), Pretend(near = 1f)) },
+    shot("quiz") { during(ChallengeSpec.Quiz(count = 3)) },
+    shot("quiz_wrong") { during(ChallengeSpec.Quiz(count = 3), Pretend(pick = 2)) },
+    shot("quiz_right") { seed = 23; during(ChallengeSpec.Quiz(setOf(Subject.GEOGRAPHY), 1), Pretend(pick = 0)) },
+    // The longest question, reason and answers there are.
+    shot("quiz_long") { longest { it.text.length }; during(ChallengeSpec.Quiz(count = 3)) },
+    shot("quiz_long_answers") { longest { q -> q.answers.sumOf { it.length } }; during(ChallengeSpec.Quiz(count = 3)) },
+    shot("quiz_long_why") { longest { it.why.length }; during(ChallengeSpec.Quiz(count = 3), Pretend(pick = 1)) },
+    shot("memory") { during(ChallengeSpec.Memory(MemoryLevel.MEDIUM, 3)) },
+    shot("memory_repeat") { during(ChallengeSpec.Memory(MemoryLevel.MEDIUM, 3), Pretend(recall = Recall.REPEAT)) },
+    shot("memory_wrong") { during(ChallengeSpec.Memory(MemoryLevel.HARD, 3), Pretend(recall = Recall.WRONG)) },
+    shot("memory_easy") { during(ChallengeSpec.Memory(MemoryLevel.EASY, 1), Pretend(recall = Recall.RIGHT)) },
+    shot("targets") { during(ChallengeSpec.Targets(3), keyboard = true) },
+    shot("targets_two") { during(ChallengeSpec.Targets(3), Pretend(targets = DAY.take(2)), keyboard = true) },
+    shot("targets_done") { during(ChallengeSpec.Targets(3), Pretend(targets = DAY.toList()), keyboard = true) },
+    shot("targets_closed") { during(ChallengeSpec.Targets(1)) },
+    shot("steps") { during(ChallengeSpec.Steps(30)) { doing.counted = 11; doing.progress = 11 / 30f } },
+    shot("steps_start") { ring(only(ChallengeSpec.Steps(30))) { at(0) }; flow() },
+    shot("shake") { during(ChallengeSpec.Shake(40)) { doing.counted = 27; doing.progress = 27 / 40f } },
+    shot("squats") { during(ChallengeSpec.Squats(15)) { doing.counted = 9; doing.progress = .6f } },
+    shot("squats_done") { ring(only(MATHS, ChallengeSpec.Squats(15))) { at(1); doing.counted = 15; doing.progress = 1f }; flow() },
+    shot("find") { view = Views.table(); during(ChallengeSpec.FindIt(setOf(Item.CUP), 1)) },
+    shot("find_seen") {
+        view = Views.table()
+        during(ChallengeSpec.FindIt(setOf(Item.CUP), 1), Pretend(sight = Sight(Item.CUP, .6f, .33f, .37f, .70f, .78f)))
+    },
+    shot("find_found") {
+        view = Views.table()
+        during(ChallengeSpec.FindIt(setOf(Item.CUP), 1), Pretend(sight = Sight(Item.CUP, .8f, .33f, .37f, .70f, .78f), found = true))
+    },
+    shot("find_long") { during(ChallengeSpec.FindIt(setOf(Item.MOTORBIKE, Item.FRUIT), 2)) },
+    shot("five") {
+        ring(only(MATHS, ChallengeSpec.Squats(), ChallengeSpec.Quiz(), ChallengeSpec.Targets(), CODE)) { at(2) }
+        flow()
+    },
 
     shot("morning") {
         AlarmStore.userName = "Asha"
@@ -13005,6 +17289,14 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     shot("morning_first") {
         AlarmStore.logEvent(woke(at(5, 19, 5, 0), 48))
         ring(hour = 7, minute = 1, wake = 48) { phase = Phase.MORNING }
+        flow()
+    },
+    shot("morning_targets") {
+        AlarmStore.userName = "Asha"
+        mornings()
+        AlarmStore.logEvent(woke(at(5, 19, 5, 0), 380))
+        ring(minute = 6, wake = 380) { phase = Phase.MORNING }
+        targets(*DAY, done = 1)
         flow()
     },
     // A long name on a phone with a tall status bar still leaves the time its room.
@@ -13019,15 +17311,22 @@ val RINGS: Map<String, Shot> = linkedMapOf(
     shot("tested") { ring(only().copy(id = Alarm.TEST_ID)) { phase = Phase.TESTED }; flow() }
 )
 
-private val SHORT = listOf(
-    "home_night", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan",
-    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "snoozed"
+/** Every screen that holds a mission, on phones of every shape. */
+private val MISSIONS = listOf(
+    "light", "spot_go", "quiz", "quiz_long", "quiz_long_why", "memory_repeat", "targets_two", "steps", "squats_done", "find_seen", "find_long"
 )
+
+private val SHORT = listOf(
+    "home_night", "home_targets", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan",
+    "set_light", "set_quiz", "set_memory", "set_find", "set_spot", "set_type", "spot", "spot_taken", "try_squats",
+    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "morning_targets", "snoozed"
+) + MISSIONS
 
 private val TALL = listOf(
     "home_night", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan", "settings",
-    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "snoozed", "tested"
-)
+    "set_find", "spot", "try_light",
+    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "morning_targets", "snoozed", "tested"
+) + MISSIONS
 
 private fun names(shots: Collection<String>) = shots.map { arrayOf<Any>(it) }
 
@@ -13078,6 +17377,99 @@ class TallBarPictures(private val name: String) : Studio("tall_$name") {
 
 ---
 
+## `app/src/test/java/com/amrit/jaago/QuizTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import com.amrit.jaago.model.Subject
+import com.amrit.jaago.quiz.Memo
+import com.amrit.jaago.quiz.Question
+import com.amrit.jaago.quiz.QuizBank
+import com.amrit.jaago.quiz.QuizLog
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import kotlin.random.Random
+
+/** The questions themselves, and which of them comes when. */
+class QuizTest {
+
+    private val lines = File("src/main/res/raw/questions.txt").readLines()
+    private val bank = QuizBank.parse(lines.asSequence())
+
+    @Test fun `every question can be asked`() {
+        val written = lines.filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("[") }
+        assertEquals("a line was not understood", written.size, bank.size)
+        for (q in bank) {
+            assertEquals(q.text, 4, q.answers.map { it.lowercase() }.toSet().size)
+            assertTrue(q.text, q.answers.all { it.length in 1..46 } && q.text.length in 12..95 && q.why.length in 8..108)
+            assertTrue(q.text, q.text.last() in "?…" && q.why.last() == '.')
+            // Nothing that the app's letters cannot draw.
+            assertTrue(q.text, (q.text + q.answers + q.why).none { it in "\t|\"'" })
+        }
+        assertEquals("two questions are the same", bank.size, bank.map { it.id }.toSet().size)
+        for (s in Subject.values()) assertTrue("too few for $s", bank.count { it.subject == s } >= 60)
+    }
+
+    @Test fun `the longest answer is not always the right one`() {
+        val longest = bank.count { q -> q.answers.drop(1).all { it.length < q.right.length } }
+        assertTrue("$longest of ${bank.size}", longest < bank.size * .4)
+    }
+
+    private fun QuizLog.next(today: Int, n: Int = 1) = draw(few, Subject.values().toSet(), n, today, Random(today))
+    private val few = (1..6).map { Question(Subject.POLITY, "Question $it?", listOf("a", "b", "c", "d"), "Because.") }
+
+    @Test fun `a wrong one comes back tomorrow, then once more, then it rests`() {
+        val log = QuizLog()
+        val q = few[2].id
+        log.answer(q, right = false, today = 100)
+        assertEquals(1, log.waiting)
+        // Not again on the same morning, for there are others,
+        assertFalse(q in log.next(100, 5).map { it.id })
+        // but first thing on the next.
+        assertEquals(q, log.next(101).single().id)
+        log.answer(q, right = true, today = 101)
+        assertFalse(q in log.next(103, 5).map { it.id })
+        assertEquals(q, log.next(104).single().id)
+        log.answer(q, right = true, today = 104)
+        assertEquals(0, log.waiting)
+        assertEquals("now it is the last of all", q, log.next(150, 6).last().id)
+        // Wrong again after all: it starts from the beginning.
+        log.answer(q, right = false, today = 150)
+        assertEquals(q, log.next(151).single().id)
+    }
+
+    @Test fun `a week without the alarm loses nothing`() {
+        val log = QuizLog(mapOf(few[0].id to Memo(100, 101, 1), few[1].id to Memo(99, 100, 1)))
+        assertEquals(listOf(few[1].id, few[0].id), log.next(110, 2).map { it.id })
+    }
+
+    @Test fun `new ones first, then those that were asked longest ago`() {
+        val log = QuizLog()
+        few.take(4).forEachIndexed { i, q -> log.answer(q.id, right = true, today = 100 + i) }
+        val order = log.next(120, 6).map { it.id }
+        assertEquals(few.drop(4).map { it.id }.toSet(), order.take(2).toSet())
+        assertEquals(few.take(4).map { it.id }, order.drop(2))
+        // Only the subjects that were chosen, and none twice in one morning
+        assertTrue(log.draw(few, setOf(Subject.HISTORY), 1, 120, Random(1)).isEmpty())
+        assertEquals(5, log.draw(few, setOf(Subject.POLITY), 9, 120, Random(1), setOf(few[5].id)).size)
+    }
+
+    @Test fun `what it remembers survives being written down, and a torn note is no crash`() {
+        assertEquals(emptyMap<Int, Memo>(), QuizLog.read(""))
+        assertEquals(emptyMap<Int, Memo>(), QuizLog.read("{\"12\":[1,"))
+        val read = QuizLog.read("{\"-77\":[100,101,1],\"x\":[1,2,3],\"5\":[99,0,0]}")
+        assertEquals(setOf(-77, 5), read.keys)
+        assertEquals(listOf(100, 101, 1), read.getValue(-77).let { listOf(it.asked, it.due, it.gap) })
+    }
+}
+```
+
+---
+
 ## `app/src/test/java/com/amrit/jaago/Studio.kt`
 
 ```kotlin
@@ -13089,6 +17481,7 @@ import android.os.Looper
 import android.view.PixelCopy
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13099,6 +17492,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -13109,19 +17504,24 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.body.LocalSenses
 import com.amrit.jaago.model.Alarm
 import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.WakeEvent
 import com.amrit.jaago.ui.App
 import com.amrit.jaago.ui.AppState
 import com.amrit.jaago.ui.Screen
 import com.amrit.jaago.ui.kit.Frame
 import com.amrit.jaago.ui.ring.LocalLuck
+import com.amrit.jaago.ui.ring.LocalPretend
+import com.amrit.jaago.ui.ring.Pretend
 import com.amrit.jaago.ui.scan.LocalPretendCamera
 import com.amrit.jaago.ui.scene.LocalStill
 import com.amrit.jaago.ui.scene.Paintings
@@ -13129,6 +17529,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.robolectric.Shadows.shadowOf
 import java.io.File
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -13149,6 +17550,21 @@ abstract class Studio(private val file: String) {
     /** How tall the status bar is. Phones with a large camera hole have more. */
     var head = 36
 
+    /** Off, nothing moves by itself and nothing goes on to the next screen. */
+    var still = true
+
+    /** What the sensors feel. */
+    val feel = Feel()
+
+    /** What the camera looks at; without it, a bathroom shelf with a barcode. */
+    var view: Bitmap? = null
+
+    /** No camera at all, only Android's question whether it may be used. */
+    var blind = false
+
+    /** What a mission shows as if somebody had done it. */
+    internal var pretend = Pretend()
+
     private var shot = 0
 
     fun time(hour: Int, minute: Int, day: Int = 18) = phone.clock(at(5, day, hour, minute))
@@ -13157,11 +17573,19 @@ abstract class Studio(private val file: String) {
 
     fun show(keyboard: Boolean = false, content: @Composable () -> Unit) {
         (0..6).forEach { Paintings.loadNow(context, it) }
+        // Something always moves on a real phone, so time only passes when it is told to.
+        if (!still) rule.mainClock.autoAdvance = false
         rule.setContent {
             CompositionLocalProvider(
-                LocalStill provides true,
+                LocalStill provides still,
                 LocalLuck provides remember { Random(seed) },
-                LocalPretendCamera provides { Shelf(it) }
+                LocalPretendCamera provides if (blind) null else { modifier ->
+                    val picture = view
+                    if (picture == null) Shelf(modifier)
+                    else Image(remember(picture) { picture.asImageBitmap() }, null, modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                },
+                LocalSenses provides feel,
+                LocalPretend provides pretend
             ) { Frame { content() } }
         }
         bars(keyboard)
@@ -13228,12 +17652,17 @@ abstract class Studio(private val file: String) {
         settle()
     }
 
+    /** Pushes the page up a few times, or down for less than none. */
     fun scrollDown(times: Int = 1) {
-        repeat(times) {
-            rule.onRoot().performTouchInput { swipeUp(startY = height * .8f, endY = height * .2f, durationMillis = 300) }
+        repeat(abs(times)) {
+            rule.onRoot().performTouchInput {
+                if (times > 0) swipeUp(startY = height * .8f, endY = height * .2f, durationMillis = 300)
+                else swipeDown(startY = height * .3f, endY = height * .8f, durationMillis = 300)
+            }
             settle()
         }
     }
+
 
     // ------------------------------------------------------------- the camera
 
@@ -13295,6 +17724,13 @@ abstract class Studio(private val file: String) {
         }
     }
 
+    /** The evening's picture of the washbasin, kept as the app keeps it. */
+    fun spot(): ChallengeSpec.PhotoSpot {
+        val to = File(context.filesDir, "spots/basin.jpg").apply { parentFile!!.mkdirs() }
+        to.outputStream().use { Views.basin().compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        return ChallengeSpec.PhotoSpot(to.name, "Washbasin, bathroom")
+    }
+
     /** A picture of the user's own: hills in the evening. */
     fun photo(): String {
         val b = Bitmap.createBitmap(900, 1600, Bitmap.Config.ARGB_8888)
@@ -13332,6 +17768,322 @@ private fun Shelf(modifier: Modifier) {
             drawRect(Color(0xFF15120F), Offset(x * u, 412 * u), Size(w * u, 92 * u))
             x += w + 1.4f + bars.nextInt(3) * 1.2f
         }
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/Views.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Shader
+import com.amrit.jaago.body.Push
+import com.amrit.jaago.body.Senses
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** A room and a hand for the phone to feel. The test sets the light and moves the hand. */
+class Feel : Senses {
+    override var hasLight = true
+    override var hasMotion = true
+    val room = MutableStateFlow(3f)
+    val hand = MutableSharedFlow<Push>(extraBufferCapacity = 50_000)
+
+    override fun light(): Flow<Float> = room
+    override fun motion(): Flow<Push> = hand
+}
+
+/** What the camera looks at in the pictures: 900 by 900, drawn by hand. */
+object Views {
+
+    private fun draw(work: Canvas.(Paint) -> Unit): Bitmap = Bitmap.createBitmap(900, 900, Bitmap.Config.ARGB_8888).also {
+        Canvas(it).work(Paint(Paint.ANTI_ALIAS_FLAG))
+    }
+
+    private fun Paint.fade(y0: Float, y1: Float, vararg colours: Long): Paint = apply {
+        shader = LinearGradient(0f, y0, 0f, y1, colours.map { it.toInt() }.toIntArray(), null, Shader.TileMode.CLAMP)
+    }
+
+    private fun Paint.plain(colour: Long): Paint = apply { shader = null; color = colour.toInt() }
+
+    /** A washbasin below a mirror. */
+    fun basin(): Bitmap = draw { p ->
+        drawRect(0f, 0f, 900f, 900f, p.fade(0f, 900f, 0xFFB9C7C4, 0xFF8EA19F))
+        p.plain(0xFFA9BAB7)
+        for (i in 0..9) { drawRect(0f, i * 100f, 900f, i * 100f + 4, p); drawRect(i * 100f, 0f, i * 100f + 4, 900f, p) }
+        drawRoundRect(230f, 60f, 670f, 470f, 40f, 40f, p.plain(0xFF5B4632))
+        drawRoundRect(256f, 86f, 644f, 444f, 26f, 26f, p.fade(86f, 444f, 0xFFDDE8EA, 0xFF9FB6BC))
+        p.plain(0x66FFFFFF)
+        drawPath(Path().apply { moveTo(300f, 444f); lineTo(470f, 86f); lineTo(540f, 86f); lineTo(370f, 444f); close() }, p)
+        drawRect(120f, 520f, 780f, 548f, p.plain(0xFF6E5842))
+        // Soap, two brushes in a glass
+        drawRoundRect(170f, 448f, 236f, 520f, 14f, 14f, p.plain(0xFFE07A5F))
+        drawRoundRect(690f, 430f, 756f, 520f, 10f, 10f, p.plain(0xFFCFE3E8))
+        drawRoundRect(702f, 350f, 716f, 500f, 6f, 6f, p.plain(0xFF3D8361))
+        drawRoundRect(728f, 336f, 742f, 500f, 6f, 6f, p.plain(0xFFD9A441))
+        drawRoundRect(150f, 640f, 750f, 800f, 80f, 80f, p.fade(640f, 800f, 0xFFFFFFFF, 0xFFD3DBDB))
+        drawOval(210f, 610f, 690f, 700f, p.plain(0xFFE9EFEF))
+        drawOval(250f, 628f, 650f, 690f, p.fade(628f, 690f, 0xFF93A5A6, 0xFFC4D0D0))
+        drawRoundRect(432f, 560f, 468f, 640f, 12f, 12f, p.plain(0xFF79878B))
+        drawRoundRect(400f, 556f, 500f, 584f, 14f, 14f, p.plain(0xFF8F9DA1))
+        drawRoundRect(380f, 800f, 520f, 900f, 10f, 10f, p.fade(800f, 900f, 0xFFD3DBDB, 0xFFA9B5B5))
+    }
+
+    /** A cup and a book on a table; the cup stands from .33, .38 to .70, .78. */
+    fun table(): Bitmap = draw { p ->
+        drawRect(0f, 0f, 900f, 420f, p.fade(0f, 420f, 0xFF7C8D86, 0xFF5E6E69))
+        drawRect(0f, 420f, 900f, 900f, p.fade(420f, 900f, 0xFFB07F4F, 0xFF7E5431))
+        p.plain(0x33000000)
+        for (i in 0..7) drawRect(0f, 470f + i * 58, 900f, 473f + i * 58, p)
+        drawRoundRect(40f, 560f, 330f, 640f, 10f, 10f, p.plain(0xFF27566B))
+        drawRoundRect(52f, 612f, 322f, 632f, 4f, 4f, p.plain(0xFFF1E9D8))
+        drawOval(300f, 660f, 640f, 730f, p.plain(0x55000000))
+        p.plain(0xFFF4EFE6)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 30f
+        drawOval(520f, 430f, 630f, 580f, p)
+        p.style = Paint.Style.FILL
+        drawPath(Path().apply { moveTo(310f, 370f); lineTo(566f, 370f); lineTo(530f, 690f); lineTo(346f, 690f); close() }, p.fade(370f, 690f, 0xFFFBF7EF, 0xFFD2C8B6))
+        drawOval(310f, 340f, 566f, 402f, p.plain(0xFFFFFFFF))
+        drawOval(330f, 352f, 546f, 394f, p.plain(0xFF5A3622))
+    }
+}
+```
+
+---
+
+## `app/src/test/java/com/amrit/jaago/WalkTest.kt`
+
+```kotlin
+package com.amrit.jaago
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.amrit.jaago.alarm.AlarmService
+import com.amrit.jaago.alarm.Ringing
+import com.amrit.jaago.body.Push
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.ChallengeSpec
+import com.amrit.jaago.model.MathDifficulty
+import com.amrit.jaago.model.MemoryLevel
+import com.amrit.jaago.quiz.Question
+import com.amrit.jaago.quiz.QuizBank
+import com.amrit.jaago.quiz.QuizLog
+import com.amrit.jaago.ui.Screen
+import com.amrit.jaago.ui.edit.Setup
+import com.amrit.jaago.ui.ring.Phase
+import com.amrit.jaago.ui.ring.RingFlow
+import com.amrit.jaago.ui.ring.RingSession
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** Somebody does the missions, from the first tap to the quiet morning. */
+@RunWith(RobolectricTestRunner::class)
+class WalkTest : Studio("walk") {
+
+    private lateinit var s: RingSession
+
+    /** An alarm with these missions rings, and the sun has been pulled up. */
+    private fun begin(vararg missions: ChallengeSpec) {
+        phone.allow()
+        time(5, 0, 19)
+        val a = alarm(5, 0).copy(challenges = missions.toList())
+        val ringing = Ringing(a, at(5, 19, 5, 0) + missions.contentHashCode(), a.challenges, 0)
+        AlarmService.pretend(ringing)
+        s = RingSession.of(context, ringing, feel)
+        s.phase = Phase.MISSIONS
+        still = false
+        show { RingFlow({}) }
+        pass(600)
+    }
+
+    private fun sees(words: String) = rule.onAllNodesWithText(words, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    private fun move(pushes: Sequence<Push>) {
+        pushes.forEach { assertTrue(feel.hand.tryEmit(it)) }
+        pass(100)
+    }
+
+    private fun question(): Question = QuizBank.all(context).single { sees(it.text) }
+
+    @Test fun `right answers end the quiz, a wrong one costs time and comes back`() {
+        begin(ChallengeSpec.Quiz(count = 2))
+        val first = question()
+        key(first.answers[2])
+        pass(300)
+        assertTrue("it says why", sees(first.why))
+        assertEquals(1, QuizLog.load().waiting)
+        assertEquals("no hurry", 0, s.step)
+        pass(5200)
+        val second = question()
+        assertTrue(second.id != first.id)
+        key(second.right)
+        pass(1300)
+        val third = question()
+        assertTrue(third.id !in setOf(first.id, second.id))
+        assertEquals(Phase.MISSIONS, s.phase)
+        key(third.right)
+        pass(1300)
+        assertEquals(Phase.MORNING, s.phase)
+        assertEquals("only the wrong one waits", 1, QuizLog.load().waiting)
+    }
+
+    private fun lit(): List<String> = (1..25).map { "Tile $it" }.filter { name ->
+        rule.onAllNodesWithContentDescription(name).fetchSemanticsNodes().singleOrNull { it.config.getOrNull(SemanticsProperties.ContentDescription) == listOf(name) }
+            ?.config?.getOrNull(SemanticsProperties.Selected) == true
+    }
+
+    @Test fun `the lit tiles are tapped again, round after round`() {
+        begin(ChallengeSpec.Memory(MemoryLevel.MEDIUM, 3))
+        var tiles = 0
+        for (round in 1..3) {
+            pass(400)
+            val lit = lit()
+            assertEquals("round $round", if (round == 1) lit.size else tiles + 1, lit.size)
+            tiles = lit.size
+            pass(700L + 1500 + 280 * tiles)
+            assertEquals("they are dark again", emptyList<String>(), lit())
+            lit.forEach { rule.onNodeWithContentDescription(it).performClick() }
+            pass(300)
+            assertTrue(sees("Right"))
+            pass(900)
+        }
+        assertEquals(Phase.MORNING, s.phase)
+    }
+
+    @Test fun `a wrong tile shows them once more`() {
+        begin(ChallengeSpec.Memory(MemoryLevel.EASY, 1))
+        val lit = lit()
+        pass(5000)
+        val wrong = (1..9).map { "Tile $it" }.first { it !in lit }
+        rule.onNodeWithContentDescription(wrong).performClick()
+        pass(300)
+        assertTrue(sees("Not that one"))
+        pass(2200)
+        assertTrue("other tiles now", sees("Look closely"))
+        assertEquals(Phase.MISSIONS, s.phase)
+    }
+
+    @Test fun `the targets of the day are written down and kept`() {
+        begin(ChallengeSpec.Targets(2))
+        rule.onNodeWithContentDescription("Target 1").performTextInput("Polity, chapter 7")
+        pass(200)
+        assertTrue(sees("Write 1 target more"))
+        // The same again is no second target.
+        rule.onNodeWithContentDescription("Target 2").performTextInput("Polity, chapter 7")
+        pass(200)
+        key("Write 1 target more")
+        assertEquals(Phase.MISSIONS, s.phase)
+        rule.onNodeWithContentDescription("Target 2").performTextInput(" and 8")
+        pass(200)
+        key("That’s my day")
+        pass(900)
+        assertEquals(Phase.MORNING, s.phase)
+        assertEquals(listOf("Polity, chapter 7", "Polity, chapter 7 and 8"), AlarmStore.targets.value!!.list.map { it.text })
+        assertTrue("they stand on the morning's page", sees("Polity, chapter 7 and 8"))
+        key("Polity, chapter 7")
+        assertEquals(1, AlarmStore.targets.value!!.left)
+    }
+
+    @Test fun `the light has to come on and stay`() {
+        feel.room.value = 2f
+        begin(ChallengeSpec.Light(90), MATHS)
+        feel.room.value = 60f
+        pass(1500)
+        assertEquals("not enough", 0, s.step)
+        feel.room.value = 200f
+        pass(300)
+        feel.room.value = 5f
+        pass(2500)
+        assertEquals("only a car passing by", 0, s.step)
+        feel.room.value = 140f
+        pass(3000)
+        assertEquals(1, s.step)
+        assertTrue(s.mission is ChallengeSpec.Maths)
+    }
+
+    @Test fun `in a bright room there is no switch to reach`() {
+        feel.room.value = 400f
+        begin(ChallengeSpec.Light(90))
+        assertTrue(sees("It is bright already"))
+        pass(4000)
+        assertTrue(s.mission is ChallengeSpec.Squats)
+        assertEquals(Phase.MISSIONS, s.phase)
+    }
+
+    @Test fun `steps, shakes and squats are counted by the phone`() {
+        begin(ChallengeSpec.Squats(5), ChallengeSpec.Steps(20), ChallengeSpec.Shake(20))
+        move(Moves.squats(3))
+        assertEquals(3, s.doing.counted)
+        assertTrue(sees("Do 5 squats"))
+        move(Moves.squats(3, 30.0))
+        pass(2000)
+        assertEquals(1, s.step)
+        assertEquals("a new mission begins at nothing", 0, s.doing.counted)
+        move(Moves.walk(26, 1.8))
+        pass(2000)
+        assertEquals(2, s.step)
+        move(Moves.shake(24, 3.0))
+        pass(2000)
+        assertEquals(Phase.MORNING, s.phase)
+    }
+
+    @Test fun `when it does not count there is another way out`() {
+        begin(ChallengeSpec.Squats(5))
+        assertFalse(sees("It does not count"))
+        pass(26_000)
+        key("It does not count? Solve maths")
+        pass(600)
+        assertEquals(ChallengeSpec.Maths(MathDifficulty.HARD, 5), s.mission)
+    }
+
+    @Test fun `a rehearsal writes nothing down and comes back to the sheet`() {
+        phone.allow()
+        time(22, 49)
+        still = false
+        val a = add(alarm(5, 0).copy(challenges = listOf(MATHS)))
+        val spec = ChallengeSpec.Quiz(count = 1)
+        val app = app(Screen.HOME) { edit(a, false); open(Screen.MISSIONS); setup = Setup(spec, null) }
+        pass(900)
+        key("Try it")
+        pass(900)
+        assertEquals(Screen.TRY, app.screen)
+        assertTrue(sees("Just trying, no noise"))
+        val q = question()
+        key(q.answers[1])
+        pass(6000)
+        key(question().right)
+        pass(1800)
+        assertTrue(sees("It works"))
+        assertTrue("the quiz has learnt nothing", QuizLog.load().all.isEmpty())
+        key("Good")
+        pass(900)
+        assertEquals(Screen.MISSIONS, app.screen)
+        assertEquals("and the sheet is still open", spec, app.setup?.spec)
+        key("Add it")
+        pass(900)
+        assertEquals(listOf(MATHS, spec), app.draft!!.challenges)
+        assertNull(app.setup)
     }
 }
 ```
@@ -14422,6 +19174,8 @@ main()
 ## `app/src/main/res/drawable/`
 
 ```xml
+<!-- ic_account_balance_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 16V11Q5 10.57 5.29 10.29Q5.58 10 6 10Q6.43 10 6.71 10.29Q7 10.57 7 11V16Q7 16.43 6.71 16.71Q6.43 17 6 17Q5.58 17 5.29 16.71Q5 16.43 5 16ZM11 16V11Q11 10.57 11.29 10.29Q11.58 10 12 10Q12.43 10 12.71 10.29Q13 10.57 13 11V16Q13 16.43 12.71 16.71Q12.43 17 12 17Q11.58 17 11.29 16.71Q11 16.43 11 16ZM3 21Q2.58 21 2.29 20.71Q2 20.43 2 20Q2 19.57 2.29 19.29Q2.58 19 3 19H21Q21.43 19 21.71 19.29Q22 19.57 22 20Q22 20.43 21.71 20.71Q21.43 21 21 21ZM17 16V11Q17 10.57 17.29 10.29Q17.57 10 18 10Q18.43 10 18.71 10.29Q19 10.57 19 11V16Q19 16.43 18.71 16.71Q18.43 17 18 17Q17.57 17 17.29 16.71Q17 16.43 17 16ZM21 8H2.9Q2.53 8 2.26 7.74Q2 7.47 2 7.1V6.55Q2 6.27 2.14 6.07Q2.27 5.88 2.5 5.75L11.1 1.45Q11.53 1.25 12 1.25Q12.48 1.25 12.9 1.45L21.45 5.72Q21.73 5.85 21.86 6.1Q22 6.35 22 6.62V7Q22 7.43 21.71 7.71Q21.43 8 21 8Z" /></vector>
 <!-- ic_add.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11 13H6Q5.58 13 5.29 12.71Q5 12.42 5 12Q5 11.57 5.29 11.29Q5.58 11 6 11H11V6Q11 5.57 11.29 5.29Q11.58 5 12 5Q12.43 5 12.71 5.29Q13 5.57 13 6V11H18Q18.43 11 18.71 11.29Q19 11.57 19 12Q19 12.42 18.71 12.71Q18.43 13 18 13H13V18Q13 18.43 12.71 18.71Q12.43 19 12 19Q11.58 19 11.29 18.71Q11 18.43 11 18Z" /></vector>
 <!-- ic_alarm.xml -->
@@ -14454,6 +19208,8 @@ main()
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.55 15.15 18.03 6.68Q18.32 6.38 18.73 6.38Q19.12 6.38 19.43 6.67Q19.73 6.97 19.73 7.39Q19.73 7.8 19.43 8.1L10.25 17.3Q9.95 17.6 9.55 17.6Q9.15 17.6 8.85 17.3L4.55 13Q4.25 12.7 4.26 12.29Q4.28 11.88 4.58 11.57Q4.88 11.27 5.29 11.27Q5.7 11.27 6 11.57Z" /></vector>
 <!-- ic_check_circle_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.6 13.8 8.45 11.65Q8.18 11.38 7.75 11.38Q7.33 11.38 7.05 11.65Q6.78 11.92 6.78 12.35Q6.78 12.77 7.05 13.05L9.9 15.9Q10.2 16.2 10.6 16.2Q11 16.2 11.3 15.9L16.95 10.25Q17.23 9.97 17.23 9.55Q17.23 9.12 16.95 8.85Q16.68 8.57 16.25 8.57Q15.83 8.57 15.55 8.85ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Z" /></vector>
+<!-- ic_checklist.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5.53 16.18 9.08 12.62Q9.38 12.32 9.78 12.34Q10.18 12.35 10.48 12.65Q10.75 12.95 10.75 13.35Q10.75 13.75 10.48 14.05L6.25 18.3Q5.95 18.6 5.55 18.6Q5.15 18.6 4.85 18.3L2.7 16.15Q2.43 15.88 2.43 15.45Q2.43 15.03 2.7 14.75Q2.98 14.47 3.4 14.47Q3.83 14.47 4.1 14.75ZM5.53 8.17 9.08 4.62Q9.38 4.32 9.78 4.34Q10.18 4.35 10.48 4.65Q10.75 4.95 10.75 5.35Q10.75 5.75 10.48 6.05L6.25 10.3Q5.95 10.6 5.55 10.6Q5.15 10.6 4.85 10.3L2.7 8.15Q2.43 7.88 2.43 7.45Q2.43 7.02 2.7 6.75Q2.98 6.47 3.4 6.47Q3.83 6.47 4.1 6.75ZM14 17Q13.58 17 13.29 16.71Q13 16.43 13 16Q13 15.57 13.29 15.29Q13.58 15 14 15H21Q21.43 15 21.71 15.29Q22 15.57 22 16Q22 16.43 21.71 16.71Q21.43 17 21 17ZM14 9Q13.58 9 13.29 8.71Q13 8.42 13 8Q13 7.57 13.29 7.29Q13.58 7 14 7H21Q21.43 7 21.71 7.29Q22 7.57 22 8Q22 8.42 21.71 8.71Q21.43 9 21 9Z" /></vector>
 <!-- ic_chevron_right.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12.6 12 8.7 8.1Q8.43 7.82 8.43 7.4Q8.43 6.97 8.7 6.7Q8.97 6.43 9.4 6.43Q9.83 6.43 10.1 6.7L14.7 11.3Q14.85 11.45 14.91 11.62Q14.98 11.8 14.98 12Q14.98 12.2 14.91 12.38Q14.85 12.55 14.7 12.7L10.1 17.3Q9.83 17.57 9.4 17.57Q8.97 17.57 8.7 17.3Q8.43 17.02 8.43 16.6Q8.43 16.18 8.7 15.9Z" /></vector>
 <!-- ic_close.xml -->
@@ -14468,12 +19224,26 @@ main()
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17Q12.43 17 12.71 16.71Q13 16.43 13 16Q13 15.57 12.71 15.29Q12.43 15 12 15Q11.58 15 11.29 15.29Q11 15.57 11 16Q11 16.43 11.29 16.71Q11.58 17 12 17ZM13 12V8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8V12Q11 12.42 11.29 12.71Q11.58 13 12 13Q12.43 13 12.71 12.71Q13 12.42 13 12ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Z" /></vector>
 <!-- ic_flashlight_on_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 5V4Q6 3.17 6.59 2.59Q7.18 2 8 2H16Q16.82 2 17.41 2.59Q18 3.17 18 4V5ZM12 15.5Q12.62 15.5 13.06 15.06Q13.5 14.62 13.5 14Q13.5 13.38 13.06 12.94Q12.62 12.5 12 12.5Q11.38 12.5 10.94 12.94Q10.5 13.38 10.5 14Q10.5 14.62 10.94 15.06Q11.38 15.5 12 15.5ZM8 20V11L6.33 8.5Q6.15 8.25 6.08 7.97Q6 7.7 6 7.4V7H18V7.4Q18 7.7 17.93 7.97Q17.85 8.25 17.68 8.5L16 11V20Q16 20.82 15.41 21.41Q14.83 22 14 22H10Q9.18 22 8.59 21.41Q8 20.82 8 20Z" /></vector>
+<!-- ic_footprint.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6.5 3Q5.38 3 4.69 4.25Q4 5.5 4 7Q4 8.57 4.44 9.79Q4.88 11 5.25 11.6L8 11.05Q8.33 10.25 8.66 9.22Q9 8.2 9 7Q9 5.5 8.31 4.25Q7.62 3 6.5 3ZM7.88 16Q8.35 16 8.68 15.65Q9 15.3 9 14.67Q9 14.25 8.8 13.8Q8.6 13.35 8.4 13L6 13.5Q6 14.5 6.44 15.25Q6.88 16 7.88 16ZM17.5 8Q16.38 8 15.69 9.25Q15 10.5 15 12Q15 13.2 15.34 14.21Q15.68 15.22 16 16.05L18.75 16.6Q19.12 16 19.56 14.8Q20 13.6 20 12Q20 10.5 19.31 9.25Q18.62 8 17.5 8ZM16.12 21Q17.12 21 17.56 20.25Q18 19.5 18 18.5L15.6 18Q15.4 18.35 15.2 18.8Q15 19.25 15 19.68Q15 20.18 15.31 20.59Q15.62 21 16.12 21ZM7.88 18Q5.95 18 4.95 16.57Q3.95 15.15 4 13.38L3.55 12.7Q3.28 12.27 2.64 10.77Q2 9.27 2 7Q2 4.42 3.27 2.71Q4.55 1 6.5 1Q8.62 1 9.81 2.89Q11 4.77 11 7Q11 8.45 10.6 9.67Q10.2 10.9 9.9 11.65L10.1 11.97Q10.3 12.32 10.65 13.09Q11 13.85 11 14.67Q11 16.1 10.11 17.05Q9.22 18 7.88 18ZM16.12 23Q14.78 23 13.89 22.05Q13 21.1 13 19.68Q13 18.85 13.35 18.09Q13.7 17.32 13.9 16.98L14.1 16.65Q13.8 15.9 13.4 14.68Q13 13.45 13 12Q13 9.77 14.19 7.89Q15.38 6 17.5 6Q19.45 6 20.73 7.71Q22 9.42 22 12Q22 14.27 21.36 15.76Q20.73 17.25 20.45 17.68L20 18.38Q20.03 20.15 19.04 21.57Q18.05 23 16.12 23Z" /></vector>
+<!-- ic_footprint_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6.5 1Q8.62 1 9.81 2.89Q11 4.77 11 7Q11 8.02 10.79 8.95Q10.58 9.88 10.3 10.6L3.18 12.02Q2.8 11.3 2.4 10.01Q2 8.72 2 7Q2 4.42 3.27 2.71Q4.55 1 6.5 1ZM7.88 18Q6.1 18 5.11 16.76Q4.12 15.53 4 13.9L10.45 12.6Q10.65 13.02 10.82 13.56Q11 14.1 11 14.67Q11 16.1 10.11 17.05Q9.22 18 7.88 18ZM17.5 6Q19.45 6 20.73 7.71Q22 9.42 22 12Q22 13.72 21.6 15.01Q21.2 16.3 20.83 17.02L13.7 15.6Q13.43 14.88 13.21 13.95Q13 13.02 13 12Q13 9.77 14.19 7.89Q15.38 6 17.5 6ZM16.12 23Q14.78 23 13.89 22.05Q13 21.1 13 19.68Q13 19.1 13.18 18.56Q13.35 18.02 13.55 17.6L19.98 18.9Q19.85 20.52 18.88 21.76Q17.9 23 16.12 23Z" /></vector>
 <!-- ic_gavel.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19H15Q15.43 19 15.71 19.29Q16 19.57 16 20Q16 20.43 15.71 20.71Q15.43 21 15 21H5Q4.58 21 4.29 20.71Q4 20.43 4 20Q4 19.57 4.29 19.29Q4.58 19 5 19ZM8.22 14.72 5.4 11.9Q4.83 11.32 4.81 10.49Q4.8 9.65 5.38 9.07L6.1 8.35L11.8 14L11.08 14.72Q10.5 15.3 9.65 15.3Q8.8 15.3 8.22 14.72ZM16 9.8 10.35 4.1 11.08 3.38Q11.65 2.8 12.49 2.81Q13.33 2.82 13.9 3.4L16.73 6.22Q17.3 6.8 17.3 7.65Q17.3 8.5 16.73 9.07ZM19.9 19.3 7.55 6.95 8.95 5.55 21.3 17.9Q21.58 18.18 21.58 18.6Q21.58 19.02 21.3 19.3Q21.03 19.57 20.6 19.57Q20.18 19.57 19.9 19.3Z" /></vector>
+<!-- ic_grid_view.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 11Q4.17 11 3.59 10.41Q3 9.82 3 9V5Q3 4.17 3.59 3.59Q4.17 3 5 3H9Q9.83 3 10.41 3.59Q11 4.17 11 5V9Q11 9.82 10.41 10.41Q9.83 11 9 11ZM5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V15Q3 14.17 3.59 13.59Q4.17 13 5 13H9Q9.83 13 10.41 13.59Q11 14.17 11 15V19Q11 19.82 10.41 20.41Q9.83 21 9 21ZM15 11Q14.18 11 13.59 10.41Q13 9.82 13 9V5Q13 4.17 13.59 3.59Q14.18 3 15 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V9Q21 9.82 20.41 10.41Q19.83 11 19 11ZM15 21Q14.18 21 13.59 20.41Q13 19.82 13 19V15Q13 14.17 13.59 13.59Q14.18 13 15 13H19Q19.83 13 20.41 13.59Q21 14.17 21 15V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM5 9H9V5H5ZM15 9H19V5H15ZM15 19H19V15H15ZM5 19H9V15H5ZM15 9ZM15 15ZM9 15ZM9 9Z" /></vector>
+<!-- ic_grid_view_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 11Q4.17 11 3.59 10.41Q3 9.82 3 9V5Q3 4.17 3.59 3.59Q4.17 3 5 3H9Q9.83 3 10.41 3.59Q11 4.17 11 5V9Q11 9.82 10.41 10.41Q9.83 11 9 11ZM5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V15Q3 14.17 3.59 13.59Q4.17 13 5 13H9Q9.83 13 10.41 13.59Q11 14.17 11 15V19Q11 19.82 10.41 20.41Q9.83 21 9 21ZM15 11Q14.18 11 13.59 10.41Q13 9.82 13 9V5Q13 4.17 13.59 3.59Q14.18 3 15 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V9Q21 9.82 20.41 10.41Q19.83 11 19 11ZM15 21Q14.18 21 13.59 20.41Q13 19.82 13 19V15Q13 14.17 13.59 13.59Q14.18 13 15 13H19Q19.83 13 20.41 13.59Q21 14.17 21 15V19Q21 19.82 20.41 20.41Q19.83 21 19 21Z" /></vector>
 <!-- ic_history.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 21Q8.85 21 6.42 19.09Q4 17.18 3.28 14.2Q3.18 13.82 3.43 13.51Q3.68 13.2 4.1 13.15Q4.5 13.1 4.83 13.3Q5.15 13.5 5.28 13.9Q5.88 16.15 7.75 17.57Q9.62 19 12 19Q14.93 19 16.96 16.96Q19 14.92 19 12Q19 9.07 16.96 7.04Q14.93 5 12 5Q10.28 5 8.78 5.8Q7.28 6.6 6.25 8H8Q8.43 8 8.71 8.29Q9 8.57 9 9Q9 9.42 8.71 9.71Q8.43 10 8 10H4Q3.58 10 3.29 9.71Q3 9.42 3 9V5Q3 4.57 3.29 4.29Q3.58 4 4 4Q4.42 4 4.71 4.29Q5 4.57 5 5V6.35Q6.28 4.75 8.11 3.88Q9.95 3 12 3Q13.88 3 15.51 3.71Q17.15 4.42 18.36 5.64Q19.58 6.85 20.29 8.49Q21 10.12 21 12Q21 13.88 20.29 15.51Q19.58 17.15 18.36 18.36Q17.15 19.57 15.51 20.29Q13.88 21 12 21ZM13 11.6 15.5 14.1Q15.78 14.38 15.78 14.8Q15.78 15.22 15.5 15.5Q15.23 15.78 14.8 15.78Q14.38 15.78 14.1 15.5L11.3 12.7Q11.15 12.55 11.07 12.36Q11 12.17 11 11.97V8Q11 7.57 11.29 7.29Q11.58 7 12 7Q12.43 7 12.71 7.29Q13 7.57 13 8Z" /></vector>
+<!-- ic_history_edu_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 20Q7.18 20 6.59 19.41Q6 18.82 6 18V16Q6 15.57 6.29 15.29Q6.58 15 7 15H9V12.75Q8.25 12.7 7.51 12.44Q6.78 12.17 6.23 11.65Q6.08 11.5 5.99 11.31Q5.9 11.12 5.9 10.92V10.25H5.18Q4.98 10.25 4.79 10.18Q4.6 10.1 4.45 9.95L2.2 7.7Q1.9 7.4 1.9 7Q1.9 6.6 2.2 6.3Q2.93 5.57 4.15 5.24Q5.38 4.9 6.4 4.9Q7.08 4.9 7.71 5Q8.35 5.1 9 5.38Q9 4.8 9.4 4.4Q9.8 4 10.38 4H19Q19.83 4 20.41 4.59Q21 5.18 21 6V17Q21 18.25 20.12 19.12Q19.25 20 18 20ZM11 15H16Q16.43 15 16.71 15.29Q17 15.57 17 16V17Q17 17.43 17.29 17.71Q17.57 18 18 18Q18.43 18 18.71 17.71Q19 17.43 19 17V6Q19 6 19 6Q19 6 19 6H11Q11 6 11 6Q11 6 11 6V6.6L16.73 12.32Q16.95 12.55 17 12.84Q17.05 13.12 16.93 13.4Q16.8 13.67 16.58 13.84Q16.35 14 16 14Q15.8 14 15.61 13.91Q15.43 13.82 15.3 13.7L12.75 11.15L12.55 11.35Q12.2 11.7 11.81 11.97Q11.43 12.25 11 12.4ZM5.6 8.25H6.9Q7.33 8.25 7.61 8.54Q7.9 8.82 7.9 9.25V10.4Q8.2 10.6 8.53 10.68Q8.85 10.75 9.2 10.75Q9.78 10.75 10.24 10.57Q10.7 10.4 11.15 9.95L11.35 9.75L9.95 8.35Q9.22 7.62 8.32 7.26Q7.43 6.9 6.4 6.9Q5.9 6.9 5.45 6.97Q5 7.05 4.55 7.2Z" /></vector>
 <!-- ic_image_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H19Q19.83 3 20.41 3.59Q21 4.17 21 5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM7 17H17Q17.3 17 17.45 16.73Q17.6 16.45 17.4 16.2L14.65 12.52Q14.5 12.32 14.25 12.32Q14 12.32 13.85 12.52L11.25 16L9.4 13.52Q9.25 13.32 9 13.32Q8.75 13.32 8.6 13.52L6.6 16.2Q6.4 16.45 6.55 16.73Q6.7 17 7 17Z" /></vector>
+<!-- ic_image_search.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11.25 16 9.6 13.8Q9.38 13.5 9 13.5Q8.62 13.5 8.4 13.8L6.6 16.2Q6.4 16.45 6.55 16.73Q6.7 17 7 17H17Q17.3 17 17.45 16.73Q17.6 16.45 17.4 16.2L14.93 12.9Q14.65 12.85 14.36 12.77Q14.08 12.7 13.8 12.6ZM5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H9Q9.43 3 9.71 3.29Q10 3.57 10 4Q10 4.42 9.71 4.71Q9.43 5 9 5H5Q5 5 5 5Q5 5 5 5V19Q5 19 5 19Q5 19 5 19H19Q19 19 19 19Q19 19 19 19V15.67Q19 15.25 19.29 14.96Q19.58 14.67 20 14.67Q20.43 14.67 20.71 14.96Q21 15.25 21 15.67V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12ZM16.05 11Q14.2 11 12.9 9.69Q11.6 8.38 11.6 6.5Q11.6 4.62 12.91 3.31Q14.23 2 16.1 2Q17.98 2 19.29 3.31Q20.6 4.62 20.6 6.5Q20.6 7.18 20.4 7.8Q20.2 8.42 19.9 8.95L22.25 11.3Q22.53 11.57 22.53 12Q22.53 12.42 22.25 12.7Q21.98 12.97 21.55 12.97Q21.12 12.97 20.85 12.7L18.45 10.3Q17.93 10.65 17.33 10.82Q16.73 11 16.05 11ZM16.1 9Q17.15 9 17.88 8.28Q18.6 7.55 18.6 6.5Q18.6 5.45 17.88 4.72Q17.15 4 16.1 4Q15.05 4 14.33 4.72Q13.6 5.45 13.6 6.5Q13.6 7.55 14.33 8.28Q15.05 9 16.1 9Z" /></vector>
+<!-- ic_image_search_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 21Q4.17 21 3.59 20.41Q3 19.82 3 19V5Q3 4.17 3.59 3.59Q4.17 3 5 3H9.1Q9.6 3 9.88 3.42Q10.15 3.85 9.95 4.35Q9.78 4.88 9.69 5.41Q9.6 5.95 9.6 6.5Q9.6 9.22 11.49 11.11Q13.38 13 16.05 13Q16.57 13 17.06 12.93Q17.55 12.85 18.03 12.7L20.43 15.1Q20.7 15.38 20.85 15.74Q21 16.1 21 16.5V19Q21 19.82 20.41 20.41Q19.83 21 19 21ZM20.85 12.7 18.45 10.3Q17.93 10.65 17.33 10.82Q16.73 11 16.05 11Q14.2 11 12.9 9.69Q11.6 8.38 11.6 6.5Q11.6 4.62 12.91 3.31Q14.23 2 16.1 2Q17.98 2 19.29 3.31Q20.6 4.62 20.6 6.5Q20.6 7.18 20.4 7.8Q20.2 8.42 19.9 8.95L22.25 11.3Q22.53 11.57 22.53 12Q22.53 12.42 22.25 12.7Q21.98 12.97 21.55 12.97Q21.12 12.97 20.85 12.7ZM16.1 9Q17.15 9 17.88 8.28Q18.6 7.55 18.6 6.5Q18.6 5.45 17.88 4.72Q17.15 4 16.1 4Q15.05 4 14.33 4.72Q13.6 5.45 13.6 6.5Q13.6 7.55 14.33 8.28Q15.05 9 16.1 9ZM11.25 16 9.6 13.8Q9.38 13.5 9 13.5Q8.62 13.5 8.4 13.8L6.6 16.2Q6.4 16.45 6.55 16.73Q6.7 17 7 17H17Q17.3 17 17.45 16.73Q17.6 16.45 17.4 16.2L14.93 12.9Q14.65 12.85 14.36 12.77Q14.08 12.7 13.8 12.6Z" /></vector>
 <!-- ic_info.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M13 16V12Q13 11.57 12.71 11.29Q12.43 11 12 11Q11.58 11 11.29 11.29Q11 11.57 11 12V16Q11 16.43 11.29 16.71Q11.58 17 12 17Q12.43 17 12.71 16.71Q13 16.43 13 16ZM13 8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8Q11 8.42 11.29 8.71Q11.58 9 12 9Q12.43 9 12.71 8.71Q13 8.42 13 8ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22ZM12 20Q15.35 20 17.68 17.68Q20 15.35 20 12Q20 8.65 17.68 6.32Q15.35 4 12 4Q8.65 4 6.33 6.32Q4 8.65 4 12Q4 15.35 6.33 17.68Q8.65 20 12 20ZM12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Q12 12 12 12Z" /></vector>
 <!-- ic_keyboard.xml -->
@@ -14494,6 +19264,10 @@ main()
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFFFF" android:pathData="M73.44,50.4L73.37,52.09L73.14,53.78L72.78,55.43L72.27,57.05L71.62,58.62L71.27,59.29L58.34,45.44Q58.28,45.37 58.22,45.31Q57.6,44.76 56.77,44.8Q55.95,44.85 55.39,45.46L39.41,63.22L39.11,62.9L38.08,61.55L37.16,60.12L36.38,58.62L35.73,57.05L35.22,55.43L34.86,53.78L34.63,52.09L34.56,50.4L34.63,48.71L34.86,47.02L35.22,45.37L35.73,43.75L36.38,42.18L37.16,40.68L38.08,39.25L39.11,37.9L40.25,36.65L41.5,35.51L42.85,34.48L44.28,33.56L45.78,32.78L47.35,32.13L48.97,31.62L50.62,31.26L52.31,31.03L54,30.96L55.69,31.03L57.38,31.26L59.03,31.62L60.65,32.13L62.22,32.78L63.72,33.56L65.15,34.48L66.5,35.51L67.75,36.65L68.89,37.9L69.92,39.25L70.84,40.68L71.62,42.18L72.27,43.75L72.78,45.37L73.14,47.02L73.37,48.71Z" /><path android:fillColor="#FFFFFFFF" android:pathData="M0,108L0,91.44L15.12,78.48L30.96,62.64L37.44,68.4L56.88,46.8L77.04,68.4L82.8,63.36L92.88,72.72L108,85.68L108,108ZM56.88,46.8L44.06,61.06L46.22,62.5L51.12,60.12L55.8,65.52L59.76,59.4L63.72,63.72L68.76,59.54L56.88,46.8Z" /></vector>
 <!-- ic_light_mode_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17Q9.93 17 8.46 15.54Q7 14.07 7 12Q7 9.92 8.46 8.46Q9.93 7 12 7Q14.08 7 15.54 8.46Q17 9.92 17 12Q17 14.07 15.54 15.54Q14.08 17 12 17ZM2 13Q1.58 13 1.29 12.71Q1 12.42 1 12Q1 11.57 1.29 11.29Q1.58 11 2 11H4Q4.42 11 4.71 11.29Q5 11.57 5 12Q5 12.42 4.71 12.71Q4.42 13 4 13ZM20 13Q19.58 13 19.29 12.71Q19 12.42 19 12Q19 11.57 19.29 11.29Q19.58 11 20 11H22Q22.43 11 22.71 11.29Q23 11.57 23 12Q23 12.42 22.71 12.71Q22.43 13 22 13ZM11 4V2Q11 1.57 11.29 1.29Q11.58 1 12 1Q12.43 1 12.71 1.29Q13 1.57 13 2V4Q13 4.42 12.71 4.71Q12.43 5 12 5Q11.58 5 11.29 4.71Q11 4.42 11 4ZM11 22V20Q11 19.57 11.29 19.29Q11.58 19 12 19Q12.43 19 12.71 19.29Q13 19.57 13 20V22Q13 22.43 12.71 22.71Q12.43 23 12 23Q11.58 23 11.29 22.71Q11 22.43 11 22ZM5.65 7.05 4.58 6Q4.28 5.72 4.29 5.3Q4.3 4.88 4.58 4.57Q4.88 4.27 5.3 4.27Q5.73 4.27 6 4.57L7.05 5.65Q7.33 5.95 7.33 6.35Q7.33 6.75 7.05 7.05Q6.78 7.35 6.36 7.34Q5.95 7.32 5.65 7.05ZM18 19.43 16.95 18.35Q16.68 18.05 16.68 17.64Q16.68 17.23 16.95 16.95Q17.23 16.65 17.64 16.66Q18.05 16.68 18.35 16.95L19.43 18Q19.73 18.27 19.71 18.7Q19.7 19.12 19.43 19.43Q19.12 19.73 18.7 19.73Q18.28 19.73 18 19.43ZM16.95 7.05Q16.65 6.77 16.66 6.36Q16.68 5.95 16.95 5.65L18 4.57Q18.28 4.27 18.7 4.29Q19.12 4.3 19.43 4.57Q19.73 4.88 19.73 5.3Q19.73 5.72 19.43 6L18.35 7.05Q18.05 7.32 17.65 7.32Q17.25 7.32 16.95 7.05ZM4.58 19.43Q4.28 19.12 4.28 18.7Q4.28 18.27 4.58 18L5.65 16.95Q5.95 16.68 6.36 16.68Q6.78 16.68 7.05 16.95Q7.35 17.23 7.34 17.64Q7.33 18.05 7.05 18.35L6 19.43Q5.73 19.73 5.3 19.71Q4.88 19.7 4.58 19.43Z" /></vector>
+<!-- ic_lightbulb.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10 20H14Q14 20.82 13.41 21.41Q12.83 22 12 22Q11.18 22 10.59 21.41Q10 20.82 10 20ZM9 19Q8.58 19 8.29 18.71Q8 18.43 8 18Q8 17.57 8.29 17.29Q8.58 17 9 17H15Q15.43 17 15.71 17.29Q16 17.57 16 18Q16 18.43 15.71 18.71Q15.43 19 15 19ZM8.25 16Q6.53 14.97 5.51 13.25Q4.5 11.52 4.5 9.5Q4.5 6.38 6.69 4.19Q8.88 2 12 2Q15.12 2 17.31 4.19Q19.5 6.38 19.5 9.5Q19.5 11.52 18.49 13.25Q17.48 14.97 15.75 16ZM8.85 14H15.15Q16.28 13.2 16.89 12.02Q17.5 10.85 17.5 9.5Q17.5 7.2 15.9 5.6Q14.3 4 12 4Q9.7 4 8.1 5.6Q6.5 7.2 6.5 9.5Q6.5 10.85 7.11 12.02Q7.73 13.2 8.85 14ZM12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Q12 14 12 14Z" /></vector>
+<!-- ic_lightbulb_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10 20H14Q14 20.82 13.41 21.41Q12.83 22 12 22Q11.18 22 10.59 21.41Q10 20.82 10 20ZM9 19Q8.58 19 8.29 18.71Q8 18.43 8 18Q8 17.57 8.29 17.29Q8.58 17 9 17H15Q15.43 17 15.71 17.29Q16 17.57 16 18Q16 18.43 15.71 18.71Q15.43 19 15 19ZM8.25 16Q6.53 14.97 5.51 13.25Q4.5 11.52 4.5 9.5Q4.5 6.38 6.69 4.19Q8.88 2 12 2Q15.12 2 17.31 4.19Q19.5 6.38 19.5 9.5Q19.5 11.52 18.49 13.25Q17.48 14.97 15.75 16Z" /></vector>
 <!-- ic_lock_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6 22Q5.18 22 4.59 21.41Q4 20.82 4 20V10Q4 9.17 4.59 8.59Q5.18 8 6 8H7V6Q7 3.92 8.46 2.46Q9.93 1 12 1Q14.08 1 15.54 2.46Q17 3.92 17 6V8H18Q18.82 8 19.41 8.59Q20 9.17 20 10V20Q20 20.82 19.41 21.41Q18.82 22 18 22ZM14 15Q14 14.17 13.41 13.59Q12.83 13 12 13Q11.18 13 10.59 13.59Q10 14.17 10 15Q10 15.82 10.59 16.41Q11.18 17 12 17Q12.83 17 13.41 16.41Q14 15.82 14 15ZM9 8H15V6Q15 4.75 14.12 3.88Q13.25 3 12 3Q10.75 3 9.88 3.88Q9 4.75 9 6Z" /></vector>
 <!-- ic_menu_book.xml -->
@@ -14502,20 +19276,40 @@ main()
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M7 23Q6.18 23 5.59 22.41Q5 21.82 5 21V3Q5 2.17 5.59 1.59Q6.18 1 7 1H17Q17.82 1 18.41 1.59Q19 2.17 19 3V6.1Q19.45 6.27 19.73 6.65Q20 7.02 20 7.5V9.5Q20 9.97 19.73 10.35Q19.45 10.72 19 10.9V21Q19 21.82 18.41 22.41Q17.82 23 17 23ZM12 6Q12.43 6 12.71 5.71Q13 5.43 13 5Q13 4.57 12.71 4.29Q12.43 4 12 4Q11.58 4 11.29 4.29Q11 4.57 11 5Q11 5.43 11.29 5.71Q11.58 6 12 6Z" /></vector>
 <!-- ic_mobile_vibrate.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 21Q7.18 21 6.59 20.41Q6 19.82 6 19V5Q6 4.17 6.59 3.59Q7.18 3 8 3H16Q16.82 3 17.41 3.59Q18 4.17 18 5V19Q18 19.82 17.41 20.41Q16.82 21 16 21ZM16 19V5Q16 5 16 5Q16 5 16 5H8Q8 5 8 5Q8 5 8 5V19Q8 19 8 19Q8 19 8 19H16Q16 19 16 19Q16 19 16 19ZM12 8Q12.43 8 12.71 7.71Q13 7.43 13 7Q13 6.57 12.71 6.29Q12.43 6 12 6Q11.58 6 11.29 6.29Q11 6.57 11 7Q11 7.43 11.29 7.71Q11.58 8 12 8ZM0 14V10Q0 9.57 0.29 9.29Q0.58 9 1 9Q1.43 9 1.71 9.29Q2 9.57 2 10V14Q2 14.42 1.71 14.71Q1.43 15 1 15Q0.58 15 0.29 14.71Q0 14.42 0 14ZM3 16V8Q3 7.57 3.29 7.29Q3.58 7 4 7Q4.42 7 4.71 7.29Q5 7.57 5 8V16Q5 16.43 4.71 16.71Q4.42 17 4 17Q3.58 17 3.29 16.71Q3 16.43 3 16ZM22 14V10Q22 9.57 22.29 9.29Q22.58 9 23 9Q23.43 9 23.71 9.29Q24 9.57 24 10V14Q24 14.42 23.71 14.71Q23.43 15 23 15Q22.58 15 22.29 14.71Q22 14.42 22 14ZM19 16V8Q19 7.57 19.29 7.29Q19.58 7 20 7Q20.43 7 20.71 7.29Q21 7.57 21 8V16Q21 16.43 20.71 16.71Q20.43 17 20 17Q19.58 17 19.29 16.71Q19 16.43 19 16ZM8 19Q8 19 8 19Q8 19 8 19Q8 19 8 19Q8 19 8 19V5Q8 5 8 5Q8 5 8 5Q8 5 8 5Q8 5 8 5Z" /></vector>
+<!-- ic_mobile_vibrate_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 21Q7.18 21 6.59 20.41Q6 19.82 6 19V5Q6 4.17 6.59 3.59Q7.18 3 8 3H16Q16.82 3 17.41 3.59Q18 4.17 18 5V19Q18 19.82 17.41 20.41Q16.82 21 16 21ZM12 8Q12.43 8 12.71 7.71Q13 7.43 13 7Q13 6.57 12.71 6.29Q12.43 6 12 6Q11.58 6 11.29 6.29Q11 6.57 11 7Q11 7.43 11.29 7.71Q11.58 8 12 8ZM0 14V10Q0 9.57 0.29 9.29Q0.58 9 1 9Q1.43 9 1.71 9.29Q2 9.57 2 10V14Q2 14.42 1.71 14.71Q1.43 15 1 15Q0.58 15 0.29 14.71Q0 14.42 0 14ZM3 16V8Q3 7.57 3.29 7.29Q3.58 7 4 7Q4.42 7 4.71 7.29Q5 7.57 5 8V16Q5 16.43 4.71 16.71Q4.42 17 4 17Q3.58 17 3.29 16.71Q3 16.43 3 16ZM22 14V10Q22 9.57 22.29 9.29Q22.58 9 23 9Q23.43 9 23.71 9.29Q24 9.57 24 10V14Q24 14.42 23.71 14.71Q23.43 15 23 15Q22.58 15 22.29 14.71Q22 14.42 22 14ZM19 16V8Q19 7.57 19.29 7.29Q19.58 7 20 7Q20.43 7 20.71 7.29Q21 7.57 21 8V16Q21 16.43 20.71 16.71Q20.43 17 20 17Q19.58 17 19.29 16.71Q19 16.43 19 16Z" /></vector>
 <!-- ic_notifications_active_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5 19Q4.58 19 4.29 18.71Q4 18.43 4 18Q4 17.57 4.29 17.29Q4.58 17 5 17H6V10Q6 7.93 7.25 6.31Q8.5 4.7 10.5 4.2V3.5Q10.5 2.88 10.94 2.44Q11.38 2 12 2Q12.62 2 13.06 2.44Q13.5 2.88 13.5 3.5V4.2Q15.5 4.7 16.75 6.31Q18 7.93 18 10V17H19Q19.43 17 19.71 17.29Q20 17.57 20 18Q20 18.43 19.71 18.71Q19.43 19 19 19ZM12 22Q11.18 22 10.59 21.41Q10 20.82 10 20H14Q14 20.82 13.41 21.41Q12.83 22 12 22ZM3 10Q2.58 10 2.29 9.68Q2 9.35 2.05 8.92Q2.25 7.05 3.1 5.44Q3.95 3.82 5.28 2.62Q5.6 2.35 6.01 2.37Q6.43 2.4 6.68 2.75Q6.93 3.1 6.88 3.5Q6.83 3.9 6.5 4.2Q5.53 5.12 4.9 6.35Q4.28 7.57 4.08 9Q4.03 9.42 3.73 9.71Q3.43 10 3 10ZM21 10Q20.58 10 20.28 9.71Q19.98 9.42 19.93 9Q19.73 7.57 19.1 6.35Q18.48 5.12 17.5 4.2Q17.18 3.9 17.12 3.5Q17.07 3.1 17.32 2.75Q17.57 2.4 17.99 2.37Q18.4 2.35 18.73 2.62Q20.05 3.82 20.9 5.44Q21.75 7.05 21.95 8.92Q22 9.35 21.71 9.68Q21.43 10 21 10Z" /></vector>
+<!-- ic_payments_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M3 20Q2.18 20 1.59 19.41Q1 18.82 1 18V8Q1 7.57 1.29 7.29Q1.58 7 2 7Q2.43 7 2.71 7.29Q3 7.57 3 8V18Q3 18 3 18Q3 18 3 18H19Q19.43 18 19.71 18.29Q20 18.57 20 19Q20 19.43 19.71 19.71Q19.43 20 19 20ZM7 16Q6.18 16 5.59 15.41Q5 14.82 5 14V6Q5 5.18 5.59 4.59Q6.18 4 7 4H21Q21.83 4 22.41 4.59Q23 5.18 23 6V14Q23 14.82 22.41 15.41Q21.83 16 21 16ZM9 14Q9 13.17 8.41 12.59Q7.83 12 7 12V14Q7 14 7 14Q7 14 7 14ZM19 14H21Q21 14 21 14Q21 14 21 14V12Q20.18 12 19.59 12.59Q19 13.17 19 14ZM14 13Q15.25 13 16.12 12.12Q17 11.25 17 10Q17 8.75 16.12 7.88Q15.25 7 14 7Q12.75 7 11.88 7.88Q11 8.75 11 10Q11 11.25 11.88 12.12Q12.75 13 14 13ZM7 8Q7.83 8 8.41 7.41Q9 6.82 9 6H7Q7 6 7 6Q7 6 7 6ZM21 8V6Q21 6 21 6Q21 6 21 6H19Q19 6.82 19.59 7.41Q20.18 8 21 8Z" /></vector>
 <!-- ic_person.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 12Q10.35 12 9.18 10.82Q8 9.65 8 8Q8 6.35 9.18 5.17Q10.35 4 12 4Q13.65 4 14.82 5.17Q16 6.35 16 8Q16 9.65 14.82 10.82Q13.65 12 12 12ZM4 18V17.2Q4 16.35 4.44 15.64Q4.88 14.92 5.6 14.55Q7.15 13.77 8.75 13.39Q10.35 13 12 13Q13.65 13 15.25 13.39Q16.85 13.77 18.4 14.55Q19.12 14.92 19.56 15.64Q20 16.35 20 17.2V18Q20 18.82 19.41 19.41Q18.82 20 18 20H6Q5.18 20 4.59 19.41Q4 18.82 4 18ZM6 18H18V17.2Q18 16.93 17.86 16.7Q17.73 16.48 17.5 16.35Q16.15 15.67 14.78 15.34Q13.4 15 12 15Q10.6 15 9.23 15.34Q7.85 15.67 6.5 16.35Q6.28 16.48 6.14 16.7Q6 16.93 6 17.2ZM12 10Q12.83 10 13.41 9.41Q14 8.82 14 8Q14 7.18 13.41 6.59Q12.83 6 12 6Q11.18 6 10.59 6.59Q10 7.18 10 8Q10 8.82 10.59 9.41Q11.18 10 12 10ZM12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8Q12 8 12 8ZM12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Q12 18 12 18Z" /></vector>
+<!-- ic_photo_camera.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17.5Q13.88 17.5 15.19 16.19Q16.5 14.88 16.5 13Q16.5 11.12 15.19 9.81Q13.88 8.5 12 8.5Q10.12 8.5 8.81 9.81Q7.5 11.12 7.5 13Q7.5 14.88 8.81 16.19Q10.12 17.5 12 17.5ZM12 15.5Q10.95 15.5 10.23 14.77Q9.5 14.05 9.5 13Q9.5 11.95 10.23 11.22Q10.95 10.5 12 10.5Q13.05 10.5 13.78 11.22Q14.5 11.95 14.5 13Q14.5 14.05 13.78 14.77Q13.05 15.5 12 15.5ZM4 21Q3.18 21 2.59 20.41Q2 19.82 2 19V7Q2 6.18 2.59 5.59Q3.18 5 4 5H7.15L8.4 3.65Q8.68 3.35 9.06 3.17Q9.45 3 9.88 3H14.12Q14.55 3 14.94 3.17Q15.33 3.35 15.6 3.65L16.85 5H20Q20.83 5 21.41 5.59Q22 6.18 22 7V19Q22 19.82 21.41 20.41Q20.83 21 20 21ZM4 19H20Q20 19 20 19Q20 19 20 19V7Q20 7 20 7Q20 7 20 7H15.95L14.12 5H9.88L8.05 7H4Q4 7 4 7Q4 7 4 7V19Q4 19 4 19Q4 19 4 19ZM12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Z" /></vector>
+<!-- ic_photo_camera_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 17.5Q13.88 17.5 15.19 16.19Q16.5 14.88 16.5 13Q16.5 11.12 15.19 9.81Q13.88 8.5 12 8.5Q10.12 8.5 8.81 9.81Q7.5 11.12 7.5 13Q7.5 14.88 8.81 16.19Q10.12 17.5 12 17.5ZM12 15.5Q10.95 15.5 10.23 14.77Q9.5 14.05 9.5 13Q9.5 11.95 10.23 11.22Q10.95 10.5 12 10.5Q13.05 10.5 13.78 11.22Q14.5 11.95 14.5 13Q14.5 14.05 13.78 14.77Q13.05 15.5 12 15.5ZM4 21Q3.18 21 2.59 20.41Q2 19.82 2 19V7Q2 6.18 2.59 5.59Q3.18 5 4 5H7.15L8.4 3.65Q8.68 3.35 9.06 3.17Q9.45 3 9.88 3H14.12Q14.55 3 14.94 3.17Q15.33 3.35 15.6 3.65L16.85 5H20Q20.83 5 21.41 5.59Q22 6.18 22 7V19Q22 19.82 21.41 20.41Q20.83 21 20 21Z" /></vector>
 <!-- ic_place_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M10.68 20.82Q9.05 19.32 7.8 17.9Q6.55 16.48 5.71 15.14Q4.88 13.8 4.44 12.56Q4 11.32 4 10.2Q4 6.45 6.41 4.22Q8.83 2 12 2Q15.18 2 17.59 4.22Q20 6.45 20 10.2Q20 11.32 19.56 12.56Q19.12 13.8 18.29 15.14Q17.45 16.48 16.2 17.9Q14.95 19.32 13.33 20.82Q13.05 21.07 12.7 21.2Q12.35 21.32 12 21.32Q11.65 21.32 11.3 21.2Q10.95 21.07 10.68 20.82ZM12 12Q12.83 12 13.41 11.41Q14 10.82 14 10Q14 9.17 13.41 8.59Q12.83 8 12 8Q11.18 8 10.59 8.59Q10 9.17 10 10Q10 10.82 10.59 11.41Q11.18 12 12 12Z" /></vector>
 <!-- ic_play_arrow_fill.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 17.18V6.82Q8 6.4 8.3 6.11Q8.6 5.82 9 5.82Q9.12 5.82 9.26 5.86Q9.4 5.9 9.53 5.97L17.68 11.15Q17.9 11.3 18.01 11.52Q18.12 11.75 18.12 12Q18.12 12.25 18.01 12.47Q17.9 12.7 17.68 12.85L9.53 18.02Q9.4 18.1 9.26 18.14Q9.12 18.18 9 18.18Q8.6 18.18 8.3 17.89Q8 17.6 8 17.18Z" /></vector>
+<!-- ic_public_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22ZM11 19.95V18Q10.18 18 9.59 17.41Q9 16.82 9 16V15L4.2 10.2Q4.12 10.65 4.06 11.1Q4 11.55 4 12Q4 15.03 5.99 17.3Q7.98 19.57 11 19.95ZM17.9 17.4Q18.93 16.27 19.46 14.89Q20 13.5 20 12Q20 9.55 18.64 7.52Q17.28 5.5 15 4.6V5Q15 5.82 14.41 6.41Q13.83 7 13 7H11V9Q11 9.42 10.71 9.71Q10.43 10 10 10H8V12H14Q14.43 12 14.71 12.29Q15 12.57 15 13V16H16Q16.65 16 17.18 16.39Q17.7 16.77 17.9 17.4Z" /></vector>
+<!-- ic_quiz.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M14 15Q14.43 15 14.74 14.69Q15.05 14.38 15.05 13.95Q15.05 13.52 14.74 13.21Q14.43 12.9 14 12.9Q13.58 12.9 13.26 13.21Q12.95 13.52 12.95 13.95Q12.95 14.38 13.26 14.69Q13.58 15 14 15ZM14 11.8Q14.28 11.8 14.51 11.6Q14.75 11.4 14.8 11.07Q14.85 10.77 15.01 10.52Q15.18 10.27 15.6 9.85Q16.35 9.1 16.6 8.64Q16.85 8.17 16.85 7.55Q16.85 6.43 16.06 5.71Q15.28 5 14 5Q13.18 5 12.5 5.38Q11.83 5.75 11.43 6.45Q11.28 6.7 11.4 6.97Q11.53 7.25 11.83 7.38Q12.1 7.5 12.36 7.4Q12.62 7.3 12.8 7.05Q13.03 6.72 13.32 6.56Q13.62 6.4 14 6.4Q14.6 6.4 14.98 6.74Q15.35 7.07 15.35 7.65Q15.35 8 15.15 8.31Q14.95 8.62 14.45 9.1Q13.73 9.72 13.53 10.06Q13.33 10.4 13.28 11.05Q13.25 11.35 13.46 11.57Q13.68 11.8 14 11.8ZM8 18Q7.18 18 6.59 17.41Q6 16.82 6 16V4Q6 3.17 6.59 2.59Q7.18 2 8 2H20Q20.83 2 21.41 2.59Q22 3.17 22 4V16Q22 16.82 21.41 17.41Q20.83 18 20 18ZM8 16H20Q20 16 20 16Q20 16 20 16V4Q20 4 20 4Q20 4 20 4H8Q8 4 8 4Q8 4 8 4V16Q8 16 8 16Q8 16 8 16ZM4 22Q3.18 22 2.59 21.41Q2 20.82 2 20V7Q2 6.57 2.29 6.29Q2.58 6 3 6Q3.43 6 3.71 6.29Q4 6.57 4 7V20Q4 20 4 20Q4 20 4 20H17Q17.43 20 17.71 20.29Q18 20.57 18 21Q18 21.43 17.71 21.71Q17.43 22 17 22ZM8 4Q8 4 8 4Q8 4 8 4V16Q8 16 8 16Q8 16 8 16Q8 16 8 16Q8 16 8 16V4Q8 4 8 4Q8 4 8 4Z" /></vector>
+<!-- ic_quiz_fill.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M14 15Q14.43 15 14.74 14.69Q15.05 14.38 15.05 13.95Q15.05 13.52 14.74 13.21Q14.43 12.9 14 12.9Q13.58 12.9 13.26 13.21Q12.95 13.52 12.95 13.95Q12.95 14.38 13.26 14.69Q13.58 15 14 15ZM14 11.8Q14.28 11.8 14.51 11.6Q14.75 11.4 14.8 11.07Q14.85 10.77 15.01 10.52Q15.18 10.27 15.6 9.85Q16.35 9.1 16.6 8.64Q16.85 8.17 16.85 7.55Q16.85 6.43 16.06 5.71Q15.28 5 14 5Q13.18 5 12.5 5.38Q11.83 5.75 11.43 6.45Q11.28 6.7 11.4 6.97Q11.53 7.25 11.83 7.38Q12.1 7.5 12.36 7.4Q12.62 7.3 12.8 7.05Q13.03 6.72 13.32 6.56Q13.62 6.4 14 6.4Q14.6 6.4 14.98 6.74Q15.35 7.07 15.35 7.65Q15.35 8 15.15 8.31Q14.95 8.62 14.45 9.1Q13.73 9.72 13.53 10.06Q13.33 10.4 13.28 11.05Q13.25 11.35 13.46 11.57Q13.68 11.8 14 11.8ZM8 18Q7.18 18 6.59 17.41Q6 16.82 6 16V4Q6 3.17 6.59 2.59Q7.18 2 8 2H20Q20.83 2 21.41 2.59Q22 3.17 22 4V16Q22 16.82 21.41 17.41Q20.83 18 20 18ZM4 22Q3.18 22 2.59 21.41Q2 20.82 2 20V7Q2 6.57 2.29 6.29Q2.58 6 3 6Q3.43 6 3.71 6.29Q4 6.57 4 7V20Q4 20 4 20Q4 20 4 20H17Q17.43 20 17.71 20.29Q18 20.57 18 21Q18 21.43 17.71 21.71Q17.43 22 17 22Z" /></vector>
+<!-- ic_radio_button_unchecked.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22ZM12 20Q15.35 20 17.68 17.68Q20 15.35 20 12Q20 8.65 17.68 6.32Q15.35 4 12 4Q8.65 4 6.33 6.32Q4 8.65 4 12Q4 15.35 6.33 17.68Q8.65 20 12 20Z" /></vector>
+<!-- ic_refresh.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12 20Q8.65 20 6.33 17.68Q4 15.35 4 12Q4 8.65 6.33 6.32Q8.65 4 12 4Q13.73 4 15.3 4.71Q16.88 5.43 18 6.75V5Q18 4.57 18.29 4.29Q18.57 4 19 4Q19.43 4 19.71 4.29Q20 4.57 20 5V10Q20 10.42 19.71 10.71Q19.43 11 19 11H14Q13.58 11 13.29 10.71Q13 10.42 13 10Q13 9.57 13.29 9.29Q13.58 9 14 9H17.2Q16.4 7.6 15.01 6.8Q13.62 6 12 6Q9.5 6 7.75 7.75Q6 9.5 6 12Q6 14.5 7.75 16.25Q9.5 18 12 18Q13.7 18 15.11 17.14Q16.53 16.27 17.3 14.82Q17.5 14.47 17.86 14.34Q18.23 14.2 18.6 14.32Q19 14.45 19.18 14.85Q19.35 15.25 19.15 15.6Q18.12 17.6 16.23 18.8Q14.33 20 12 20Z" /></vector>
 <!-- ic_restart_alt.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.83 20.7Q7.25 19.98 5.62 17.86Q4 15.75 4 13Q4 11.57 4.47 10.29Q4.95 9 5.83 7.93Q6.1 7.62 6.5 7.61Q6.9 7.6 7.23 7.93Q7.5 8.2 7.51 8.6Q7.53 9 7.25 9.35Q6.65 10.12 6.33 11.05Q6 11.97 6 13Q6 15.03 7.19 16.61Q8.38 18.2 10.25 18.77Q10.58 18.88 10.79 19.15Q11 19.43 11 19.75Q11 20.25 10.65 20.54Q10.3 20.82 9.83 20.7ZM14.18 20.7Q13.7 20.82 13.35 20.52Q13 20.23 13 19.73Q13 19.43 13.21 19.15Q13.43 18.88 13.75 18.77Q15.62 18.18 16.81 16.6Q18 15.03 18 13Q18 10.5 16.25 8.75Q14.5 7 12 7H11.93L12.33 7.4Q12.6 7.68 12.6 8.1Q12.6 8.52 12.33 8.8Q12.05 9.07 11.62 9.07Q11.2 9.07 10.93 8.8L8.83 6.7Q8.68 6.55 8.61 6.38Q8.55 6.2 8.55 6Q8.55 5.8 8.61 5.62Q8.68 5.45 8.83 5.3L10.93 3.2Q11.2 2.92 11.62 2.92Q12.05 2.92 12.33 3.2Q12.6 3.47 12.6 3.9Q12.6 4.32 12.33 4.6L11.93 5H12Q15.35 5 17.68 7.32Q20 9.65 20 13Q20 15.72 18.38 17.85Q16.75 19.98 14.18 20.7Z" /></vector>
 <!-- ic_search.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M9.5 16Q6.78 16 4.89 14.11Q3 12.22 3 9.5Q3 6.77 4.89 4.89Q6.78 3 9.5 3Q12.23 3 14.11 4.89Q16 6.77 16 9.5Q16 10.6 15.65 11.57Q15.3 12.55 14.7 13.3L20.3 18.9Q20.58 19.18 20.58 19.6Q20.58 20.02 20.3 20.3Q20.03 20.57 19.6 20.57Q19.18 20.57 18.9 20.3L13.3 14.7Q12.55 15.3 11.58 15.65Q10.6 16 9.5 16ZM9.5 14Q11.38 14 12.69 12.69Q14 11.38 14 9.5Q14 7.62 12.69 6.31Q11.38 5 9.5 5Q7.62 5 6.31 6.31Q5 7.62 5 9.5Q5 11.38 6.31 12.69Q7.62 14 9.5 14Z" /></vector>
 <!-- ic_snooze.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M11.7 14.15 14.38 11.15Q14.4 11.12 14.5 10.8V10.4Q14.5 10.07 14.29 9.86Q14.08 9.65 13.75 9.65H10.25Q9.93 9.65 9.71 9.86Q9.5 10.07 9.5 10.4Q9.5 10.72 9.71 10.94Q9.93 11.15 10.25 11.15H12.35L9.62 14.2Q9.6 14.22 9.5 14.55V14.9Q9.5 15.22 9.71 15.44Q9.93 15.65 10.25 15.65H13.75Q14.08 15.65 14.29 15.44Q14.5 15.22 14.5 14.9Q14.5 14.57 14.29 14.36Q14.08 14.15 13.75 14.15ZM3 13Q3 11.12 3.71 9.49Q4.42 7.85 5.64 6.64Q6.85 5.43 8.49 4.71Q10.12 4 12 4Q13.88 4 15.51 4.71Q17.15 5.43 18.36 6.64Q19.58 7.85 20.29 9.49Q21 11.12 21 13Q21 14.88 20.29 16.51Q19.58 18.15 18.36 19.36Q17.15 20.57 15.51 21.29Q13.88 22 12 22Q10.12 22 8.49 21.29Q6.85 20.57 5.64 19.36Q4.42 18.15 3.71 16.51Q3 14.88 3 13ZM12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13Q12 13 12 13ZM2.05 7.3Q1.78 7.02 1.78 6.6Q1.78 6.18 2.05 5.9L4.9 3.05Q5.18 2.77 5.6 2.77Q6.03 2.77 6.3 3.05Q6.58 3.32 6.58 3.75Q6.58 4.17 6.3 4.45L3.45 7.3Q3.18 7.57 2.75 7.57Q2.33 7.57 2.05 7.3ZM21.95 7.3Q21.68 7.57 21.25 7.57Q20.83 7.57 20.55 7.3L17.7 4.45Q17.43 4.17 17.43 3.75Q17.43 3.32 17.7 3.05Q17.98 2.77 18.4 2.77Q18.82 2.77 19.1 3.05L21.95 5.9Q22.23 6.18 22.23 6.6Q22.23 7.02 21.95 7.3ZM12 20Q14.93 20 16.96 17.96Q19 15.92 19 13Q19 10.07 16.96 8.04Q14.93 6 12 6Q9.08 6 7.04 8.04Q5 10.07 5 13Q5 15.92 7.04 17.96Q9.08 20 12 20Z" /></vector>
+<!-- ic_squat.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8 4.4a2.7 2.7 0 1 1 5.400 0a2.7 2.7 0 1 1 -5.400 0z" /><path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.800 9.100l-1.900 6 6.300 0.700 -0.700 5.300M9.500 10.500l6.700 -1.100" /></vector>
 <!-- ic_stat_alarm.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M18.1,10.77L18.08,11.3L18.01,11.82L17.89,12.34L17.73,12.85L17.53,13.34L17.47,13.45L13.66,9.37Q13.63,9.33 13.59,9.3Q13.24,8.98 12.76,9Q12.28,9.03 11.97,9.38L7.26,14.6L7,14.26L6.72,13.81L6.47,13.34L6.27,12.85L6.11,12.34L5.99,11.82L5.92,11.3L5.9,10.77L5.92,10.23L5.99,9.71L6.11,9.19L6.27,8.68L6.47,8.19L6.72,7.72L7,7.27L7.33,6.84L7.69,6.45L8.08,6.09L8.5,5.77L8.95,5.48L9.42,5.24L9.91,5.03L10.42,4.87L10.94,4.76L11.47,4.69L12,4.66L12.53,4.69L13.06,4.76L13.58,4.87L14.09,5.03L14.58,5.24L15.05,5.48L15.5,5.77L15.92,6.09L16.31,6.45L16.67,6.84L17,7.27L17.28,7.72L17.53,8.19L17.73,8.68L17.89,9.19L18.01,9.71L18.08,10.23Z" /><path android:fillColor="#FFFFFFFF" android:pathData="M1.54,19.17L5.44,14.66L7.28,16.3L12.82,10.15L18.56,16.3L20.2,14.86L22.45,17.12L22.45,19.99L1.54,19.99Z" /></vector>
 <!-- ic_stop_fill.xml -->

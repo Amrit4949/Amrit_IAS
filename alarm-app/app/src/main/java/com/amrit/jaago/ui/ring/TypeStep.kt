@@ -109,9 +109,7 @@ internal fun TypeStep(
     loud: Boolean,
     onTouch: () -> Unit,
     onNoKeyboard: () -> Unit,
-    onSolved: () -> Unit,
-    pretendTyped: String? = null,
-    pretendPassage: String? = null
+    onSolved: () -> Unit
 ) {
     val page = LocalPage.current
     val view = LocalView.current
@@ -119,9 +117,10 @@ internal fun TypeStep(
     val still = LocalStill.current
     val keyboard = LocalSoftwareKeyboardController.current
     val density = LocalDensity.current
-    val passages = remember { pretendPassage?.let { listOf(it) } ?: TypingChallenge.draw(spec.difficulty, spec.count, luck) }
+    val pretend = LocalPretend.current
+    val passages = remember { pretend.passage?.let { listOf(it) } ?: TypingChallenge.draw(spec.difficulty, spec.count, luck) }
     var number by remember { mutableIntStateOf(0) }
-    var field by remember { mutableStateOf(TextFieldValue(pretendTyped.orEmpty())) }
+    var field by remember { mutableStateOf(TextFieldValue(pretend.typed.orEmpty())) }
     var stuck by remember { mutableStateOf(false) }
     val passage = passages[number]
     val typed = remember(field.text) { Normalizer.normalize(field.text, Normalizer.Form.NFC) }
@@ -259,7 +258,7 @@ private fun Modifier.softEdges(scroll: ScrollState): Modifier =
         )
     }
 
-private fun keyboardClosed(view: View): Boolean =
+internal fun keyboardClosed(view: View): Boolean =
     ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == false
 
 /** [at], or the end of the letter it falls into: Indian scripts build one letter from several characters. */

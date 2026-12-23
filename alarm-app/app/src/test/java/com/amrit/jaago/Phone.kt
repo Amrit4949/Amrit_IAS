@@ -74,6 +74,8 @@ class Phone : ExternalResource() {
         battery(84)
     }
 
+    fun forbid(permission: String) = shadowOf(context as Application).denyPermissions(permission)
+
     fun battery(percent: Int) {
         @Suppress("DEPRECATION")
         context.sendStickyBroadcast(
