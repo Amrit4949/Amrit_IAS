@@ -73,13 +73,6 @@ sealed class ChallengeSpec {
         companion object { const val TYPE = "typing" }
     }
 
-    /** Two or three words for a mission slot tile. */
-    fun shortLabel(): String = when (this) {
-        is Barcode -> if (label.isBlank()) "Scan" else label.take(14)
-        is Maths -> "$count x ${difficulty.title}"
-        is Typing -> (if (count > 1) "$count x " else "") + difficulty.title
-    }
-
     fun describe(): String = when (this) {
         is Barcode -> if (label.isBlank()) "Scan the saved code" else "Scan: $label"
         is Maths -> "$count ${difficulty.title.lowercase()} maths question" + (if (count == 1) "" else "s")
@@ -133,8 +126,6 @@ data class Alarm(
             if (i == index && c is ChallengeSpec.Maths) c.copy(count = c.count + snoozesUsed) else c
         }
     }
-
-    fun timeText(): String = String.format(Locale.ENGLISH, "%02d:%02d", hour, minute)
 
     /** "5:30" in 12 hour mode, "05:30" in 24 hour mode. */
     fun clockMain(is24: Boolean): String =

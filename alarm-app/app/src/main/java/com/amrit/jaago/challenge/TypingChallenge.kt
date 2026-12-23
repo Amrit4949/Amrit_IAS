@@ -104,9 +104,6 @@ object TypingChallenge {
     fun sample(difficulty: TypingDifficulty): String =
         if (difficulty == TypingDifficulty.VERY_HARD) VERY_HARD.first() else HARD.first()
 
-    fun poolSize(difficulty: TypingDifficulty): Int =
-        if (difficulty == TypingDifficulty.VERY_HARD) VERY_HARD.size else HARD.size
-
     fun describe(difficulty: TypingDifficulty): String = when (difficulty) {
         TypingDifficulty.HARD -> "One long sentence, around 140 characters"
         TypingDifficulty.VERY_HARD -> "A dense passage of 250 to 330 characters, with commas and semicolons"
@@ -144,14 +141,5 @@ object TypingChallenge {
         var i = 0
         while (i < typed.length && i < target.length && charMatches(typed[i], target[i], strictCase)) i++
         return i
-    }
-
-    fun mistakeCount(typed: String, target: String, strictCase: Boolean): Int {
-        var wrong = 0
-        for (i in typed.indices) {
-            val t = target.getOrNull(i) ?: break
-            if (!charMatches(typed[i], t, strictCase)) wrong++
-        }
-        return wrong
     }
 }

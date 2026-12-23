@@ -37,11 +37,6 @@ internal object Paintings {
         }
     }
 
-    /** Lets go of the lights that are not needed now. */
-    fun keepOnly(phases: Set<Int>) {
-        lands.keys.toList().filter { it !in phases }.forEach { lands.remove(it) }
-    }
-
     private fun decode(context: Context, id: Int): ImageBitmap {
         val options = BitmapFactory.Options().apply { inScaled = false }
         val bitmap = BitmapFactory.decodeResource(context.resources, id, options)

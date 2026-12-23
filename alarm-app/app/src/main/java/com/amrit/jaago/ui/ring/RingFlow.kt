@@ -258,7 +258,7 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
                 // Above the keyboard of a short phone there is no room left for the time.
                 is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h)).let { if (h < 700f) it.copy(risen = 0f) else it }
                 else -> Look.Mission.lifted((362f - top).coerceIn(-80f, 190f))
-            },
+            }.let { it.copy(top = it.top + page.top.value * .5f) }, // room for the trail, which stands lower too
             photo = photo
         )
         Phase.MORNING -> Stage(Light.MORNING, clock, morning, photo = photo)

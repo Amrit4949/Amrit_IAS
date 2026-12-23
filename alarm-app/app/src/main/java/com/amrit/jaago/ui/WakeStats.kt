@@ -112,7 +112,4 @@ object WakeStats {
         }
         return best
     }
-
-    /** "Sleep by 10:30 pm for 7 h" for an alarm at [alarmAt]. */
-    fun sleepByMillis(alarmAt: Long, hours: Int = 7): Long = alarmAt - hours * 3_600_000L
 }

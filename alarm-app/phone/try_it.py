@@ -621,7 +621,7 @@ def write_down(words):
 
 def pages():
     say("--- every page once")
-    with Film("opens", 7):
+    with Film("film_opens", 7):
         sh(f"am start -W -n {APP}/.MainActivity")
     check("Home", look("Rings in", 20))
     time.sleep(1.5)

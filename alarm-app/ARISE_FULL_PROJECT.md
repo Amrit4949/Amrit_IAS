@@ -2533,9 +2533,6 @@ object TypingChallenge {
     fun sample(difficulty: TypingDifficulty): String =
         if (difficulty == TypingDifficulty.VERY_HARD) VERY_HARD.first() else HARD.first()
 
-    fun poolSize(difficulty: TypingDifficulty): Int =
-        if (difficulty == TypingDifficulty.VERY_HARD) VERY_HARD.size else HARD.size
-
     fun describe(difficulty: TypingDifficulty): String = when (difficulty) {
         TypingDifficulty.HARD -> "One long sentence, around 140 characters"
         TypingDifficulty.VERY_HARD -> "A dense passage of 250 to 330 characters, with commas and semicolons"
@@ -2573,15 +2570,6 @@ object TypingChallenge {
         var i = 0
         while (i < typed.length && i < target.length && charMatches(typed[i], target[i], strictCase)) i++
         return i
-    }
-
-    fun mistakeCount(typed: String, target: String, strictCase: Boolean): Int {
-        var wrong = 0
-        for (i in typed.indices) {
-            val t = target.getOrNull(i) ?: break
-            if (!charMatches(typed[i], t, strictCase)) wrong++
-        }
-        return wrong
     }
 }
 ```
@@ -2973,13 +2961,6 @@ sealed class ChallengeSpec {
         companion object { const val TYPE = "typing" }
     }
 
-    /** Two or three words for a mission slot tile. */
-    fun shortLabel(): String = when (this) {
-        is Barcode -> if (label.isBlank()) "Scan" else label.take(14)
-        is Maths -> "$count x ${difficulty.title}"
-        is Typing -> (if (count > 1) "$count x " else "") + difficulty.title
-    }
-
     fun describe(): String = when (this) {
         is Barcode -> if (label.isBlank()) "Scan the saved code" else "Scan: $label"
         is Maths -> "$count ${difficulty.title.lowercase()} maths question" + (if (count == 1) "" else "s")
@@ -3033,8 +3014,6 @@ data class Alarm(
             if (i == index && c is ChallengeSpec.Maths) c.copy(count = c.count + snoozesUsed) else c
         }
     }
-
-    fun timeText(): String = String.format(Locale.ENGLISH, "%02d:%02d", hour, minute)
 
     /** "5:30" in 12 hour mode, "05:30" in 24 hour mode. */
     fun clockMain(is24: Boolean): String =
@@ -4642,9 +4621,6 @@ object WakeStats {
         }
         return best
     }
-
-    /** "Sleep by 10:30 pm for 7 h" for an alarm at [alarmAt]. */
-    fun sleepByMillis(alarmAt: Long, hours: Int = 7): Long = alarmAt - hours * 3_600_000L
 }
 ```
 
@@ -9459,7 +9435,7 @@ private fun stageOf(s: RingSession?, page: Page, clock: String, pull: Float, top
                 // Above the keyboard of a short phone there is no room left for the time.
                 is ChallengeSpec.Typing -> Look.Typing.lifted(300f - typingTop(h)).let { if (h < 700f) it.copy(risen = 0f) else it }
                 else -> Look.Mission.lifted((362f - top).coerceIn(-80f, 190f))
-            },
+            }.let { it.copy(top = it.top + page.top.value * .5f) }, // room for the trail, which stands lower too
             photo = photo
         )
         Phase.MORNING -> Stage(Light.MORNING, clock, morning, photo = photo)
@@ -10873,11 +10849,6 @@ internal object Paintings {
             val image = withContext(Dispatchers.Default) { decode(context, PHASES[phase].land) }
             lands[phase] = image
         }
-    }
-
-    /** Lets go of the lights that are not needed now. */
-    fun keepOnly(phases: Set<Int>) {
-        lands.keys.toList().filter { it !in phases }.forEach { lands.remove(it) }
     }
 
     private fun decode(context: Context, id: Int): ImageBitmap {
@@ -14187,7 +14158,7 @@ def write_down(words):
 
 def pages():
     say("--- every page once")
-    with Film("opens", 7):
+    with Film("film_opens", 7):
         sh(f"am start -W -n {APP}/.MainActivity")
     check("Home", look("Rings in", 20))
     time.sleep(1.5)
