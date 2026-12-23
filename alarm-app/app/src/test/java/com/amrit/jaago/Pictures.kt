@@ -255,6 +255,11 @@ private val SHORT = listOf(
     "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "snoozed"
 )
 
+private val TALL = listOf(
+    "home_night", "edit", "edit_time", "missions", "ready", "setup", "mornings", "scan", "settings",
+    "ring", "ring_half", "maths", "maths_words", "type", "look_for", "morning", "snoozed", "tested"
+)
+
 private fun names(shots: Collection<String>) = shots.map { arrayOf<Any>(it) }
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -285,5 +290,18 @@ class ShortPictures(private val name: String) : Studio("short_$name") {
 
     companion object {
         @JvmStatic @Parameters(name = "{0}") fun all() = names(SHORT)
+    }
+}
+
+/** The same below a tall status bar, on a phone with a large camera hole. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class TallBarPictures(private val name: String) : Studio("tall_$name") {
+    @Test fun picture() {
+        head = 52
+        run(PAGES[name] ?: RINGS.getValue(name))
+    }
+
+    companion object {
+        @JvmStatic @Parameters(name = "{0}") fun all() = names(TALL)
     }
 }
