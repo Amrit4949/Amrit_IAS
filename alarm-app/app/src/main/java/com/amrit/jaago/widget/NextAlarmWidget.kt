@@ -31,7 +31,7 @@ class NextAlarmWidget : AppWidgetProvider() {
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(context, NextAlarmWidget::class.java))
-            if (ids.isNullOrEmpty()) return
+            if (ids.isEmpty()) return
             AlarmStore.init(context)
             val views = build(context)
             ids.forEach { manager.updateAppWidget(it, views) }
