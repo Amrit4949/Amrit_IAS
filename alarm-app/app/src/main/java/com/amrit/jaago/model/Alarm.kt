@@ -1,5 +1,6 @@
 package com.amrit.jaago.model
 
+import com.amrit.jaago.ui.scene.Dawn
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -83,7 +84,8 @@ data class Alarm(
     /** Force sound through the speaker, never earphones. */
     val speakerOnly: Boolean = true,
     /** Check five minutes after waking; re-ring if no answer. */
-    val stillUpCheck: Boolean = false
+    val stillUpCheck: Boolean = false,
+    val dawn: Dawn = Dawn.HIMALAYA
 ) {
     val snoozeEnabled: Boolean get() = snoozeMinutes > 0 && maxSnoozes > 0
 
@@ -248,6 +250,7 @@ object AlarmJson {
         o.put("flashTorch", a.flashTorch)
         o.put("speakerOnly", a.speakerOnly)
         o.put("stillUpCheck", a.stillUpCheck)
+        o.put("dawn", a.dawn.name)
         val ch = JSONArray()
         a.challenges.forEach { ch.put(MissionJson.write(it)) }
         o.put("challenges", ch)
@@ -289,7 +292,8 @@ object AlarmJson {
             speakTime = o.optBoolean("speakTime", false),
             flashTorch = o.optBoolean("flashTorch", false),
             speakerOnly = o.optBoolean("speakerOnly", true),
-            stillUpCheck = o.optBoolean("stillUpCheck", false)
+            stillUpCheck = o.optBoolean("stillUpCheck", false),
+            dawn = Dawn.byName(o.optString("dawn", null))
         )
     }
 

@@ -12,6 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.MemoryLevel
@@ -292,6 +293,14 @@ object Say {
         return parts.joinToString(", ")
     }
 
-    fun days(a: Alarm, at: Long?, now: Long): String =
-        if (a.days.isNotEmpty()) a.daysText() else if (at != null) day(at, now) + ", once" else "Once"
+    fun days(a: Alarm, at: Long?, now: Long): String {
+        val base = if (a.days.isNotEmpty()) a.daysText() else if (at != null) day(at, now) + ", once" else "Once"
+        val skip = AlarmStore.skipDay(a.id)
+        val oneOff = AlarmStore.oneOff(a.id)
+        return when {
+            skip > 0 && a.days.isNotEmpty() -> "$base (skipping next)"
+            oneOff != null && a.days.isNotEmpty() -> "$base (next at ${Alarm(0, oneOff.second, oneOff.third).clockFull(false)})"
+            else -> base
+        }
+    }
 }

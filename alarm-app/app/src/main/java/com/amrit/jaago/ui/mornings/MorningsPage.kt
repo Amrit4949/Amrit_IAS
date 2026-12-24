@@ -51,6 +51,7 @@ import com.amrit.jaago.sky.Light
 import com.amrit.jaago.sky.Place
 import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
 import com.amrit.jaago.ui.Morning
 import com.amrit.jaago.ui.Rhythm
 import com.amrit.jaago.ui.WakeStats
@@ -164,7 +165,15 @@ fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
                     style = Type.Note, color = Hue.Snow70
                 )
             }
-            Spacer(Modifier.height(112.dp + page.bottom))
+            Spacer(Modifier.height(24.dp))
+            Row(
+                Modifier.fillMaxWidth().tap { app.open(Screen.DAWNS) }.padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Dawns of India", style = Type.of(16.0, 620, 1.2, -.02), color = Hue.Sun)
+                Text("  \u203A", style = Type.of(18.0, 500, 1.0), color = Hue.Sun)
+            }
+            Spacer(Modifier.height(100.dp + page.bottom))
         }
         TopFade({ scene.ground }, scroll)
         BottomFade({ scene.ground })

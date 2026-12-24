@@ -6,4 +6,6 @@
     <string name="channel_info_desc">Missed alarms</string>
     <string name="channel_check_name">Night check</string>
     <string name="channel_check_desc">Tells you in the evening if something would stop your alarm</string>
+    <string name="widget_next_name">Next alarm</string>
+    <string name="widget_next_desc">Shows when your next alarm rings</string>
 </resources>

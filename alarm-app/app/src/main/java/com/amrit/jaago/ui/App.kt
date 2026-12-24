@@ -49,6 +49,7 @@ import com.amrit.jaago.ui.kit.NoticeHost
 import com.amrit.jaago.ui.kit.Notices
 import com.amrit.jaago.ui.kit.Say
 import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.mornings.DawnsPage
 import com.amrit.jaago.ui.mornings.MorningsPage
 import com.amrit.jaago.ui.ready.ReadyPage
 import com.amrit.jaago.ui.ready.SetupPage
@@ -57,11 +58,12 @@ import com.amrit.jaago.ui.scene.Look
 import com.amrit.jaago.ui.scene.Scene
 import com.amrit.jaago.ui.scene.SceneState
 import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.activeDawn
 import com.amrit.jaago.ui.settings.LicencesPage
 import com.amrit.jaago.ui.settings.PassagesPage
 import com.amrit.jaago.ui.settings.SettingsPage
 
-enum class Screen { SETUP, HOME, MORNINGS, SLEEP, BEDSIDE, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
+enum class Screen { SETUP, HOME, MORNINGS, SLEEP, BEDSIDE, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES, DAWNS }
 
 /** Where the user is, and the alarm being worked on. */
 @Stable
@@ -150,6 +152,7 @@ fun App(app: AppState) {
     val page = LocalPage.current
     val still = LocalStill.current
     val is24 = rememberIs24()
+    activeDawn = AlarmStore.dawn.value
     val scene = remember { SceneState(firstStage(app.screen, is24), still) }
     SystemBars(dark = scene.darkInk && app.screen in SKY_PAGES)
     BackHandler(enabled = app.canGoBack) { app.back() }
@@ -185,6 +188,7 @@ fun App(app: AppState) {
                         Screen.SETTINGS -> SettingsPage(app, scene, active)
                         Screen.PASSAGES -> PassagesPage(app)
                         Screen.LICENCES -> LicencesPage(app)
+                        Screen.DAWNS -> DawnsPage(app, scene, active)
                     }
                 }
             }

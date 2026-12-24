@@ -7,6 +7,7 @@ import android.util.Log
 import com.amrit.jaago.challenge.TypingChallenge
 import com.amrit.jaago.sky.Place
 import com.amrit.jaago.sky.Places
+import com.amrit.jaago.ui.scene.Dawn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,6 +81,7 @@ object AlarmStore {
         _customPassages.value = readPassages()
         _targets.value = DayTargets.from(prefs.getString(KEY_TARGETS, null))
         _place.value = Places.byName(prefs.getString(KEY_PLACE, null))
+        _dawn.value = Dawn.byName(prefs.getString(KEY_DAWN, null))
     }
 
     /** Tests start every case with a fresh phone. */
@@ -91,6 +93,7 @@ object AlarmStore {
         _customPassages.value = emptyList()
         _targets.value = null
         _place.value = Places.default
+        _dawn.value = Dawn.HIMALAYA
     }
 
     fun isUnlocked(context: Context): Boolean =
@@ -129,6 +132,17 @@ object AlarmStore {
     fun setPlace(place: Place) {
         if (isReady) prefs.edit().putString(KEY_PLACE, place.name).apply()
         _place.value = place
+    }
+
+    // ----- which dawn the landscape shows -----
+
+    private const val KEY_DAWN = "dawn"
+    private val _dawn = MutableStateFlow(Dawn.HIMALAYA)
+    val dawn: StateFlow<Dawn> = _dawn.asStateFlow()
+
+    fun setDawn(dawn: Dawn) {
+        if (isReady) prefs.edit().putString(KEY_DAWN, dawn.name).apply()
+        _dawn.value = dawn
     }
 
     // ----- the moment each alarm was last armed for -----
@@ -254,7 +268,7 @@ object AlarmStore {
     fun delete(id: Int) {
         writeAlarms(_alarms.value.filterNot { it.id == id })
         prefs.edit().remove(SNOOZE_PREFIX + id).remove(OVERRIDE_PREFIX + id).remove(ARMED_PREFIX + id)
-            .remove("first_ring_$id").apply()
+            .remove("first_ring_$id").remove(SKIP_PREFIX + id).remove(ONE_OFF_PREFIX + id).apply()
     }
 
     fun newId(): Int {
@@ -273,6 +287,50 @@ object AlarmStore {
 
     fun resetSnoozes(alarmId: Int) {
         prefs.edit().remove(SNOOZE_PREFIX + alarmId).apply()
+    }
+
+    // ----- skip next / change time for one day -----
+    //
+    // A skip means "don't ring at the next scheduled occurrence". Stored as the
+    // epoch day (millis / 86 400 000) of the day whose morning should be silent.
+    // A one-off time replaces the hour and minute of one day only: the alarm rings
+    // at a different time and then returns to its regular schedule.
+
+    private const val SKIP_PREFIX = "skip_day_"
+    private const val ONE_OFF_PREFIX = "one_off_"
+
+    fun skipDay(alarmId: Int): Long = prefs.getLong(SKIP_PREFIX + alarmId, 0L)
+
+    fun setSkipDay(alarmId: Int, epochDay: Long) {
+        prefs.edit().putLong(SKIP_PREFIX + alarmId, epochDay).apply()
+        _changes.value++
+    }
+
+    fun clearSkipDay(alarmId: Int) {
+        if (skipDay(alarmId) == 0L) return
+        prefs.edit().remove(SKIP_PREFIX + alarmId).apply()
+        _changes.value++
+    }
+
+    /** Returns (epochDay, hour, minute) or null. */
+    fun oneOff(alarmId: Int): Triple<Long, Int, Int>? {
+        val raw = prefs.getString(ONE_OFF_PREFIX + alarmId, null) ?: return null
+        return runCatching {
+            val o = JSONObject(raw)
+            Triple(o.getLong("d"), o.getInt("h"), o.getInt("m"))
+        }.getOrNull()
+    }
+
+    fun setOneOff(alarmId: Int, epochDay: Long, hour: Int, minute: Int) {
+        val o = JSONObject().put("d", epochDay).put("h", hour).put("m", minute)
+        prefs.edit().putString(ONE_OFF_PREFIX + alarmId, o.toString()).apply()
+        _changes.value++
+    }
+
+    fun clearOneOff(alarmId: Int) {
+        if (prefs.getString(ONE_OFF_PREFIX + alarmId, null) == null) return
+        prefs.edit().remove(ONE_OFF_PREFIX + alarmId).apply()
+        _changes.value++
     }
 
     // ----- one-off firing times (snooze, "test in 1 minute") -----

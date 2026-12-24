@@ -98,6 +98,34 @@ paths listed below.
 - `app/src/main/assets/models/places.tflite` (4021 KB)
 - `app/src/main/assets/models/things.tflite` (4495 KB)
 - `app/src/main/baseline-prof.txt` (0 KB)
+- `app/src/main/res/drawable-nodpi/gha_land_civil.webp` (132 KB)
+- `app/src/main/res/drawable-nodpi/gha_land_day.webp` (153 KB)
+- `app/src/main/res/drawable-nodpi/gha_land_dusk.webp` (120 KB)
+- `app/src/main/res/drawable-nodpi/gha_land_first.webp` (100 KB)
+- `app/src/main/res/drawable-nodpi/gha_land_morning.webp` (153 KB)
+- `app/src/main/res/drawable-nodpi/gha_land_night.webp` (118 KB)
+- `app/src/main/res/drawable-nodpi/gha_land_sunrise.webp` (140 KB)
+- `app/src/main/res/drawable-nodpi/gha_sky_civil.webp` (8 KB)
+- `app/src/main/res/drawable-nodpi/gha_sky_day.webp` (8 KB)
+- `app/src/main/res/drawable-nodpi/gha_sky_dusk.webp` (8 KB)
+- `app/src/main/res/drawable-nodpi/gha_sky_first.webp` (9 KB)
+- `app/src/main/res/drawable-nodpi/gha_sky_morning.webp` (8 KB)
+- `app/src/main/res/drawable-nodpi/gha_sky_night.webp` (9 KB)
+- `app/src/main/res/drawable-nodpi/gha_sky_sunrise.webp` (8 KB)
+- `app/src/main/res/drawable-nodpi/han_land_civil.webp` (81 KB)
+- `app/src/main/res/drawable-nodpi/han_land_day.webp` (192 KB)
+- `app/src/main/res/drawable-nodpi/han_land_dusk.webp` (67 KB)
+- `app/src/main/res/drawable-nodpi/han_land_first.webp` (58 KB)
+- `app/src/main/res/drawable-nodpi/han_land_morning.webp` (170 KB)
+- `app/src/main/res/drawable-nodpi/han_land_night.webp` (58 KB)
+- `app/src/main/res/drawable-nodpi/han_land_sunrise.webp` (122 KB)
+- `app/src/main/res/drawable-nodpi/han_sky_civil.webp` (22 KB)
+- `app/src/main/res/drawable-nodpi/han_sky_day.webp` (33 KB)
+- `app/src/main/res/drawable-nodpi/han_sky_dusk.webp` (21 KB)
+- `app/src/main/res/drawable-nodpi/han_sky_first.webp` (19 KB)
+- `app/src/main/res/drawable-nodpi/han_sky_morning.webp` (31 KB)
+- `app/src/main/res/drawable-nodpi/han_sky_night.webp` (19 KB)
+- `app/src/main/res/drawable-nodpi/han_sky_sunrise.webp` (28 KB)
 - `app/src/main/res/drawable-nodpi/him_land_civil.webp` (120 KB)
 - `app/src/main/res/drawable-nodpi/him_land_day.webp` (162 KB)
 - `app/src/main/res/drawable-nodpi/him_land_dusk.webp` (121 KB)
@@ -112,6 +140,48 @@ paths listed below.
 - `app/src/main/res/drawable-nodpi/him_sky_morning.webp` (28 KB)
 - `app/src/main/res/drawable-nodpi/him_sky_night.webp` (5 KB)
 - `app/src/main/res/drawable-nodpi/him_sky_sunrise.webp` (22 KB)
+- `app/src/main/res/drawable-nodpi/kan_land_civil.webp` (108 KB)
+- `app/src/main/res/drawable-nodpi/kan_land_day.webp` (101 KB)
+- `app/src/main/res/drawable-nodpi/kan_land_dusk.webp` (101 KB)
+- `app/src/main/res/drawable-nodpi/kan_land_first.webp` (98 KB)
+- `app/src/main/res/drawable-nodpi/kan_land_morning.webp` (101 KB)
+- `app/src/main/res/drawable-nodpi/kan_land_night.webp` (91 KB)
+- `app/src/main/res/drawable-nodpi/kan_land_sunrise.webp` (106 KB)
+- `app/src/main/res/drawable-nodpi/kan_sky_civil.webp` (12 KB)
+- `app/src/main/res/drawable-nodpi/kan_sky_day.webp` (12 KB)
+- `app/src/main/res/drawable-nodpi/kan_sky_dusk.webp` (11 KB)
+- `app/src/main/res/drawable-nodpi/kan_sky_first.webp` (11 KB)
+- `app/src/main/res/drawable-nodpi/kan_sky_morning.webp` (12 KB)
+- `app/src/main/res/drawable-nodpi/kan_sky_night.webp` (9 KB)
+- `app/src/main/res/drawable-nodpi/kan_sky_sunrise.webp` (12 KB)
+- `app/src/main/res/drawable-nodpi/ran_land_civil.webp` (90 KB)
+- `app/src/main/res/drawable-nodpi/ran_land_day.webp` (184 KB)
+- `app/src/main/res/drawable-nodpi/ran_land_dusk.webp` (77 KB)
+- `app/src/main/res/drawable-nodpi/ran_land_first.webp` (69 KB)
+- `app/src/main/res/drawable-nodpi/ran_land_morning.webp` (172 KB)
+- `app/src/main/res/drawable-nodpi/ran_land_night.webp` (66 KB)
+- `app/src/main/res/drawable-nodpi/ran_land_sunrise.webp` (130 KB)
+- `app/src/main/res/drawable-nodpi/ran_sky_civil.webp` (12 KB)
+- `app/src/main/res/drawable-nodpi/ran_sky_day.webp` (15 KB)
+- `app/src/main/res/drawable-nodpi/ran_sky_dusk.webp` (11 KB)
+- `app/src/main/res/drawable-nodpi/ran_sky_first.webp` (10 KB)
+- `app/src/main/res/drawable-nodpi/ran_sky_morning.webp` (14 KB)
+- `app/src/main/res/drawable-nodpi/ran_sky_night.webp` (10 KB)
+- `app/src/main/res/drawable-nodpi/ran_sky_sunrise.webp` (13 KB)
+- `app/src/main/res/drawable-nodpi/thr_land_civil.webp` (98 KB)
+- `app/src/main/res/drawable-nodpi/thr_land_day.webp` (98 KB)
+- `app/src/main/res/drawable-nodpi/thr_land_dusk.webp` (98 KB)
+- `app/src/main/res/drawable-nodpi/thr_land_first.webp` (69 KB)
+- `app/src/main/res/drawable-nodpi/thr_land_morning.webp` (98 KB)
+- `app/src/main/res/drawable-nodpi/thr_land_night.webp` (91 KB)
+- `app/src/main/res/drawable-nodpi/thr_land_sunrise.webp` (101 KB)
+- `app/src/main/res/drawable-nodpi/thr_sky_civil.webp` (7 KB)
+- `app/src/main/res/drawable-nodpi/thr_sky_day.webp` (7 KB)
+- `app/src/main/res/drawable-nodpi/thr_sky_dusk.webp` (8 KB)
+- `app/src/main/res/drawable-nodpi/thr_sky_first.webp` (9 KB)
+- `app/src/main/res/drawable-nodpi/thr_sky_morning.webp` (7 KB)
+- `app/src/main/res/drawable-nodpi/thr_sky_night.webp` (9 KB)
+- `app/src/main/res/drawable-nodpi/thr_sky_sunrise.webp` (8 KB)
 - `app/src/main/res/font/arise_num.ttf` (36 KB)
 - `app/src/main/res/font/arise_sanskrit.ttf` (9 KB)
 - `app/src/main/res/font/arise_text.ttf` (183 KB)
@@ -184,6 +254,7 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/ui/kit/Sheet.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Touch.kt`
 - `app/src/main/java/com/amrit/jaago/ui/kit/Type.kt`
+- `app/src/main/java/com/amrit/jaago/ui/mornings/DawnsPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/mornings/MorningsPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ready/ReadyPage.kt`
 - `app/src/main/java/com/amrit/jaago/ui/ready/SetupPage.kt`
@@ -209,6 +280,7 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/ui/scan/LiveCamera.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scan/ScanView.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scan/Spots.kt`
+- `app/src/main/java/com/amrit/jaago/ui/scene/Dawn.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scene/Numerals.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scene/Paintings.kt`
 - `app/src/main/java/com/amrit/jaago/ui/scene/Phases.kt`
@@ -221,6 +293,7 @@ paths listed below.
 - `app/src/main/java/com/amrit/jaago/vision/PlaceReader.kt`
 - `app/src/main/java/com/amrit/jaago/vision/Squares.kt`
 - `app/src/main/java/com/amrit/jaago/vision/ThingReader.kt`
+- `app/src/main/java/com/amrit/jaago/widget/NextAlarmWidget.kt`
 - `app/src/test/java/com/amrit/jaago/AlarmTest.kt`
 - `app/src/test/java/com/amrit/jaago/BodyTest.kt`
 - `app/src/test/java/com/amrit/jaago/EyeTest.kt`
@@ -235,6 +308,7 @@ paths listed below.
 - `app/src/test/java/com/amrit/jaago/Views.kt`
 - `app/src/test/java/com/amrit/jaago/WalkTest.kt`
 - `app/src/test/resources/robolectric.properties`
+- `app/src/main/res/layout/widget_next_alarm.xml`
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`
 - `app/src/main/res/values-v31/themes.xml`
@@ -243,9 +317,10 @@ paths listed below.
 - `app/src/main/res/values/themes.xml`
 - `app/src/main/res/xml/backup_rules.xml`
 - `app/src/main/res/xml/data_extraction_rules.xml`
+- `app/src/main/res/xml/widget_next_alarm.xml`
 - `phone/make_poster.py`
 - `phone/try_it.py`
-- `app/src/main/res/drawable/` (78 icons, one line each)
+- `app/src/main/res/drawable/` (79 icons, one line each)
 - `.github/workflows/alarm-apk.yml`
 
 ---
@@ -776,6 +851,18 @@ dependencies {
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".widget.NextAlarmWidget"
+            android:exported="false"
+            android:label="@string/widget_next_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_alarm" />
         </receiver>
 
     </application>
@@ -1654,8 +1741,12 @@ object AlarmScheduler {
             true
         }
 
+    private fun epochDay(millis: Long): Long = millis / 86_400_000L
+
     /** The next moment this alarm should go off by its own schedule. */
     fun nextTrigger(alarm: Alarm, from: Long = Now.millis()): Long {
+        val skipDay = AlarmStore.skipDay(alarm.id)
+        val oneOff = AlarmStore.oneOff(alarm.id)
         val base = Calendar.getInstance().apply {
             timeInMillis = from
             set(Calendar.HOUR_OF_DAY, alarm.hour)
@@ -1665,16 +1756,27 @@ object AlarmScheduler {
         }
         if (alarm.days.isEmpty()) {
             if (base.timeInMillis <= from) base.add(Calendar.DAY_OF_YEAR, 1)
+            val day = epochDay(base.timeInMillis)
+            if (oneOff != null && day == oneOff.first) {
+                base.set(Calendar.HOUR_OF_DAY, oneOff.second)
+                base.set(Calendar.MINUTE, oneOff.third)
+                if (base.timeInMillis <= from) base.add(Calendar.DAY_OF_YEAR, 1)
+            }
             return base.timeInMillis
         }
-        for (offset in 0..7) {
+        for (offset in 0..14) {
             val candidate = base.clone() as Calendar
             candidate.add(Calendar.DAY_OF_YEAR, offset)
-            if (candidate.timeInMillis > from &&
-                alarm.days.contains(candidate.get(Calendar.DAY_OF_WEEK))
-            ) {
-                return candidate.timeInMillis
+            if (candidate.timeInMillis <= from) continue
+            if (!alarm.days.contains(candidate.get(Calendar.DAY_OF_WEEK))) continue
+            val day = epochDay(candidate.timeInMillis)
+            if (day == skipDay) continue
+            if (oneOff != null && day == oneOff.first) {
+                candidate.set(Calendar.HOUR_OF_DAY, oneOff.second)
+                candidate.set(Calendar.MINUTE, oneOff.third)
+                if (candidate.timeInMillis <= from) continue
             }
+            return candidate.timeInMillis
         }
         base.add(Calendar.DAY_OF_YEAR, 1)
         return base.timeInMillis
@@ -1700,6 +1802,7 @@ object AlarmScheduler {
     fun schedule(context: Context, alarm: Alarm): Long {
         val at = arm(context, alarm)
         NightCheck.plan(context)
+        runCatching { com.amrit.jaago.widget.NextAlarmWidget.refresh(context) }
         return at
     }
 
@@ -1809,12 +1912,23 @@ object AlarmScheduler {
             }
         }
         NightCheck.plan(context)
+        runCatching { com.amrit.jaago.widget.NextAlarmWidget.refresh(context) }
     }
 
     /** Forgets a morning that was never finished: its snoozes and when it began. */
     private fun endMorning(alarmId: Int) {
         AlarmStore.resetSnoozes(alarmId)
         AlarmStore.clearFirstRing(alarmId)
+        clearStaleOverrides(alarmId)
+    }
+
+    /** Clears skip and one-off when their day has passed. */
+    private fun clearStaleOverrides(alarmId: Int) {
+        val today = epochDay(Now.millis())
+        val skip = AlarmStore.skipDay(alarmId)
+        if (skip in 1 until today) AlarmStore.clearSkipDay(alarmId)
+        val oneOff = AlarmStore.oneOff(alarmId)
+        if (oneOff != null && oneOff.first < today) AlarmStore.clearOneOff(alarmId)
     }
 
     private fun bootCount(context: Context): Int = runCatching {
@@ -3830,6 +3944,7 @@ object ReadyCheck {
 ```kotlin
 package com.amrit.jaago.model
 
+import com.amrit.jaago.ui.scene.Dawn
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -3913,7 +4028,8 @@ data class Alarm(
     /** Force sound through the speaker, never earphones. */
     val speakerOnly: Boolean = true,
     /** Check five minutes after waking; re-ring if no answer. */
-    val stillUpCheck: Boolean = false
+    val stillUpCheck: Boolean = false,
+    val dawn: Dawn = Dawn.HIMALAYA
 ) {
     val snoozeEnabled: Boolean get() = snoozeMinutes > 0 && maxSnoozes > 0
 
@@ -4078,6 +4194,7 @@ object AlarmJson {
         o.put("flashTorch", a.flashTorch)
         o.put("speakerOnly", a.speakerOnly)
         o.put("stillUpCheck", a.stillUpCheck)
+        o.put("dawn", a.dawn.name)
         val ch = JSONArray()
         a.challenges.forEach { ch.put(MissionJson.write(it)) }
         o.put("challenges", ch)
@@ -4119,7 +4236,8 @@ object AlarmJson {
             speakTime = o.optBoolean("speakTime", false),
             flashTorch = o.optBoolean("flashTorch", false),
             speakerOnly = o.optBoolean("speakerOnly", true),
-            stillUpCheck = o.optBoolean("stillUpCheck", false)
+            stillUpCheck = o.optBoolean("stillUpCheck", false),
+            dawn = Dawn.byName(o.optString("dawn", null))
         )
     }
 
@@ -4154,6 +4272,7 @@ import android.util.Log
 import com.amrit.jaago.challenge.TypingChallenge
 import com.amrit.jaago.sky.Place
 import com.amrit.jaago.sky.Places
+import com.amrit.jaago.ui.scene.Dawn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -4227,6 +4346,7 @@ object AlarmStore {
         _customPassages.value = readPassages()
         _targets.value = DayTargets.from(prefs.getString(KEY_TARGETS, null))
         _place.value = Places.byName(prefs.getString(KEY_PLACE, null))
+        _dawn.value = Dawn.byName(prefs.getString(KEY_DAWN, null))
     }
 
     /** Tests start every case with a fresh phone. */
@@ -4238,6 +4358,7 @@ object AlarmStore {
         _customPassages.value = emptyList()
         _targets.value = null
         _place.value = Places.default
+        _dawn.value = Dawn.HIMALAYA
     }
 
     fun isUnlocked(context: Context): Boolean =
@@ -4276,6 +4397,17 @@ object AlarmStore {
     fun setPlace(place: Place) {
         if (isReady) prefs.edit().putString(KEY_PLACE, place.name).apply()
         _place.value = place
+    }
+
+    // ----- which dawn the landscape shows -----
+
+    private const val KEY_DAWN = "dawn"
+    private val _dawn = MutableStateFlow(Dawn.HIMALAYA)
+    val dawn: StateFlow<Dawn> = _dawn.asStateFlow()
+
+    fun setDawn(dawn: Dawn) {
+        if (isReady) prefs.edit().putString(KEY_DAWN, dawn.name).apply()
+        _dawn.value = dawn
     }
 
     // ----- the moment each alarm was last armed for -----
@@ -4401,7 +4533,7 @@ object AlarmStore {
     fun delete(id: Int) {
         writeAlarms(_alarms.value.filterNot { it.id == id })
         prefs.edit().remove(SNOOZE_PREFIX + id).remove(OVERRIDE_PREFIX + id).remove(ARMED_PREFIX + id)
-            .remove("first_ring_$id").apply()
+            .remove("first_ring_$id").remove(SKIP_PREFIX + id).remove(ONE_OFF_PREFIX + id).apply()
     }
 
     fun newId(): Int {
@@ -4420,6 +4552,50 @@ object AlarmStore {
 
     fun resetSnoozes(alarmId: Int) {
         prefs.edit().remove(SNOOZE_PREFIX + alarmId).apply()
+    }
+
+    // ----- skip next / change time for one day -----
+    //
+    // A skip means "don't ring at the next scheduled occurrence". Stored as the
+    // epoch day (millis / 86 400 000) of the day whose morning should be silent.
+    // A one-off time replaces the hour and minute of one day only: the alarm rings
+    // at a different time and then returns to its regular schedule.
+
+    private const val SKIP_PREFIX = "skip_day_"
+    private const val ONE_OFF_PREFIX = "one_off_"
+
+    fun skipDay(alarmId: Int): Long = prefs.getLong(SKIP_PREFIX + alarmId, 0L)
+
+    fun setSkipDay(alarmId: Int, epochDay: Long) {
+        prefs.edit().putLong(SKIP_PREFIX + alarmId, epochDay).apply()
+        _changes.value++
+    }
+
+    fun clearSkipDay(alarmId: Int) {
+        if (skipDay(alarmId) == 0L) return
+        prefs.edit().remove(SKIP_PREFIX + alarmId).apply()
+        _changes.value++
+    }
+
+    /** Returns (epochDay, hour, minute) or null. */
+    fun oneOff(alarmId: Int): Triple<Long, Int, Int>? {
+        val raw = prefs.getString(ONE_OFF_PREFIX + alarmId, null) ?: return null
+        return runCatching {
+            val o = JSONObject(raw)
+            Triple(o.getLong("d"), o.getInt("h"), o.getInt("m"))
+        }.getOrNull()
+    }
+
+    fun setOneOff(alarmId: Int, epochDay: Long, hour: Int, minute: Int) {
+        val o = JSONObject().put("d", epochDay).put("h", hour).put("m", minute)
+        prefs.edit().putString(ONE_OFF_PREFIX + alarmId, o.toString()).apply()
+        _changes.value++
+    }
+
+    fun clearOneOff(alarmId: Int) {
+        if (prefs.getString(ONE_OFF_PREFIX + alarmId, null) == null) return
+        prefs.edit().remove(ONE_OFF_PREFIX + alarmId).apply()
+        _changes.value++
     }
 
     // ----- one-off firing times (snooze, "test in 1 minute") -----
@@ -5394,6 +5570,7 @@ import com.amrit.jaago.ui.kit.NoticeHost
 import com.amrit.jaago.ui.kit.Notices
 import com.amrit.jaago.ui.kit.Say
 import com.amrit.jaago.ui.kit.rememberIs24
+import com.amrit.jaago.ui.mornings.DawnsPage
 import com.amrit.jaago.ui.mornings.MorningsPage
 import com.amrit.jaago.ui.ready.ReadyPage
 import com.amrit.jaago.ui.ready.SetupPage
@@ -5402,11 +5579,12 @@ import com.amrit.jaago.ui.scene.Look
 import com.amrit.jaago.ui.scene.Scene
 import com.amrit.jaago.ui.scene.SceneState
 import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.activeDawn
 import com.amrit.jaago.ui.settings.LicencesPage
 import com.amrit.jaago.ui.settings.PassagesPage
 import com.amrit.jaago.ui.settings.SettingsPage
 
-enum class Screen { SETUP, HOME, MORNINGS, SLEEP, BEDSIDE, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES }
+enum class Screen { SETUP, HOME, MORNINGS, SLEEP, BEDSIDE, EDIT, MISSIONS, SCAN, SPOT, TRY, READY, SETTINGS, PASSAGES, LICENCES, DAWNS }
 
 /** Where the user is, and the alarm being worked on. */
 @Stable
@@ -5495,6 +5673,7 @@ fun App(app: AppState) {
     val page = LocalPage.current
     val still = LocalStill.current
     val is24 = rememberIs24()
+    activeDawn = AlarmStore.dawn.value
     val scene = remember { SceneState(firstStage(app.screen, is24), still) }
     SystemBars(dark = scene.darkInk && app.screen in SKY_PAGES)
     BackHandler(enabled = app.canGoBack) { app.back() }
@@ -5530,6 +5709,7 @@ fun App(app: AppState) {
                         Screen.SETTINGS -> SettingsPage(app, scene, active)
                         Screen.PASSAGES -> PassagesPage(app)
                         Screen.LICENCES -> LicencesPage(app)
+                        Screen.DAWNS -> DawnsPage(app, scene, active)
                     }
                 }
             }
@@ -8641,7 +8821,33 @@ private fun SleepBy(at: Long, now: Long, is24: Boolean) {
 private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val notices = LocalNotices.current
+    var shifting by remember { mutableStateOf<Alarm?>(null) }
     Sheet(target, title = { it.clockFull(is24) }, sub = { it.label.ifBlank { Say.effort(it.challenges) } }, onClose = onClose) { alarm ->
+        if (alarm.days.isNotEmpty() && alarm.enabled) {
+            val at = AlarmScheduler.nextTrigger(alarm)
+            val nextDay = at / 86_400_000L
+            val skipped = AlarmStore.skipDay(alarm.id) == nextDay
+            OptionRow(
+                R.drawable.ic_close, if (skipped) "Unskip tomorrow" else "Skip tomorrow",
+                if (skipped) "It will ring as usual" else "Only the next one, then back to normal",
+                onClick = {
+                    if (skipped) {
+                        AlarmStore.clearSkipDay(alarm.id)
+                        AlarmScheduler.schedule(context, alarm)
+                        notices.show("${alarm.clockFull(is24)} back on", R.drawable.ic_alarm_on_fill)
+                    } else {
+                        AlarmStore.setSkipDay(alarm.id, nextDay)
+                        AlarmScheduler.schedule(context, alarm)
+                        notices.show("Skipping ${Say.day(at, Now.millis())}", R.drawable.ic_close)
+                    }
+                    onClose()
+                }
+            )
+            OptionRow(R.drawable.ic_alarm, "Change time for one day", "Ring at a different time, just once", onClick = {
+                shifting = alarm
+                onClose()
+            })
+        }
         OptionRow(R.drawable.ic_play_arrow_fill, "Ring it now", "The real thing, with its missions", onClick = {
             onClose()
             AlarmService.ring(context, alarm.id)
@@ -8660,6 +8866,42 @@ private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onC
             AlarmScheduler.remove(context, alarm.id)
             notices.show("${alarm.clockFull(is24)} deleted", R.drawable.ic_delete)
         })
+    }
+    OneOffSheet(shifting, is24) { shifting = null }
+}
+
+@Composable
+private fun BoxScope.OneOffSheet(target: Alarm?, is24: Boolean, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val notices = LocalNotices.current
+    Sheet(target, title = { "Change time" }, sub = { "Pick a time for the next ring only" }, onClose = onClose) { alarm ->
+        val at = AlarmScheduler.nextTrigger(alarm)
+        val nextDay = at / 86_400_000L
+        val offsets = listOf(-60, -30, 30, 60, 120)
+        offsets.forEach { delta ->
+            val m = (alarm.minuteOfDay + delta).mod(1440)
+            val h = m / 60
+            val min = m % 60
+            val label = Alarm(0, h, min).clockFull(is24)
+            val sign = if (delta > 0) "+" else ""
+            val desc = if (kotlin.math.abs(delta) >= 60) "$sign${delta / 60} h" else "$sign$delta min"
+            OptionRow(R.drawable.ic_alarm, label, desc, onClick = {
+                AlarmStore.setOneOff(alarm.id, nextDay, h, min)
+                AlarmScheduler.schedule(context, alarm)
+                notices.show("Next ring at $label, then back to ${alarm.clockFull(is24)}", R.drawable.ic_alarm)
+                onClose()
+            })
+        }
+        val existingOneOff = AlarmStore.oneOff(alarm.id)
+        if (existingOneOff != null) {
+            val cur = Alarm(0, existingOneOff.second, existingOneOff.third).clockFull(is24)
+            OptionRow(R.drawable.ic_close, "Remove one-off ($cur)", "Go back to ${alarm.clockFull(is24)}", tint = Hue.Rose, ink = Hue.Rose, onClick = {
+                AlarmStore.clearOneOff(alarm.id)
+                AlarmScheduler.schedule(context, alarm)
+                notices.show("Back to ${alarm.clockFull(is24)}", R.drawable.ic_alarm_on_fill)
+                onClose()
+            })
+        }
     }
 }
 
@@ -10102,6 +10344,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.amrit.jaago.R
 import com.amrit.jaago.model.Alarm
+import com.amrit.jaago.model.AlarmStore
 import com.amrit.jaago.model.ChallengeSpec
 import com.amrit.jaago.model.MathDifficulty
 import com.amrit.jaago.model.MemoryLevel
@@ -10382,8 +10625,16 @@ object Say {
         return parts.joinToString(", ")
     }
 
-    fun days(a: Alarm, at: Long?, now: Long): String =
-        if (a.days.isNotEmpty()) a.daysText() else if (at != null) day(at, now) + ", once" else "Once"
+    fun days(a: Alarm, at: Long?, now: Long): String {
+        val base = if (a.days.isNotEmpty()) a.daysText() else if (at != null) day(at, now) + ", once" else "Once"
+        val skip = AlarmStore.skipDay(a.id)
+        val oneOff = AlarmStore.oneOff(a.id)
+        return when {
+            skip > 0 && a.days.isNotEmpty() -> "$base (skipping next)"
+            oneOff != null && a.days.isNotEmpty() -> "$base (next at ${Alarm(0, oneOff.second, oneOff.third).clockFull(false)})"
+            else -> base
+        }
+    }
 }
 ```
 
@@ -10774,6 +11025,197 @@ object Type {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/ui/mornings/DawnsPage.kt`
+
+```kotlin
+package com.amrit.jaago.ui.mornings
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import com.amrit.jaago.R
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.WakeStats
+import com.amrit.jaago.ui.kit.BottomFade
+import com.amrit.jaago.ui.kit.Hue
+import com.amrit.jaago.ui.kit.IconButton
+import com.amrit.jaago.ui.kit.LocalPage
+import com.amrit.jaago.ui.kit.TopFade
+import com.amrit.jaago.ui.kit.Type
+import com.amrit.jaago.ui.kit.tap
+import com.amrit.jaago.ui.scene.Dawn
+import com.amrit.jaago.ui.scene.Look
+import com.amrit.jaago.ui.scene.SceneState
+import com.amrit.jaago.ui.scene.Show
+import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.activeDawn
+import kotlin.math.roundToInt
+
+@Composable
+fun DawnsPage(app: AppState, scene: SceneState, active: Boolean) {
+    val page = LocalPage.current
+    val scroll = rememberScrollState()
+    val current by AlarmStore.dawn.collectAsState()
+    val history by AlarmStore.history.collectAsState()
+    val streak = remember(history, System.currentTimeMillis()) {
+        WakeStats.streak(history, System.currentTimeMillis())
+    }
+
+    scene.Show(
+        Stage(0f, "", Look.Ready),
+        active, scroll
+    )
+
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(scroll)
+                .padding(horizontal = 24.dp)
+        ) {
+            Spacer(Modifier.height(page.top + 16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(R.drawable.ic_arrow_back, "Back", Hue.Snow) { app.back() }
+                Text(
+                    "  Dawns of India",
+                    style = Type.of(22.0, 660, 1.2, -.03), color = Hue.Snow
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Every seven mornings a new place opens.",
+                style = Type.Note, color = Hue.Snow70
+            )
+            Spacer(Modifier.height(16.dp))
+
+            Dawn.entries.forEach { dawn ->
+                val unlocked = streak >= dawn.morningsNeeded
+                val selected = current == dawn
+                DawnCard(dawn, unlocked, selected, streak) {
+                    if (unlocked) {
+                        AlarmStore.setDawn(dawn)
+                        activeDawn = dawn
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+            }
+
+            Spacer(Modifier.height(80.dp + page.bottom))
+        }
+        TopFade({ scene.ground }, scroll)
+        BottomFade({ scene.ground })
+    }
+}
+
+@Composable
+private fun DawnCard(dawn: Dawn, unlocked: Boolean, selected: Boolean, streak: Int, onTap: () -> Unit) {
+    val context = LocalContext.current
+    val skyRes = dawn.phases[4].sky
+    val sky = remember(skyRes) {
+        val opts = BitmapFactory.Options().apply { inScaled = false }
+        BitmapFactory.decodeResource(context.resources, skyRes, opts)?.asImageBitmap()
+    }
+    val borderColor = if (selected) Hue.Sun else Color.Transparent
+    val alpha = if (unlocked) 1f else .45f
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Hue.Sheet)
+            .then(if (unlocked) Modifier.tap { onTap() } else Modifier)
+    ) {
+        Box(
+            Modifier.fillMaxWidth().height(120.dp)
+                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+        ) {
+            if (sky != null) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawImage(
+                        sky, IntOffset.Zero, IntSize(sky.width, sky.height),
+                        IntOffset(0, 0), IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                        alpha = alpha, filterQuality = FilterQuality.Low
+                    )
+                }
+            }
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Hue.Sheet),
+                        startY = 60f, endY = 300f
+                    )
+                )
+            )
+        }
+
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    dawn.title,
+                    style = Type.of(18.0, 640, 1.2, -.02),
+                    color = if (unlocked) Hue.Snow else Hue.Snow50
+                )
+                if (selected) {
+                    Box(
+                        Modifier.size(28.dp)
+                            .background(Hue.Sun, RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("\u2713", style = Type.of(16.0, 700, 1.0), color = Hue.OnSun)
+                    }
+                } else if (!unlocked) {
+                    val left = dawn.morningsNeeded - streak
+                    Text(
+                        "$left more ${if (left == 1) "morning" else "mornings"}",
+                        style = Type.Note, color = Hue.Snow30
+                    )
+                }
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                dawn.subtitle,
+                style = Type.Note,
+                color = if (unlocked) Hue.Snow70 else Hue.Snow30
+            )
+        }
+    }
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/ui/mornings/MorningsPage.kt`
 
 ```kotlin
@@ -10830,6 +11272,7 @@ import com.amrit.jaago.sky.Light
 import com.amrit.jaago.sky.Place
 import com.amrit.jaago.sky.SunTimes
 import com.amrit.jaago.ui.AppState
+import com.amrit.jaago.ui.Screen
 import com.amrit.jaago.ui.Morning
 import com.amrit.jaago.ui.Rhythm
 import com.amrit.jaago.ui.WakeStats
@@ -10943,7 +11386,15 @@ fun MorningsPage(app: AppState, scene: SceneState, active: Boolean) {
                     style = Type.Note, color = Hue.Snow70
                 )
             }
-            Spacer(Modifier.height(112.dp + page.bottom))
+            Spacer(Modifier.height(24.dp))
+            Row(
+                Modifier.fillMaxWidth().tap { app.open(Screen.DAWNS) }.padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Dawns of India", style = Type.of(16.0, 620, 1.2, -.02), color = Hue.Sun)
+                Text("  \u203A", style = Type.of(18.0, 500, 1.0), color = Hue.Sun)
+            }
+            Spacer(Modifier.height(100.dp + page.bottom))
         }
         TopFade({ scene.ground }, scroll)
         BottomFade({ scene.ground })
@@ -12801,6 +13252,7 @@ import com.amrit.jaago.ui.scene.Look
 import com.amrit.jaago.ui.scene.Scene
 import com.amrit.jaago.ui.scene.SceneState
 import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.activeDawn
 import com.amrit.jaago.ui.scene.inkColour
 import kotlinx.coroutines.delay
 
@@ -12853,6 +13305,7 @@ fun RingFlow(onFinished: () -> Unit) {
     val written by AlarmStore.targets.collectAsState()
     val today = written?.takeIf { it.isFresh(now) }
     val stage = stageOf(s, page, clock, pull, top, is24, now, today)
+    activeDawn = s?.alarm?.dawn ?: AlarmStore.dawn.value
     val scene = remember { SceneState(stage, still) }
     LaunchedEffect(stage) { scene.moveTo(stage) }
 
@@ -15310,6 +15763,117 @@ object Spots {
 
 ---
 
+## `app/src/main/java/com/amrit/jaago/ui/scene/Dawn.kt`
+
+```kotlin
+package com.amrit.jaago.ui.scene
+
+import androidx.compose.ui.graphics.Color
+import com.amrit.jaago.R
+
+/**
+ * The six landscapes the app can show. Himalaya is always open;
+ * the rest unlock every seven mornings in a row.
+ */
+enum class Dawn(
+    val title: String,
+    val subtitle: String,
+    val morningsNeeded: Int,
+    internal val phases: List<Phase>
+) {
+    HIMALAYA(
+        "Himalaya",
+        "Fold mountains, raised where two plates collide",
+        0,
+        listOf(
+            Phase(R.drawable.him_sky_night, R.drawable.him_land_night, Color(0xFF07131A), Color(0xFFFFF7E4), Color(0xFFF3E5C8), Color(0xFF8F9EAB)),
+            Phase(R.drawable.him_sky_first, R.drawable.him_land_first, Color(0xFF07131F), Color(0xFFFFF9EA), Color(0xFFFFE9C6), Color(0xFFF39A62)),
+            Phase(R.drawable.him_sky_civil, R.drawable.him_land_civil, Color(0xFF0A1820), Color(0xFFFFFDF5), Color(0xFFFFF1DA), Color(0xFFFFC9A0)),
+            Phase(R.drawable.him_sky_sunrise, R.drawable.him_land_sunrise, Color(0xFF0D1C23), Color(0xFF17324A), Color(0xFF2B3F56), Color(0xFF8B6B60)),
+            Phase(R.drawable.him_sky_morning, R.drawable.him_land_morning, Color(0xFF0E2026), Color(0xFF0F3A55), Color(0xFF1B4C68), Color(0xFF7FA0AC)),
+            Phase(R.drawable.him_sky_day, R.drawable.him_land_day, Color(0xFF0F2228), Color(0xFF0F3C5C), Color(0xFF1C5070), Color(0xFF86A9B6)),
+            Phase(R.drawable.him_sky_dusk, R.drawable.him_land_dusk, Color(0xFF12131F), Color(0xFFFFF2E2), Color(0xFFFFD9C4), Color(0xFFC9828C))
+        )
+    ),
+    KANYA(
+        "Kanyakumari",
+        "The southern tip of mainland India",
+        7,
+        listOf(
+            Phase(R.drawable.kan_sky_night, R.drawable.kan_land_night, Color(0xFF06101A), Color(0xFFFFF7E4), Color(0xFFF3E5C8), Color(0xFF8898A6)),
+            Phase(R.drawable.kan_sky_first, R.drawable.kan_land_first, Color(0xFF081520), Color(0xFFFFF9EA), Color(0xFFFFE6C0), Color(0xFFF09060)),
+            Phase(R.drawable.kan_sky_civil, R.drawable.kan_land_civil, Color(0xFF0C1E28), Color(0xFFFFFDF5), Color(0xFFFFF0D6), Color(0xFFFFC494)),
+            Phase(R.drawable.kan_sky_sunrise, R.drawable.kan_land_sunrise, Color(0xFF10242E), Color(0xFF16304A), Color(0xFF2A3E56), Color(0xFF8A6A5E)),
+            Phase(R.drawable.kan_sky_morning, R.drawable.kan_land_morning, Color(0xFF102830), Color(0xFF0E3854), Color(0xFF1A4A66), Color(0xFF7E9EAA)),
+            Phase(R.drawable.kan_sky_morning, R.drawable.kan_land_morning, Color(0xFF122A32), Color(0xFF0E3A5A), Color(0xFF1B4E6E), Color(0xFF84A6B4)),
+            Phase(R.drawable.kan_sky_dusk, R.drawable.kan_land_dusk, Color(0xFF101420), Color(0xFFFFF0DE), Color(0xFFFFD6C0), Color(0xFFC67E8A))
+        )
+    ),
+    THAR(
+        "Thar",
+        "The Great Indian Desert",
+        14,
+        listOf(
+            Phase(R.drawable.thr_sky_night, R.drawable.thr_land_night, Color(0xFF0A0E18), Color(0xFFFFF6E0), Color(0xFFF0E2C4), Color(0xFF8A94A2)),
+            Phase(R.drawable.thr_sky_first, R.drawable.thr_land_first, Color(0xFF10141E), Color(0xFFFFF8E6), Color(0xFFFFE4BC), Color(0xFFE88C5C)),
+            Phase(R.drawable.thr_sky_civil, R.drawable.thr_land_civil, Color(0xFF141C22), Color(0xFFFFFCF0), Color(0xFFFFEED2), Color(0xFFFFBE90)),
+            Phase(R.drawable.thr_sky_sunrise, R.drawable.thr_land_sunrise, Color(0xFF1A2228), Color(0xFF1A3048), Color(0xFF2E3E52), Color(0xFF8E6E5A)),
+            Phase(R.drawable.thr_sky_morning, R.drawable.thr_land_morning, Color(0xFF1A2630), Color(0xFF123654), Color(0xFF1E4864), Color(0xFF809CA8)),
+            Phase(R.drawable.thr_sky_day, R.drawable.thr_land_day, Color(0xFF1C2832), Color(0xFF12385A), Color(0xFF1E4C6C), Color(0xFF88A4B2)),
+            Phase(R.drawable.thr_sky_dusk, R.drawable.thr_land_dusk, Color(0xFF14121E), Color(0xFFFFF0DC), Color(0xFFFFD4BC), Color(0xFFC47C88))
+        )
+    ),
+    GHATS(
+        "Western Ghats",
+        "UNESCO World Heritage since 2012",
+        21,
+        listOf(
+            Phase(R.drawable.gha_sky_night, R.drawable.gha_land_night, Color(0xFF061210), Color(0xFFF8F4E0), Color(0xFFE8E0C4), Color(0xFF7C9496)),
+            Phase(R.drawable.gha_sky_first, R.drawable.gha_land_first, Color(0xFF081618), Color(0xFFFFF8E6), Color(0xFFFFE6C2), Color(0xFFE89462)),
+            Phase(R.drawable.gha_sky_civil, R.drawable.gha_land_civil, Color(0xFF0C1E1C), Color(0xFFFFFCF2), Color(0xFFF8F0D8), Color(0xFFD0C4A0)),
+            Phase(R.drawable.gha_sky_sunrise, R.drawable.gha_land_sunrise, Color(0xFF102420), Color(0xFF183248), Color(0xFF2C4050), Color(0xFF7A7060)),
+            Phase(R.drawable.gha_sky_morning, R.drawable.gha_land_morning, Color(0xFF102824), Color(0xFF103852), Color(0xFF1C4A60), Color(0xFF6C9A8C)),
+            Phase(R.drawable.gha_sky_day, R.drawable.gha_land_day, Color(0xFF122A26), Color(0xFF103A58), Color(0xFF1E4E66), Color(0xFF74A290)),
+            Phase(R.drawable.gha_sky_dusk, R.drawable.gha_land_dusk, Color(0xFF10121A), Color(0xFFFFF0DE), Color(0xFFFFD8C2), Color(0xFFB4808C))
+        )
+    ),
+    RANN(
+        "White Rann",
+        "Kutch\u2019s salt marsh under a full moon",
+        28,
+        listOf(
+            Phase(R.drawable.ran_sky_night, R.drawable.ran_land_night, Color(0xFF080E18), Color(0xFFF8F4EE), Color(0xFFE8E4DE), Color(0xFF8A90A0)),
+            Phase(R.drawable.ran_sky_first, R.drawable.ran_land_first, Color(0xFF0C1420), Color(0xFFFFF8EA), Color(0xFFFFE6C4), Color(0xFFE89060)),
+            Phase(R.drawable.ran_sky_civil, R.drawable.ran_land_civil, Color(0xFF101C26), Color(0xFFFFFCF4), Color(0xFFF8F2E0), Color(0xFFD0C8AA)),
+            Phase(R.drawable.ran_sky_sunrise, R.drawable.ran_land_sunrise, Color(0xFF16222C), Color(0xFF183048), Color(0xFF2C3E54), Color(0xFF887868)),
+            Phase(R.drawable.ran_sky_morning, R.drawable.ran_land_morning, Color(0xFF162830), Color(0xFF103854), Color(0xFF1C4A66), Color(0xFF7E9EAC)),
+            Phase(R.drawable.ran_sky_day, R.drawable.ran_land_day, Color(0xFF182A34), Color(0xFF123A5C), Color(0xFF1E4E6E), Color(0xFF86A6B6)),
+            Phase(R.drawable.ran_sky_dusk, R.drawable.ran_land_dusk, Color(0xFF121220), Color(0xFFFFF0E0), Color(0xFFFFD6C0), Color(0xFFC0808C))
+        )
+    ),
+    HANLE(
+        "Hanle, Ladakh",
+        "India\u2019s first dark sky reserve",
+        35,
+        listOf(
+            Phase(R.drawable.han_sky_night, R.drawable.han_land_night, Color(0xFF060C14), Color(0xFFF4F0E4), Color(0xFFE4DEC6), Color(0xFF8088A0)),
+            Phase(R.drawable.han_sky_first, R.drawable.han_land_first, Color(0xFF0A121C), Color(0xFFFFF8E8), Color(0xFFFFE4BE), Color(0xFFE48C5A)),
+            Phase(R.drawable.han_sky_civil, R.drawable.han_land_civil, Color(0xFF0E1A22), Color(0xFFFFFCF2), Color(0xFFF6EED4), Color(0xFFCCC09E)),
+            Phase(R.drawable.han_sky_sunrise, R.drawable.han_land_sunrise, Color(0xFF142028), Color(0xFF162E46), Color(0xFF2A3C52), Color(0xFF866C5C)),
+            Phase(R.drawable.han_sky_morning, R.drawable.han_land_morning, Color(0xFF14262E), Color(0xFF0E3650), Color(0xFF1A4862), Color(0xFF7C9AA8)),
+            Phase(R.drawable.han_sky_day, R.drawable.han_land_day, Color(0xFF162830), Color(0xFF103858), Color(0xFF1C4C6A), Color(0xFF82A2B2)),
+            Phase(R.drawable.han_sky_dusk, R.drawable.han_land_dusk, Color(0xFF0E1018), Color(0xFFF8EED8), Color(0xFFFFD2B8), Color(0xFFB87C86))
+        )
+    );
+
+    companion object {
+        fun byName(name: String?): Dawn = entries.firstOrNull { it.name == name } ?: HIMALAYA
+    }
+}
+```
+
+---
+
 ## `app/src/main/java/com/amrit/jaago/ui/scene/Numerals.kt`
 
 ```kotlin
@@ -15450,25 +16014,23 @@ import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * The painted layers, shared by every window of the app and loaded only when a
- * light is about to be seen.
- */
 internal object Paintings {
 
+    private var loadedDawn: Dawn? = null
     private val skies = mutableStateMapOf<Int, ImageBitmap>()
     private val lands = mutableStateMapOf<Int, ImageBitmap>()
 
     fun sky(phase: Int): ImageBitmap? = skies[phase]
     fun land(phase: Int): ImageBitmap? = lands[phase]
 
-    /** For the very first frame, so the app never opens on an empty sky. */
     fun loadNow(context: Context, phase: Int) {
+        ensureDawn()
         if (skies[phase] == null) skies[phase] = decode(context, PHASES[phase].sky)
         if (lands[phase] == null) lands[phase] = decode(context, PHASES[phase].land)
     }
 
     suspend fun load(context: Context, phase: Int) {
+        ensureDawn()
         if (skies[phase] == null) {
             val image = withContext(Dispatchers.Default) { decode(context, PHASES[phase].sky) }
             skies[phase] = image
@@ -15476,6 +16038,15 @@ internal object Paintings {
         if (lands[phase] == null) {
             val image = withContext(Dispatchers.Default) { decode(context, PHASES[phase].land) }
             lands[phase] = image
+        }
+    }
+
+    private fun ensureDawn() {
+        val current = activeDawn
+        if (loadedDawn != current) {
+            skies.clear()
+            lands.clear()
+            loadedDawn = current
         }
     }
 
@@ -15498,7 +16069,6 @@ package com.amrit.jaago.ui.scene
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
-import com.amrit.jaago.R
 import com.amrit.jaago.sky.Light
 
 /** The seven lights the landscape was painted in, in the order the day goes. */
@@ -15513,15 +16083,10 @@ internal class Phase(
     val foot: Color
 )
 
-internal val PHASES = listOf(
-    Phase(R.drawable.him_sky_night, R.drawable.him_land_night, Color(0xFF07131A), Color(0xFFFFF7E4), Color(0xFFF3E5C8), Color(0xFF8F9EAB)),
-    Phase(R.drawable.him_sky_first, R.drawable.him_land_first, Color(0xFF07131F), Color(0xFFFFF9EA), Color(0xFFFFE9C6), Color(0xFFF39A62)),
-    Phase(R.drawable.him_sky_civil, R.drawable.him_land_civil, Color(0xFF0A1820), Color(0xFFFFFDF5), Color(0xFFFFF1DA), Color(0xFFFFC9A0)),
-    Phase(R.drawable.him_sky_sunrise, R.drawable.him_land_sunrise, Color(0xFF0D1C23), Color(0xFF17324A), Color(0xFF2B3F56), Color(0xFF8B6B60)),
-    Phase(R.drawable.him_sky_morning, R.drawable.him_land_morning, Color(0xFF0E2026), Color(0xFF0F3A55), Color(0xFF1B4C68), Color(0xFF7FA0AC)),
-    Phase(R.drawable.him_sky_day, R.drawable.him_land_day, Color(0xFF0F2228), Color(0xFF0F3C5C), Color(0xFF1C5070), Color(0xFF86A9B6)),
-    Phase(R.drawable.him_sky_dusk, R.drawable.him_land_dusk, Color(0xFF12131F), Color(0xFFFFF2E2), Color(0xFFFFD9C4), Color(0xFFC9828C))
-)
+internal val PHASES: List<Phase> get() = activeDawn.phases
+
+/** The dawn whose landscape is on screen right now. */
+internal var activeDawn: Dawn = Dawn.HIMALAYA
 
 /** Two neighbouring lights and how far we are between them. */
 internal class Blend(light: Float) {
@@ -16846,6 +17411,81 @@ class Doubt(private val need: Float) {
 
     private companion object {
         const val SPECK = .03f
+    }
+}
+```
+
+---
+
+## `app/src/main/java/com/amrit/jaago/widget/NextAlarmWidget.kt`
+
+```kotlin
+package com.amrit.jaago.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.text.format.DateFormat
+import android.widget.RemoteViews
+import com.amrit.jaago.MainActivity
+import com.amrit.jaago.R
+import com.amrit.jaago.alarm.AlarmScheduler
+import com.amrit.jaago.model.AlarmStore
+import com.amrit.jaago.model.Now
+
+class NextAlarmWidget : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        AlarmStore.init(context)
+        val views = build(context)
+        ids.forEach { manager.updateAppWidget(it, views) }
+    }
+
+    override fun onEnabled(context: Context) {
+        AlarmStore.init(context)
+    }
+
+    companion object {
+
+        fun refresh(context: Context) {
+            val manager = AppWidgetManager.getInstance(context) ?: return
+            val ids = manager.getAppWidgetIds(ComponentName(context, NextAlarmWidget::class.java))
+            if (ids.isNullOrEmpty()) return
+            AlarmStore.init(context)
+            val views = build(context)
+            ids.forEach { manager.updateAppWidget(it, views) }
+        }
+
+        private fun build(context: Context): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.widget_next_alarm)
+            val is24 = DateFormat.is24HourFormat(context)
+            val now = Now.millis()
+            val next = AlarmScheduler.nextUp(now)
+
+            if (next != null) {
+                val (alarm, at) = next
+                views.setTextViewText(R.id.widget_time, alarm.clockFull(is24))
+                views.setTextViewText(R.id.widget_sub, AlarmScheduler.ringsInText(at, now))
+                views.setImageViewResource(R.id.widget_icon, R.drawable.ic_alarm_on_fill)
+            } else {
+                views.setTextViewText(R.id.widget_time, "No alarm")
+                views.setTextViewText(R.id.widget_sub, "Tap to set one")
+                views.setImageViewResource(R.id.widget_icon, R.drawable.ic_alarm)
+            }
+
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pi = PendingIntent.getActivity(
+                context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_root, pi)
+            return views
+        }
     }
 }
 ```
@@ -19378,6 +20018,61 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
 
 ---
 
+## `app/src/main/res/layout/widget_next_alarm.xml`
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="12dp"
+    android:background="@drawable/widget_bg">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/widget_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="5:00 am"
+            android:textColor="#FFFFFFFF"
+            android:textSize="28sp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Rings in 6 h 12 min"
+            android:textColor="#B3FFFFFF"
+            android:textSize="13sp"
+            android:maxLines="1" />
+
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/widget_icon"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:src="@drawable/ic_alarm_fill"
+        android:contentDescription="Alarm"
+        android:layout_marginEnd="4dp" />
+
+</LinearLayout>
+```
+
+---
+
 ## `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
 
 ```xml
@@ -19446,6 +20141,8 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
     <string name="channel_info_desc">Missed alarms</string>
     <string name="channel_check_name">Night check</string>
     <string name="channel_check_desc">Tells you in the evening if something would stop your alarm</string>
+    <string name="widget_next_name">Next alarm</string>
+    <string name="widget_next_desc">Shows when your next alarm rings</string>
 </resources>
 ```
 
@@ -19515,6 +20212,27 @@ shadows=com.amrit.jaago.HonestAlarmManager,com.amrit.jaago.HonestNotificationMan
         <exclude domain="device_sharedpref" path="." />
     </device-transfer>
 </data-extraction-rules>
+```
+
+---
+
+## `app/src/main/res/xml/widget_next_alarm.xml`
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="80dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="60dp"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/widget_next_alarm"
+    android:updatePeriodMillis="1800000"
+    android:previewLayout="@layout/widget_next_alarm"
+    android:description="@string/widget_next_desc" />
 ```
 
 ---
@@ -21004,6 +21722,8 @@ main()
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M19.8 7.25Q20.08 7.52 20.08 7.95Q20.08 8.38 19.8 8.65L19.07 9.38Q18.78 9.67 18.36 9.67Q17.95 9.67 17.65 9.38Q17.35 9.07 17.36 8.66Q17.38 8.25 17.68 7.95L18.4 7.22Q18.7 6.95 19.11 6.96Q19.53 6.97 19.8 7.25ZM3 20Q2.58 20 2.29 19.71Q2 19.43 2 19Q2 18.57 2.29 18.29Q2.58 18 3 18H21Q21.43 18 21.71 18.29Q22 18.57 22 19Q22 19.43 21.71 19.71Q21.43 20 21 20ZM13 5V6Q13 6.43 12.71 6.71Q12.43 7 12 7Q11.58 7 11.29 6.71Q11 6.43 11 6V5Q11 4.57 11.29 4.29Q11.58 4 12 4Q12.43 4 12.71 4.29Q13 4.57 13 5ZM4.25 7.2Q4.53 6.93 4.95 6.93Q5.38 6.93 5.65 7.2L6.38 7.93Q6.68 8.22 6.68 8.64Q6.68 9.05 6.38 9.35Q6.08 9.62 5.65 9.62Q5.23 9.62 4.95 9.32L4.23 8.6Q3.95 8.3 3.96 7.89Q3.98 7.47 4.25 7.2ZM5 16Q5 13.07 7.04 11.04Q9.08 9 12 9Q14.93 9 16.96 11.04Q19 13.07 19 16Z" /></vector>
 <!-- splash_sun.xml -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFC062" android:pathData="M54,54m-17,0a17,17 0,1 1,34 0a17,17 0,1 1,-34 0" /></vector>
+<!-- widget_bg.xml -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#CC1A1A2E" /><corners android:radius="20dp" /></shape>
 ```
 
 ---

@@ -333,7 +333,33 @@ private fun SleepBy(at: Long, now: Long, is24: Boolean) {
 private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val notices = LocalNotices.current
+    var shifting by remember { mutableStateOf<Alarm?>(null) }
     Sheet(target, title = { it.clockFull(is24) }, sub = { it.label.ifBlank { Say.effort(it.challenges) } }, onClose = onClose) { alarm ->
+        if (alarm.days.isNotEmpty() && alarm.enabled) {
+            val at = AlarmScheduler.nextTrigger(alarm)
+            val nextDay = at / 86_400_000L
+            val skipped = AlarmStore.skipDay(alarm.id) == nextDay
+            OptionRow(
+                R.drawable.ic_close, if (skipped) "Unskip tomorrow" else "Skip tomorrow",
+                if (skipped) "It will ring as usual" else "Only the next one, then back to normal",
+                onClick = {
+                    if (skipped) {
+                        AlarmStore.clearSkipDay(alarm.id)
+                        AlarmScheduler.schedule(context, alarm)
+                        notices.show("${alarm.clockFull(is24)} back on", R.drawable.ic_alarm_on_fill)
+                    } else {
+                        AlarmStore.setSkipDay(alarm.id, nextDay)
+                        AlarmScheduler.schedule(context, alarm)
+                        notices.show("Skipping ${Say.day(at, Now.millis())}", R.drawable.ic_close)
+                    }
+                    onClose()
+                }
+            )
+            OptionRow(R.drawable.ic_alarm, "Change time for one day", "Ring at a different time, just once", onClick = {
+                shifting = alarm
+                onClose()
+            })
+        }
         OptionRow(R.drawable.ic_play_arrow_fill, "Ring it now", "The real thing, with its missions", onClick = {
             onClose()
             AlarmService.ring(context, alarm.id)
@@ -352,6 +378,42 @@ private fun BoxScope.AlarmMenu(target: Alarm?, app: AppState, is24: Boolean, onC
             AlarmScheduler.remove(context, alarm.id)
             notices.show("${alarm.clockFull(is24)} deleted", R.drawable.ic_delete)
         })
+    }
+    OneOffSheet(shifting, is24) { shifting = null }
+}
+
+@Composable
+private fun BoxScope.OneOffSheet(target: Alarm?, is24: Boolean, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val notices = LocalNotices.current
+    Sheet(target, title = { "Change time" }, sub = { "Pick a time for the next ring only" }, onClose = onClose) { alarm ->
+        val at = AlarmScheduler.nextTrigger(alarm)
+        val nextDay = at / 86_400_000L
+        val offsets = listOf(-60, -30, 30, 60, 120)
+        offsets.forEach { delta ->
+            val m = (alarm.minuteOfDay + delta).mod(1440)
+            val h = m / 60
+            val min = m % 60
+            val label = Alarm(0, h, min).clockFull(is24)
+            val sign = if (delta > 0) "+" else ""
+            val desc = if (kotlin.math.abs(delta) >= 60) "$sign${delta / 60} h" else "$sign$delta min"
+            OptionRow(R.drawable.ic_alarm, label, desc, onClick = {
+                AlarmStore.setOneOff(alarm.id, nextDay, h, min)
+                AlarmScheduler.schedule(context, alarm)
+                notices.show("Next ring at $label, then back to ${alarm.clockFull(is24)}", R.drawable.ic_alarm)
+                onClose()
+            })
+        }
+        val existingOneOff = AlarmStore.oneOff(alarm.id)
+        if (existingOneOff != null) {
+            val cur = Alarm(0, existingOneOff.second, existingOneOff.third).clockFull(is24)
+            OptionRow(R.drawable.ic_close, "Remove one-off ($cur)", "Go back to ${alarm.clockFull(is24)}", tint = Hue.Rose, ink = Hue.Rose, onClick = {
+                AlarmStore.clearOneOff(alarm.id)
+                AlarmScheduler.schedule(context, alarm)
+                notices.show("Back to ${alarm.clockFull(is24)}", R.drawable.ic_alarm_on_fill)
+                onClose()
+            })
+        }
     }
 }
 

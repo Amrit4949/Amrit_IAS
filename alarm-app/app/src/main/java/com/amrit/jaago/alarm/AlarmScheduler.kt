@@ -66,8 +66,12 @@ object AlarmScheduler {
             true
         }
 
+    private fun epochDay(millis: Long): Long = millis / 86_400_000L
+
     /** The next moment this alarm should go off by its own schedule. */
     fun nextTrigger(alarm: Alarm, from: Long = Now.millis()): Long {
+        val skipDay = AlarmStore.skipDay(alarm.id)
+        val oneOff = AlarmStore.oneOff(alarm.id)
         val base = Calendar.getInstance().apply {
             timeInMillis = from
             set(Calendar.HOUR_OF_DAY, alarm.hour)
@@ -77,16 +81,27 @@ object AlarmScheduler {
         }
         if (alarm.days.isEmpty()) {
             if (base.timeInMillis <= from) base.add(Calendar.DAY_OF_YEAR, 1)
+            val day = epochDay(base.timeInMillis)
+            if (oneOff != null && day == oneOff.first) {
+                base.set(Calendar.HOUR_OF_DAY, oneOff.second)
+                base.set(Calendar.MINUTE, oneOff.third)
+                if (base.timeInMillis <= from) base.add(Calendar.DAY_OF_YEAR, 1)
+            }
             return base.timeInMillis
         }
-        for (offset in 0..7) {
+        for (offset in 0..14) {
             val candidate = base.clone() as Calendar
             candidate.add(Calendar.DAY_OF_YEAR, offset)
-            if (candidate.timeInMillis > from &&
-                alarm.days.contains(candidate.get(Calendar.DAY_OF_WEEK))
-            ) {
-                return candidate.timeInMillis
+            if (candidate.timeInMillis <= from) continue
+            if (!alarm.days.contains(candidate.get(Calendar.DAY_OF_WEEK))) continue
+            val day = epochDay(candidate.timeInMillis)
+            if (day == skipDay) continue
+            if (oneOff != null && day == oneOff.first) {
+                candidate.set(Calendar.HOUR_OF_DAY, oneOff.second)
+                candidate.set(Calendar.MINUTE, oneOff.third)
+                if (candidate.timeInMillis <= from) continue
             }
+            return candidate.timeInMillis
         }
         base.add(Calendar.DAY_OF_YEAR, 1)
         return base.timeInMillis
@@ -112,6 +127,7 @@ object AlarmScheduler {
     fun schedule(context: Context, alarm: Alarm): Long {
         val at = arm(context, alarm)
         NightCheck.plan(context)
+        runCatching { com.amrit.jaago.widget.NextAlarmWidget.refresh(context) }
         return at
     }
 
@@ -221,12 +237,23 @@ object AlarmScheduler {
             }
         }
         NightCheck.plan(context)
+        runCatching { com.amrit.jaago.widget.NextAlarmWidget.refresh(context) }
     }
 
     /** Forgets a morning that was never finished: its snoozes and when it began. */
     private fun endMorning(alarmId: Int) {
         AlarmStore.resetSnoozes(alarmId)
         AlarmStore.clearFirstRing(alarmId)
+        clearStaleOverrides(alarmId)
+    }
+
+    /** Clears skip and one-off when their day has passed. */
+    private fun clearStaleOverrides(alarmId: Int) {
+        val today = epochDay(Now.millis())
+        val skip = AlarmStore.skipDay(alarmId)
+        if (skip in 1 until today) AlarmStore.clearSkipDay(alarmId)
+        val oneOff = AlarmStore.oneOff(alarmId)
+        if (oneOff != null && oneOff.first < today) AlarmStore.clearOneOff(alarmId)
     }
 
     private fun bootCount(context: Context): Int = runCatching {

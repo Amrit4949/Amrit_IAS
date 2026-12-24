@@ -82,6 +82,7 @@ import com.amrit.jaago.ui.scene.Look
 import com.amrit.jaago.ui.scene.Scene
 import com.amrit.jaago.ui.scene.SceneState
 import com.amrit.jaago.ui.scene.Stage
+import com.amrit.jaago.ui.scene.activeDawn
 import com.amrit.jaago.ui.scene.inkColour
 import kotlinx.coroutines.delay
 
@@ -134,6 +135,7 @@ fun RingFlow(onFinished: () -> Unit) {
     val written by AlarmStore.targets.collectAsState()
     val today = written?.takeIf { it.isFresh(now) }
     val stage = stageOf(s, page, clock, pull, top, is24, now, today)
+    activeDawn = s?.alarm?.dawn ?: AlarmStore.dawn.value
     val scene = remember { SceneState(stage, still) }
     LaunchedEffect(stage) { scene.moveTo(stage) }
 

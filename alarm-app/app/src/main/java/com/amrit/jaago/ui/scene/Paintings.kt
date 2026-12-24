@@ -8,25 +8,23 @@ import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * The painted layers, shared by every window of the app and loaded only when a
- * light is about to be seen.
- */
 internal object Paintings {
 
+    private var loadedDawn: Dawn? = null
     private val skies = mutableStateMapOf<Int, ImageBitmap>()
     private val lands = mutableStateMapOf<Int, ImageBitmap>()
 
     fun sky(phase: Int): ImageBitmap? = skies[phase]
     fun land(phase: Int): ImageBitmap? = lands[phase]
 
-    /** For the very first frame, so the app never opens on an empty sky. */
     fun loadNow(context: Context, phase: Int) {
+        ensureDawn()
         if (skies[phase] == null) skies[phase] = decode(context, PHASES[phase].sky)
         if (lands[phase] == null) lands[phase] = decode(context, PHASES[phase].land)
     }
 
     suspend fun load(context: Context, phase: Int) {
+        ensureDawn()
         if (skies[phase] == null) {
             val image = withContext(Dispatchers.Default) { decode(context, PHASES[phase].sky) }
             skies[phase] = image
@@ -34,6 +32,15 @@ internal object Paintings {
         if (lands[phase] == null) {
             val image = withContext(Dispatchers.Default) { decode(context, PHASES[phase].land) }
             lands[phase] = image
+        }
+    }
+
+    private fun ensureDawn() {
+        val current = activeDawn
+        if (loadedDawn != current) {
+            skies.clear()
+            lands.clear()
+            loadedDawn = current
         }
     }
 
